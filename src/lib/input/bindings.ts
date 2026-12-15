@@ -115,3 +115,42 @@ export function diffControls(prev: ReadonlySet<Control>, next: ReadonlySet<Contr
   for (const c of next) if (!prev.has(c)) events.push({ t, control: c, down: true });
   return events;
 }
+
+const PAD_NAMES: Record<number, string> = {
+  0: 'A/✕', 1: 'B/○', 2: 'X/□', 3: 'Y/△', 4: 'LB/L1', 5: 'RB/R1', 6: 'LT/L2', 7: 'RT/R2',
+  8: 'Back/Share', 9: 'Start/Options', 10: 'L3', 11: 'R3', 12: 'D-pad ↑', 13: 'D-pad ↓', 14: 'D-pad ←', 15: 'D-pad →',
+};
+const KEY_NAMES: Record<string, string> = {
+  Space: 'Espaço', ShiftLeft: 'Shift esq.', ShiftRight: 'Shift dir.', ControlLeft: 'Ctrl esq.', ControlRight: 'Ctrl dir.',
+  AltLeft: 'Alt', AltRight: 'AltGr', Enter: 'Enter', Tab: 'Tab', Backspace: 'Backspace', CapsLock: 'Caps Lock',
+  ArrowUp: 'Seta ↑', ArrowDown: 'Seta ↓', ArrowLeft: 'Seta ←', ArrowRight: 'Seta →',
+};
+
+/** Nome curto para mostrar ao jogador, ex.: "W", "Espaço", "Controle: X/□". */
+export function bindingLabel(b: Binding): string {
+  if (b.kind === 'key') {
+    const m = /^(?:Key|Digit)(.)$/.exec(b.code) ?? /^Numpad(\d)$/.exec(b.code);
+    if (m) return b.code.startsWith('Numpad') ? `Num ${m[1]}` : m[1];
+    return KEY_NAMES[b.code] ?? b.code;
+  }
+  if (b.kind === 'pad') return `Controle: ${PAD_NAMES[b.index] ?? `botão ${b.index}`}`;
+  if (b.axis <= 1) {
+    const dir = b.axis === 0 ? (b.sign < 0 ? '←' : '→') : b.sign < 0 ? '↑' : '↓';
+    return `Controle: analógico ${dir}`;
+  }
+  return `Controle: eixo ${b.axis}${b.sign < 0 ? '−' : '+'}`;
+}
+
+/** Na calibração: o botão ou eixo do controle que acabou de ser acionado. */
+export function padCapture(prev: PadSnapshot | null, next: PadSnapshot | null): Binding | null {
+  if (!next) return null;
+  for (let i = 0; i < next.buttons.length; i++) {
+    if (next.buttons[i]?.pressed && !prev?.buttons[i]?.pressed) return { kind: 'pad', index: i };
+  }
+  for (let a = 0; a < next.axes.length; a++) {
+    const v = next.axes[a] ?? 0;
+    const before = prev?.axes[a] ?? 0;
+    if (Math.abs(v) > AXIS_DEADZONE && Math.abs(before) <= AXIS_DEADZONE) return { kind: 'axis', axis: a, sign: v < 0 ? -1 : 1 };
+  }
+  return null;
+}

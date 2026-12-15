@@ -44,3 +44,21 @@ test('a ponte do treino existe e o modo compacto fica por cima', async () => {
   await app.close();
 });
 
+test('a tela Treino liga a leitura e a janela compacta entra e sai', async () => {
+  const app = await electron.launch({ args: ['.', '--no-sandbox'] });
+  const win = await app.firstWindow();
+  const nav = (name: string) => win.getByRole('navigation').getByRole('button', { name, exact: true }).click();
+  await nav('Treino');
+  // sob Xvfb o leitor global costuma ligar; se não ligar, a tela avisa que depende do foco
+  await expect(win.getByText(/Teclado: (lido em qualquer janela|só com esta janela em foco)/)).toBeVisible();
+
+  await win.getByRole('button', { name: 'Janela compacta' }).click();
+  await expect.poll(() => app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0].isAlwaysOnTop())).toBe(true);
+  await expect(win.getByRole('navigation')).toBeHidden();
+  await expect(win.getByRole('status')).toBeVisible();
+
+  await win.getByRole('button', { name: 'Janela compacta' }).click();
+  await expect.poll(() => app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0].isAlwaysOnTop())).toBe(false);
+  await expect(win.getByRole('navigation')).toBeVisible();
+  await app.close();
+});

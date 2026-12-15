@@ -5,6 +5,7 @@ const ITEMS: Array<{ id: PageId; label: string }> = [
   { id: 'controles', label: 'Controles' },
   { id: 'personagens', label: 'Personagens' },
   { id: 'combos', label: 'Combos' },
+  { id: 'treino', label: 'Treino' },
 ];
 
 export function Sidebar({ current }: { current: PageId }) {

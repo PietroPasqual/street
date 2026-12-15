@@ -314,6 +314,79 @@ input[type='search'], select {
 
 .link { background: none; border: 0; padding: 0; color: var(--sign); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
 
+.combo__actions { display: flex; gap: 0.5rem; flex-shrink: 0; }
+
+/* ---------- treino ---------- */
+
+.training__pick { margin-bottom: 1.25rem; }
+
+.board {
+  max-width: 56rem; padding: 1.25rem 1.5rem; border: 2px solid var(--line); border-radius: 0.9rem; background: var(--panel);
+  display: flex; flex-direction: column; gap: 1rem; transition: border-color 120ms ease-out;
+}
+.board--ok { border-color: var(--good); }
+.board--fail { border-color: var(--bad); }
+.board--paused { border-style: dashed; }
+.board__top { display: flex; justify-content: space-between; align-items: flex-start; gap: 1.5rem; }
+.board__status { margin: 0; font-family: var(--display); font-weight: 900; font-size: var(--t-lg); line-height: 1.1; }
+.board--ok .board__status { color: var(--good); }
+.board--fail .board__status { color: var(--bad); }
+.board--paused .board__status { color: var(--muted); }
+.board__streak { margin: 0; display: flex; flex-direction: column; align-items: flex-end; line-height: 1; }
+.board__streak-num { font-family: var(--display); font-weight: 900; font-size: var(--t-xl); color: var(--sign); font-variant-numeric: tabular-nums; }
+.board__streak-label { font-size: var(--t-sm); color: var(--muted); }
+.board__goal { margin: 0; display: flex; align-items: center; gap: 0.75rem; font-weight: 700; color: var(--good); }
+.board__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.75rem; }
+.board__hint { margin: 0; font-size: var(--t-sm); color: var(--muted); }
+kbd { font-family: var(--body); font-weight: 700; padding: 0.05rem 0.4rem; border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 0.3rem; color: var(--text); }
+
+.toggle { background: none; border: 1px solid var(--line); border-radius: 999px; padding: 0.4rem 1rem; font-weight: 700; color: var(--muted); }
+.toggle:hover { color: var(--text); border-color: var(--muted); }
+.toggle[aria-pressed='true'] { background: var(--sign); border-color: var(--sign); color: var(--asphalt); }
+
+.steps { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.6rem; }
+.step {
+  display: flex; flex-direction: column; gap: 0.35rem; padding: 0.6rem 0.75rem; min-width: 6rem; max-width: 18rem;
+  border: 2px solid var(--line); border-radius: 0.6rem; background: var(--asphalt);
+}
+.step--ok { border-color: var(--good); }
+.step--fail { border-color: var(--bad); background: color-mix(in srgb, var(--bad) 12%, var(--asphalt)); }
+.step--skip { border-style: dashed; opacity: 0.75; }
+.step__status { font-size: var(--t-sm); font-weight: 700; color: var(--muted); }
+.step--ok .step__status { color: var(--good); }
+.step--fail .step__status { color: var(--bad); }
+.step__reason { font-size: var(--t-sm); line-height: 1.35; }
+
+.log { margin-top: 1.5rem; max-width: 56rem; }
+.log__title { font-size: var(--t-md); margin-bottom: 0.5rem; }
+.log__empty { color: var(--muted); font-size: var(--t-sm); margin: 0; }
+.log__list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.3rem; }
+.log__row { display: flex; align-items: center; gap: 1rem; }
+.log__row:first-child { font-weight: 700; }
+.log__input { display: inline-flex; gap: 0.3rem; min-width: 9rem; }
+.log__gap { font-size: var(--t-sm); color: var(--muted); font-variant-numeric: tabular-nums; }
+.cap--neutral { justify-content: center; }
+
+.sources { margin-top: 1.5rem; max-width: 56rem; font-size: var(--t-sm); color: var(--muted); }
+
+.calibrate { margin-top: 1.5rem; max-width: 56rem; }
+.calibrate summary { cursor: pointer; font-family: var(--display); font-weight: 700; font-size: var(--t-md); }
+.calibrate__intro { color: var(--muted); max-width: 44rem; }
+.calibrate__wait { padding: 0.6rem 0.9rem; border-left: 3px solid var(--sign); background: var(--panel); font-weight: 700; }
+.calibrate__table { margin-bottom: 1rem; }
+.calibrate__table th { width: 10rem; }
+
+/* janela compacta: só o essencial, por cima do jogo */
+.compact .sidebar, .compact .training__header, .compact .training__pick, .compact .sources, .compact .calibrate { display: none; }
+.compact .shell { grid-template-columns: 1fr; }
+.compact .page { padding: 0.75rem; }
+.compact .board { padding: 0.75rem 1rem; gap: 0.6rem; }
+.compact .board__status { font-size: var(--t-md); }
+.compact .board__streak-num { font-size: var(--t-lg); }
+.compact .board__hint { display: none; }
+.compact .log { margin-top: 0.75rem; }
+.compact .log__row:nth-child(n + 5) { display: none; }
+
 /* ---------- janelas estreitas ---------- */
 
 @media (max-width: 900px) {

@@ -4,7 +4,7 @@ import { useApp } from '../state';
 import { InputString } from './InputString';
 
 export function ComboRow({ combo, characterName }: { combo: Combo; characterName?: string }) {
-  const { learned, toggle } = useApp();
+  const { learned, toggle, go } = useApp();
   const done = learned.has(combo.id);
   return (
     <li className={done ? 'combo combo--done' : 'combo'}>
@@ -13,9 +13,12 @@ export function ComboRow({ combo, characterName }: { combo: Combo; characterName
           {characterName && <span className="combo__char">{characterName}</span>}
           {combo.name}
         </h3>
-        <button type="button" className="learn" aria-pressed={done} onClick={() => toggle(combo.id)}>
-          {done ? 'Aprendido' : 'Marcar como aprendido'}
-        </button>
+        <div className="combo__actions">
+          <button type="button" className="learn" onClick={() => go('treino', combo.id)}>Treinar</button>
+          <button type="button" className="learn" aria-pressed={done} onClick={() => toggle(combo.id)}>
+            {done ? 'Aprendido' : 'Marcar como aprendido'}
+          </button>
+        </div>
       </div>
       <InputString input={combo.input} />
       <p className="combo__meta">

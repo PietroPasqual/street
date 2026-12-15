@@ -7,6 +7,7 @@ import { Controls } from './pages/Controls';
 import { Characters } from './pages/Characters';
 import { CharacterDetail } from './pages/CharacterDetail';
 import { Combos } from './pages/Combos';
+import { Training } from './pages/Training';
 
 function safeStorage(): Storage | null {
   try {
@@ -22,7 +23,7 @@ export function App() {
     storage ? loadProgress(storage) : { learned: [], notation: 'arrows' },
   );
   const [page, setPage] = useState<PageId>('inicio');
-  const [characterId, setCharacterId] = useState<string | undefined>();
+  const [target, setTarget] = useState<string | undefined>();
   const mainRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
@@ -37,7 +38,7 @@ export function App() {
       toggle: (id) => setProgress((p) => toggleLearned(p, id)),
       go: (next, id) => {
         setPage(next);
-        setCharacterId(id);
+        setTarget(id);
         mainRef.current?.scrollTo({ top: 0 });
         mainRef.current?.focus();
       },
@@ -53,8 +54,9 @@ export function App() {
           {page === 'inicio' && <Home />}
           {page === 'controles' && <Controls />}
           {page === 'personagens' && <Characters />}
-          {page === 'personagem' && characterId && <CharacterDetail id={characterId} />}
-          {page === 'combos' && <Combos initialCharacter={characterId} />}
+          {page === 'personagem' && target && <CharacterDetail id={target} />}
+          {page === 'combos' && <Combos initialCharacter={target} />}
+          {page === 'treino' && <Training key={target ?? ''} initialCombo={target} />}
         </main>
       </div>
     </AppContext.Provider>

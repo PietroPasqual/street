@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  BINDINGS_KEY, DEFAULT_BINDINGS, controlsForKey, diffControls, keyCodes, loadBindings, padControls, saveBindings, setBinding,
+  BINDINGS_KEY, DEFAULT_BINDINGS, controlsForKey, diffControls, keyCodes, loadBindings, padControls, saveBindings, setBinding, bindingLabel, padCapture,
 } from '../src/lib/input/bindings';
 import type { Control } from '../src/lib/input/types';
 
@@ -65,5 +65,45 @@ describe('gamepad', () => {
       ]),
     );
     expect(events).toHaveLength(2);
+  });
+});
+
+describe('bindingLabel', () => {
+  it('nomeia teclas e botões de um jeito legível', () => {
+    expect(bindingLabel({ kind: 'key', code: 'KeyW' })).toBe('W');
+    expect(bindingLabel({ kind: 'key', code: 'Digit4' })).toBe('4');
+    expect(bindingLabel({ kind: 'key', code: 'Space' })).toBe('Espaço');
+    expect(bindingLabel({ kind: 'key', code: 'ArrowLeft' })).toBe('Seta ←');
+    expect(bindingLabel({ kind: 'key', code: 'Numpad5' })).toBe('Num 5');
+    expect(bindingLabel({ kind: 'key', code: 'F2' })).toBe('F2');
+    expect(bindingLabel({ kind: 'pad', index: 2 })).toBe('Controle: X/□');
+    expect(bindingLabel({ kind: 'pad', index: 14 })).toBe('Controle: D-pad ←');
+    expect(bindingLabel({ kind: 'pad', index: 20 })).toBe('Controle: botão 20');
+    expect(bindingLabel({ kind: 'axis', axis: 0, sign: -1 })).toBe('Controle: analógico ←');
+    expect(bindingLabel({ kind: 'axis', axis: 3, sign: 1 })).toBe('Controle: eixo 3+');
+  });
+});
+
+describe('padCapture', () => {
+  const pad = (pressed: number[], axes: number[] = [0, 0]) => ({
+    buttons: Array.from({ length: 16 }, (_, i) => ({ pressed: pressed.includes(i) })),
+    axes,
+  });
+
+  it('acha o botão recém-apertado', () => {
+    expect(padCapture(pad([]), pad([3]))).toEqual({ kind: 'pad', index: 3 });
+  });
+
+  it('ignora botões que já estavam apertados', () => {
+    expect(padCapture(pad([3]), pad([3]))).toBeNull();
+  });
+
+  it('acha um eixo que passou da zona morta', () => {
+    expect(padCapture(pad([]), pad([], [0, -0.9]))).toEqual({ kind: 'axis', axis: 1, sign: -1 });
+    expect(padCapture(pad([], [0, -0.9]), pad([], [0, -0.9]))).toBeNull();
+  });
+
+  it('sem controle, nada', () => {
+    expect(padCapture(null, null)).toBeNull();
   });
 });

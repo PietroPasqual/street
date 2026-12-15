@@ -7,7 +7,8 @@ test('o app desktop abre com título e navegação', async () => {
   await expect(win.getByRole('navigation').getByRole('button', { name: 'Personagens' })).toBeVisible();
   const prefs = await app.evaluate(({ BrowserWindow }) => {
     const w = BrowserWindow.getAllWindows()[0];
-    const p = w.webContents.getLastWebPreferences();
+    // getLastWebPreferences existe em runtime, mas falta nos tipos do Electron.
+    const p = (w.webContents as unknown as { getLastWebPreferences(): Electron.WebPreferences | null }).getLastWebPreferences();
     return { contextIsolation: p?.contextIsolation, nodeIntegration: p?.nodeIntegration, sandbox: p?.sandbox };
   });
   expect(prefs).toEqual({ contextIsolation: true, nodeIntegration: false, sandbox: true });

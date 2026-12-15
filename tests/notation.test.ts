@@ -70,3 +70,13 @@ describe('giros completos', () => {
     expect(toArrows('720P')).toBe('720° P');
   });
 });
+
+describe('três botões', () => {
+  it('reconhece PPP e KKK como um só aperto', () => {
+    expect(tokenize('6KKK')).toEqual([
+      { kind: 'dir', value: '6', arrow: '→' },
+      { kind: 'button', value: 'KKK' },
+    ]);
+    expect(tokenize('PPP')).toEqual([{ kind: 'button', value: 'PPP' }]);
+  });
+});

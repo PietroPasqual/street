@@ -60,3 +60,13 @@ describe('toArrows', () => {
     expect(toArrows('2MK > 236LP')).toBe('↓ MK > ↓↘→ LP');
   });
 });
+
+describe('giros completos', () => {
+  it('reconhece 360 e 720 como giro', () => {
+    expect(tokenize('360P')).toEqual([
+      { kind: 'dir', value: '360', arrow: '360°' },
+      { kind: 'button', value: 'P' },
+    ]);
+    expect(toArrows('720P')).toBe('720° P');
+  });
+});

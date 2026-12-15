@@ -15,6 +15,7 @@ const ARROWS: Record<string, string> = {
 const RULES: Array<[RegExp, (m: string) => Token]> = [
   [/^(?:>|xx|~|,)/, (m) => ({ kind: 'sep', value: m })],
   [/^(?:SA[1-3]|CA|DRC|DR|DI|DP|OD|PC|TC|j\.)/, (m) => ({ kind: 'text', value: m })],
+  [/^(?:360|720)/, (m) => ({ kind: 'dir', value: m, arrow: `${m}°` })],
   [/^(?:\[[1-9]\])?[1-9]+/, (m) => ({ kind: 'dir', value: m, arrow: dirToArrow(m) })],
   [/^(?:LP|MP|HP|LK|MK|HK|PP|KK|P|K)/, (m) => ({ kind: 'button', value: m })],
   [/^[A-Za-zÀ-ú.]+|^[^\s]/, (m) => ({ kind: 'text', value: m })],

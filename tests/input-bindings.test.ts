@@ -107,3 +107,11 @@ describe('padCapture', () => {
     expect(padCapture(null, null)).toBeNull();
   });
 });
+
+describe('padrões que não brigam com o jogo', () => {
+  it('lado e pausa não usam botões do controle (View/Start resetam a posição e abrem o menu no SF6)', () => {
+    for (const c of ['side', 'pause'] as Control[]) {
+      expect((DEFAULT_BINDINGS[c] ?? []).every((b) => b.kind === 'key')).toBe(true);
+    }
+  });
+});

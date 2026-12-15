@@ -27,8 +27,9 @@ export const DEFAULT_BINDINGS: Bindings = {
   LK: [key('KeyJ'), btn(0)],
   MK: [key('KeyK'), btn(1)],
   HK: [key('KeyL'), btn(7)],
-  side: [key('F2'), btn(8)],
-  pause: [key('F4'), btn(9)],
+  // sem botão de controle: View/Start do controle resetam a posição e abrem o menu no SF6
+  side: [key('F2')],
+  pause: [key('F4')],
 };
 
 function isBinding(x: unknown): x is Binding {

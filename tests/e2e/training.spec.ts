@@ -14,11 +14,12 @@ const open = async (page: Page) => {
 
 const steps = (page: Page) => page.getByRole('list', { name: 'Passos do combo' }).getByRole('listitem');
 
-/** 2MK > 236HP olhando para a direita, com uma tecla de HP escolhível. */
+/** 2MK > 236HP olhando para a direita, com uma tecla de HP escolhível, no ritmo de uma pessoa. */
 async function pokeHadoken(page: Page, hp = 'o', forward = 'd') {
   const k = page.keyboard;
   await k.down('s');
   await k.press('k');
+  await page.waitForTimeout(80); // apertos a menos de 50 ms contam como simultâneos
   await k.down(forward);
   await k.up('s');
   await k.press(hp);
@@ -35,6 +36,7 @@ test('acerta o combo e conta a sequência', async ({ page }) => {
   await expect(steps(page).nth(1)).toHaveAttribute('data-status', 'ok');
   await expect(page.getByRole('list', { name: 'Seus inputs' }).getByRole('listitem').first()).toBeVisible();
 
+  await page.waitForTimeout(200);
   await pokeHadoken(page);
   await expect(page.getByTestId('streak')).toHaveText('2');
 });
@@ -44,6 +46,7 @@ test('sem a diagonal, o passo 2 fica vermelho com o motivo', async ({ page }) =>
   const k = page.keyboard;
   await k.down('s');
   await k.press('k');
+  await page.waitForTimeout(80);
   await k.up('s');
   await k.down('d');
   await k.press('o');
@@ -90,6 +93,19 @@ test('pausar leitura ignora as teclas', async ({ page }) => {
   await page.keyboard.press('F4');
   await pokeHadoken(page);
   await expect(page.getByRole('status')).toContainText('Acertou');
+});
+
+test('soltar uma direção durante a pausa não a deixa presa', async ({ page }) => {
+  await open(page);
+  const k = page.keyboard;
+  await k.down('s');
+  await k.press('F4');
+  await k.up('s');
+  await k.press('F4');
+  // 2MK pede ↓; um 5MK (em pé) agora tem de ser lido em pé
+  await k.press('k');
+  await expect(steps(page).nth(0)).toHaveAttribute('data-status', 'fail');
+  await expect(steps(page).nth(0)).toContainText('Direção errada');
 });
 
 test('o botão Treinar da lista de combos abre o treino daquele combo', async ({ page }) => {

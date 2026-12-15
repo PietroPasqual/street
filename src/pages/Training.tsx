@@ -91,7 +91,8 @@ export function Training({ initialCombo }: { initialCombo?: string }) {
       if (e.down) flipSide();
       return;
     }
-    if (pausedRef.current) return;
+    // pausado, direções continuam sendo acompanhadas (soltar ↓ na pausa não pode deixá-la presa)
+    if (pausedRef.current && e.control !== 'up' && e.control !== 'down' && e.control !== 'left' && e.control !== 'right') return;
     recorder.current.feed(e);
     setEntries(recorder.current.entries());
     setNow(performance.now());

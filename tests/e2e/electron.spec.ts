@@ -62,3 +62,19 @@ test('a tela Treino liga a leitura e a janela compacta entra e sai', async () =>
   await expect(win.getByRole('navigation')).toBeVisible();
   await app.close();
 });
+
+test('recarregar a página desliga a janela compacta e a leitura global; a ponte recusa listas abusivas', async () => {
+  const app = await electron.launch({ args: ['.', '--no-sandbox'] });
+  const win = await app.firstWindow();
+  type Bridge = { sf6: { setCompact(on: boolean): Promise<void>; keyboard: { start(c: unknown): Promise<{ ok: boolean }> } } };
+  await win.waitForLoadState();
+  await win.evaluate(() => (window as unknown as Bridge).sf6.setCompact(true));
+  await expect.poll(() => app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0].isAlwaysOnTop())).toBe(true);
+  await win.reload();
+  await expect.poll(() => app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0].isAlwaysOnTop())).toBe(false);
+
+  const tooMany = Array.from({ length: 200 }, (_, i) => `Key${i}`);
+  expect(await win.evaluate((c) => (window as unknown as Bridge).sf6.keyboard.start(c), tooMany)).toMatchObject({ ok: false });
+  expect(await win.evaluate(() => (window as unknown as Bridge).sf6.keyboard.start(['Key A\n']))).toMatchObject({ ok: false });
+  await app.close();
+});

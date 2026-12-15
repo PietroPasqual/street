@@ -35,7 +35,8 @@ export function useInputs({ bindings, onEvent, capture }: Options): { keyboard: 
   const onEventRef = useRef(onEvent);
   const captureRef = useRef(capture);
   const bindingsRef = useRef(bindings);
-  const sourceRef = useRef<KeyboardSource>('janela');
+  /** Teclas seguradas, venham da janela ou do leitor global: evita evento duplicado e tecla presa. */
+  const held = useRef(new Set<string>());
   onEventRef.current = onEvent;
   captureRef.current = capture;
   bindingsRef.current = bindings;
@@ -43,8 +44,22 @@ export function useInputs({ bindings, onEvent, capture }: Options): { keyboard: 
   const emitKey = (code: string, down: boolean, t: number) => {
     for (const control of controlsForKey(code, bindingsRef.current)) onEventRef.current({ t, control, down });
   };
+  const keyDown = (code: string, t: number) => {
+    if (held.current.has(code)) return;
+    held.current.add(code);
+    emitKey(code, true, t);
+  };
+  const keyUp = (code: string, t: number) => {
+    if (held.current.delete(code)) emitKey(code, false, t);
+  };
+  const releaseAll = () => {
+    const t = performance.now();
+    for (const code of held.current) emitKey(code, false, t);
+    held.current.clear();
+  };
 
   // Leitor global (Electron): só as teclas calibradas, e só enquanto esta tela está aberta.
+  // Com a janela em foco, quem lê é a própria janela; o leitor cobre o tempo em que o jogo está em foco.
   const codes = keyCodes(bindings).sort().join(',');
   useEffect(() => {
     const bridge = window.sf6;
@@ -56,28 +71,29 @@ export function useInputs({ bindings, onEvent, capture }: Options): { keyboard: 
       .then((r) => {
         if (cancelled) return;
         if (!r.ok) throw new Error(r.error);
-        off = bridge.keyboard.onKey((code, down) => {
-          if (!captureRef.current) emitKey(code, down, performance.now());
+        off = bridge.keyboard.onKey((code, down, at) => {
+          if (document.hasFocus()) return;
+          // `at` vem do processo principal; sem ele, usa a hora de chegada
+          const t = Number.isFinite(at) ? at - performance.timeOrigin : performance.now();
+          if (!down) keyUp(code, t);
+          else if (!captureRef.current) keyDown(code, t);
         });
-        sourceRef.current = 'global';
         setKeyboard('global');
       })
       .catch(() => {
         // sem permissão ou módulo nativo ausente: segue com o teclado da janela
-        sourceRef.current = 'janela';
         setKeyboard('janela');
       });
     return () => {
       cancelled = true;
       off?.();
-      sourceRef.current = 'janela';
+      setKeyboard('janela');
       void bridge.keyboard.stop();
     };
   }, [codes]);
 
-  // Teclado da janela: calibração sempre passa por aqui; leitura só quando não há leitor global.
+  // Teclado da janela: calibração sempre passa por aqui.
   useEffect(() => {
-    const held = new Set<string>();
     const onDown = (e: KeyboardEvent) => {
       const cap = captureRef.current;
       if (cap) {
@@ -89,29 +105,24 @@ export function useInputs({ bindings, onEvent, capture }: Options): { keyboard: 
       if (controlsForKey(e.code, bindingsRef.current).length === 0) return;
       // tecla de jogo: não deixa o Espaço apertar botões nem as letras mexerem em listas
       e.preventDefault();
-      if (sourceRef.current === 'global' || e.repeat || held.has(e.code)) return;
-      held.add(e.code);
-      emitKey(e.code, true, e.timeStamp || performance.now());
+      // a repetição automática só serve para recuperar uma tecla que já estava segurada ao ganhar foco
+      keyDown(e.code, e.timeStamp || performance.now());
     };
     const onUp = (e: KeyboardEvent) => {
       if (controlsForKey(e.code, bindingsRef.current).length === 0) return;
       e.preventDefault();
-      if (!held.delete(e.code) || sourceRef.current === 'global') return;
-      emitKey(e.code, false, e.timeStamp || performance.now());
+      keyUp(e.code, e.timeStamp || performance.now());
     };
-    // perder o foco não pode deixar tecla "presa"
-    const onBlur = () => {
-      const t = performance.now();
-      for (const code of held) emitKey(code, false, t);
-      held.clear();
-    };
+    // trocar de janela não pode deixar tecla "presa" (cada fonte só vê metade da história)
     window.addEventListener('keydown', onDown, true);
     window.addEventListener('keyup', onUp, true);
-    window.addEventListener('blur', onBlur);
+    window.addEventListener('blur', releaseAll);
+    window.addEventListener('focus', releaseAll);
     return () => {
       window.removeEventListener('keydown', onDown, true);
       window.removeEventListener('keyup', onUp, true);
-      window.removeEventListener('blur', onBlur);
+      window.removeEventListener('blur', releaseAll);
+      window.removeEventListener('focus', releaseAll);
     };
   }, []);
 
@@ -128,17 +139,20 @@ export function useInputs({ bindings, onEvent, capture }: Options): { keyboard: 
         setPad(id);
       }
       const snap = snapshot(p);
+      const next = padControls(snap, bindingsRef.current);
+      const events = diffControls(prevControls, next, performance.now());
       const cap = captureRef.current;
       if (cap) {
+        // calibrando: o novo botão vai para a calibração, mas soltar o que estava apertado ainda conta
         const b = padCapture(prevSnap, snap);
         prevSnap = snap;
+        for (const e of events) if (!e.down) onEventRef.current(e);
+        prevControls = new Set([...prevControls].filter((c) => next.has(c)));
         if (b) cap(b);
-        prevControls = padControls(snap, bindingsRef.current);
         return;
       }
       prevSnap = snap;
-      const next = padControls(snap, bindingsRef.current);
-      for (const e of diffControls(prevControls, next, performance.now())) onEventRef.current(e);
+      for (const e of events) onEventRef.current(e);
       prevControls = next;
     }, PAD_POLL_MS);
     return () => window.clearInterval(timer);

@@ -19,7 +19,9 @@ function loadHook() {
     if (down === keyboard.held.has(code)) return; // ignora repetição automática
     if (down) keyboard.held.add(code);
     else keyboard.held.delete(code);
-    if (mainWindow && !mainWindow.isDestroyed()) mainWindow.webContents.send('keyboard:key', code, down);
+    // hora do evento no relógio comum (ms desde 1970): a interface converte para o seu performance.now()
+    const at = performance.timeOrigin + performance.now();
+    if (mainWindow && !mainWindow.isDestroyed()) mainWindow.webContents.send('keyboard:key', code, down, at);
   };
   uIOhook.on('keydown', forward(true));
   uIOhook.on('keyup', forward(false));
@@ -39,11 +41,14 @@ function stopKeyboard() {
   keyboard.running = false;
 }
 
+const MAX_CODES = 48;
+
 const fromOurWindow = (event) => mainWindow && event.sender === mainWindow.webContents;
 
 ipcMain.handle('keyboard:start', (event, codes) => {
   if (!fromOurWindow(event)) return { ok: false, error: 'origem desconhecida' };
-  if (!Array.isArray(codes) || !codes.every((c) => typeof c === 'string' && c.length < 32)) {
+  // só nomes de tecla (KeyA, Digit1, F2...) e poucos: a calibração nunca passa de algumas dezenas
+  if (!Array.isArray(codes) || codes.length > MAX_CODES || !codes.every((c) => typeof c === 'string' && /^[A-Za-z0-9]{1,31}$/.test(c))) {
     return { ok: false, error: 'teclas inválidas' };
   }
   try {
@@ -64,9 +69,8 @@ ipcMain.handle('keyboard:stop', (event) => {
   if (fromOurWindow(event)) stopKeyboard();
 });
 
-ipcMain.handle('window:compact', (event, on) => {
-  if (!fromOurWindow(event)) return;
-  const win = mainWindow;
+function setCompact(win, on) {
+  if (!win || win.isDestroyed()) return;
   if (on) {
     if (!normalBounds) normalBounds = win.getBounds();
     win.setMinimumSize(360, 220);
@@ -78,6 +82,10 @@ ipcMain.handle('window:compact', (event, on) => {
     if (normalBounds) win.setBounds(normalBounds);
     normalBounds = null;
   }
+}
+
+ipcMain.handle('window:compact', (event, on) => {
+  if (fromOurWindow(event)) setCompact(mainWindow, Boolean(on));
 });
 
 function createWindow() {
@@ -106,6 +114,14 @@ function createWindow() {
     return { action: 'deny' };
   });
   win.webContents.on('will-navigate', (event) => event.preventDefault());
+
+  // Recarregar (Ctrl+R) ou a página cair não roda as limpezas da interface: desliga tudo aqui.
+  const reset = () => {
+    stopKeyboard();
+    setCompact(win, false);
+  };
+  win.webContents.on('did-start-loading', reset);
+  win.webContents.on('render-process-gone', reset);
 
   win.once('ready-to-show', () => win.show());
   win.on('closed', () => {

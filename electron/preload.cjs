@@ -6,8 +6,9 @@ contextBridge.exposeInMainWorld('sf6', {
     /** Liga a leitura global, repassando só as teclas calibradas. */
     start: (codes) => ipcRenderer.invoke('keyboard:start', codes),
     stop: () => ipcRenderer.invoke('keyboard:stop'),
+    /** cb(code, down, at): `at` em ms desde 1970, no momento em que o processo principal viu a tecla. */
     onKey: (cb) => {
-      const handler = (_event, code, down) => cb(code, down);
+      const handler = (_event, code, down, at) => cb(code, down, at);
       ipcRenderer.on('keyboard:key', handler);
       return () => ipcRenderer.removeListener('keyboard:key', handler);
     },

@@ -5,6 +5,10 @@ const { UiohookKey } = require('uiohook-napi');
 const SPECIAL = {
   Ctrl: 'ControlLeft', CtrlRight: 'ControlRight', Alt: 'AltLeft', AltRight: 'AltRight',
   Shift: 'ShiftLeft', ShiftRight: 'ShiftRight', Meta: 'MetaLeft', MetaRight: 'MetaRight',
+  // NumLock desligado: o hook dá outro nome, o navegador mantém a posição física
+  NumpadEnd: 'Numpad1', NumpadArrowDown: 'Numpad2', NumpadPageDown: 'Numpad3', NumpadArrowLeft: 'Numpad4',
+  NumpadArrowRight: 'Numpad6', NumpadHome: 'Numpad7', NumpadArrowUp: 'Numpad8', NumpadPageUp: 'Numpad9',
+  NumpadInsert: 'Numpad0', NumpadDelete: 'NumpadDecimal',
 };
 
 function domName(name) {

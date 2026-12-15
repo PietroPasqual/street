@@ -1,0 +1,117 @@
+import { BUTTONS, DIRS, type Control, type InputEvent } from './types';
+
+export type Binding =
+  | { kind: 'key'; code: string }
+  | { kind: 'pad'; index: number }
+  | { kind: 'axis'; axis: number; sign: 1 | -1 };
+
+export type Bindings = Partial<Record<Control, Binding[]>>;
+
+export const BINDINGS_KEY = 'sf6guia:bindings';
+export const CONTROLS: Control[] = [...DIRS, ...BUTTONS, 'side', 'pause'];
+const AXIS_DEADZONE = 0.5;
+
+const key = (code: string): Binding => ({ kind: 'key', code });
+const btn = (index: number): Binding => ({ kind: 'pad', index });
+const axis = (n: number, sign: 1 | -1): Binding => ({ kind: 'axis', axis: n, sign });
+
+/** Teclado no layout do guia do app + gamepad no mapeamento padrão (XInput). */
+export const DEFAULT_BINDINGS: Bindings = {
+  up: [key('Space'), key('KeyW'), btn(12), axis(1, -1)],
+  down: [key('KeyS'), btn(13), axis(1, 1)],
+  left: [key('KeyA'), btn(14), axis(0, -1)],
+  right: [key('KeyD'), btn(15), axis(0, 1)],
+  LP: [key('KeyU'), btn(2)],
+  MP: [key('KeyI'), btn(3)],
+  HP: [key('KeyO'), btn(5)],
+  LK: [key('KeyJ'), btn(0)],
+  MK: [key('KeyK'), btn(1)],
+  HK: [key('KeyL'), btn(7)],
+  side: [key('F2'), btn(8)],
+  pause: [key('F4'), btn(9)],
+};
+
+function isBinding(x: unknown): x is Binding {
+  if (typeof x !== 'object' || x === null) return false;
+  const b = x as Record<string, unknown>;
+  if (b.kind === 'key') return typeof b.code === 'string' && b.code.length > 0;
+  if (b.kind === 'pad') return Number.isInteger(b.index) && (b.index as number) >= 0;
+  if (b.kind === 'axis') return Number.isInteger(b.axis) && (b.sign === 1 || b.sign === -1);
+  return false;
+}
+
+export function loadBindings(storage: Pick<Storage, 'getItem'>): Bindings {
+  try {
+    const raw = storage.getItem(BINDINGS_KEY);
+    if (!raw) return DEFAULT_BINDINGS;
+    const data = JSON.parse(raw) as Record<string, unknown>;
+    if (typeof data !== 'object' || data === null) return DEFAULT_BINDINGS;
+    const out: Bindings = {};
+    for (const c of CONTROLS) {
+      const list = data[c];
+      if (list === undefined) continue;
+      if (!Array.isArray(list) || !list.every(isBinding)) return DEFAULT_BINDINGS;
+      out[c] = list;
+    }
+    return out;
+  } catch {
+    return DEFAULT_BINDINGS;
+  }
+}
+
+export function saveBindings(storage: Pick<Storage, 'setItem'>, b: Bindings): void {
+  try {
+    storage.setItem(BINDINGS_KEY, JSON.stringify(b));
+  } catch {
+    // sem espaço ou bloqueado: a calibração vale só nesta sessão
+  }
+}
+
+const family = (b: Binding) => (b.kind === 'key' ? 'key' : 'pad');
+
+/** Troca a ligação de um controle, mantendo as da outra família (teclado x gamepad). */
+export function setBinding(b: Bindings, control: Control, binding: Binding): Bindings {
+  const keep = (b[control] ?? []).filter((x) => family(x) !== family(binding));
+  const next: Bindings = {};
+  for (const c of CONTROLS) {
+    const list = c === control ? [binding, ...keep] : b[c];
+    if (!list) continue;
+    // a mesma tecla/botão não pode comandar dois controles
+    next[c] = c === control ? list : list.filter((x) => JSON.stringify(x) !== JSON.stringify(binding));
+  }
+  return next;
+}
+
+export function controlsForKey(code: string, b: Bindings): Control[] {
+  return CONTROLS.filter((c) => b[c]?.some((x) => x.kind === 'key' && x.code === code));
+}
+
+export function keyCodes(b: Bindings): string[] {
+  const codes = new Set<string>();
+  for (const c of CONTROLS) for (const x of b[c] ?? []) if (x.kind === 'key') codes.add(x.code);
+  return [...codes];
+}
+
+export interface PadSnapshot {
+  buttons: ReadonlyArray<{ pressed: boolean }>;
+  axes: ReadonlyArray<number>;
+}
+
+export function padControls(pad: PadSnapshot | null, b: Bindings): Set<Control> {
+  const active = new Set<Control>();
+  if (!pad) return active;
+  for (const c of CONTROLS) {
+    for (const x of b[c] ?? []) {
+      if (x.kind === 'pad' && pad.buttons[x.index]?.pressed) active.add(c);
+      if (x.kind === 'axis' && (pad.axes[x.axis] ?? 0) * x.sign > AXIS_DEADZONE) active.add(c);
+    }
+  }
+  return active;
+}
+
+export function diffControls(prev: ReadonlySet<Control>, next: ReadonlySet<Control>, t: number): InputEvent[] {
+  const events: InputEvent[] = [];
+  for (const c of prev) if (!next.has(c)) events.push({ t, control: c, down: false });
+  for (const c of next) if (!prev.has(c)) events.push({ t, control: c, down: true });
+  return events;
+}

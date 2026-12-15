@@ -1,6 +1,84 @@
 // Processo principal do SF6 Guia: abre uma janela que carrega a interface já compilada (dist/).
-const { app, BrowserWindow, shell } = require('electron');
+const { app, BrowserWindow, ipcMain, shell } = require('electron');
 const path = require('node:path');
+
+let mainWindow = null;
+let normalBounds = null;
+
+// ---------- leitura global do teclado (só durante o Treino, só teclas calibradas) ----------
+
+const keyboard = { hook: null, toDomCode: null, allowed: new Set(), held: new Set(), running: false };
+
+function loadHook() {
+  if (keyboard.hook) return;
+  const { uIOhook } = require('uiohook-napi');
+  keyboard.toDomCode = require('./keymap.cjs').toDomCode;
+  const forward = (down) => (event) => {
+    const code = keyboard.toDomCode(event.keycode);
+    if (!code || !keyboard.allowed.has(code)) return;
+    if (down === keyboard.held.has(code)) return; // ignora repetição automática
+    if (down) keyboard.held.add(code);
+    else keyboard.held.delete(code);
+    if (mainWindow && !mainWindow.isDestroyed()) mainWindow.webContents.send('keyboard:key', code, down);
+  };
+  uIOhook.on('keydown', forward(true));
+  uIOhook.on('keyup', forward(false));
+  keyboard.hook = uIOhook;
+}
+
+function stopKeyboard() {
+  keyboard.allowed = new Set();
+  keyboard.held.clear();
+  if (keyboard.hook && keyboard.running) {
+    try {
+      keyboard.hook.stop();
+    } catch {
+      // já parado
+    }
+  }
+  keyboard.running = false;
+}
+
+const fromOurWindow = (event) => mainWindow && event.sender === mainWindow.webContents;
+
+ipcMain.handle('keyboard:start', (event, codes) => {
+  if (!fromOurWindow(event)) return { ok: false, error: 'origem desconhecida' };
+  if (!Array.isArray(codes) || !codes.every((c) => typeof c === 'string' && c.length < 32)) {
+    return { ok: false, error: 'teclas inválidas' };
+  }
+  try {
+    loadHook();
+    keyboard.allowed = new Set(codes);
+    if (!keyboard.running) {
+      keyboard.hook.start();
+      keyboard.running = true;
+    }
+    return { ok: true };
+  } catch (err) {
+    stopKeyboard();
+    return { ok: false, error: String(err && err.message ? err.message : err) };
+  }
+});
+
+ipcMain.handle('keyboard:stop', (event) => {
+  if (fromOurWindow(event)) stopKeyboard();
+});
+
+ipcMain.handle('window:compact', (event, on) => {
+  if (!fromOurWindow(event)) return;
+  const win = mainWindow;
+  if (on) {
+    if (!normalBounds) normalBounds = win.getBounds();
+    win.setMinimumSize(360, 220);
+    win.setSize(620, 340);
+    win.setAlwaysOnTop(true, 'screen-saver');
+  } else {
+    win.setAlwaysOnTop(false);
+    win.setMinimumSize(720, 560);
+    if (normalBounds) win.setBounds(normalBounds);
+    normalBounds = null;
+  }
+});
 
 function createWindow() {
   const win = new BrowserWindow({
@@ -16,6 +94,9 @@ function createWindow() {
       contextIsolation: true,
       nodeIntegration: false,
       sandbox: true,
+      preload: path.join(__dirname, 'preload.cjs'),
+      // a leitura de gamepad continua com o jogo em foco
+      backgroundThrottling: false,
     },
   });
 
@@ -27,6 +108,11 @@ function createWindow() {
   win.webContents.on('will-navigate', (event) => event.preventDefault());
 
   win.once('ready-to-show', () => win.show());
+  win.on('closed', () => {
+    stopKeyboard();
+    mainWindow = null;
+  });
+  mainWindow = win;
   win.loadFile(path.join(__dirname, '..', 'dist', 'index.html'));
 }
 
@@ -36,6 +122,8 @@ app.whenReady().then(() => {
     if (BrowserWindow.getAllWindows().length === 0) createWindow();
   });
 });
+
+app.on('will-quit', stopKeyboard);
 
 app.on('window-all-closed', () => {
   if (process.platform !== 'darwin') app.quit();

@@ -57,7 +57,11 @@
         "AppImage"
       ],
       "category": "Game"
-    }
+    },
+    "npmRebuild": false,
+    "asarUnpack": [
+      "node_modules/uiohook-napi/**"
+    ]
   },
   "dependencies": {
     "uiohook-napi": "^1.5.5"

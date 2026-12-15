@@ -21,7 +21,9 @@ export function parseCombo(input: string): Step[] {
       if (motion) steps.push({ label: motion, motion, buttons: '', verifiable: false });
       motion = t.value;
     } else if (t.kind === 'button') {
-      steps.push({ label: `${air ? 'j.' : ''}${motion}${t.value}`, motion, buttons: t.value, verifiable: !air });
+      // Super Arts por comando (236236, 214214) têm atalhos demais para julgar com segurança
+      const superArt = /^\d{6,}$/.test(motion);
+      steps.push({ label: `${air ? 'j.' : ''}${motion}${t.value}`, motion, buttons: t.value, verifiable: !air && !superArt });
       motion = '';
       air = false;
     } else if (t.kind === 'text') {

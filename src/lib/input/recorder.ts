@@ -41,8 +41,10 @@ export class Recorder {
   }
 
   private press(button: Button, t: number): void {
-    const last = this.list[this.list.length - 1];
-    if (last && last.press.length > 0 && t - last.t <= SIMULTANEOUS_MS && !last.press.includes(button)) {
+    // junta com o último aperto, mesmo que a direção tenha mudado no meio (PP feito durante o movimento)
+    let last: Entry | undefined;
+    for (let i = this.list.length - 1; i >= 0 && !last; i--) if (this.list[i].press.length > 0) last = this.list[i];
+    if (last && t - last.t <= SIMULTANEOUS_MS && !last.press.includes(button)) {
       last.press.push(button);
       return;
     }

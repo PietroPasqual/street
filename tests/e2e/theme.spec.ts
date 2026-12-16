@@ -1,6 +1,6 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from './fixtures';
 
-const nav = (page: import('@playwright/test').Page, name: string) =>
+const nav = (page: import('./fixtures').Page, name: string) =>
   page.getByRole('navigation').getByRole('button', { name, exact: true }).click();
 
 test('foco visível no card do elenco', async ({ page }) => {

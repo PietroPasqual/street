@@ -47,22 +47,53 @@ fn t(name: &str) -> String {
     token(name).unwrap_or_else(|| panic!("--{name} definido em hex"))
 }
 
+/// Porcentagem de um token (`--nome: 35%`), na primeira vez que ele aparece no CSS.
+fn pct(name: &str) -> f64 {
+    let needle = format!("--{name}:");
+    let at = CSS.find(&needle).unwrap_or_else(|| panic!("--{name} definido")) + needle.len();
+    let value = CSS[at..].trim_start().split('%').next().unwrap().trim();
+    value.parse::<f64>().unwrap_or_else(|_| panic!("--{name} em %")) / 100.0
+}
+
 #[test]
 fn as_faixas_do_banner_nao_tiram_o_resumo_do_aa_em_nenhum_lutador() {
-    let at = CSS.find("--stripe:").expect("--stripe definido") + "--stripe:".len();
-    let stripe: f64 = CSS[at..].trim_start().split('%').next().unwrap().trim().parse().expect("--stripe em %");
+    let (tint, stripe) = (pct("tint"), pct("stripe"));
     for c in characters() {
-        for base in [t("panel"), mix(&c.color, &t("asphalt"), 0.34)] {
-            let under = mix(&c.color, &base, stripe / 100.0);
+        for base in [t("surface"), mix(&c.color, &t("bg"), tint)] {
+            let under = mix(&c.color, &base, stripe);
             assert!(contrast(&t("text"), &under) >= 4.5, "{} ({})", c.name, c.color);
         }
     }
 }
 
 #[test]
+fn o_texto_do_destaque_fica_aa_na_cor_de_qualquer_lutador() {
+    let (tint, stripe) = (pct("hero-tint"), pct("hero-stripe"));
+    for c in characters() {
+        let base = mix(&c.color, &t("surface"), tint);
+        for under in [base.clone(), mix(&c.color, &base, stripe)] {
+            for fg in ["text", "soft"] {
+                assert!(contrast(&t(fg), &under) >= 4.5, "--{fg} no destaque de {} ({})", c.name, c.color);
+            }
+        }
+    }
+}
+
+#[test]
+fn o_nome_branco_na_capa_dos_cards_fica_legivel_em_todo_lutador() {
+    // nome grande (2 rem, peso 900): texto grande pede 3:1
+    for stop in [pct("art-hi"), pct("art-lo")] {
+        for c in characters() {
+            let art = mix(&c.color, &t("bg"), stop);
+            assert!(contrast("#ffffff", &art) >= 3.0, "{} ({}) a {stop}", c.name, c.color);
+        }
+    }
+}
+
+#[test]
 fn texto_tem_contraste_aa_sobre_os_fundos() {
-    for fg in ["text", "muted"] {
-        for bg in ["asphalt", "panel"] {
+    for fg in ["text", "muted", "signal"] {
+        for bg in ["bg", "rail", "surface", "surface-2"] {
             assert!(contrast(&t(fg), &t(bg)) >= 4.5, "--{fg} sobre --{bg}");
         }
     }
@@ -70,14 +101,15 @@ fn texto_tem_contraste_aa_sobre_os_fundos() {
 
 #[test]
 fn texto_dos_botoes_tem_aa() {
-    assert!(contrast(&t("asphalt"), &t("sign")) >= 4.5, "escuro sobre amarelo");
-    assert!(contrast(&t("text"), &t("panel-2")) >= 4.5, "claro sobre --panel-2");
-    assert!(contrast(&t("asphalt"), &t("kick")) >= 4.5, "escuro sobre ciano");
+    assert!(contrast("#ffffff", &t("green")) >= 4.5, "branco sobre o verde");
+    assert!(contrast("#ffffff", &t("green-2")) >= 4.5, "branco sobre o verde do hover");
+    assert!(contrast(&t("text"), &t("surface-3")) >= 4.5, "claro sobre --surface-3");
+    assert!(contrast(&t("bg"), &t("light")) >= 4.5, "escuro sobre o botão claro");
 }
 
 #[test]
 fn define_os_tokens_do_tema() {
-    for name in ["neon-a", "neon-b", "chamfer"] {
+    for name in ["green", "signal", "soft", "art-hi", "art-lo", "hero-tint", "hero-stripe"] {
         assert!(root().contains(&format!("--{name}:")), "--{name}");
     }
 }

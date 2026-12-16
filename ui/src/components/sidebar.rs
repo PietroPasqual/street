@@ -1,7 +1,18 @@
 use leptos::prelude::*;
 use sf6_core::progress::NotationMode;
 
+use crate::components::icon::{Icon, IconName};
 use crate::state::{NAV_ITEMS, PageId, use_app};
+
+fn icon_for(page: PageId) -> IconName {
+    match page {
+        PageId::Inicio => IconName::Home,
+        PageId::Controles => IconName::Pad,
+        PageId::Personagens | PageId::Personagem => IconName::Fighter,
+        PageId::Combos => IconName::Combos,
+        PageId::Treino => IconName::Target,
+    }
+}
 
 #[component]
 pub fn Sidebar() -> impl IntoView {
@@ -25,7 +36,8 @@ pub fn Sidebar() -> impl IntoView {
                     title=format!("Atalho: {n}")
                     on:click=move |_| s.go(id, None)
                 >
-                    {label}
+                    <Icon name=icon_for(id) />
+                    <span class="nav__label">{label}</span>
                     <kbd class="nav__key" aria-hidden="true">
                         {n}
                     </kbd>

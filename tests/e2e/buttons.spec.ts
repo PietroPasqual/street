@@ -15,10 +15,12 @@ async function openTraining(page: Page) {
   await page.getByRole('combobox', { name: 'Combo', exact: true }).selectOption({ label: 'Poke com Hadoken' });
 }
 
+// botão do sistema novo: chapado (sem degradê nem base 3D) e arredondado, como no app do Xbox
 async function expectNewButton(b: Locator) {
   await expect(b).toHaveClass(/\bbtn\b/);
   expect(await css(b, 'background-image')).toBe('none');
-  expect(await css(b, 'box-shadow')).toContain('0px 5px 0px');
+  expect(await css(b, 'border-top-left-radius')).toBe('6px');
+  expect(await css(b, 'box-shadow')).not.toMatch(/\b[1-9]\d*px 0px\b/);
 }
 
 test('botões de ação são do sistema novo', async ({ page }) => {
@@ -50,16 +52,17 @@ test('continuar é o principal', async ({ page }) => {
   await expect(page.getByRole('button', { name: 'Continuar com Ryu' })).toHaveClass(/\bbtn--primary\b/);
 });
 
-test('hover sobe e movimento reduzido não', async ({ page }) => {
+test('hover clareia e movimento reduzido não encolhe ao apertar', async ({ page }) => {
   await fresh(page);
   await nav(page, 'Combos');
-  const b = page.getByRole('button', { name: 'Treinar', exact: true }).first();
+  const b = page.getByRole('button', { name: 'Marcar como aprendido' }).first();
+  const rest = await css(b, 'background-color');
   await b.hover();
-  await expect.poll(() => css(b, 'transform')).not.toBe('none');
+  await expect.poll(() => css(b, 'background-color')).not.toBe(rest);
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.mouse.move(0, 0);
-  await b.hover();
+  await page.mouse.down();
   expect(await css(b, 'transform')).toBe('none');
+  await page.mouse.up();
 });
 
 test('alto contraste mantém borda dos botões', async ({ page }) => {
@@ -125,14 +128,14 @@ test('com movimento reduzido o botão ainda mostra que foi apertado', async ({ p
   await nav(page, 'Combos');
   const b = page.getByRole('button', { name: 'Treinar', exact: true }).first();
   await b.hover();
-  const before = await css(b, 'box-shadow');
+  const before = await css(b, 'background-color');
   await page.mouse.down();
-  const held = await css(b, 'box-shadow');
+  const held = await css(b, 'background-color');
   await page.mouse.up();
   expect(held).not.toBe(before);
 });
 
-test('treinar é ciano e diferente do marcar', async ({ page }) => {
+test('treinar é claro e diferente do marcar', async ({ page }) => {
   await fresh(page);
   await nav(page, 'Combos');
   const go = page.getByRole('button', { name: 'Treinar', exact: true }).first();

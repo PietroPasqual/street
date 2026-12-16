@@ -3,7 +3,7 @@ import { expect, test } from '@playwright/test';
 const nav = (page: import('@playwright/test').Page, name: string) =>
   page.getByRole('navigation').getByRole('button', { name, exact: true }).click();
 
-test('foco visível em card chanfrado', async ({ page }) => {
+test('foco visível no card do elenco', async ({ page }) => {
   await page.goto('/');
   await nav(page, 'Personagens');
   const first = page.getByRole('list', { name: 'Elenco' }).getByRole('button').first();

@@ -1,11 +1,24 @@
 use leptos::prelude::*;
-use sf6_core::data::{all_combos, characters, get_character};
+use sf6_core::data::{Character, all_combos, characters, get_character};
 
+use crate::components::icon::{Icon, IconName};
 use crate::components::input_string::InputString;
 use crate::state::{PageId, use_app};
 
 /// Os quatro apertos do Hadoken, acesos um por um como no jogo.
 const SEQUENCE: [&str; 4] = ["2", "3", "6", "P"];
+
+/// Quantos lutadores aparecem na fileira "Bons para começar".
+const FEATURED: usize = 4;
+
+/// Lutadores fáceis que já têm combos para treinar: o primeiro passo de quem chega.
+fn featured() -> impl Iterator<Item = &'static Character> {
+    characters().iter().filter(|c| c.difficulty == 1 && !c.combos.is_empty()).take(FEATURED)
+}
+
+fn combos_label(n: usize) -> String {
+    if n == 1 { "1 combo para treinar".to_owned() } else { format!("{n} combos para treinar") }
+}
 
 #[component]
 pub fn Home() -> impl IntoView {
@@ -13,7 +26,7 @@ pub fn Home() -> impl IntoView {
     let total = all_combos().len();
     // conta só ids que ainda existem (um combo renomeado não infla o número)
     let done = move || all_combos().iter().filter(|c| s.is_learned(&c.combo.id)).count();
-    let last = move || s.progress.with(|p| p.last_character.as_deref().and_then(get_character));
+    let last = Memo::new(move |_| s.progress.with(|p| p.last_character.as_deref().and_then(get_character)));
     let steps = SEQUENCE
         .iter()
         .enumerate()
@@ -26,84 +39,141 @@ pub fn Home() -> impl IntoView {
         })
         .collect_view();
 
+    // o destaque ganha a cor do último lutador aberto; sem histórico, o verde do app
+    let accent = move || last.get().map_or_else(|| "var(--green)".to_owned(), |c| c.color.clone());
+    let art = move || match last.get() {
+        Some(c) => view! { <span class="hero__monogram">{c.name.clone()}</span> }.into_any(),
+        None => ().into_any(),
+    };
+
+    let cta = move || match last.get() {
+        Some(c) => {
+            let id = c.id.clone();
+            view! {
+                <button
+                    type="button"
+                    class="btn btn--primary continue"
+                    on:click=move |_| s.go(PageId::Personagem, Some(id.clone()))
+                >
+                    {format!("Continuar com {}", c.name)}
+                </button>
+            }
+            .into_any()
+        }
+        None => view! {
+            <button
+                type="button"
+                class="btn btn--primary continue"
+                on:click=move |_| s.go(PageId::Personagens, None)
+            >
+                "Escolher meu lutador"
+            </button>
+        }
+        .into_any(),
+    };
+
+    let picks = featured()
+        .map(|c| {
+            let id = c.id.clone();
+            view! {
+                <li>
+                    <button
+                        type="button"
+                        class="feature"
+                        style=format!("--accent: {};", c.color)
+                        on:click=move |_| s.go(PageId::Personagem, Some(id.clone()))
+                    >
+                        <span class="feature__art">
+                            <span class="feature__mark">{c.name.clone()}</span>
+                        </span>
+                        <span class="feature__name">{c.archetype.clone()}</span>
+                        <span class="feature__text">{combos_label(c.combos.len())}</span>
+                    </button>
+                </li>
+            }
+        })
+        .collect_view();
+
     view! {
         <div class="page home">
             <div class="home__top">
-                <section class="hero" aria-labelledby="hero-title">
-                    <div class="hero__seq" aria-hidden="true">{steps}</div>
-                    <h1 id="hero-title" class="hero__title">"Treine o que importa."</h1>
-                    <p class="hero__lede">
-                        "Ajuste seu controle, entenda como cada personagem funciona e pratique combos testados pela comunidade. Tudo offline, no seu ritmo."
-                    </p>
-                </section>
-
-                <section class="progress" aria-labelledby="progress-title">
-                    <h2 id="progress-title" class="progress__title">"Seu progresso"</h2>
-                    <p class="progress__count">
-                        <strong>{done}</strong>" de "{total}" combos aprendidos"
-                    </p>
-                    <div
-                        class="meter"
-                        role="progressbar"
-                        aria-label="Combos aprendidos"
-                        aria-valuemin="0"
-                        aria-valuemax=total.to_string()
-                        aria-valuenow=move || done().to_string()
-                    >
-                        <span
-                            class="meter__fill"
-                            style=move || {
-                                let pct = if total > 0 { done() as f64 / total as f64 * 100.0 } else { 0.0 };
-                                format!("width: {pct}%;")
-                            }
-                        ></span>
+                <section class="hero" aria-labelledby="hero-title" style=move || format!("--accent: {};", accent())>
+                    <div class="hero__art" aria-hidden="true">
+                        {art}
+                        <div class="hero__seq" class:hero__seq--quiet=move || last.get().is_some()>
+                            {steps}
+                        </div>
                     </div>
-                    {move || match last() {
-                        Some(c) => {
-                            view! {
-                                <button
-                                    type="button"
-                                    class="btn btn--primary continue"
-                                    style=format!("--accent: {};", c.color)
-                                    on:click=move |_| s.go(PageId::Personagem, Some(c.id.clone()))
-                                >
-                                    {format!("Continuar com {}", c.name)}
-                                </button>
-                            }
-                                .into_any()
-                        }
-                        None => {
-                            view! {
-                                <p class="progress__hint">
-                                    "Abra um personagem e ele aparece aqui para você voltar direto."
+                    <div class="hero__body">
+                        <p class="hero__kicker">
+                            {move || match last.get() {
+                                Some(c) => format!("Você parou em {}", c.name),
+                                None => "Comece por aqui".to_owned(),
+                            }}
+                        </p>
+                        <h1 id="hero-title" class="hero__title">"Treine o que importa."</h1>
+                        <p class="hero__lede">
+                            "Ajuste seu controle, entenda cada personagem e pratique combos testados pela comunidade. Tudo offline."
+                        </p>
+                        <div class="hero__foot">
+                            <div class="progress">
+                                <p class="progress__count">
+                                    <strong>{done}</strong>" de "{total}" combos aprendidos"
                                 </p>
-                            }
-                                .into_any()
-                        }
-                    }}
+                                <div
+                                    class="meter"
+                                    role="progressbar"
+                                    aria-label="Combos aprendidos"
+                                    aria-valuemin="0"
+                                    aria-valuemax=total.to_string()
+                                    aria-valuenow=move || done().to_string()
+                                >
+                                    <span
+                                        class="meter__fill"
+                                        style=move || {
+                                            let pct = if total > 0 { done() as f64 / total as f64 * 100.0 } else { 0.0 };
+                                            format!("width: {pct}%;")
+                                        }
+                                    ></span>
+                                </div>
+                            </div>
+                            {cta}
+                        </div>
+                    </div>
+                </section>
+
+                <section class="start" aria-labelledby="start-title">
+                    <h2 id="start-title" class="start__title">"Comece algo novo"</h2>
+                    <div class="paths">
+                        <button type="button" class="path" on:click=move |_| s.go(PageId::Controles, None)>
+                            <span class="path__icon path__icon--controls" aria-hidden="true">
+                                <Icon name=IconName::Pad />
+                            </span>
+                            <span class="path__title">"Configurar meu controle"</span>
+                            <span class="path__text">"Teclado, controle ou hitbox"</span>
+                        </button>
+                        <button type="button" class="path" on:click=move |_| s.go(PageId::Personagens, None)>
+                            <span class="path__icon path__icon--roster" aria-hidden="true">
+                                <Icon name=IconName::Fighter />
+                            </span>
+                            <span class="path__title">"Escolher personagem"</span>
+                            <span class="path__text">{format!("{} lutadores com plano de jogo", characters().len())}</span>
+                        </button>
+                        <button type="button" class="path" on:click=move |_| s.go(PageId::Combos, None)>
+                            <span class="path__icon path__icon--combos" aria-hidden="true">
+                                <Icon name=IconName::Combos />
+                            </span>
+                            <span class="path__title">"Treinar combos"</span>
+                            <span class="path__text">{format!("{total} combos, dos fáceis aos que gastam barra")}</span>
+                        </button>
+                    </div>
                 </section>
             </div>
 
-            <div class="paths">
-                <button type="button" class="path" on:click=move |_| s.go(PageId::Controles, None)>
-                    <span class="path__title">"Configurar meu controle"</span>
-                    <span class="path__text">
-                        "Teclado, controle ou hitbox: layout de botões e ajustes recomendados."
-                    </span>
-                </button>
-                <button type="button" class="path" on:click=move |_| s.go(PageId::Personagens, None)>
-                    <span class="path__title">"Escolher personagem"</span>
-                    <span class="path__text">
-                        {format!("{} lutadores com golpes especiais, pontos fortes e plano de jogo.", characters().len())}
-                    </span>
-                </button>
-                <button type="button" class="path path--strong" on:click=move |_| s.go(PageId::Combos, None)>
-                    <span class="path__title">"Treinar combos"</span>
-                    <span class="path__text">
-                        {format!("{total} combos para praticar, dos mais fáceis aos que gastam barra.")}
-                    </span>
-                </button>
-            </div>
+            <section class="block" aria-labelledby="featured-title">
+                <h2 id="featured-title">"Bons para começar"</h2>
+                <ul class="features" aria-label="Bons para começar">{picks}</ul>
+            </section>
         </div>
     }
 }

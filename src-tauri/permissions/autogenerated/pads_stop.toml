@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-pads-stop"
+description = "Enables the pads_stop command without any pre-configured scope."
+commands.allow = ["pads_stop"]
+
+[[permission]]
+identifier = "deny-pads-stop"
+description = "Denies the pads_stop command without any pre-configured scope."
+commands.deny = ["pads_stop"]

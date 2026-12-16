@@ -1,0 +1,136 @@
+use leptos::ev::KeyboardEvent;
+use leptos::prelude::*;
+use sf6_core::data::{control_types, devices, glossary};
+
+#[component]
+pub fn Controls() -> impl IntoView {
+    let tab = RwSignal::new(0usize);
+    let all = devices();
+
+    let on_key = move |e: KeyboardEvent, index: usize| {
+        let step = match e.key().as_str() {
+            "ArrowRight" => 1,
+            "ArrowLeft" => all.len() - 1,
+            _ => return,
+        };
+        let next = (index + step) % all.len();
+        tab.set(next);
+        if let Some(el) = document().get_element_by_id(&format!("tab-{}", all[next].id))
+            && let Ok(el) = wasm_bindgen::JsCast::dyn_into::<web_sys::HtmlElement>(el)
+        {
+            let _ = el.focus();
+        }
+    };
+
+    let tabs = all
+        .iter()
+        .enumerate()
+        .map(|(i, d)| {
+            view! {
+                <button
+                    id=format!("tab-{}", d.id)
+                    role="tab"
+                    type="button"
+                    aria-selected=move || (tab.get() == i).to_string()
+                    aria-controls="device-panel"
+                    tabindex=move || if tab.get() == i { "0" } else { "-1" }
+                    on:click=move |_| tab.set(i)
+                    on:keydown=move |e| on_key(e, i)
+                >
+                    {d.name.clone()}
+                </button>
+            }
+        })
+        .collect_view();
+
+    let panel = move || {
+        let device = &all[tab.get()];
+        view! {
+            <section
+                id="device-panel"
+                role="tabpanel"
+                aria-labelledby=format!("tab-{}", device.id)
+                class="device"
+            >
+                <p class="device__intro">{device.intro.clone()}</p>
+
+                <h2>"Layout recomendado"</h2>
+                <ul class="keymap">
+                    {device
+                        .layout
+                        .iter()
+                        .map(|k| view! { <li><kbd>{k.key.clone()}</kbd><span>{k.action.clone()}</span></li> })
+                        .collect_view()}
+                </ul>
+
+                <h2>"Ajustes"</h2>
+                <table class="settings">
+                    <tbody>
+                        {device
+                            .settings
+                            .iter()
+                            .map(|s| {
+                                view! {
+                                    <tr>
+                                        <th scope="row">{s.label.clone()}</th>
+                                        <td>
+                                            <strong>{s.value.clone()}</strong>
+                                            <span>{s.why.clone()}</span>
+                                        </td>
+                                    </tr>
+                                }
+                            })
+                            .collect_view()}
+                    </tbody>
+                </table>
+
+                <h2>"Dicas de execução"</h2>
+                <ul class="tips">{device.tips.iter().map(|t| view! { <li>{t.clone()}</li> }).collect_view()}</ul>
+            </section>
+        }
+    };
+
+    view! {
+        <div class="page">
+            <header class="page__header">
+                <h1>"Controles"</h1>
+                <p class="page__lede">
+                    "Escolha o que você usa para jogar. Cada guia traz um layout de botões, os ajustes que fazem diferença e dicas para os comandos."
+                </p>
+            </header>
+
+            <div role="tablist" aria-label="Tipo de controle" class="tabs">{tabs}</div>
+
+            {panel}
+
+            <section class="block">
+                <h2>"Clássico ou Moderno?"</h2>
+                <div class="compare">
+                    {control_types()
+                        .iter()
+                        .map(|c| {
+                            view! {
+                                <article class="compare__col">
+                                    <h3>{c.name.clone()}</h3>
+                                    <p>{c.summary.clone()}</p>
+                                    <ul class="pros">{c.pros.iter().map(|p| view! { <li>{p.clone()}</li> }).collect_view()}</ul>
+                                    <ul class="cons">{c.cons.iter().map(|p| view! { <li>{p.clone()}</li> }).collect_view()}</ul>
+                                </article>
+                            }
+                        })
+                        .collect_view()}
+                </div>
+            </section>
+
+            <section class="block">
+                <h2>"Como ler os comandos"</h2>
+                <dl class="glossary">
+                    {glossary()
+                        .iter()
+                        .map(|g| view! { <div><dt>{g.term.clone()}</dt><dd>{g.meaning.clone()}</dd></div> })
+                        .collect_view()}
+                </dl>
+            </section>
+        </div>
+    }
+}

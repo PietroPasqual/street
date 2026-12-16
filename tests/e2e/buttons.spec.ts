@@ -186,3 +186,23 @@ test('aperto que começa logo acima do botão, na área de clique, não se perde
   await page.mouse.up();
   await expect(pause).toHaveAttribute('aria-pressed', 'true');
 });
+
+test('cada aperto novo ganha a própria linha no histórico, e mexer a direção não a recria', async ({ page }) => {
+  await fresh(page);
+  await openTraining(page);
+  const first = () => page.getByRole('list', { name: 'Seus inputs' }).getByRole('listitem').first();
+  await page.keyboard.press('u');
+  await expect(first()).toContainText('LP');
+  const lp = await first().elementHandle();
+  // direção sem botão: a linha do LP continua a mesma (a animação de aperto não repete)
+  await page.keyboard.down('s');
+  await page.keyboard.up('s');
+  await page.waitForTimeout(50);
+  expect(await lp!.evaluate((n) => n.isConnected && n === n.parentElement!.firstElementChild)).toBe(true);
+  // aperto novo: linha nova no topo (a animação toca nela), e a do LP deixa de ser a nova
+  await page.keyboard.press('i');
+  await expect(first()).toContainText('MP');
+  expect(await lp!.evaluate((n) => n === n.parentElement!.firstElementChild)).toBe(false);
+  expect(await lp!.evaluate((n) => n.classList.contains('log__row--new'))).toBe(false);
+  await expect(first()).toHaveClass(/\blog__row--new\b/);
+});

@@ -1,0 +1,191 @@
+use std::collections::BTreeSet;
+
+use serde_json::{Value, json};
+use sf6_core::input::bindings::{
+    BINDINGS_KEY, Binding, CONTROLS, PadSnapshot, binding_label, controls_for_key, default_bindings, diff_controls,
+    key_codes, load_bindings, merge_pads, pad_capture, pad_controls, save_bindings, set_binding,
+};
+use sf6_core::input::types::{Control, InputEvent};
+
+fn key(code: &str) -> Binding {
+    Binding::Key { code: code.into() }
+}
+fn pad(pressed: &[usize], axes: &[f64], len: usize) -> PadSnapshot {
+    PadSnapshot { buttons: (0..len).map(|i| pressed.contains(&i)).collect(), axes: axes.to_vec() }
+}
+fn set(c: &[Control]) -> BTreeSet<Control> {
+    c.iter().copied().collect()
+}
+
+#[test]
+fn chave_do_app() {
+    assert_eq!(BINDINGS_KEY, "sf6guia:bindings");
+    assert_eq!(CONTROLS.len(), 12);
+}
+
+#[test]
+fn teclado_padrao_segue_o_guia_do_app() {
+    let b = default_bindings();
+    assert_eq!(controls_for_key("KeyA", &b), [Control::Left]);
+    assert_eq!(controls_for_key("Space", &b), [Control::Up]);
+    assert_eq!(controls_for_key("KeyO", &b), [Control::HP]);
+    assert!(controls_for_key("KeyZ", &b).is_empty());
+}
+
+#[test]
+fn usa_o_padrao_quando_o_salvo_esta_corrompido() {
+    assert_eq!(load_bindings(Some("{{")), default_bindings());
+    assert_eq!(load_bindings(Some(r#"{"LP":[{"kind":"key"}]}"#)), default_bindings());
+    assert_eq!(load_bindings(Some(r#"{"LP":[{"kind":"pad","index":1.5}]}"#)), default_bindings());
+    assert_eq!(load_bindings(Some(r#"{"LP":[{"kind":"axis","axis":0,"sign":2}]}"#)), default_bindings());
+    assert_eq!(load_bindings(Some(r#"{"LP":5}"#)), default_bindings());
+    assert_eq!(load_bindings(Some("[]")), default_bindings());
+    assert_eq!(load_bindings(None), default_bindings());
+}
+
+#[test]
+fn salva_e_le_de_volta() {
+    let b = set_binding(&default_bindings(), Control::LP, key("KeyZ"));
+    assert_eq!(load_bindings(Some(&save_bindings(&b))), b);
+}
+
+#[test]
+fn le_a_calibracao_salva_pela_versao_anterior() {
+    let old = r#"{"up":[{"kind":"key","code":"KeyW"},{"kind":"pad","index":12},{"kind":"axis","axis":1,"sign":-1}],"LP":[{"kind":"key","code":"KeyZ"}],"side":[]}"#;
+    let b = load_bindings(Some(old));
+    assert_eq!(controls_for_key("KeyW", &b), [Control::Up]);
+    assert_eq!(controls_for_key("KeyZ", &b), [Control::LP]);
+    assert!(b.get(Control::Side).is_empty());
+    assert!(b.get(Control::HP).is_empty());
+    let saved: Value = serde_json::from_str(&save_bindings(&b)).unwrap();
+    assert_eq!(saved, serde_json::from_str::<Value>(old).unwrap());
+}
+
+#[test]
+fn grava_no_formato_da_versao_anterior() {
+    let saved: Value = serde_json::from_str(&save_bindings(&default_bindings())).unwrap();
+    assert_eq!(saved["up"][0], json!({"kind": "key", "code": "Space"}));
+    assert_eq!(saved["up"][2], json!({"kind": "pad", "index": 12}));
+    assert_eq!(saved["up"][3], json!({"kind": "axis", "axis": 1, "sign": -1}));
+    assert_eq!(saved["pause"], json!([{"kind": "key", "code": "F4"}]));
+}
+
+#[test]
+fn calibrar_uma_tecla_troca_so_as_teclas_daquele_controle() {
+    let b = set_binding(&default_bindings(), Control::LP, key("KeyZ"));
+    assert_eq!(controls_for_key("KeyZ", &b), [Control::LP]);
+    assert!(controls_for_key("KeyU", &b).is_empty());
+    assert!(b.get(Control::LP).iter().any(|x| matches!(x, Binding::Pad { .. })));
+}
+
+#[test]
+fn a_mesma_tecla_nao_comanda_dois_controles() {
+    let b = set_binding(&default_bindings(), Control::LP, key("KeyO"));
+    assert_eq!(controls_for_key("KeyO", &b), [Control::LP]);
+}
+
+#[test]
+fn lista_as_teclas_mapeadas_para_o_leitor_global() {
+    let codes = key_codes(&default_bindings());
+    for c in ["KeyA", "KeyU", "Space", "F2"] {
+        assert!(codes.iter().any(|x| x == c), "{c}");
+    }
+}
+
+#[test]
+fn sem_gamepad_nao_ha_controles_ativos() {
+    assert!(pad_controls(None, &default_bindings()).is_empty());
+}
+
+#[test]
+fn le_d_pad_e_botoes_no_mapeamento_padrao() {
+    assert_eq!(
+        pad_controls(Some(&pad(&[13, 15, 5], &[0.0, 0.0], 17)), &default_bindings()),
+        set(&[Control::Down, Control::Right, Control::HP])
+    );
+}
+
+#[test]
+fn le_o_analogico_com_zona_morta() {
+    assert_eq!(pad_controls(Some(&pad(&[], &[-0.8, 0.2], 17)), &default_bindings()), set(&[Control::Left]));
+}
+
+#[test]
+fn gera_eventos_de_apertar_e_soltar() {
+    let events = diff_controls(&set(&[Control::Down, Control::LP]), &set(&[Control::Down, Control::Right]), 100.0);
+    assert_eq!(events.len(), 2);
+    assert!(events.contains(&InputEvent { t: 100.0, control: Control::LP, down: false }));
+    assert!(events.contains(&InputEvent { t: 100.0, control: Control::Right, down: true }));
+}
+
+#[test]
+fn nomeia_teclas_e_botoes_de_um_jeito_legivel() {
+    assert_eq!(binding_label(&key("KeyW")), "W");
+    assert_eq!(binding_label(&key("Digit4")), "4");
+    assert_eq!(binding_label(&key("Space")), "Espaço");
+    assert_eq!(binding_label(&key("ArrowLeft")), "Seta ←");
+    assert_eq!(binding_label(&key("Numpad5")), "Num 5");
+    assert_eq!(binding_label(&key("F2")), "F2");
+    assert_eq!(binding_label(&Binding::Pad { index: 2 }), "Controle: X/□");
+    assert_eq!(binding_label(&Binding::Pad { index: 14 }), "Controle: D-pad ←");
+    assert_eq!(binding_label(&Binding::Pad { index: 20 }), "Controle: botão 20");
+    assert_eq!(binding_label(&Binding::Axis { axis: 0, sign: -1 }), "Controle: analógico ←");
+    assert_eq!(binding_label(&Binding::Axis { axis: 3, sign: 1 }), "Controle: eixo 3+");
+}
+
+#[test]
+fn acha_o_botao_recem_apertado() {
+    assert_eq!(
+        pad_capture(Some(&pad(&[], &[0.0, 0.0], 16)), Some(&pad(&[3], &[0.0, 0.0], 16))),
+        Some(Binding::Pad { index: 3 })
+    );
+}
+
+#[test]
+fn ignora_botoes_que_ja_estavam_apertados() {
+    assert_eq!(pad_capture(Some(&pad(&[3], &[0.0, 0.0], 16)), Some(&pad(&[3], &[0.0, 0.0], 16))), None);
+}
+
+#[test]
+fn acha_um_eixo_que_passou_da_zona_morta() {
+    assert_eq!(
+        pad_capture(Some(&pad(&[], &[0.0, 0.0], 16)), Some(&pad(&[], &[0.0, -0.9], 16))),
+        Some(Binding::Axis { axis: 1, sign: -1 })
+    );
+    assert_eq!(pad_capture(Some(&pad(&[], &[0.0, -0.9], 16)), Some(&pad(&[], &[0.0, -0.9], 16))), None);
+}
+
+#[test]
+fn sem_controle_nada() {
+    assert_eq!(pad_capture(None, None), None);
+}
+
+#[test]
+fn lado_e_pausa_nao_usam_botoes_do_controle() {
+    let b = default_bindings();
+    for c in [Control::Side, Control::Pause] {
+        assert!(b.get(c).iter().all(|x| matches!(x, Binding::Key { .. })));
+    }
+}
+
+#[test]
+fn sem_controle_nao_ha_leitura() {
+    assert_eq!(merge_pads(&[]), None);
+}
+
+#[test]
+fn soma_os_botoes_e_fica_com_o_eixo_mais_forte() {
+    let merged = merge_pads(&[pad(&[], &[-0.2, 0.0], 17), pad(&[2], &[0.9, 0.0], 17)]).unwrap();
+    assert!(merged.buttons[2]);
+    assert!(!merged.buttons[3]);
+    assert_eq!(merged.axes[0], 0.9);
+}
+
+#[test]
+fn controles_de_tamanhos_diferentes_somam_ate_o_maior() {
+    let small = PadSnapshot { buttons: vec![true], axes: vec![0.5] };
+    let merged = merge_pads(&[small, pad(&[16], &[0.0, -1.0], 17)]).unwrap();
+    assert_eq!(merged.buttons.len(), 17);
+    assert!(merged.buttons[0] && merged.buttons[16]);
+    assert_eq!(merged.axes, [0.5, -1.0]);
+}

@@ -1,0 +1,171 @@
+use std::sync::{Arc, Mutex};
+use std::time::Duration;
+
+use sf6_guia_lib::keyboard::Filter;
+use sf6_guia_lib::pads::{Pad, Pads, XINPUT_NAME, xinput_pad};
+use sf6_guia_lib::window::{Bounds, CompactState};
+
+fn codes(list: &[&str]) -> Vec<String> {
+    list.iter().map(|s| s.to_string()).collect()
+}
+
+#[test]
+fn filtro_ignora_tecla_fora_da_lista() {
+    let mut f = Filter::default();
+    f.set_allowed(&codes(&["KeyU"]));
+    assert!(!f.accept("KeyZ", true));
+    assert!(f.accept("KeyU", true));
+}
+
+#[test]
+fn filtro_ignora_repeticao_e_soltar_sem_apertar() {
+    let mut f = Filter::default();
+    f.set_allowed(&codes(&["KeyU"]));
+    assert!(!f.accept("KeyU", false));
+    assert!(f.accept("KeyU", true));
+    assert!(!f.accept("KeyU", true));
+    assert!(f.accept("KeyU", false));
+    assert!(!f.accept("KeyU", false));
+}
+
+#[test]
+fn filtro_vazio_depois_de_parar() {
+    let mut f = Filter::default();
+    f.set_allowed(&codes(&["KeyU"]));
+    assert!(f.accept("KeyU", true));
+    f.clear();
+    assert!(!f.accept("KeyU", false));
+    assert!(!f.accept("KeyU", true));
+}
+
+#[cfg(not(windows))]
+#[test]
+fn botoes_no_mapeamento_padrao() {
+    use gilrs::Button;
+    use sf6_guia_lib::pads::button_index;
+    let expected = [
+        (Button::South, 0),
+        (Button::East, 1),
+        (Button::West, 2),
+        (Button::North, 3),
+        (Button::LeftTrigger, 4),
+        (Button::RightTrigger, 5),
+        (Button::LeftTrigger2, 6),
+        (Button::RightTrigger2, 7),
+        (Button::Select, 8),
+        (Button::Start, 9),
+        (Button::LeftThumb, 10),
+        (Button::RightThumb, 11),
+        (Button::DPadUp, 12),
+        (Button::DPadDown, 13),
+        (Button::DPadLeft, 14),
+        (Button::DPadRight, 15),
+    ];
+    for (b, i) in expected {
+        assert_eq!(button_index(b), Some(i), "{b:?}");
+    }
+    assert_eq!(button_index(Button::Unknown), None);
+}
+
+#[cfg(not(windows))]
+#[test]
+fn eixo_y_invertido() {
+    use gilrs::Axis;
+    use sf6_guia_lib::pads::axis_index;
+    assert_eq!(axis_index(Axis::LeftStickX), Some((0, 1.0)));
+    assert_eq!(axis_index(Axis::LeftStickY), Some((1, -1.0)));
+    assert_eq!(axis_index(Axis::RightStickX), Some((2, 1.0)));
+    assert_eq!(axis_index(Axis::RightStickY), Some((3, -1.0)));
+    assert_eq!(axis_index(Axis::Unknown), None);
+}
+
+const NORMAL: Bounds = Bounds { x: 10, y: 20, width: 1280, height: 800, maximized: false };
+
+#[test]
+fn compacta_guarda_e_restaura_o_tamanho() {
+    let mut s = CompactState::default();
+    s.enter(NORMAL);
+    assert_eq!(s.leave(), Some(NORMAL));
+    assert_eq!(s.leave(), None);
+}
+
+#[test]
+fn entrar_duas_vezes_nao_perde_o_tamanho_original() {
+    let mut s = CompactState::default();
+    s.enter(NORMAL);
+    s.enter(Bounds { x: 0, y: 0, width: 620, height: 340, maximized: false });
+    assert_eq!(s.leave(), Some(NORMAL));
+}
+
+#[test]
+fn xinput_no_mapeamento_padrao() {
+    // A + RB + direcional para cima; LT passou do limite, RT não; analógico esquerdo todo para cima
+    let p: Pad = xinput_pad(0x1000 | 0x0200 | 0x0001, 31, 30, [0, 32767, 0, -32768]);
+    assert_eq!(p.name, XINPUT_NAME);
+    let on: Vec<usize> = p.buttons.iter().enumerate().filter(|(_, b)| **b).map(|(i, _)| i).collect();
+    assert_eq!(on, vec![0, 5, 6, 12]);
+    assert_eq!(p.buttons.len(), 17);
+    assert_eq!(p.axes[0], 0.0);
+    assert_eq!(p.axes[1], -1.0);
+    assert_eq!(p.axes[3], 1.0);
+}
+
+#[test]
+fn xinput_todos_os_botoes() {
+    let bits = [
+        (0x1000, 0),
+        (0x2000, 1),
+        (0x4000, 2),
+        (0x8000, 3),
+        (0x0100, 4),
+        (0x0200, 5),
+        (0x0020, 8),
+        (0x0010, 9),
+        (0x0040, 10),
+        (0x0080, 11),
+        (0x0001, 12),
+        (0x0002, 13),
+        (0x0004, 14),
+        (0x0008, 15),
+    ];
+    for (bit, i) in bits {
+        let p = xinput_pad(bit, 0, 0, [0; 4]);
+        assert!(p.buttons[i], "bit {bit:#06x} -> {i}");
+        assert_eq!(p.buttons.iter().filter(|b| **b).count(), 1, "bit {bit:#06x}");
+    }
+}
+
+#[test]
+fn ligar_e_desligar_o_controle_usa_uma_thread_so() {
+    let sent: Arc<Mutex<usize>> = Arc::default();
+    let mut pads = Pads::default();
+    for _ in 0..5 {
+        let s = sent.clone();
+        pads.start(move |_| *s.lock().unwrap() += 1);
+        std::thread::sleep(Duration::from_millis(20));
+        pads.stop();
+    }
+    assert_eq!(pads.threads_started(), 1);
+}
+
+#[test]
+fn le_o_progresso_salvo_pelo_electron() {
+    let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/electron-localstorage");
+    let before: Vec<_> = std::fs::read_dir(&dir).unwrap().map(|e| e.unwrap().path()).collect();
+    let got = sf6_guia_lib::legacy::read(&dir);
+    let progress: serde_json::Value = serde_json::from_str(got.progress.as_deref().unwrap()).unwrap();
+    assert_eq!(progress["learned"], serde_json::json!(["ryu-poke-com-hadoken", "ken-combo-básico"]));
+    assert_eq!(progress["lastCharacter"], "e-honda");
+    let bindings: serde_json::Value = serde_json::from_str(got.bindings.as_deref().unwrap()).unwrap();
+    assert_eq!(bindings["HP"][0]["code"], "KeyZ");
+    // ler não mexe nos arquivos do app antigo
+    let after: Vec<_> = std::fs::read_dir(&dir).unwrap().map(|e| e.unwrap().path()).collect();
+    assert_eq!(before.len(), after.len());
+}
+
+#[test]
+fn sem_app_antigo_nao_ha_nada_para_importar() {
+    let got = sf6_guia_lib::legacy::read(std::path::Path::new("/caminho/que/nao/existe"));
+    assert_eq!(got.progress, None);
+    assert_eq!(got.bindings, None);
+}

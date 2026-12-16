@@ -4,3 +4,6 @@ release/
 test-results/
 playwright-report/
 .superpowers/
+target/
+ui/dist/
+src-tauri/gen/

@@ -1,0 +1,78 @@
+//! Progresso salvo no localStorage, no mesmo formato JSON da versão anterior do app.
+use serde::Serialize;
+use serde_json::Value;
+
+pub const PROGRESS_KEY: &str = "sf6guia:progress";
+
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "lowercase")]
+pub enum NotationMode {
+    #[default]
+    Arrows,
+    Numpad,
+}
+
+#[derive(Clone, Debug, Default, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Progress {
+    pub learned: Vec<String>,
+    pub notation: NotationMode,
+    /// Último personagem aberto, para o "Continuar com…" do Início.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub last_character: Option<String>,
+    /// Último combo escolhido no Treino, para abrir nele da próxima vez.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub last_combo: Option<String>,
+}
+
+fn non_empty(v: Option<&Value>) -> Option<String> {
+    v.and_then(Value::as_str).filter(|s| !s.is_empty()).map(str::to_string)
+}
+
+/// Lê o texto salvo; qualquer coisa estranha volta ao padrão, mas um último personagem/combo estragado
+/// só descarta ele mesmo.
+pub fn load_progress(raw: Option<&str>) -> Progress {
+    let Some(Value::Object(data)) = raw.and_then(|r| serde_json::from_str::<Value>(r).ok()) else {
+        return Progress::default();
+    };
+    let Some(learned) = data
+        .get("learned")
+        .and_then(Value::as_array)
+        .and_then(|a| a.iter().map(|x| x.as_str().map(str::to_string)).collect::<Option<Vec<_>>>())
+    else {
+        return Progress::default();
+    };
+    let notation = match data.get("notation").and_then(Value::as_str) {
+        Some("arrows") => NotationMode::Arrows,
+        Some("numpad") => NotationMode::Numpad,
+        _ => return Progress::default(),
+    };
+    Progress {
+        learned,
+        notation,
+        last_character: non_empty(data.get("lastCharacter")),
+        last_combo: non_empty(data.get("lastCombo")),
+    }
+}
+
+pub fn save_progress(p: &Progress) -> String {
+    serde_json::to_string(p).unwrap_or_default()
+}
+
+pub fn toggle_learned(p: &Progress, combo_id: &str) -> Progress {
+    let mut next = p.clone();
+    if let Some(i) = next.learned.iter().position(|x| x == combo_id) {
+        next.learned.remove(i);
+    } else {
+        next.learned.push(combo_id.to_string());
+    }
+    next
+}
+
+pub fn with_last_character(p: &Progress, id: &str) -> Progress {
+    Progress { last_character: Some(id.to_string()), ..p.clone() }
+}
+
+pub fn with_last_combo(p: &Progress, id: &str) -> Progress {
+    Progress { last_combo: Some(id.to_string()), ..p.clone() }
+}

@@ -1,0 +1,3049 @@
+[
+ {
+  "id": "ryu",
+  "name": "Ryu",
+  "archetype": "Shoto (equilibrado)",
+  "difficulty": 1,
+  "color": "#e2473b",
+  "release": "Lançamento",
+  "summary": "O lutador base: projétil, anti-aéreo e chutes giratórios. Ensina os fundamentos que servem para o elenco todo.",
+  "strengths": [
+   "Ferramentas para qualquer distância",
+   "Anti-aéreo confiável (Shoryuken)",
+   "Combos simples com bom dano"
+  ],
+  "weaknesses": [
+   "Pouca mobilidade",
+   "Sem uma pressão de mix-up assustadora"
+  ],
+  "specials": [
+   {
+    "name": "Hadoken",
+    "input": "236P",
+    "note": "Projétil. Use para controlar a distância."
+   },
+   {
+    "name": "Shoryuken",
+    "input": "623P",
+    "note": "Anti-aéreo invencível na versão HP/OD."
+   },
+   {
+    "name": "Tatsumaki Senpu-kyaku",
+    "input": "214K",
+    "note": "Chute giratório que leva o rival para o canto."
+   },
+   {
+    "name": "Tatsumaki aéreo",
+    "input": "j.214K"
+   },
+   {
+    "name": "High Blade Kick",
+    "input": "236K"
+   },
+   {
+    "name": "Hashogeki",
+    "input": "214P",
+    "note": "Palma que quebra pressão próxima."
+   },
+   {
+    "name": "Denjin Charge",
+    "input": "22P",
+    "note": "Carrega o Hadoken e o Hashogeki com eletricidade."
+   }
+  ],
+  "supers": [
+   {
+    "name": "Shinku Hadoken (SA1)",
+    "input": "236236P"
+   },
+   {
+    "name": "Shin Hashogeki (SA2)",
+    "input": "214214P"
+   },
+   {
+    "name": "Shin Shoryuken (SA3)",
+    "input": "236236K"
+   }
+  ],
+  "keyMoves": [
+   {
+    "name": "Rasteira média",
+    "input": "2MK",
+    "note": "Poke baixo de bom alcance; cancele em Hadoken."
+   },
+   {
+    "name": "Soco médio",
+    "input": "5MP",
+    "note": "Rápido e cancelável, base dos combos de punição."
+   },
+   {
+    "name": "Shoryuken forte",
+    "input": "623HP",
+    "note": "Resposta padrão para pulos."
+   }
+  ],
+  "gamePlan": [
+   "Controle a distância com Hadoken e 2MK > 236P.",
+   "Quando o rival pular para fugir do projétil, responda com 623HP.",
+   "Leve-o ao canto com Tatsumaki e pressione com golpes leves e arremessos."
+  ],
+  "combos": [
+   {
+    "id": "ryu-confirmacao-leve",
+    "name": "Confirmação leve",
+    "input": "2LK ~ 2LP ~ 5LP > 214LK",
+    "difficulty": 1,
+    "resource": "nenhum",
+    "damage": 1190,
+    "tip": "Encadeie os leves rápido e só cancele no Tatsumaki se acertar."
+   },
+   {
+    "id": "ryu-poke-com-hadoken",
+    "name": "Poke com Hadoken",
+    "input": "2MK > 236HP",
+    "difficulty": 1,
+    "resource": "nenhum",
+    "damage": 980,
+    "tip": "O clássico: aperte o Hadoken logo depois da rasteira."
+   },
+   {
+    "id": "ryu-punicao-media",
+    "name": "Punição média",
+    "input": "5MP, 2MP > 623HP",
+    "difficulty": 2,
+    "resource": "nenhum",
+    "damage": 2320,
+    "tip": "O 5MP liga no 2MP; cancele o 2MP no Shoryuken."
+   },
+   {
+    "id": "ryu-canto-com-od-tatsu",
+    "name": "Canto com OD Tatsu",
+    "input": "2LK ~ 2LP ~ 5LP > 214KK, 623HP",
+    "difficulty": 1,
+    "resource": "drive",
+    "damage": 1950,
+    "tip": "Só no canto: o OD Tatsu deixa o rival no ar para o Shoryuken.",
+    "position": "canto"
+   }
+  ],
+  "patch": "Temporada 3 (2026)"
+ },
+ {
+  "id": "ken",
+  "name": "Ken",
+  "archetype": "Shoto (agressivo)",
+  "difficulty": 2,
+  "color": "#f0a030",
+  "release": "Lançamento",
+  "summary": "Shoto focado em ataque: corrida (Quick Dash), chutes Jinrai com variações e muito dano no canto.",
+  "strengths": [
+   "Pressão constante",
+   "Dano alto",
+   "Corrida para fechar distância"
+  ],
+  "weaknesses": [
+   "Projétil menos útil que o do Ryu",
+   "Arriscado se o rival lê a corrida"
+  ],
+  "specials": [
+   {
+    "name": "Hadoken",
+    "input": "236P"
+   },
+   {
+    "name": "Shoryuken",
+    "input": "623P"
+   },
+   {
+    "name": "Tatsumaki Senpu-kyaku",
+    "input": "214K"
+   },
+   {
+    "name": "Tatsumaki aéreo",
+    "input": "j.214K"
+   },
+   {
+    "name": "Dragonlash Kick",
+    "input": "623K"
+   },
+   {
+    "name": "Jinrai Kick",
+    "input": "236K",
+    "note": "Seguimentos: 6LK, 6MK (overhead) ou 6HK."
+   },
+   {
+    "name": "Quick Dash (corrida)",
+    "input": "KK",
+    "note": "Da corrida saem Shoryuken, Tatsumaki e Dragonlash."
+   }
+  ],
+  "supers": [
+   {
+    "name": "Dragonlash Flame (SA1)",
+    "input": "214214K"
+   },
+   {
+    "name": "Shippu Jinrai-kyaku (SA2)",
+    "input": "236236K"
+   },
+   {
+    "name": "Shinryu Reppa (SA3)",
+    "input": "236236P"
+   }
+  ],
+  "keyMoves": [
+   {
+    "name": "Rasteira média",
+    "input": "2MK",
+    "note": "Poke baixo que cancela em especial."
+   },
+   {
+    "name": "Corrida",
+    "input": "KK",
+    "note": "Fecha distância e mistura ataques."
+   },
+   {
+    "name": "Shoryuken forte",
+    "input": "623HP",
+    "note": "Anti-aéreo e fim de combo."
+   }
+  ],
+  "gamePlan": [
+   "Aproxime-se com corrida e Drive Rush.",
+   "No canto, alterne Jinrai, arremesso e golpes leves.",
+   "Guarde barra Drive para estender combos."
+  ],
+  "combos": [
+   {
+    "id": "ken-poke-com-hadoken",
+    "name": "Poke com Hadoken",
+    "input": "2MK > 236HP",
+    "difficulty": 1,
+    "resource": "nenhum",
+    "tip": "Mesmo princípio do Ryu: cancele a rasteira no projétil.",
+    "review": true
+   },
+   {
+    "id": "ken-juggle-com-2hp",
+    "name": "Juggle com 2HP",
+    "input": "2HP > 236HK",
+    "difficulty": 2,
+    "resource": "nenhum",
+    "damage": 1500,
+    "tip": "O 2HP inicia juggle; cancele no Jinrai forte.",
+    "review": true
+   }
+  ],
+  "patch": "Temporada 3 (2026)"
+ },
+ {
+  "id": "chun-li",
+  "name": "Chun-Li",
+  "archetype": "Pokes e mobilidade",
+  "difficulty": 3,
+  "color": "#3d7be0",
+  "release": "Lançamento",
+  "summary": "Pernas longas, pulo único e ótimos pokes. Recompensa precisão e controle de espaço.",
+  "strengths": [
+   "Pokes de longo alcance",
+   "Mobilidade aérea",
+   "Muitas opções de pressão"
+  ],
+  "weaknesses": [
+   "Exige execução precisa",
+   "Sem anti-aéreo invencível sem barra"
+  ],
+  "specials": [
+   {
+    "name": "Kikoken",
+    "input": "[4]6P",
+    "note": "Projétil de carga: segure trás e solte para frente."
+   },
+   {
+    "name": "Hundred Lightning Kicks",
+    "input": "236K"
+   },
+   {
+    "name": "Hundred Lightning Kicks aéreo",
+    "input": "j.236K"
+   },
+   {
+    "name": "Spinning Bird Kick",
+    "input": "[2]8K",
+    "note": "Carga: segure baixo e solte para cima."
+   },
+   {
+    "name": "Hazanshu",
+    "input": "214K",
+    "note": "Chute que passa por golpes baixos."
+   },
+   {
+    "name": "Tensho Kicks",
+    "input": "22K"
+   }
+  ],
+  "supers": [
+   {
+    "name": "Kikosho (SA1)",
+    "input": "236236P"
+   },
+   {
+    "name": "Hoyoku-sen (SA2)",
+    "input": "236236K"
+   },
+   {
+    "name": "Soten Ranka (SA3)",
+    "input": "214214K"
+   }
+  ],
+  "keyMoves": [
+   {
+    "name": "Rasteira média",
+    "input": "2MK",
+    "note": "Poke baixo seguro."
+   },
+   {
+    "name": "Swift Thrust",
+    "input": "6MP",
+    "note": "Soco de avanço para controlar o chão."
+   },
+   {
+    "name": "Hakkei",
+    "input": "4HP",
+    "note": "Golpe forte para punir."
+   }
+  ],
+  "gamePlan": [
+   "Fique na ponta dos seus pokes e puna erros.",
+   "Use o pulo para mudar o ritmo.",
+   "Derrube com Spinning Bird Kick e pressione."
+  ],
+  "combos": [
+   {
+    "id": "chun-li-leves-em-spinning-bird",
+    "name": "Leves em Spinning Bird",
+    "input": "2LK 2LP > [2]8LK",
+    "difficulty": 1,
+    "resource": "nenhum",
+    "tip": "Comece a segurar baixo antes dos leves para ter a carga pronta."
+   },
+   {
+    "id": "chun-li-leves-em-lightning-kicks",
+    "name": "Leves em Lightning Kicks",
+    "input": "5LP 5LP 5LP > 236LK",
+    "difficulty": 1,
+    "resource": "nenhum",
+    "tip": "Três socos leves e cancele no chute."
+   }
+  ],
+  "patch": "Temporada 3 (2026)"
+ },
+ {
+  "id": "guile",
+  "name": "Guile",
+  "archetype": "Zoneador (carga)",
+  "difficulty": 2,
+  "color": "#6b8f3a",
+  "release": "Lançamento",
+  "summary": "O rei da defesa: Sonic Boom rápido e Flash Kick como anti-aéreo. Joga de trás para frente.",
+  "strengths": [
+   "Projétil excelente",
+   "Anti-aéreo fortíssimo",
+   "Pokes ótimos"
+  ],
+  "weaknesses": [
+   "Precisa segurar trás/baixo (carga)",
+   "Sofre quando está encurralado"
+  ],
+  "specials": [
+   {
+    "name": "Sonic Boom",
+    "input": "[4]6P",
+    "note": "Carga: segure trás e solte para frente."
+   },
+   {
+    "name": "Somersault Kick (Flash Kick)",
+    "input": "[2]8K",
+    "note": "Carga: segure baixo e solte para cima."
+   },
+   {
+    "name": "Sonic Blade",
+    "input": "214P"
+   },
+   {
+    "name": "Sonic Cross",
+    "input": "214P~6P"
+   }
+  ],
+  "supers": [
+   {
+    "name": "Sonic Hurricane (SA1)",
+    "input": "[4]646P"
+   },
+   {
+    "name": "Solid Puncher (SA2)",
+    "input": "214214P"
+   },
+   {
+    "name": "Crossfire Somersault (SA3)",
+    "input": "[4]646K"
+   }
+  ],
+  "keyMoves": [
+   {
+    "name": "Flash Kick forte",
+    "input": "[2]8HK",
+    "note": "Anti-aéreo e fim de combo."
+   },
+   {
+    "name": "Sonic Boom",
+    "input": "[4]6P",
+    "note": "Siga o próprio projétil andando."
+   },
+   {
+    "name": "Rasteira média",
+    "input": "2MK",
+    "note": "Poke baixo enquanto mantém a carga."
+   }
+  ],
+  "gamePlan": [
+   "Agache segurando trás (1) para guardar as duas cargas.",
+   "Jogue Sonic Boom e puna quem pular com Flash Kick.",
+   "Ande atrás do Boom para pressionar."
+  ],
+  "combos": [
+   {
+    "id": "guile-leves-em-flash-kick",
+    "name": "Leves em Flash Kick",
+    "input": "2LP > 2LP > [2]8HK",
+    "difficulty": 1,
+    "resource": "nenhum",
+    "damage": 1520,
+    "tip": "Os socos baixos já mantêm a carga para baixo."
+   }
+  ],
+  "patch": "Temporada 3 (2026)"
+ },
+ {
+  "id": "luke",
+  "name": "Luke",
+  "archetype": "Rushdown versátil",
+  "difficulty": 1,
+  "color": "#2f9e8f",
+  "release": "Lançamento",
+  "summary": "Rápido, com projétil e golpes fortes. Ótimo para quem quer agredir com boas ferramentas defensivas.",
+  "strengths": [
+   "Golpes rápidos",
+   "Flash Knuckle com bom dano",
+   "Projétil versátil"
+  ],
+  "weaknesses": [
+   "Anti-aéreo exige timing",
+   "Pouco alcance em alguns pokes"
+  ],
+  "specials": [
+   {
+    "name": "Sand Blast",
+    "input": "236P",
+    "note": "Projétil."
+   },
+   {
+    "name": "Rising Uppercut",
+    "input": "623P",
+    "note": "Anti-aéreo."
+   },
+   {
+    "name": "Flash Knuckle",
+    "input": "214P",
+    "note": "Segure o botão e solte no tempo certo para o golpe perfeito."
+   },
+   {
+    "name": "Flash Knuckle aéreo",
+    "input": "j.214P"
+   },
+   {
+    "name": "Avenger",
+    "input": "236K",
+    "note": "~P: No Chaser. ~K: Impaler."
+   }
+  ],
+  "supers": [
+   {
+    "name": "Vulcan Blast (SA1)",
+    "input": "236236P"
+   },
+   {
+    "name": "Eraser (SA2)",
+    "input": "214214P"
+   },
+   {
+    "name": "Pale Rider (SA3)",
+    "input": "236236K"
+   }
+  ],
+  "keyMoves": [
+   {
+    "name": "Target combo leve",
+    "input": "5LP~MP~HP",
+    "note": "Sequência pronta que cancela em especial."
+   },
+   {
+    "name": "Rawhide",
+    "input": "6MP",
+    "note": "Soco de avanço."
+   },
+   {
+    "name": "Flash Knuckle forte",
+    "input": "214HP",
+    "note": "Fim de combo padrão."
+   }
+  ],
+  "gamePlan": [
+   "Pressione com golpes rápidos e target combos.",
+   "Use Sand Blast para forçar o rival a se mexer.",
+   "Termine combos com Flash Knuckle."
+  ],
+  "combos": [
+   {
+    "id": "luke-target-combo-em-flash-knuckle",
+    "name": "Target combo em Flash Knuckle",
+    "input": "5LP~MP~HP > 214HP",
+    "difficulty": 2,
+    "resource": "nenhum",
+    "damage": 1780,
+    "tip": "Aperte LP, MP, HP em ritmo e cancele no especial."
+   },
+   {
+    "id": "luke-brutal-spike",
+    "name": "Brutal Spike",
+    "input": "6HP~HP > 214HP",
+    "difficulty": 2,
+    "resource": "nenhum",
+    "damage": 2100,
+    "tip": "Ótimo para punir golpes lentos."
+   }
+  ],
+  "patch": "Temporada 3 (2026)"
+ },
+ {
+  "id": "jamie",
+  "name": "Jamie",
+  "archetype": "Lutador de níveis (drunken)",
+  "difficulty": 3,
+  "color": "#c4426b",
+  "release": "Lançamento",
+  "summary": "Bebe para subir de nível e liberar golpes. Estilo fluido com combos de dança.",
+  "strengths": [
+   "Muito forte em níveis altos",
+   "Combos criativos",
+   "Boa mobilidade"
+  ],
+  "weaknesses": [
+   "Fraco no nível 0",
+   "Precisa de tempo para beber"
+  ],
+  "specials": [
+   {
+    "name": "The Devil Inside (beber)",
+    "input": "22P",
+    "note": "Sobe um nível de bebida."
+   },
+   {
+    "name": "Freeflow Strikes",
+    "input": "236P",
+    "note": "Seguimentos com 6P ou 6K."
+   },
+   {
+    "name": "Swagger Step",
+    "input": "214P"
+   },
+   {
+    "name": "Arrow Kick",
+    "input": "623K"
+   },
+   {
+    "name": "Luminous Dive Kick",
+    "input": "j.214K"
+   },
+   {
+    "name": "Bakkai",
+    "input": "236K"
+   },
+   {
+    "name": "Tenshin",
+    "input": "63214K",
+    "note": "Contra-ataque."
+   }
+  ],
+  "supers": [
+   {
+    "name": "Breakin' (SA1)",
+    "input": "236236K"
+   },
+   {
+    "name": "The Devil's Song (SA2)",
+    "input": "214214P"
+   },
+   {
+    "name": "Getsuga Saiho (SA3)",
+    "input": "236236P"
+   }
+  ],
+  "keyMoves": [
+   {
+    "name": "Beber",
+    "input": "22P",
+    "note": "Faça após derrubar o rival."
+   },
+   {
+    "name": "Arrow Kick",
+    "input": "623K",
+    "note": "Fim de combo e anti-aéreo."
+   },
+   {
+    "name": "Freeflow Strikes",
+    "input": "236P",
+    "note": "Pressão com seguimentos."
+   }
+  ],
+  "gamePlan": [
+   "Derrube o rival e beba com segurança.",
+   "Com nível alto, ataque com os golpes liberados.",
+   "Não beba no meio da tela sem vantagem."
+  ],
+  "combos": [
+   {
+    "id": "jamie-leves-em-arrow-kick",
+    "name": "Leves em Arrow Kick",
+    "input": "2LP, 5LK~LK > 623HK",
+    "difficulty": 2,
+    "resource": "nenhum",
+    "damage": 1566,
+    "tip": "O 5LK~LK é um target combo; cancele no Arrow Kick forte."
+   }
+  ],
+  "patch": "Temporada 3 (2026)"
+ },
+ {
+  "id": "kimberly",
+  "name": "Kimberly",
+  "archetype": "Rushdown ninja",
+  "difficulty": 2,
+  "color": "#e0d24b",
+  "release": "Lançamento",
+  "summary": "Ninja rápida com corrida, teleporte e bombas. Vive de mix-ups.",
+  "strengths": [
+   "Velocidade",
+   "Mix-ups difíceis de ler",
+   "Teleporte e bombas para pressão"
+  ],
+  "weaknesses": [
+   "Defesa limitada sem barra",
+   "Dano depende de leitura"
+  ],
+  "specials": [
+   {
+    "name": "Bushin Senpukyaku",
+    "input": "214K"
+   },
+   {
+    "name": "Bushin Senpukyaku aéreo",
+    "input": "j.214K"
+   },
+   {
+    "name": "Vagabond Edge",
+    "input": "236P"
+   },
+   {
+    "name": "Sprint",
+    "input": "236K",
+    "note": "Seguimentos: P para parar, LK/MK/HK para atacar."
+   },
+   {
+    "name": "Hidden Variable",
+    "input": "214P",
+    "note": "Teleporte."
+   },
+   {
+    "name": "Shuriken Bomb",
+    "input": "22P"
+   },
+   {
+    "name": "Genius at Play",
+    "input": "22K"
+   },
+   {
+    "name": "Nue Twister",
+    "input": "j.236P"
+   }
+  ],
+  "supers": [
+   {
+    "name": "Bushin Beats (SA1)",
+    "input": "236236K"
+   },
+   {
+    "name": "Bushin Scramble (SA2)",
+    "input": "214214P"
+   },
+   {
+    "name": "Bushin Ninjastar Cypher (SA3)",
+    "input": "236236P"
+   }
+  ],
+  "keyMoves": [
+   {
+    "name": "Sprint",
+    "input": "236K",
+    "note": "Fecha distância com opções."
+   },
+   {
+    "name": "Target combo médio",
+    "input": "5MP~HP",
+    "note": "Base dos combos de punição."
+   },
+   {
+    "name": "Bushin Senpukyaku forte",
+    "input": "214HK",
+    "note": "Fim de combo."
+   }
+  ],
+  "gamePlan": [
+   "Aproxime-se com Sprint e Drive Rush.",
+   "Alterne golpes baixos, overhead e arremesso.",
+   "Use bombas para cobrir as aproximações."
+  ],
+  "combos": [
+   {
+    "id": "kimberly-leves-em-senpukyaku",
+    "name": "Leves em Senpukyaku",
+    "input": "2LK, 5LP, 5LK > 214HK",
+    "difficulty": 2,
+    "resource": "nenhum",
+    "damage": 1287,
+    "tip": "Confirme o acerto antes de cancelar."
+   },
+   {
+    "id": "kimberly-punicao-forte",
+    "name": "Punição forte",
+    "input": "5HK, 5MP~HP > 214HK",
+    "difficulty": 2,
+    "resource": "nenhum",
+    "damage": 2277,
+    "tip": "O 5HK liga no target combo médio."
+   }
+  ],
+  "patch": "Temporada 3 (2026)"
+ },
+ {
+  "id": "juri",
+  "name": "Juri",
+  "archetype": "Rushdown com cargas",
+  "difficulty": 2,
+  "color": "#a64ad1",
+  "release": "Lançamento",
+  "summary": "Armazena cargas com Fuhajin para liberar chutes poderosos. Agressiva e imprevisível.",
+  "strengths": [
+   "Pressão forte com cargas",
+   "Combos com bom dano",
+   "Boa mobilidade"
+  ],
+  "weaknesses": [
+   "Precisa gerenciar as cargas",
+   "Defesa sem barra é limitada"
+  ],
+  "specials": [
+   {
+    "name": "Fuhajin",
+    "input": "214K",
+    "note": "Armazena uma carga."
+   },
+   {
+    "name": "Saihasho",
+    "input": "236LK",
+    "note": "Usa carga."
+   },
+   {
+    "name": "Ankensatsu",
+    "input": "236MK",
+    "note": "Usa carga."
+   },
+   {
+    "name": "Go Ohsatsu",
+    "input": "236HK",
+    "note": "Usa carga."
+   },
+   {
+    "name": "Tensenrin",
+    "input": "623P"
+   },
+   {
+    "name": "Shiku-sen",
+    "input": "j.214K",
+    "note": "Mergulho aéreo."
+   }
+  ],
+  "supers": [
+   {
+    "name": "Sakkai Fuhazan (SA1)",
+    "input": "236236K"
+   },
+   {
+    "name": "Feng Shui Engine (SA2)",
+    "input": "214214P"
+   },
+   {
+    "name": "Kaisen Dankai Raku (SA3)",
+    "input": "214214K"
+   }
+  ],
+  "keyMoves": [
+   {
+    "name": "Fuhajin",
+    "input": "214K",
+    "note": "Use no fim de combos para guardar carga."
+   },
+   {
+    "name": "Soco médio",
+    "input": "5MP"
+   },
+   {
+    "name": "Shiku-sen",
+    "input": "j.214K",
+    "note": "Muda o ângulo do pulo."
+   }
+  ],
+  "gamePlan": [
+   "Termine combos em Fuhajin para acumular cargas.",
+   "Com cargas, pressione com os chutes 236K.",
+   "Use Shiku-sen para confundir a defesa aérea."
+  ],
+  "combos": [
+   {
+    "id": "juri-leves-em-fuhajin",
+    "name": "Leves em Fuhajin",
+    "input": "2LK~2LP~2LP > 214MK",
+    "difficulty": 2,
+    "resource": "nenhum",
+    "damage": 1010,
+    "tip": "Ganha uma carga no fim."
+   },
+   {
+    "id": "juri-medios-em-fuhajin",
+    "name": "Médios em Fuhajin",
+    "input": "5MP, 2MP > 214MK",
+    "difficulty": 2,
+    "resource": "nenhum",
+    "damage": 1680,
+    "tip": "O 5MP liga no 2MP."
+   }
+  ],
+  "patch": "Temporada 3 (2026)"
+ },
+ {
+  "id": "manon",
+  "name": "Manon",
+  "archetype": "Agarradora (medalhas)",
+  "difficulty": 2,
+  "color": "#d9a0c9",
+  "release": "Lançamento",
+  "summary": "Bailarina agarradora: cada Manège Doré sobe o nível de medalha e aumenta o dano dos agarrões.",
+  "strengths": [
+   "Agarrão de comando que escala",
+   "Bom alcance nos golpes",
+   "Dano enorme com medalhas altas"
+  ],
+  "weaknesses": [
+   "Precisa encostar",
+   "Sofre contra zoneadores"
+  ],
+  "specials": [
+   {
+    "name": "Manège Doré",
+    "input": "63214P",
+    "note": "Agarrão de comando; sobe uma medalha."
+   },
+   {
+    "name": "Renversé",
+    "input": "236P",
+    "note": "Segure para fintar."
+   },
+   {
+    "name": "Grand Fouetté",
+    "input": "236P~K"
+   },
+   {
+    "name": "Rond-point",
+    "input": "236K"
+   },
+   {
+    "name": "Dégagé",
+    "input": "214K"
+   }
+  ],
+  "supers": [
+   {
+    "name": "Arabesque (SA1)",
+    "input": "236236K"
+   },
+   {
+    "name": "Étoile (SA2)",
+    "input": "214214K"
+   },
+   {
+    "name": "Pas de Deux (SA3)",
+    "input": "236236P"
+   }
+  ],
+  "keyMoves": [
+   {
+    "name": "Manège Doré",
+    "input": "63214P",
+    "note": "O motivo de jogar com Manon."
+   },
+   {
+    "name": "Révérence",
+    "input": "4HP",
+    "note": "Golpe forte de alcance."
+   },
+   {
+    "name": "Dégagé",
+    "input": "214K",
+    "note": "Fim de combo com vantagem."
+   }
+  ],
+  "gamePlan": [
+   "Chegue perto com pokes de bom alcance.",
+   "Faça o rival defender e use Manège Doré.",
+   "Com medalha alta, cada agarrão é decisivo."
+  ],
+  "combos": [
+   {
+    "id": "manon-leves-em-rond-point",
+    "name": "Leves em Rond-point",
+    "input": "2LP > 2LP > 236HK",
+    "difficulty": 1,
+    "resource": "nenhum",
+    "damage": 1210,
+    "tip": "Bom para se acostumar com os cancelamentos."
+   },
+   {
+    "id": "manon-leves-em-degage",
+    "name": "Leves em Dégagé",
+    "input": "2LK > 5LP > 214LK",
+    "difficulty": 2,
+    "resource": "nenhum",
+    "damage": 1270,
+    "tip": "Deixa boa vantagem para continuar a pressão."
+   }
+  ],
+  "patch": "Temporada 3 (2026)"
+ },
+ {
+  "id": "marisa",
+  "name": "Marisa",
+  "archetype": "Golpes pesados",
+  "difficulty": 1,
+  "color": "#c9663a",
+  "release": "Lançamento",
+  "summary": "Gladiadora de golpes lentos e devastadores, com armadura em vários ataques.",
+  "strengths": [
+   "Dano altíssimo",
+   "Golpes com armadura",
+   "Simples de começar"
+  ],
+  "weaknesses": [
+   "Lenta",
+   "Fácil de punir quando erra"
+  ],
+  "specials": [
+   {
+    "name": "Gladius",
+    "input": "236P",
+    "note": "Segure para carregar."
+   },
+   {
+    "name": "Dimachaerus",
+    "input": "214P",
+    "note": "Seguimento com 6P."
+   },
+   {
+    "name": "Phalanx",
+    "input": "623P"
+   },
+   {
+    "name": "Quadriga",
+    "input": "236K"
+   },
+   {
+    "name": "Scutum",
+    "input": "214K",
+    "note": "Postura: ~P~P Tonitrus, ~K Procella, ~LP+LK Enfold."
+   }
+  ],
+  "supers": [
+   {
+    "name": "Javelin of Marisa (SA1)",
+    "input": "236236P"
+   },
+   {
+    "name": "Meteorite (SA2)",
+    "input": "214214P"
+   },
+   {
+    "name": "Goddess of the Hunt (SA3)",
+    "input": "236236K"
+   }
+  ],
+  "keyMoves": [
+   {
+    "name": "Magna Bunker",
+    "input": "4HP",
+    "note": "Golpe forte com muito dano."
+   },
+   {
+    "name": "Gladius",
+    "input": "236P",
+    "note": "Pressão com armadura."
+   },
+   {
+    "name": "Scutum",
+    "input": "214K",
+    "note": "Postura defensiva com contra-ataques."
+   }
+  ],
+  "gamePlan": [
+   "Ande para frente e intimide com golpes fortes.",
+   "Um acerto já tira muita vida: escolha bem.",
+   "Use Scutum para punir quem aperta botão."
+  ],
+  "combos": [
+   {
+    "id": "marisa-leves-em-dimachaerus",
+    "name": "Leves em Dimachaerus",
+    "input": "2LK, 2LP > 214LP~6P",
+    "difficulty": 1,
+    "resource": "nenhum",
+    "tip": "O combo mais simples dela."
+   }
+  ],
+  "patch": "Temporada 3 (2026)"
+ },
+ {
+  "id": "jp",
+  "name": "JP",
+  "archetype": "Zoneador de armadilhas",
+  "difficulty": 3,
+  "color": "#5a5f8a",
+  "release": "Lançamento",
+  "summary": "Controla a tela com portais e projéteis de bengala. Pune quem tenta se aproximar.",
+  "strengths": [
+   "Controle de tela excelente",
+   "Armadilhas com Triglav",
+   "Contra-ataque Amnesia"
+  ],
+  "weaknesses": [
+   "Lento de perto",
+   "Execução de setups exige estudo"
+  ],
+  "specials": [
+   {
+    "name": "Triglav",
+    "input": "22P",
+    "note": "Lanças do chão."
+   },
+   {
+    "name": "Stribog",
+    "input": "236P"
+   },
+   {
+    "name": "Departure",
+    "input": "214P",
+    "note": "Cria um portal."
+   },
+   {
+    "name": "Torbalan",
+    "input": "236K"
+   },
+   {
+    "name": "Embrace",
+    "input": "214K",
+    "note": "Agarrão de comando."
+   },
+   {
+    "name": "Amnesia",
+    "input": "22K",
+    "note": "Contra-ataque."
+   }
+  ],
+  "supers": [
+   {
+    "name": "Chornobog (SA1)",
+    "input": "236236P"
+   },
+   {
+    "name": "Lovushka (SA2)",
+    "input": "214214P"
+   },
+   {
+    "name": "Interdiction (SA3)",
+    "input": "236236K"
+   }
+  ],
+  "keyMoves": [
+   {
+    "name": "Departure",
+    "input": "214P",
+    "note": "Portal que controla espaço."
+   },
+   {
+    "name": "Stribog",
+    "input": "236P",
+    "note": "Fim de combo."
+   },
+   {
+    "name": "Triglav",
+    "input": "22P",
+    "note": "Ataque de longa distância."
+   }
+  ],
+  "gamePlan": [
+   "Fique longe e use portais e Triglav.",
+   "Puna aproximações com Stribog.",
+   "Quando o rival chegar, use Amnesia ou Embrace para afastá-lo."
+  ],
+  "combos": [
+   {
+    "id": "jp-leves-em-stribog",
+    "name": "Leves em Stribog",
+    "input": "2LK ~ 2LP ~ 2LP > 236LP",
+    "difficulty": 1,
+    "resource": "nenhum",
+    "damage": 1410,
+    "tip": "Confirmação baixa simples."
+   },
+   {
+    "id": "jp-chute-forte-em-stribog",
+    "name": "Chute forte em Stribog",
+    "input": "5HK, 2MP > 236MP",
+    "difficulty": 2,
+    "resource": "nenhum",
+    "damage": 2360,
+    "tip": "Melhor combo sem barra no meio da tela."
+   }
+  ],
+  "patch": "Temporada 3 (2026)"
+ },
+ {
+  "id": "zangief",
+  "name": "Zangief",
+  "archetype": "Agarrador clássico",
+  "difficulty": 2,
+  "color": "#b83232",
+  "release": "Lançamento",
+  "summary": "O maior agarrador do jogo. Um Screw Piledriver muda o round.",
+  "strengths": [
+   "Dano gigante",
+   "Agarrão de comando de 360°",
+   "Muita vida"
+  ],
+  "weaknesses": [
+   "Lento",
+   "Sofre muito contra projéteis"
+  ],
+  "specials": [
+   {
+    "name": "Double Lariat",
+    "input": "PP",
+    "note": "Passa por projéteis e bate dos dois lados."
+   },
+   {
+    "name": "Screw Piledriver",
+    "input": "360P",
+    "note": "Agarrão: gire o direcional uma volta inteira."
+   },
+   {
+    "name": "Borscht Dynamite",
+    "input": "j.360K"
+   },
+   {
+    "name": "Russian Suplex",
+    "input": "63214K"
+   },
+   {
+    "name": "Tundra Storm",
+    "input": "22HK"
+   }
+  ],
+  "supers": [
+   {
+    "name": "Aerial Russian Slam (SA1)",
+    "input": "236236K"
+   },
+   {
+    "name": "Cyclone Lariat (SA2)",
+    "input": "236236P"
+   },
+   {
+    "name": "Bolshoi Storm Buster (SA3)",
+    "input": "720P"
+   }
+  ],
+  "keyMoves": [
+   {
+    "name": "Screw Piledriver",
+    "input": "360P",
+    "note": "Gire o direcional uma volta completa; pode começar de qualquer direção."
+   },
+   {
+    "name": "Headbutt",
+    "input": "6HP",
+    "note": "Golpe forte com boa resposta."
+   },
+   {
+    "name": "Double Lariat",
+    "input": "PP",
+    "note": "Atravessa projéteis."
+   }
+  ],
+  "gamePlan": [
+   "Avance com paciência e Drive Rush.",
+   "Faça o rival ter medo de defender: use o Screw Piledriver.",
+   "Anti-aéreo com 5HP/Lariat."
+  ],
+  "combos": [
+   {
+    "id": "zangief-medio-em-lariat",
+    "name": "Médio em Lariat",
+    "input": "2MP > PP",
+    "difficulty": 1,
+    "resource": "nenhum",
+    "damage": 2100,
+    "tip": "O combo mais simples e confiável."
+   },
+   {
+    "id": "zangief-headbutt-em-lariat",
+    "name": "Headbutt em Lariat",
+    "input": "6HP, 3MP > PP",
+    "difficulty": 2,
+    "resource": "nenhum",
+    "damage": 2920,
+    "tip": "O 6HP liga no 3MP."
+   },
+   {
+    "id": "zangief-headbutt-em-super",
+    "name": "Headbutt em Super",
+    "input": "6HP > 236236P",
+    "difficulty": 2,
+    "resource": "super",
+    "damage": 3370,
+    "tip": "Cancele direto no Cyclone Lariat (SA2)."
+   }
+  ],
+  "patch": "Temporada 3 (2026)"
+ },
+ {
+  "id": "dee-jay",
+  "name": "Dee Jay",
+  "archetype": "Ritmo e carga",
+  "difficulty": 2,
+  "color": "#e0a83a",
+  "release": "Lançamento",
+  "summary": "Kickboxer musical com fintas (Jus Cool) e projéteis de carga.",
+  "strengths": [
+   "Pressão rítmica",
+   "Fintas que confundem",
+   "Projétil e anti-aéreo de carga"
+  ],
+  "weaknesses": [
+   "Cargas limitam as opções",
+   "Dano médio"
+  ],
+  "specials": [
+   {
+    "name": "Air Slasher",
+    "input": "[4]6P"
+   },
+   {
+    "name": "Jackknife Maximum",
+    "input": "[2]8K",
+    "note": "Anti-aéreo de carga."
+   },
+   {
+    "name": "Rolling Sobat",
+    "input": "236K"
+   },
+   {
+    "name": "Machine Gun Uppercut",
+    "input": "214P"
+   },
+   {
+    "name": "Jus Cool",
+    "input": "214K",
+    "note": "Finta com seguimentos LK/MK/HK."
+   }
+  ],
+  "supers": [
+   {
+    "name": "The Greatest Sobat (SA1)",
+    "input": "236236K"
+   },
+   {
+    "name": "Sunrise Festival (SA2)",
+    "input": "236236P"
+   },
+   {
+    "name": "Weekend Pleasure (SA3)",
+    "input": "214214P"
+   }
+  ],
+  "keyMoves": [
+   {
+    "name": "Rolling Sobat",
+    "input": "236K",
+    "note": "Fim de combo."
+   },
+   {
+    "name": "Sunrise Heel",
+    "input": "6MK",
+    "note": "Overhead."
+   },
+   {
+    "name": "Jus Cool",
+    "input": "214K",
+    "note": "Mistura golpes altos e baixos."
+   }
+  ],
+  "gamePlan": [
+   "Pressione com Jus Cool e Sunrise Heel.",
+   "Use Air Slasher para controlar a distância.",
+   "Mantenha carga para baixo para ter anti-aéreo."
+  ],
+  "combos": [
+   {
+    "id": "dee-jay-leves-em-sobat",
+    "name": "Leves em Sobat",
+    "input": "5LP~2LP~2LP > 236MK",
+    "difficulty": 2,
+    "resource": "nenhum",
+    "damage": 1510,
+    "tip": "Simples e deixa pressão depois."
+   },
+   {
+    "id": "dee-jay-medio-em-sobat-forte",
+    "name": "Médio em Sobat forte",
+    "input": "5MP, 5LK > 236HK",
+    "difficulty": 2,
+    "resource": "nenhum",
+    "damage": 2020,
+    "tip": "O HK Sobat dá mais dano."
+   }
+  ],
+  "patch": "Temporada 3 (2026)"
+ },
+ {
+  "id": "cammy",
+  "name": "Cammy",
+  "archetype": "Rushdown rápido",
+  "difficulty": 1,
+  "color": "#3a8f4a",
+  "release": "Lançamento",
+  "summary": "Muito rápida e direta: entra com Spiral Arrow e pune com Cannon Spike.",
+  "strengths": [
+   "Velocidade",
+   "Combos fáceis",
+   "Bom anti-aéreo"
+  ],
+  "weaknesses": [
+   "Alcance curto",
+   "Sem projétil"
+  ],
+  "specials": [
+   {
+    "name": "Spiral Arrow",
+    "input": "236K"
+   },
+   {
+    "name": "Cannon Spike",
+    "input": "623K",
+    "note": "Anti-aéreo."
+   },
+   {
+    "name": "Quick Spin Knuckle",
+    "input": "214P",
+    "note": "Passa por projéteis."
+   },
+   {
+    "name": "Cannon Strike",
+    "input": "j.214K",
+    "note": "Mergulho aéreo."
+   },
+   {
+    "name": "Hooligan Combination",
+    "input": "236P"
+   }
+  ],
+  "supers": [
+   {
+    "name": "Spin Drive Smasher (SA1)",
+    "input": "236236K"
+   },
+   {
+    "name": "Killer Bee Spin (SA2)",
+    "input": "214214P"
+   },
+   {
+    "name": "Delta Red Assault (SA3)",
+    "input": "236236P"
+   }
+  ],
+  "keyMoves": [
+   {
+    "name": "Spiral Arrow",
+    "input": "236K",
+    "note": "Fim de combo e entrada."
+   },
+   {
+    "name": "Cannon Spike",
+    "input": "623K",
+    "note": "Anti-aéreo."
+   },
+   {
+    "name": "Soco forte baixo",
+    "input": "2HP",
+    "note": "Inicia os combos mais fortes."
+   }
+  ],
+  "gamePlan": [
+   "Chegue perto com Drive Rush e Cannon Strike.",
+   "Pressione com golpes leves e arremessos.",
+   "Puna pulos com Cannon Spike."
+  ],
+  "combos": [
+   {
+    "id": "cammy-leves-em-spiral-arrow",
+    "name": "Leves em Spiral Arrow",
+    "input": "5LP~5LP > 236MK",
+    "difficulty": 1,
+    "resource": "nenhum",
+    "damage": 1290,
+    "tip": "Começo perfeito para iniciantes."
+   },
+   {
+    "id": "cammy-medio-em-spiral-arrow",
+    "name": "Médio em Spiral Arrow",
+    "input": "2MP > 236HK",
+    "difficulty": 1,
+    "resource": "nenhum",
+    "damage": 1600,
+    "tip": "Use o HK para mais dano."
+   },
+   {
+    "id": "cammy-forte-em-spiral-arrow",
+    "name": "Forte em Spiral Arrow",
+    "input": "2HP, 2MP > 236HK",
+    "difficulty": 2,
+    "resource": "nenhum",
+    "damage": 2100,
+    "tip": "O 2HP liga no 2MP."
+   }
+  ],
+  "patch": "Temporada 3 (2026)"
+ },
+ {
+  "id": "lily",
+  "name": "Lily",
+  "archetype": "Agarradora com vento",
+  "difficulty": 1,
+  "color": "#e07a5a",
+  "release": "Lançamento",
+  "summary": "Carrega vento com Condor Wind para fortalecer os especiais. Simples e eficiente.",
+  "strengths": [
+   "Fácil de aprender",
+   "Agarrão de comando",
+   "Especiais fortalecidos"
+  ],
+  "weaknesses": [
+   "Pouco alcance",
+   "Depende do estoque de vento"
+  ],
+  "specials": [
+   {
+    "name": "Condor Wind",
+    "input": "214P",
+    "note": "Segure o LP (214[LP]) para armazenar vento."
+   },
+   {
+    "name": "Condor Spire",
+    "input": "236K"
+   },
+   {
+    "name": "Tomahawk Buster",
+    "input": "623P",
+    "note": "Anti-aéreo."
+   },
+   {
+    "name": "Condor Dive",
+    "input": "j.PP"
+   },
+   {
+    "name": "Mexican Typhoon",
+    "input": "360P",
+    "note": "Agarrão de comando."
+   }
+  ],
+  "supers": [
+   {
+    "name": "Breezing Hawk (SA1)",
+    "input": "236236P"
+   },
+   {
+    "name": "Thunderbird (SA2)",
+    "input": "236236K"
+   },
+   {
+    "name": "Raging Typhoon (SA3)",
+    "input": "214214P"
+   }
+  ],
+  "keyMoves": [
+   {
+    "name": "Condor Wind",
+    "input": "214P",
+    "note": "Guarde vento sempre que puder."
+   },
+   {
+    "name": "Tomahawk Buster",
+    "input": "623P"
+   },
+   {
+    "name": "Mexican Typhoon",
+    "input": "360P"
+   }
+  ],
+  "gamePlan": [
+   "Derrube e guarde vento com Condor Wind.",
+   "Com vento, use Condor Spire para pressionar.",
+   "Misture com o Mexican Typhoon."
+  ],
+  "combos": [],
+  "patch": "Temporada 3 (2026)"
+ },
+ {
+  "id": "e-honda",
+  "name": "E. Honda",
+  "archetype": "Carga e pressão",
+  "difficulty": 2,
+  "color": "#3a5fb8",
+  "release": "Lançamento",
+  "summary": "Sumotori com cabeçadas de carga, tapas rápidos e um agarrão de comando.",
+  "strengths": [
+   "Muito dano",
+   "Headbutt atravessa projéteis",
+   "Oicho Throw"
+  ],
+  "weaknesses": [
+   "Cargas limitam o ataque",
+   "Pulos podem ser antecipados"
+  ],
+  "specials": [
+   {
+    "name": "Sumo Headbutt",
+    "input": "[4]6P"
+   },
+   {
+    "name": "Hundred Hand Slap",
+    "input": "214P"
+   },
+   {
+    "name": "Sumo Smash",
+    "input": "[2]8K"
+   },
+   {
+    "name": "Oicho Throw",
+    "input": "63214K",
+    "note": "Agarrão."
+   },
+   {
+    "name": "Sumo Dash",
+    "input": "236K"
+   },
+   {
+    "name": "Sumo Spirit",
+    "input": "22K"
+   },
+   {
+    "name": "Neko Damashi",
+    "input": "22P"
+   }
+  ],
+  "supers": [
+   {
+    "name": "Show of Force (SA1)",
+    "input": "236236P"
+   },
+   {
+    "name": "Ultimate Killer Head Ram (SA2)",
+    "input": "[4]646K"
+   },
+   {
+    "name": "The Final Bout (SA3)",
+    "input": "214214P"
+   }
+  ],
+  "keyMoves": [
+   {
+    "name": "Sumo Headbutt",
+    "input": "[4]6P",
+    "note": "Atravessa projéteis."
+   },
+   {
+    "name": "Hundred Hand Slap",
+    "input": "214P",
+    "note": "Pressão e fim de combo."
+   },
+   {
+    "name": "Oicho Throw",
+    "input": "63214K"
+   }
+  ],
+  "gamePlan": [
+   "Agache com carga e puna projéteis com Headbutt.",
+   "De perto, pressione com tapas.",
+   "Misture com Oicho Throw."
+  ],
+  "combos": [
+   {
+    "id": "e-honda-leves-em-super",
+    "name": "Leves em Super",
+    "input": "5LP, 5MP > 236236P",
+    "difficulty": 2,
+    "resource": "super",
+    "damage": 2180,
+    "tip": "Bom para fechar o round.",
+    "review": true
+   }
+  ],
+  "patch": "Temporada 3 (2026)"
+ },
+ {
+  "id": "blanka",
+  "name": "Blanka",
+  "archetype": "Imprevisível",
+  "difficulty": 2,
+  "color": "#4db34d",
+  "release": "Lançamento",
+  "summary": "Ataques estranhos, bolas giratórias e choque. Confunde quem não conhece.",
+  "strengths": [
+   "Movimentos imprevisíveis",
+   "Rolling Attack para fechar distância",
+   "Boneco Blanka-chan"
+  ],
+  "weaknesses": [
+   "Muitos golpes punitivos se bloqueados",
+   "Precisa ser criativo"
+  ],
+  "specials": [
+   {
+    "name": "Electric Thunder",
+    "input": "214P"
+   },
+   {
+    "name": "Rolling Attack",
+    "input": "[4]6P"
+   },
+   {
+    "name": "Vertical Rolling",
+    "input": "[2]8K"
+   },
+   {
+    "name": "Backstep Rolling",
+    "input": "63214K"
+   },
+   {
+    "name": "Wild Hunt",
+    "input": "236K"
+   },
+   {
+    "name": "Blanka-chan Bomb",
+    "input": "22P"
+   },
+   {
+    "name": "Coward Crouch",
+    "input": "2PP"
+   }
+  ],
+  "supers": [
+   {
+    "name": "Shout of Earth (SA1)",
+    "input": "236236P"
+   },
+   {
+    "name": "Lightning Beast (SA2)",
+    "input": "214214P"
+   },
+   {
+    "name": "Ground Shave Cannonball (SA3)",
+    "input": "236236K"
+   }
+  ],
+  "keyMoves": [
+   {
+    "name": "Electric Thunder",
+    "input": "214P",
+    "note": "Fim de combo seguro."
+   },
+   {
+    "name": "Rolling Attack",
+    "input": "[4]6P"
+   },
+   {
+    "name": "Blanka-chan Bomb",
+    "input": "22P",
+    "note": "Cria pressão e mix-ups."
+   }
+  ],
+  "gamePlan": [
+   "Use Blanka-chan para cobrir aproximações.",
+   "Mude o ritmo com Rolling e Hops.",
+   "Termine combos em Electric Thunder."
+  ],
+  "combos": [
+   {
+    "id": "blanka-leves-em-electric-thunder",
+    "name": "Leves em Electric Thunder",
+    "input": "2LK~2LP > 214P",
+    "difficulty": 1,
+    "resource": "nenhum",
+    "damage": 1000,
+    "tip": "O combo básico."
+   },
+   {
+    "id": "blanka-leves-em-od-thunder",
+    "name": "Leves em OD Thunder",
+    "input": "2LK~2LP > 214PP",
+    "difficulty": 1,
+    "resource": "drive",
+    "damage": 1140,
+    "tip": "Versão OD com mais dano."
+   },
+   {
+    "id": "blanka-leves-em-super",
+    "name": "Leves em Super",
+    "input": "2LK~2LP > 236236P",
+    "difficulty": 2,
+    "resource": "super",
+    "damage": 1840,
+    "tip": "Cancele em SA1."
+   }
+  ],
+  "patch": "Temporada 3 (2026)"
+ },
+ {
+  "id": "dhalsim",
+  "name": "Dhalsim",
+  "archetype": "Zoneador de longo alcance",
+  "difficulty": 3,
+  "color": "#d9792b",
+  "release": "Lançamento",
+  "summary": "Braços e pernas esticáveis, teleporte e fogo. Joga do outro lado da tela.",
+  "strengths": [
+   "Alcance enorme",
+   "Teleporte",
+   "Controle de tela"
+  ],
+  "weaknesses": [
+   "Pouca vida e movimento lento",
+   "Muito difícil de dominar"
+  ],
+  "specials": [
+   {
+    "name": "Yoga Fire",
+    "input": "236P"
+   },
+   {
+    "name": "Yoga Arch",
+    "input": "236K"
+   },
+   {
+    "name": "Yoga Flame",
+    "input": "63214P"
+   },
+   {
+    "name": "Yoga Blast",
+    "input": "63214K"
+   },
+   {
+    "name": "Yoga Comet",
+    "input": "j.63214P"
+   },
+   {
+    "name": "Yoga Float",
+    "input": "2KK"
+   },
+   {
+    "name": "Yoga Teleport",
+    "input": "6PPP",
+    "note": "Também 4PPP, 6KKK e 4KKK."
+   }
+  ],
+  "supers": [
+   {
+    "name": "Yoga Inferno (SA1)",
+    "input": "236236P"
+   },
+   {
+    "name": "Yoga Sunburst (SA2)",
+    "input": "214214K"
+   },
+   {
+    "name": "Merciless Yoga (SA3)",
+    "input": "236236K"
+   }
+  ],
+  "keyMoves": [
+   {
+    "name": "Yoga Fire",
+    "input": "236P",
+    "note": "Controle de tela."
+   },
+   {
+    "name": "Yoga Lance",
+    "input": "4HP",
+    "note": "Soco esticado de longo alcance."
+   },
+   {
+    "name": "Yoga Teleport",
+    "input": "6PPP",
+    "note": "Fuga quando encurralado."
+   }
+  ],
+  "gamePlan": [
+   "Fique longe e acerte os membros esticados do rival.",
+   "Use Yoga Fire para limitar o movimento.",
+   "Teleporte para sair do canto."
+  ],
+  "combos": [
+   {
+    "id": "dhalsim-leves-em-yoga-blast",
+    "name": "Leves em Yoga Blast",
+    "input": "2LP > 2LP > 63214HK",
+    "difficulty": 1,
+    "resource": "nenhum",
+    "tip": "Confirmação leve simples."
+   }
+  ],
+  "patch": "Temporada 3 (2026)"
+ },
+ {
+  "id": "rashid",
+  "name": "Rashid",
+  "archetype": "Rushdown aéreo (vento)",
+  "difficulty": 2,
+  "color": "#3ab8c9",
+  "release": "Ano 1",
+  "summary": "Usa vento e corrida para atacar de ângulos estranhos. Muito móvel.",
+  "strengths": [
+   "Mobilidade excelente",
+   "Pressão com Ysaar (tornado)",
+   "Ataques aéreos variados"
+  ],
+  "weaknesses": [
+   "Dano sem barra moderado",
+   "Exige criatividade"
+  ],
+  "specials": [
+   {
+    "name": "Spinning Mixer",
+    "input": "236P"
+   },
+   {
+    "name": "Eagle Spike",
+    "input": "214K"
+   },
+   {
+    "name": "Whirlwind Shot",
+    "input": "236K"
+   },
+   {
+    "name": "Arabian Cyclone",
+    "input": "214P",
+    "note": "Seguimentos com 4K ou 6K."
+   },
+   {
+    "name": "Arabian Skyhigh",
+    "input": "j.214K"
+   },
+   {
+    "name": "Corrida",
+    "input": "66",
+    "note": "Seguimentos: 6P ou 6K."
+   }
+  ],
+  "supers": [
+   {
+    "name": "Super Rashid Kick (SA1)",
+    "input": "236236K"
+   },
+   {
+    "name": "Ysaar (SA2)",
+    "input": "214214K",
+    "note": "Tornado que fica na tela."
+   },
+   {
+    "name": "Altair (SA3)",
+    "input": "236236P"
+   }
+  ],
+  "keyMoves": [
+   {
+    "name": "Corrida",
+    "input": "66",
+    "note": "Fecha distância rápido."
+   },
+   {
+    "name": "Spinning Mixer",
+    "input": "236P",
+    "note": "Fim de combo simples."
+   },
+   {
+    "name": "Eagle Spike",
+    "input": "214K"
+   }
+  ],
+  "gamePlan": [
+   "Use a corrida para entrar.",
+   "Com Ysaar ativo, ataque junto com o tornado.",
+   "Mude o ritmo com Arabian Skyhigh."
+  ],
+  "combos": [
+   {
+    "id": "rashid-leves-em-mixer",
+    "name": "Leves em Mixer",
+    "input": "2LK 2LP 5LP > 236LP",
+    "difficulty": 1,
+    "resource": "nenhum",
+    "tip": "Confirmação leve básica.",
+    "review": true
+   },
+   {
+    "id": "rashid-medio-em-eagle-spike",
+    "name": "Médio em Eagle Spike",
+    "input": "5MP > 214MK",
+    "difficulty": 2,
+    "resource": "nenhum",
+    "tip": "Cancele o soco médio direto no especial."
+   }
+  ],
+  "patch": "Temporada 3 (2026)"
+ },
+ {
+  "id": "aki",
+  "name": "A.K.I.",
+  "archetype": "Veneno e armadilhas",
+  "difficulty": 3,
+  "color": "#8e44ad",
+  "release": "Ano 1",
+  "summary": "Envenena o rival e transforma esse estado em dano e vantagem.",
+  "strengths": [
+   "Veneno causa dano contínuo",
+   "Golpes com ângulos estranhos",
+   "Pressão sufocante"
+  ],
+  "weaknesses": [
+   "Lenta sem veneno aplicado",
+   "Plano de jogo complexo"
+  ],
+  "specials": [
+   {
+    "name": "Nightshade Pulse",
+    "input": "214LP",
+    "note": "Bolha de veneno."
+   },
+   {
+    "name": "Orchid Spring",
+    "input": "214MP"
+   },
+   {
+    "name": "Toxic Wreath",
+    "input": "214HP"
+   },
+   {
+    "name": "Serpent Lash",
+    "input": "236P"
+   },
+   {
+    "name": "Cruel Fate",
+    "input": "214K"
+   },
+   {
+    "name": "Snake Step",
+    "input": "236K"
+   },
+   {
+    "name": "Sinister Slide",
+    "input": "2PP"
+   }
+  ],
+  "supers": [
+   {
+    "name": "Deadly Implication (SA1)",
+    "input": "236236K"
+   },
+   {
+    "name": "Tainted Talons (SA2)",
+    "input": "214214P"
+   },
+   {
+    "name": "Claws of Ya Zi (SA3)",
+    "input": "236236P"
+   }
+  ],
+  "keyMoves": [
+   {
+    "name": "Serpent Lash",
+    "input": "236P",
+    "note": "Alcance longo."
+   },
+   {
+    "name": "Toxic Wreath",
+    "input": "214HP",
+    "note": "Fim de combo."
+   },
+   {
+    "name": "Sinister Slide",
+    "input": "2PP",
+    "note": "Deslize com seguimentos."
+   }
+  ],
+  "gamePlan": [
+   "Aplique veneno com Nightshade e Serpent Lash.",
+   "Envenenado, o rival precisa arriscar: puna.",
+   "Use Snake Step para pressionar."
+  ],
+  "combos": [
+   {
+    "id": "aki-leves-em-toxic-wreath",
+    "name": "Leves em Toxic Wreath",
+    "input": "2LP > 2LP > 2LP > 214HP",
+    "difficulty": 1,
+    "resource": "nenhum",
+    "tip": "Confirmação básica."
+   },
+   {
+    "id": "aki-chute-forte-com-slide",
+    "name": "Chute forte com Slide",
+    "input": "5HK > 2PP~K, 2LP > 2LP, 5LK > 236HP",
+    "difficulty": 3,
+    "resource": "nenhum",
+    "tip": "Começa com 5HK e continua após o slide."
+   }
+  ],
+  "patch": "Temporada 3 (2026)"
+ },
+ {
+  "id": "ed",
+  "name": "Ed",
+  "archetype": "Boxeador psico",
+  "difficulty": 2,
+  "color": "#4466cc",
+  "release": "Ano 1",
+  "summary": "Boxeador que usa poder psico: jabs longos (Flicker) e controle de distância.",
+  "strengths": [
+   "Flicker de longo alcance",
+   "Bom anti-aéreo",
+   "Comandos simples"
+  ],
+  "weaknesses": [
+   "Dano sem barra médio",
+   "Kill Rush arriscado"
+  ],
+  "specials": [
+   {
+    "name": "Psycho Spark",
+    "input": "236P",
+    "note": "Seguimento: 6P (Psycho Shoot)."
+   },
+   {
+    "name": "Psycho Uppercut",
+    "input": "623P"
+   },
+   {
+    "name": "Psycho Blitz",
+    "input": "214P"
+   },
+   {
+    "name": "Psycho Flicker",
+    "input": "236K",
+    "note": "Segure o K para a versão carregada."
+   },
+   {
+    "name": "Kill Rush",
+    "input": "6KK"
+   }
+  ],
+  "supers": [
+   {
+    "name": "Psycho Storm (SA1)",
+    "input": "236236K"
+   },
+   {
+    "name": "Psycho Cannon (SA2)",
+    "input": "214214P"
+   },
+   {
+    "name": "Psycho Chamber (SA3)",
+    "input": "236236P"
+   }
+  ],
+  "keyMoves": [
+   {
+    "name": "Psycho Flicker",
+    "input": "236K",
+    "note": "Controle de meia distância."
+   },
+   {
+    "name": "Target combo médio",
+    "input": "5MP~HP"
+   },
+   {
+    "name": "Psycho Blitz",
+    "input": "214P",
+    "note": "Fim de combo."
+   }
+  ],
+  "gamePlan": [
+   "Domine a meia distância com Flicker.",
+   "Puna pulos com Psycho Uppercut.",
+   "Avance com Kill Rush quando o rival hesitar."
+  ],
+  "combos": [
+   {
+    "id": "ed-target-em-blitz",
+    "name": "Target em Blitz",
+    "input": "5MP~HP > 214HP",
+    "difficulty": 2,
+    "resource": "nenhum",
+    "damage": 1770,
+    "tip": "Combo médio confiável."
+   },
+   {
+    "id": "ed-leves-em-blitz",
+    "name": "Leves em Blitz",
+    "input": "2LP 5LP > 214MP",
+    "difficulty": 1,
+    "resource": "nenhum",
+    "damage": 1440,
+    "tip": "Confirmação leve."
+   },
+   {
+    "id": "ed-pulo-com-super",
+    "name": "Pulo com Super",
+    "input": "j.HP, 5HK, 5MP~HP > 214HP > 236236P",
+    "difficulty": 2,
+    "resource": "super",
+    "damage": 4910,
+    "tip": "Cancele o Blitz em SA3."
+   }
+  ],
+  "patch": "Temporada 3 (2026)"
+ },
+ {
+  "id": "akuma",
+  "name": "Akuma",
+  "archetype": "Shoto ofensivo",
+  "difficulty": 3,
+  "color": "#7a1f1f",
+  "release": "Ano 1",
+  "summary": "Shoto com muitas ferramentas e muito dano, mas pouca vida.",
+  "strengths": [
+   "Dano altíssimo",
+   "Mix-ups com Demon Raid",
+   "Projétil aéreo"
+  ],
+  "weaknesses": [
+   "Vida baixa",
+   "Muitas opções para dominar"
+  ],
+  "specials": [
+   {
+    "name": "Gou Hadoken",
+    "input": "236P"
+   },
+   {
+    "name": "Zanku Hadoken",
+    "input": "j.236P"
+   },
+   {
+    "name": "Gou Shoryuken",
+    "input": "623P"
+   },
+   {
+    "name": "Tatsumaki Zanku-Kyaku",
+    "input": "214K"
+   },
+   {
+    "name": "Adamant Flame",
+    "input": "214P",
+    "note": "Seguimento: 6P."
+   },
+   {
+    "name": "Demon Raid",
+    "input": "236K",
+    "note": "Salto com várias opções."
+   },
+   {
+    "name": "Ashura Senku",
+    "input": "6KKK",
+    "note": "Teleporte; também 4KKK."
+   }
+  ],
+  "supers": [
+   {
+    "name": "Messatsu Gohado (SA1)",
+    "input": "236236P"
+   },
+   {
+    "name": "Tenma Gozanku (SA1 aéreo)",
+    "input": "j.236236K"
+   },
+   {
+    "name": "Empyrean's End (SA2)",
+    "input": "214214P"
+   },
+   {
+    "name": "Sip of Calamity (SA3)",
+    "input": "236236K"
+   }
+  ],
+  "keyMoves": [
+   {
+    "name": "Gou Shoryuken",
+    "input": "623P",
+    "note": "Anti-aéreo."
+   },
+   {
+    "name": "Adamant Flame",
+    "input": "214P",
+    "note": "Fim de combo com seguimento."
+   },
+   {
+    "name": "Zanku Hadoken",
+    "input": "j.236P",
+    "note": "Pressão aérea."
+   }
+  ],
+  "gamePlan": [
+   "Controle com Gou Hadoken no chão e no ar.",
+   "Arrisque pouco: você tem menos vida.",
+   "Use Demon Raid para mix-ups no canto."
+  ],
+  "combos": [
+   {
+    "id": "akuma-leves-em-shoryuken",
+    "name": "Leves em Shoryuken",
+    "input": "2LP>2LP>2LP>623HP",
+    "difficulty": 2,
+    "resource": "nenhum",
+    "damage": 1650,
+    "tip": "Confirmação simples com bom dano."
+   },
+   {
+    "id": "akuma-medios-em-adamant-flame",
+    "name": "Médios em Adamant Flame",
+    "input": "2MP,2MP>214MP~6P",
+    "difficulty": 2,
+    "resource": "nenhum",
+    "damage": 2260,
+    "tip": "Lembre do 6P no final."
+   },
+   {
+    "id": "akuma-forte-em-adamant-flame",
+    "name": "Forte em Adamant Flame",
+    "input": "5HP>214HP~6P",
+    "difficulty": 2,
+    "resource": "nenhum",
+    "damage": 2180,
+    "tip": "Para punir."
+   }
+  ],
+  "patch": "Temporada 3 (2026)"
+ },
+ {
+  "id": "m-bison",
+  "name": "M. Bison",
+  "archetype": "Pressão (carga)",
+  "difficulty": 2,
+  "color": "#a01d4b",
+  "release": "Ano 2",
+  "summary": "Ditador de pressão: Psycho Mine marca o rival e potencializa os especiais.",
+  "strengths": [
+   "Pressão forte",
+   "Psycho Mine dá vantagem",
+   "Bons combos"
+  ],
+  "weaknesses": [
+   "Cargas limitam opções",
+   "Defesa exige leitura"
+  ],
+  "specials": [
+   {
+    "name": "Psycho Crusher",
+    "input": "[4]6P"
+   },
+   {
+    "name": "Double Knee Press",
+    "input": "236K"
+   },
+   {
+    "name": "Backfist Combo",
+    "input": "214P"
+   },
+   {
+    "name": "Shadow Rise",
+    "input": "[2]8K",
+    "note": "~P Devil Reverse, ~K Head Press."
+   }
+  ],
+  "supers": [
+   {
+    "name": "Knee Press Nightmare (SA1)",
+    "input": "236236K"
+   },
+   {
+    "name": "Psycho Punisher (SA2)",
+    "input": "214214K"
+   },
+   {
+    "name": "Unlimited Psycho Crusher (SA3)",
+    "input": "236236P"
+   }
+  ],
+  "keyMoves": [
+   {
+    "name": "Double Knee Press",
+    "input": "236K",
+    "note": "Fim de combo."
+   },
+   {
+    "name": "Backfist Combo",
+    "input": "214P",
+    "note": "Coloca a Psycho Mine."
+   },
+   {
+    "name": "Evil Knee",
+    "input": "4HK"
+   }
+  ],
+  "gamePlan": [
+   "Coloque a Psycho Mine com Backfist.",
+   "Com a mina ativa, pressione e detone nos combos.",
+   "Use Shadow Rise para mix-ups aéreos."
+  ],
+  "combos": [
+   {
+    "id": "m-bison-leves-em-knee-press",
+    "name": "Leves em Knee Press",
+    "input": "2LP > 2LP > 5LP > 236LK",
+    "difficulty": 1,
+    "resource": "nenhum",
+    "tip": "Confirmação leve."
+   },
+   {
+    "id": "m-bison-medios-em-backfist",
+    "name": "Médios em Backfist",
+    "input": "5MP, 2MP > 214MP",
+    "difficulty": 2,
+    "resource": "nenhum",
+    "tip": "Coloca a mina."
+   }
+  ],
+  "patch": "Temporada 3 (2026)"
+ },
+ {
+  "id": "terry",
+  "name": "Terry",
+  "archetype": "Lutador versátil",
+  "difficulty": 1,
+  "color": "#c0392b",
+  "release": "Ano 2",
+  "summary": "O Lobo Faminto: projétil, anti-aéreo e Burning Knuckle. Direto e divertido.",
+  "strengths": [
+   "Combos simples",
+   "Ferramentas para toda distância",
+   "Power Geyser"
+  ],
+  "weaknesses": [
+   "Burning Knuckle punível",
+   "Sem mix-up forte"
+  ],
+  "specials": [
+   {
+    "name": "Power Wave",
+    "input": "236LP",
+    "note": "Também 236MP."
+   },
+   {
+    "name": "Round Wave",
+    "input": "236HP"
+   },
+   {
+    "name": "Burn Knuckle",
+    "input": "214P",
+    "note": "LP: Quick Burn."
+   },
+   {
+    "name": "Rising Tackle",
+    "input": "623P",
+    "note": "Anti-aéreo."
+   },
+   {
+    "name": "Power Charge",
+    "input": "236K"
+   },
+   {
+    "name": "Crack Shoot",
+    "input": "214K"
+   }
+  ],
+  "supers": [
+   {
+    "name": "Buster Wolf (SA1)",
+    "input": "236236K"
+   },
+   {
+    "name": "Power Geyser (SA2)",
+    "input": "214214P"
+   },
+   {
+    "name": "Rising Fang (SA3)",
+    "input": "236236P"
+   }
+  ],
+  "keyMoves": [
+   {
+    "name": "Power Wave",
+    "input": "236LP"
+   },
+   {
+    "name": "Rising Tackle",
+    "input": "623P"
+   },
+   {
+    "name": "Burn Knuckle",
+    "input": "214MP",
+    "note": "Fim de combo."
+   }
+  ],
+  "gamePlan": [
+   "Controle com Power Wave.",
+   "Puna pulos com Rising Tackle.",
+   "Confirme em Burn Knuckle."
+  ],
+  "combos": [
+   {
+    "id": "terry-rasteira-em-power-wave",
+    "name": "Rasteira em Power Wave",
+    "input": "2MK>236LP",
+    "difficulty": 1,
+    "resource": "nenhum",
+    "damage": 980,
+    "tip": "O clássico combo de rasteira."
+   },
+   {
+    "id": "terry-leves-em-rising-tackle",
+    "name": "Leves em Rising Tackle",
+    "input": "5LP>5LP>5LP>623HP",
+    "difficulty": 2,
+    "resource": "nenhum",
+    "damage": 1530,
+    "tip": "Derruba o rival."
+   },
+   {
+    "id": "terry-baixos-em-burn-knuckle",
+    "name": "Baixos em Burn Knuckle",
+    "input": "2LK>2LP>214MP",
+    "difficulty": 2,
+    "resource": "nenhum",
+    "damage": 1070,
+    "tip": "Derrubada garantida."
+   }
+  ],
+  "patch": "Temporada 3 (2026)"
+ },
+ {
+  "id": "mai",
+  "name": "Mai",
+  "archetype": "Zoneadora ágil (chamas)",
+  "difficulty": 2,
+  "color": "#e74c3c",
+  "release": "Ano 2",
+  "summary": "Kunoichi com leques, pulos aéreos e chamas que fortalecem os golpes.",
+  "strengths": [
+   "Mobilidade aérea",
+   "Controle com leques",
+   "Estado de chamas"
+  ],
+  "weaknesses": [
+   "Vida baixa",
+   "Precisa gerenciar a chama"
+  ],
+  "specials": [
+   {
+    "name": "Kachousen",
+    "input": "236P",
+    "note": "Leque; segure P para atrasar."
+   },
+   {
+    "name": "Ryuuenbu",
+    "input": "214P"
+   },
+   {
+    "name": "Hissatsu Shinobi Bachi",
+    "input": "236K"
+   },
+   {
+    "name": "Hishou Ryuuenjin",
+    "input": "623K",
+    "note": "Anti-aéreo."
+   },
+   {
+    "name": "Musasabi no Mai",
+    "input": "j.214P"
+   }
+  ],
+  "supers": [
+   {
+    "name": "Kagerou no Mai (SA1)",
+    "input": "236236P"
+   },
+   {
+    "name": "Chou Hissatsu Shinobi Bachi (SA2)",
+    "input": "236236K"
+   },
+   {
+    "name": "Shiranui Ryuu: Enbu Ada Zakura (SA3)",
+    "input": "214214P"
+   }
+  ],
+  "keyMoves": [
+   {
+    "name": "Kachousen",
+    "input": "236P",
+    "note": "Controle de tela."
+   },
+   {
+    "name": "Shinobi Bachi",
+    "input": "236K",
+    "note": "Fim de combo."
+   },
+   {
+    "name": "Musasabi no Mai",
+    "input": "j.214P",
+    "note": "Mergulho aéreo."
+   }
+  ],
+  "gamePlan": [
+   "Use os leques para limitar o rival.",
+   "Mude de ângulo com Musasabi.",
+   "Acenda a chama para golpes mais fortes."
+  ],
+  "combos": [
+   {
+    "id": "mai-leves-em-shinobi-bachi",
+    "name": "Leves em Shinobi Bachi",
+    "input": "2LK~2LP~2LP > 236LK",
+    "difficulty": 1,
+    "resource": "nenhum",
+    "damage": 1100,
+    "tip": "Confirmação leve."
+   }
+  ],
+  "patch": "Temporada 3 (2026)"
+ },
+ {
+  "id": "elena",
+  "name": "Elena",
+  "archetype": "Pernas longas e cura",
+  "difficulty": 2,
+  "color": "#f1c40f",
+  "release": "Ano 2",
+  "summary": "Capoeirista de alcance enorme nas pernas e uma Super que recupera vida.",
+  "strengths": [
+   "Alcance dos chutes",
+   "Cura com Revival Dance",
+   "Pressão fluida"
+  ],
+  "weaknesses": [
+   "Defesa limitada",
+   "Muitos golpes arriscados"
+  ],
+  "specials": [
+   {
+    "name": "Rhino Horn",
+    "input": "236K"
+   },
+   {
+    "name": "Scratch Wheel",
+    "input": "623K",
+    "note": "Anti-aéreo."
+   },
+   {
+    "name": "Lynx Song",
+    "input": "236P",
+    "note": "Seguimentos 6P/6LK/6MK/6HK."
+   },
+   {
+    "name": "Spinning Scythe",
+    "input": "214K"
+   },
+   {
+    "name": "Moon Glider",
+    "input": "214P"
+   }
+  ],
+  "supers": [
+   {
+    "name": "Meteor Volley (SA1)",
+    "input": "236236K"
+   },
+   {
+    "name": "Revival Dance (SA2)",
+    "input": "236236P",
+    "note": "Recupera vida."
+   },
+   {
+    "name": "Song of the Grasslands (SA3)",
+    "input": "214214K"
+   }
+  ],
+  "keyMoves": [
+   {
+    "name": "Scratch Wheel",
+    "input": "623K"
+   },
+   {
+    "name": "Spinning Scythe",
+    "input": "214K",
+    "note": "Fim de combo."
+   },
+   {
+    "name": "Lynx Song",
+    "input": "236P"
+   }
+  ],
+  "gamePlan": [
+   "Use o alcance para cutucar de longe.",
+   "Pressione com Lynx Song.",
+   "Guarde barra para curar no momento certo."
+  ],
+  "combos": [
+   {
+    "id": "elena-leves-em-spinning-scythe",
+    "name": "Leves em Spinning Scythe",
+    "input": "2LP, 2LP, 5LP > 214LK",
+    "difficulty": 2,
+    "resource": "nenhum",
+    "damage": 1290,
+    "tip": "Confirmação leve."
+   }
+  ],
+  "review": true,
+  "patch": "Temporada 3 (2026)"
+ },
+ {
+  "id": "sagat",
+  "name": "Sagat",
+  "archetype": "Zoneador poderoso",
+  "difficulty": 1,
+  "color": "#8d6e3f",
+  "release": "Ano 3",
+  "summary": "O Rei do Muay Thai: Tiger Shots alto e baixo e Tiger Uppercut devastador.",
+  "strengths": [
+   "Projéteis alto e baixo",
+   "Anti-aéreo forte",
+   "Alcance"
+  ],
+  "weaknesses": [
+   "Corpo grande, fácil de acertar",
+   "Sofre de muito perto"
+  ],
+  "specials": [
+   {
+    "name": "Tiger Shot baixo",
+    "input": "236LP"
+   },
+   {
+    "name": "Tiger Shot alto",
+    "input": "236MP",
+    "note": "Também 236HP."
+   },
+   {
+    "name": "Tiger Uppercut",
+    "input": "623P"
+   },
+   {
+    "name": "Tiger Knee Crush",
+    "input": "236K"
+   },
+   {
+    "name": "Tiger Nexus",
+    "input": "214K",
+    "note": "Seguimentos 6LK/6MK/6HK."
+   }
+  ],
+  "supers": [
+   {
+    "name": "Tiger Cannon (SA1)",
+    "input": "236236P"
+   },
+   {
+    "name": "Savage Tiger (SA2)",
+    "input": "214214K"
+   },
+   {
+    "name": "Tiger Vanquisher (SA3)",
+    "input": "236236K"
+   }
+  ],
+  "keyMoves": [
+   {
+    "name": "Tiger Shot",
+    "input": "236P",
+    "note": "Alterne alto e baixo."
+   },
+   {
+    "name": "Tiger Uppercut",
+    "input": "623HP",
+    "note": "Anti-aéreo e fim de combo."
+   },
+   {
+    "name": "Tiger Knee",
+    "input": "236K"
+   }
+  ],
+  "gamePlan": [
+   "Controle a tela alternando Tiger Shots.",
+   "Quem pular leva Tiger Uppercut.",
+   "Puna com 2HP > 623HP."
+  ],
+  "combos": [
+   {
+    "id": "sagat-leves-em-tiger-knee",
+    "name": "Leves em Tiger Knee",
+    "input": "2LP ~ 2LP > 236LK",
+    "difficulty": 1,
+    "resource": "nenhum",
+    "damage": 1100,
+    "tip": "Simples e rápido."
+   },
+   {
+    "id": "sagat-medio-em-uppercut",
+    "name": "Médio em Uppercut",
+    "input": "2MP > 623HP",
+    "difficulty": 2,
+    "resource": "nenhum",
+    "damage": 2200,
+    "tip": "Punição padrão."
+   },
+   {
+    "id": "sagat-forte-em-super",
+    "name": "Forte em Super",
+    "input": "2HP > 623HP > 236236K",
+    "difficulty": 2,
+    "resource": "super",
+    "damage": 5200,
+    "tip": "Cancele o Uppercut em SA3."
+   }
+  ],
+  "patch": "Temporada 3 (2026)"
+ },
+ {
+  "id": "c-viper",
+  "name": "C. Viper",
+  "archetype": "Rushdown técnico",
+  "difficulty": 3,
+  "color": "#2c3e50",
+  "release": "Ano 3",
+  "summary": "Agente com gadgets: Thunder Knuckle, Burning Kick e fintas. Recompensa técnica.",
+  "strengths": [
+   "Fintas e mix-ups",
+   "Mobilidade com Super Jump",
+   "Dano alto"
+  ],
+  "weaknesses": [
+   "Execução exigente",
+   "Erros custam caro"
+  ],
+  "specials": [
+   {
+    "name": "Thunder Dash",
+    "input": "214P"
+   },
+   {
+    "name": "Burning Kick",
+    "input": "236K",
+    "note": "Seguimentos PP ou K."
+   },
+   {
+    "name": "Burning Kick aéreo",
+    "input": "j.236K"
+   },
+   {
+    "name": "Seismic Hammer",
+    "input": "623P",
+    "note": "Finta com K."
+   },
+   {
+    "name": "Focus Force",
+    "input": "214K"
+   }
+  ],
+  "supers": [
+   {
+    "name": "Limit Decoupler (SA1)",
+    "input": "236236K"
+   },
+   {
+    "name": "Mission Complete (SA2)",
+    "input": "214214P"
+   },
+   {
+    "name": "Hard Luck Rejector (SA3)",
+    "input": "214214K"
+   }
+  ],
+  "keyMoves": [
+   {
+    "name": "Thunder Dash",
+    "input": "214P"
+   },
+   {
+    "name": "Seismic Hammer",
+    "input": "623P",
+    "note": "Golpe pelo chão."
+   },
+   {
+    "name": "Focus Force",
+    "input": "214K"
+   }
+  ],
+  "gamePlan": [
+   "Pressione com fintas.",
+   "Use Burning Kick aéreo para mudar ângulos.",
+   "Confirme em Thunder Dash."
+  ],
+  "combos": [
+   {
+    "id": "c-viper-medios-em-focus",
+    "name": "Médios em Focus",
+    "input": "5MP, 2MP > 214K",
+    "difficulty": 2,
+    "resource": "nenhum",
+    "damage": 2000,
+    "tip": "Combo médio básico."
+   },
+   {
+    "id": "c-viper-medios-em-burning-kick",
+    "name": "Médios em Burning Kick",
+    "input": "5MP, 2MP > 236LK~PP",
+    "difficulty": 2,
+    "resource": "drive",
+    "damage": 2480,
+    "tip": "O seguimento custa Drive."
+   }
+  ],
+  "review": true,
+  "patch": "Temporada 3 (2026)"
+ },
+ {
+  "id": "alex",
+  "name": "Alex",
+  "archetype": "Agarrador de força",
+  "difficulty": 2,
+  "color": "#556b2f",
+  "release": "Ano 3",
+  "summary": "Lutador de luta livre: golpes fortes, Flash Chop e o Power Bomb.",
+  "strengths": [
+   "Dano alto",
+   "Agarrão de comando",
+   "Golpes fortes rápidos"
+  ],
+  "weaknesses": [
+   "Lento para se aproximar",
+   "Sem projétil"
+  ],
+  "specials": [
+   {
+    "name": "Flash Axe",
+    "input": "236LP",
+    "note": "Também 236MP."
+   },
+   {
+    "name": "Flash Chop",
+    "input": "236HP"
+   },
+   {
+    "name": "Aerial Knee Smash",
+    "input": "623K"
+   },
+   {
+    "name": "Power Bomb",
+    "input": "63214P",
+    "note": "Agarrão."
+   }
+  ],
+  "supers": [
+   {
+    "name": "Raging Spear (SA1)",
+    "input": "236236K"
+   },
+   {
+    "name": "Sledgecross Hammer (SA2)",
+    "input": "214214P"
+   },
+   {
+    "name": "The Final Prison (SA3)",
+    "input": "236236P"
+   }
+  ],
+  "keyMoves": [
+   {
+    "name": "Chop",
+    "input": "6MP"
+   },
+   {
+    "name": "Power Bomb",
+    "input": "63214P"
+   },
+   {
+    "name": "Aerial Knee Smash",
+    "input": "623K"
+   }
+  ],
+  "gamePlan": [
+   "Aproxime-se com Flash Chop e Drive Rush.",
+   "Misture golpes fortes com Power Bomb.",
+   "Puna pulos com Knee Smash."
+  ],
+  "combos": [
+   {
+    "id": "alex-chop-em-knee-smash",
+    "name": "Chop em Knee Smash",
+    "input": "6MP, 2LP > 623HK",
+    "difficulty": 2,
+    "resource": "nenhum",
+    "tip": "O 6MP liga no 2LP."
+   }
+  ],
+  "review": true,
+  "patch": "Temporada 3 (2026)"
+ },
+ {
+  "id": "ingrid",
+  "name": "Ingrid",
+  "archetype": "Poder do sol",
+  "difficulty": 2,
+  "color": "#f39c12",
+  "release": "Ano 3",
+  "summary": "Usa o poder do sol para projéteis e para armazenar cargas (Sun Crests).",
+  "strengths": [
+   "Projéteis versáteis",
+   "Estoque de Sun Flare",
+   "Mobilidade com teleporte"
+  ],
+  "weaknesses": [
+   "Gerenciamento de estoque",
+   "Dano médio"
+  ],
+  "specials": [
+   {
+    "name": "Sun Shot",
+    "input": "236P",
+    "note": "Segure para carregar."
+   },
+   {
+    "name": "Sun Flare (estoque)",
+    "input": "214LP"
+   },
+   {
+    "name": "Sun Flare",
+    "input": "214MP",
+    "note": "Também 214HP."
+   },
+   {
+    "name": "Solar Burst",
+    "input": "j.214P"
+   },
+   {
+    "name": "Sun Rise",
+    "input": "236K"
+   },
+   {
+    "name": "Sun Veil",
+    "input": "22K"
+   },
+   {
+    "name": "Vanishing Sun",
+    "input": "6KKK",
+    "note": "Também 2KKK e 4KKK."
+   }
+  ],
+  "supers": [
+   {
+    "name": "Shining Sun (SA1)",
+    "input": "236236K"
+   },
+   {
+    "name": "Order of the Sun (SA2)",
+    "input": "214214P"
+   },
+   {
+    "name": "Cosmic Ray (SA3)",
+    "input": "236236P"
+   }
+  ],
+  "keyMoves": [
+   {
+    "name": "Sun Shot",
+    "input": "236P"
+   },
+   {
+    "name": "Sun Flare",
+    "input": "214MP",
+    "note": "Fim de combo."
+   },
+   {
+    "name": "Vanishing Sun",
+    "input": "6KKK"
+   }
+  ],
+  "gamePlan": [
+   "Guarde estoque com Sun Flare LP.",
+   "Use Sun Shot para controlar.",
+   "Pressione com teleporte."
+  ],
+  "combos": [
+   {
+    "id": "ingrid-leves-em-sun-rise",
+    "name": "Leves em Sun Rise",
+    "input": "2LK~5LP~5LP > 236MK",
+    "difficulty": 1,
+    "resource": "nenhum",
+    "damage": 1370,
+    "tip": "Confirmação leve."
+   },
+   {
+    "id": "ingrid-target-medio-em-sun-flare",
+    "name": "Target médio em Sun Flare",
+    "input": "5MP~MK > 214MP",
+    "difficulty": 1,
+    "resource": "nenhum",
+    "damage": 1930,
+    "tip": "Muito simples e confiável."
+   }
+  ],
+  "review": true,
+  "patch": "Temporada 3 (2026)"
+ }
+]

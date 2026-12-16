@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-pads-start"
+description = "Enables the pads_start command without any pre-configured scope."
+commands.allow = ["pads_start"]
+
+[[permission]]
+identifier = "deny-pads-start"
+description = "Denies the pads_start command without any pre-configured scope."
+commands.deny = ["pads_start"]

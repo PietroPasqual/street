@@ -1,0 +1,241 @@
+//! Leitura global do teclado: só durante o Treino, só as teclas calibradas.
+//!
+//! Windows: gancho WH_KEYBOARD_LL próprio, com o scan code virando o `KeyboardEvent.code` da posição
+//! física (como o navegador). Linux e macOS: rdev. Os dois mandam `(código, desceu, hora)` por um
+//! canal; uma thread filtra e emite `keyboard:key` para a interface.
+
+use std::collections::HashSet;
+use std::sync::mpsc::{Receiver, Sender, channel};
+use std::sync::{Arc, Mutex};
+use std::time::{SystemTime, UNIX_EPOCH};
+
+use serde::Serialize;
+use tauri::{AppHandle, Emitter, Runtime};
+
+/// Hora do sistema em ms desde 1970: a interface converte para o seu `performance.now()`.
+pub fn epoch_ms() -> f64 {
+    SystemTime::now().duration_since(UNIX_EPOCH).map(|d| d.as_secs_f64() * 1000.0).unwrap_or(0.0)
+}
+
+/// Deixa passar só as teclas calibradas e tira a repetição automática.
+#[derive(Debug, Default)]
+pub struct Filter {
+    allowed: HashSet<String>,
+    held: HashSet<String>,
+}
+
+impl Filter {
+    pub fn set_allowed(&mut self, codes: &[String]) {
+        self.allowed = codes.iter().cloned().collect();
+        self.held.retain(|c| self.allowed.contains(c));
+    }
+
+    pub fn clear(&mut self) {
+        self.allowed.clear();
+        self.held.clear();
+    }
+
+    pub fn accept(&mut self, code: &str, down: bool) -> bool {
+        if !self.allowed.contains(code) || down == self.held.contains(code) {
+            return false;
+        }
+        if down {
+            self.held.insert(code.to_owned());
+        } else {
+            self.held.remove(code);
+        }
+        true
+    }
+}
+
+pub type Raw = (String, bool, f64);
+
+#[derive(Serialize, Clone)]
+struct KeyEvent {
+    code: String,
+    down: bool,
+    at: f64,
+}
+
+#[derive(Serialize)]
+pub struct StartResult {
+    pub ok: bool,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub error: Option<String>,
+}
+
+/// Estado do leitor global.
+#[derive(Default)]
+pub struct Keyboard {
+    filter: Arc<Mutex<Filter>>,
+    tx: Option<Sender<Raw>>,
+    backend: Option<backend::Handle>,
+}
+
+impl Keyboard {
+    pub fn start<R: Runtime>(&mut self, app: &AppHandle<R>, codes: &[String]) -> StartResult {
+        if !sf6_core::bridge::valid_codes(codes) {
+            return StartResult { ok: false, error: Some("teclas inválidas".into()) };
+        }
+        self.filter.lock().unwrap_or_else(|e| e.into_inner()).set_allowed(codes);
+        let tx = self.tx.get_or_insert_with(|| {
+            let (tx, rx) = channel::<Raw>();
+            spawn_forwarder(app.clone(), self.filter.clone(), rx);
+            tx
+        });
+        if self.backend.is_none() {
+            match backend::start(tx.clone()) {
+                Ok(h) => self.backend = Some(h),
+                Err(e) => {
+                    self.filter.lock().unwrap_or_else(|e| e.into_inner()).clear();
+                    return StartResult { ok: false, error: Some(e) };
+                }
+            }
+        }
+        StartResult { ok: true, error: None }
+    }
+
+    pub fn stop(&mut self) {
+        self.filter.lock().unwrap_or_else(|e| e.into_inner()).clear();
+        if let Some(h) = self.backend.take() {
+            // no Windows o gancho sai de verdade; com rdev a escuta continua, mas o filtro vazio não deixa nada passar
+            if let Some(kept) = h.stop() {
+                self.backend = Some(kept);
+            }
+        }
+    }
+}
+
+fn spawn_forwarder<R: Runtime>(app: AppHandle<R>, filter: Arc<Mutex<Filter>>, rx: Receiver<Raw>) {
+    std::thread::spawn(move || {
+        for (code, down, at) in rx {
+            let pass = filter.lock().unwrap_or_else(|e| e.into_inner()).accept(&code, down);
+            if pass {
+                let _ = app.emit("keyboard:key", KeyEvent { code, down, at });
+            }
+        }
+    });
+}
+
+#[cfg(not(windows))]
+mod backend {
+    use std::sync::mpsc::{Sender, channel};
+    use std::time::{Duration, UNIX_EPOCH};
+
+    use super::Raw;
+
+    /// O rdev não sabe parar: a escuta fica ligada até o app fechar, com o filtro decidindo o que passa.
+    pub struct Handle;
+
+    impl Handle {
+        pub fn stop(self) -> Option<Handle> {
+            Some(self)
+        }
+    }
+
+    pub fn start(tx: Sender<Raw>) -> Result<Handle, String> {
+        let (err_tx, err_rx) = channel::<String>();
+        std::thread::spawn(move || {
+            let r = rdev::listen(move |e| {
+                let (key, down) = match e.event_type {
+                    rdev::EventType::KeyPress(k) => (k, true),
+                    rdev::EventType::KeyRelease(k) => (k, false),
+                    _ => return,
+                };
+                if let Some(code) = sf6_core::keymap::dom_code(&format!("{key:?}")) {
+                    let at = e
+                        .time
+                        .duration_since(UNIX_EPOCH)
+                        .map(|d| d.as_secs_f64() * 1000.0)
+                        .unwrap_or_else(|_| super::epoch_ms());
+                    let _ = tx.send((code, down, at));
+                }
+            });
+            if let Err(e) = r {
+                let _ = err_tx.send(format!("{e:?}"));
+            }
+        });
+        // a escuta só volta se falhar; sem notícia em pouco tempo, está rodando
+        match err_rx.recv_timeout(Duration::from_millis(300)) {
+            Ok(e) => Err(format!("leitor de teclado indisponível: {e}")),
+            Err(_) => Ok(Handle),
+        }
+    }
+}
+
+#[cfg(windows)]
+mod backend {
+    use std::sync::Mutex;
+    use std::sync::mpsc::{Sender, channel};
+
+    use windows_sys::Win32::Foundation::{LPARAM, LRESULT, WPARAM};
+    use windows_sys::Win32::System::LibraryLoader::GetModuleHandleW;
+    use windows_sys::Win32::System::Threading::GetCurrentThreadId;
+    use windows_sys::Win32::UI::WindowsAndMessaging::{
+        CallNextHookEx, GetMessageW, HC_ACTION, KBDLLHOOKSTRUCT, LLKHF_EXTENDED, MSG, PostThreadMessageW,
+        SetWindowsHookExW, UnhookWindowsHookEx, WH_KEYBOARD_LL, WM_KEYDOWN, WM_KEYUP, WM_QUIT, WM_SYSKEYDOWN,
+        WM_SYSKEYUP,
+    };
+
+    use super::Raw;
+
+    /// Para onde o gancho manda as teclas (o gancho é uma função solta, sem contexto).
+    static SINK: Mutex<Option<Sender<Raw>>> = Mutex::new(None);
+
+    pub struct Handle {
+        thread_id: u32,
+    }
+
+    impl Handle {
+        pub fn stop(self) -> Option<Handle> {
+            unsafe {
+                PostThreadMessageW(self.thread_id, WM_QUIT, 0, 0);
+            }
+            None
+        }
+    }
+
+    unsafe extern "system" fn hook(code: i32, wparam: WPARAM, lparam: LPARAM) -> LRESULT {
+        if code == HC_ACTION as i32 {
+            let msg = wparam as u32;
+            let down = msg == WM_KEYDOWN || msg == WM_SYSKEYDOWN;
+            let up = msg == WM_KEYUP || msg == WM_SYSKEYUP;
+            if down || up {
+                // SAFETY: com HC_ACTION, lparam aponta para um KBDLLHOOKSTRUCT válido durante a chamada
+                let k = unsafe { &*(lparam as *const KBDLLHOOKSTRUCT) };
+                let extended = k.flags & LLKHF_EXTENDED != 0;
+                if let Some(dom) = sf6_core::keymap::dom_code_from_scancode(k.scanCode, extended)
+                    && let Ok(sink) = SINK.lock()
+                    && let Some(tx) = sink.as_ref()
+                {
+                    let _ = tx.send((dom.to_owned(), down, super::epoch_ms()));
+                }
+            }
+        }
+        // nunca engole a tecla: o jogo recebe tudo normalmente
+        unsafe { CallNextHookEx(std::ptr::null_mut(), code, wparam, lparam) }
+    }
+
+    pub fn start(tx: Sender<Raw>) -> Result<Handle, String> {
+        *SINK.lock().unwrap_or_else(|e| e.into_inner()) = Some(tx);
+        let (ready_tx, ready_rx) = channel::<Result<u32, String>>();
+        std::thread::spawn(move || unsafe {
+            let id = GetCurrentThreadId();
+            let h = SetWindowsHookExW(WH_KEYBOARD_LL, Some(hook), GetModuleHandleW(std::ptr::null()), 0);
+            if h.is_null() {
+                let _ = ready_tx.send(Err("não foi possível ligar o leitor de teclado".into()));
+                return;
+            }
+            let _ = ready_tx.send(Ok(id));
+            // o gancho só é chamado enquanto esta thread processa mensagens
+            let mut msg: MSG = std::mem::zeroed();
+            while GetMessageW(&mut msg, std::ptr::null_mut(), 0, 0) > 0 {}
+            UnhookWindowsHookEx(h);
+        });
+        match ready_rx.recv() {
+            Ok(Ok(thread_id)) => Ok(Handle { thread_id }),
+            Ok(Err(e)) => Err(e),
+            Err(_) => Err("leitor de teclado parou".into()),
+        }
+    }
+}

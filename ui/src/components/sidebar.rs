@@ -1,0 +1,69 @@
+use leptos::prelude::*;
+use sf6_core::progress::NotationMode;
+
+use crate::state::{NAV_ITEMS, PageId, use_app};
+
+#[component]
+pub fn Sidebar() -> impl IntoView {
+    let s = use_app();
+    let active = move || match s.page() {
+        PageId::Personagem => PageId::Personagens,
+        p => p,
+    };
+    let notation = move || s.progress.with(|p| p.notation);
+    let items = NAV_ITEMS
+        .iter()
+        .enumerate()
+        .map(|(i, &(id, label))| {
+            let n = i + 1;
+            view! {
+                <button
+                    type="button"
+                    class="nav__item"
+                    aria-current=move || (active() == id).then_some("page")
+                    aria-keyshortcuts=n.to_string()
+                    title=format!("Atalho: {n}")
+                    on:click=move |_| s.go(id, None)
+                >
+                    {label}
+                    <kbd class="nav__key" aria-hidden="true">
+                        {n}
+                    </kbd>
+                </button>
+            }
+        })
+        .collect_view();
+    view! {
+        <aside class="sidebar">
+            <div class="brand">
+                <span class="brand__mark">"SF6"</span>
+                <span class="brand__name">"Guia"</span>
+            </div>
+            <nav aria-label="Seções">{items}</nav>
+            <div class="notation" role="group" aria-labelledby="notation-label">
+                <span id="notation-label" class="notation__label">
+                    "Mostrar comandos em"
+                </span>
+                <div class="segmented">
+                    <button
+                        type="button"
+                        aria-pressed=move || (notation() == NotationMode::Arrows).to_string()
+                        on:click=move |_| s.set_notation(NotationMode::Arrows)
+                    >
+                        "Setas"
+                    </button>
+                    <button
+                        type="button"
+                        aria-pressed=move || (notation() == NotationMode::Numpad).to_string()
+                        on:click=move |_| s.set_notation(NotationMode::Numpad)
+                    >
+                        "Números"
+                    </button>
+                </div>
+            </div>
+            <p class="sidebar__foot">
+                "Conteúdo de referência: Street Fighter 6, Temporada 3. Confira no Training Mode."
+            </p>
+        </aside>
+    }
+}

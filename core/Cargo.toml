@@ -1,0 +1,10 @@
+[package]
+name = "sf6-core"
+description = "Lógica e dados do SF6 Guia: notação, combos, juiz de inputs, progresso."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"

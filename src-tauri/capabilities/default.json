@@ -1,0 +1,15 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "default",
+  "description": "Só os comandos do próprio app e os eventos (teclado e controle) que ele ouve.",
+  "windows": ["main"],
+  "permissions": [
+    "core:event:default",
+    "allow-legacy-storage",
+    "allow-keyboard-start",
+    "allow-keyboard-stop",
+    "allow-set-compact",
+    "allow-pads-start",
+    "allow-pads-stop"
+  ]
+}

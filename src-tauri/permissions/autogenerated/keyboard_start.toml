@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-keyboard-start"
+description = "Enables the keyboard_start command without any pre-configured scope."
+commands.allow = ["keyboard_start"]
+
+[[permission]]
+identifier = "deny-keyboard-start"
+description = "Denies the keyboard_start command without any pre-configured scope."
+commands.deny = ["keyboard_start"]

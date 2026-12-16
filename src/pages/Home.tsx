@@ -47,7 +47,7 @@ export function Home() {
           {last ? (
             <button
               type="button"
-              className="continue"
+              className="btn btn--primary continue"
               style={{ '--accent': last.color } as React.CSSProperties}
               onClick={() => go('personagem', last.id)}
             >

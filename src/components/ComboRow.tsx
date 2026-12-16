@@ -14,8 +14,8 @@ export function ComboRow({ combo, characterName }: { combo: Combo; characterName
           {combo.name}
         </h3>
         <div className="combo__actions">
-          <button type="button" className="learn" onClick={() => go('treino', combo.id)}>Treinar</button>
-          <button type="button" className="learn" aria-pressed={done} onClick={() => toggle(combo.id)}>
+          <button type="button" className="btn btn--secondary btn--small" onClick={() => go('treino', combo.id)}>Treinar</button>
+          <button type="button" className="btn btn--secondary btn--learn btn--small" aria-pressed={done} onClick={() => toggle(combo.id)}>
             {done ? 'Aprendido' : 'Marcar como aprendido'}
           </button>
         </div>

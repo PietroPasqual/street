@@ -243,21 +243,21 @@ export function Training({ initialCombo }: { initialCombo?: string }) {
             ) : (
               <>
                 {GOAL} seguidos!{' '}
-                <button type="button" className="learn" onClick={() => toggle(combo.id)}>Marcar como aprendido</button>
+                <button type="button" className="btn btn--primary" onClick={() => toggle(combo.id)}>Marcar como aprendido</button>
               </>
             )}
           </p>
         )}
 
         <div className="board__actions">
-          <button type="button" className="toggle" aria-pressed={!facingRight} onClick={flipSide}>
+          <button type="button" className="btn btn--secondary" aria-pressed={!facingRight} onClick={flipSide}>
             Estou do lado direito
           </button>
-          <button type="button" className="toggle" aria-pressed={paused} onClick={() => setPaused((p) => !p)}>
+          <button type="button" className="btn btn--secondary" aria-pressed={paused} onClick={() => setPaused((p) => !p)}>
             Pausar leitura
           </button>
           {window.sf6 && (
-            <button type="button" className="toggle" aria-pressed={compact} onClick={() => setCompact((c) => !c)}>
+            <button type="button" className="btn btn--secondary" aria-pressed={compact} onClick={() => setCompact((c) => !c)}>
               Janela compacta
             </button>
           )}

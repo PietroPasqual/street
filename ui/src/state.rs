@@ -1,7 +1,8 @@
 use leptos::html::Main;
 use leptos::prelude::*;
 use sf6_core::games::{GAME_KEY, Game};
-use sf6_core::progress::{NotationMode, Progress, toggle_learned, with_last_character, with_last_combo};
+use sf6_core::progress::{NotationMode, Progress, toggle_learned, with_last_character, with_last_combo, with_level};
+use sf6_core::quiz::Level;
 
 use crate::storage;
 
@@ -74,6 +75,10 @@ impl AppState {
 
     pub fn page(&self) -> PageId {
         self.route.with(|r| r.0)
+    }
+
+    pub fn set_level(&self, level: Level) {
+        self.progress.update(|p| *p = with_level(p, level));
     }
 
     /// Grava o jogo e segue para o quiz (primeira vez) ou direto para o início.

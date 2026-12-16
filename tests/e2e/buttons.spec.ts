@@ -18,7 +18,7 @@ async function openTraining(page: Page) {
 async function expectNewButton(b: Locator) {
   await expect(b).toHaveClass(/\bbtn\b/);
   expect(await css(b, 'background-image')).toBe('none');
-  expect(await css(b, 'box-shadow')).toContain('0px 4px 0px');
+  expect(await css(b, 'box-shadow')).toContain('0px 5px 0px');
 }
 
 test('botões de ação são do sistema novo', async ({ page }) => {
@@ -76,7 +76,7 @@ test('teclas sem degradê e com base', async ({ page }) => {
   const bad = await page.locator('.cap').evaluateAll((els) =>
     els
       .map((el) => getComputedStyle(el))
-      .filter((s) => s.backgroundImage !== 'none' || !s.boxShadow.includes('0px 3px 0px')).length,
+      .filter((s) => s.backgroundImage !== 'none' || !s.boxShadow.includes('0px 4px 0px')).length,
   );
   expect(bad).toBe(0);
 });
@@ -130,4 +130,42 @@ test('com movimento reduzido o botão ainda mostra que foi apertado', async ({ p
   const held = await css(b, 'box-shadow');
   await page.mouse.up();
   expect(held).not.toBe(before);
+});
+
+test('treinar é ciano e diferente do marcar', async ({ page }) => {
+  await fresh(page);
+  await nav(page, 'Combos');
+  const go = page.getByRole('button', { name: 'Treinar', exact: true }).first();
+  await expect(go).toHaveClass(/\bbtn--go\b/);
+  expect(await css(go, 'background-color')).not.toBe(await css(page.getByRole('button', { name: 'Marcar como aprendido' }).first(), 'background-color'));
+});
+
+test('o principal brilha', async ({ page }) => {
+  await fresh(page);
+  await nav(page, 'Personagens');
+  await page.getByRole('button', { name: /^Ryu/ }).click();
+  await nav(page, 'Início');
+  const shadow = await css(page.getByRole('button', { name: 'Continuar com Ryu' }), 'box-shadow');
+  expect(shadow.split(/,(?![^(]*\))/).length).toBeGreaterThanOrEqual(3);
+});
+
+test('teclas maiores', async ({ page }) => {
+  await fresh(page);
+  await nav(page, 'Combos');
+  await page.getByLabel('Personagem').selectOption({ label: 'Ryu' });
+  for (const sel of ['.cap--btn', '.cap--dir']) {
+    expect((await page.locator(sel).first().boundingBox())!.height).toBeGreaterThanOrEqual(38);
+  }
+});
+
+test('laço do início sem filter', async ({ page }) => {
+  await page.goto('/');
+  const text = await page.evaluate(() => {
+    for (const sheet of [...document.styleSheets]) {
+      for (const rule of [...sheet.cssRules]) if (rule instanceof CSSKeyframesRule && rule.name === 'light') return rule.cssText;
+    }
+    return '';
+  });
+  expect(text).toContain('light');
+  expect(text).not.toContain('filter');
 });

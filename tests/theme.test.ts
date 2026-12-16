@@ -46,6 +46,7 @@ describe('tema', () => {
   it('texto dos botões tem AA', () => {
     expect(contrast(token('asphalt')!, token('sign')!), 'escuro sobre amarelo').toBeGreaterThanOrEqual(4.5);
     expect(contrast(token('text')!, token('panel-2')!), 'claro sobre --panel-2').toBeGreaterThanOrEqual(4.5);
+    expect(contrast(token('asphalt')!, token('kick')!), 'escuro sobre ciano').toBeGreaterThanOrEqual(4.5);
   });
 
   it('define os tokens do tema', () => {

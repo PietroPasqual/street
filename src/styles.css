@@ -141,40 +141,51 @@ nav { display: flex; flex-direction: column; gap: 0.25rem; }
   --btn-edge: #635a99;
   /* a base fica mais clara que o fundo da página, para aparecer no escuro */
   --btn-base: var(--line);
+  --btn-glow: 0 0 0 transparent;
   position: relative;
   flex-shrink: 0;
   display: inline-flex;
   align-items: center;
   gap: 0.4rem;
-  padding: 0.5rem 1rem 0.45rem;
-  margin-bottom: 4px;
+  padding: 0.6rem 1.15rem 0.55rem;
+  margin-bottom: 5px;
   background: var(--btn-bg);
   color: var(--btn-fg);
   border: 1px solid var(--btn-edge);
-  border-radius: 6px;
-  /* fio de luz no topo + base sólida, sem desfoque */
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.14), 0 4px 0 var(--btn-base);
+  border-radius: 7px;
+  /* fio de luz no topo + base sólida + brilho (só o principal acende) */
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.16), 0 5px 0 var(--btn-base), var(--btn-glow);
   font-family: var(--display);
-  font-size: 1.05rem;
-  font-weight: 700;
+  font-size: 1.15rem;
+  font-weight: 800;
   letter-spacing: 0.01em;
   line-height: 1.1;
 }
-/* área de clique parada: o botão desce até 4 px ao apertar, mas quem solta perto da borda de cima ainda acerta */
-.btn::before { content: ''; position: absolute; inset: -6px -1px -6px; }
+/* área de clique parada: o botão desce até 5 px ao apertar, mas quem solta perto da borda de cima ainda acerta */
+.btn::before { content: ''; position: absolute; inset: -7px -1px -7px; }
 .btn:hover { --btn-bg: #362f60; --btn-edge: var(--neon-b); --btn-base: #17788f; }
-.btn--primary { --btn-bg: var(--sign); --btn-fg: var(--asphalt); --btn-edge: var(--sign); --btn-base: #a87b00; }
-.btn--primary:hover, .btn--secondary[aria-pressed='true']:hover { --btn-bg: #ffd95e; --btn-edge: #ffd95e; --btn-base: #a87b00; }
-.btn--learn[aria-pressed='true']:hover { --btn-bg: #9ae6a7; --btn-edge: #9ae6a7; --btn-base: #3c8a4a; }
-.btn--secondary[aria-pressed='true'] { --btn-bg: var(--sign); --btn-fg: var(--asphalt); --btn-edge: var(--sign); --btn-base: #a87b00; }
-.btn--learn[aria-pressed='true'] { --btn-bg: var(--good); --btn-fg: var(--asphalt); --btn-edge: var(--good); --btn-base: #3c8a4a; }
+
+/* principal: amarelo com brilho de letreiro */
+.btn--primary { --btn-bg: var(--sign); --btn-fg: var(--asphalt); --btn-edge: #ffe48a; --btn-base: #a87b00; --btn-glow: 0 0 24px -6px rgb(255 204 46 / 0.75); }
+.btn--primary:hover { --btn-bg: #ffd95e; --btn-edge: #fff0b8; --btn-base: #a87b00; --btn-glow: 0 0 30px -4px rgb(255 204 46 / 0.9); }
+/* ir treinar: ciano chapado */
+.btn--go { --btn-bg: var(--kick); --btn-fg: var(--asphalt); --btn-edge: #8be6f8; --btn-base: #137891; }
+.btn--go:hover { --btn-bg: #5fd6f0; --btn-edge: #c2f3fc; --btn-base: #137891; }
+/* aprendido: verde por fora até ser marcado, verde cheio depois */
+.btn--learn { --btn-edge: var(--good); --btn-base: #3c8a4a; --btn-fg: #d7f7dd; }
+.btn--learn:hover { --btn-bg: #2f4a3f; --btn-edge: #9ae6a7; --btn-base: #3c8a4a; }
+.btn--learn[aria-pressed='true'] { --btn-bg: var(--good); --btn-fg: var(--asphalt); --btn-edge: #b5f0bf; --btn-base: #3c8a4a; }
+.btn--learn[aria-pressed='true']:hover { --btn-bg: #9ae6a7; }
+/* chaves do treino: roxas, amarelas quando ligadas */
+.btn--secondary[aria-pressed='true'] { --btn-bg: var(--sign); --btn-fg: var(--asphalt); --btn-edge: #ffe48a; --btn-base: #a87b00; }
+.btn--secondary[aria-pressed='true']:hover { --btn-bg: #ffd95e; --btn-edge: #fff0b8; --btn-base: #a87b00; }
 /* sem movimento, o aperto aparece pela base que some (vence também as regras de hover) */
 .btn:active, .btn.btn:active:hover { --btn-base: transparent; }
-.btn--small { padding: 0.35rem 0.8rem 0.3rem; font-size: 0.95rem; }
+.btn--small { padding: 0.45rem 0.9rem 0.4rem; font-size: 1.02rem; }
 @media (prefers-reduced-motion: no-preference) {
   .btn { transition: transform 90ms ease-out, box-shadow 90ms ease-out, background-color 120ms; }
-  .btn:hover { transform: translateY(-1px); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.18), 0 5px 0 var(--btn-base); }
-  .btn:active { transform: translateY(3px); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.1), 0 1px 0 var(--btn-base); }
+  .btn:hover { transform: translateY(-1px); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.2), 0 6px 0 var(--btn-base), var(--btn-glow); }
+  .btn:active { transform: translateY(4px); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.1), 0 1px 0 var(--btn-base), var(--btn-glow); }
 }
 
 /* ---------- comandos como botões de fliperama ---------- */
@@ -184,43 +195,51 @@ nav { display: flex; flex-direction: column; gap: 0.25rem; }
 .cap {
   display: inline-grid;
   place-items: center;
-  min-width: 2rem;
-  height: 2rem;
+  min-width: 2.4rem;
+  height: 2.4rem;
   padding: 0 0.45rem;
   border-radius: 999px;
   font-family: var(--display);
   font-weight: 900;
-  font-size: 1.05rem;
+  font-size: 1.2rem;
   line-height: 1;
 }
 .cap--dir {
   display: inline-flex;
-  gap: 0.1rem;
-  /* tecla clara e chapada sobre uma base, como uma tecla de verdade */
-  background: #ece8f6;
+  gap: 0.15rem;
+  padding: 0 0.55rem;
+  /* tecla clara e chapada sobre uma base alta, como uma tecla de verdade */
+  background: #f1eefa;
   color: var(--asphalt);
   letter-spacing: 0.08em;
-  border-radius: 0.45rem;
-  box-shadow: inset 0 1px 0 #ffffff, 0 3px 0 #8e85b3;
-  margin-bottom: 3px;
+  border-radius: 0.5rem;
+  box-shadow: inset 0 -2px 0 #d3cce8, 0 4px 0 #8e85b3;
+  margin-bottom: 4px;
 }
-.arrow { width: 1.15rem; height: 1.15rem; flex-shrink: 0; }
+.arrow { width: 1.4rem; height: 1.4rem; flex-shrink: 0; }
 .input--large .arrow { width: 3rem; height: 3rem; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
-/* força sem depender só da cor: leve = anel em fundo escuro, médio = meio-preenchido, pesado = cor cheia */
+/* botão de fliperama visto de cima: aro grosso + miolo.
+   força sem depender só da cor: leve = miolo escuro, médio = miolo meio-preenchido, pesado = miolo na cor cheia */
 .cap--btn {
   --c: var(--punch);
-  --c-base: color-mix(in srgb, var(--c) 55%, black);
-  border: 2px solid var(--c);
-  margin-bottom: 3px;
+  --c-base: color-mix(in srgb, var(--c) 50%, black);
+  border: 3px solid var(--c);
+  margin-bottom: 4px;
   background: var(--asphalt);
   color: var(--c);
-  box-shadow: 0 3px 0 var(--c-base);
+  box-shadow: 0 4px 0 var(--c-base);
 }
 .cap--kick { --c: var(--kick); }
-.cap--m { background: color-mix(in srgb, var(--c) 45%, var(--asphalt)); color: #ffffff; }
-.cap--h, .cap--any { background: var(--c); color: var(--asphalt); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.35), 0 3px 0 var(--c-base); }
+.cap--m { background: color-mix(in srgb, var(--c) 55%, var(--asphalt)); color: #ffffff; }
+.cap--h, .cap--any {
+  background: var(--c);
+  color: var(--asphalt);
+  border-color: color-mix(in srgb, var(--c) 70%, black);
+  /* anel claro por dentro do aro: o miolo parece saltado */
+  box-shadow: inset 0 0 0 2px rgb(255 255 255 / 0.35), 0 4px 0 var(--c-base);
+}
 
 .sep { font-weight: 700; color: var(--sign); padding: 0 0.1rem; }
 .word { font-family: var(--display); font-weight: 700; color: var(--muted); }
@@ -232,22 +251,22 @@ nav { display: flex; flex-direction: column; gap: 0.25rem; }
 .hero__seq { display: flex; gap: 0.6rem; margin-bottom: 1.75rem; }
 .input--large { gap: 0.6rem; }
 .input--large .cap { min-width: 5.5rem; height: 5.5rem; font-size: 3rem; border-width: 4px; margin-bottom: 7px; }
-.input--large .cap--dir { box-shadow: inset 0 2px 0 #ffffff, 0 7px 0 #8e85b3; }
-.input--large .cap--h, .input--large .cap--any { box-shadow: inset 0 2px 0 rgb(255 255 255 / 0.35), 0 7px 0 var(--c-base); }
+.input--large .cap--dir { box-shadow: inset 0 -4px 0 #d3cce8, 0 7px 0 #8e85b3; }
+.input--large .cap--h, .input--large .cap--any { box-shadow: inset 0 0 0 4px rgb(255 255 255 / 0.35), 0 7px 0 var(--c-base); }
 .input--large .cap--dir { border-radius: 1rem; }
 .hero__title { font-size: var(--t-xxl); }
 .hero__lede { margin-top: 1rem; font-size: var(--t-md); color: var(--muted); max-width: 36rem; }
 
-/* a sequência acende aperto por aperto, segura acesa e apaga junta, em laço lento */
+/* a sequência é apertada tecla por tecla, segura acesa e apaga junta, em laço lento (só transform/opacity: leve para a CPU) */
 @media (prefers-reduced-motion: no-preference) {
   .hero__step { animation: light 3.2s ease-out infinite; animation-delay: calc(var(--i) * 0.16s); }
 }
 @keyframes light {
-  0% { opacity: 0.32; transform: none; filter: none; }
-  5% { opacity: 1; transform: translateY(4px); filter: drop-shadow(0 0 18px color-mix(in srgb, var(--sign) 70%, transparent)); }
-  12% { transform: none; }
-  62% { opacity: 1; filter: drop-shadow(0 0 10px color-mix(in srgb, var(--sign) 35%, transparent)); }
-  78%, 100% { opacity: 0.32; filter: none; }
+  0% { opacity: 0.35; transform: none; }
+  4% { opacity: 1; transform: translateY(6px); }
+  11% { transform: none; }
+  62% { opacity: 1; }
+  78%, 100% { opacity: 0.35; }
 }
 
 .progress { display: flex; flex-direction: column; gap: 0.7rem; padding-bottom: 0.4rem; }

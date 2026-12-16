@@ -6,7 +6,7 @@ import { useApp } from '../state';
 const normalize = (s: string) => s.normalize('NFD').replace(/[̀-ͯ.\s-]/g, '').toLowerCase();
 
 export function Characters() {
-  const { go } = useApp();
+  const { go, learned } = useApp();
   const [query, setQuery] = useState('');
   const q = normalize(query);
   const shown = characters.filter((c) => !q || normalize(c.name).includes(q) || normalize(c.archetype).includes(q));
@@ -32,10 +32,22 @@ export function Characters() {
                 <span className={`diff diff--${c.difficulty}`}>{DIFFICULTY_LABEL[c.difficulty]}</span>
                 <span>{c.release}</span>
               </span>
+              {c.combos.length > 0 && <TileProgress done={c.combos.filter((x) => learned.has(x.id)).length} total={c.combos.length} />}
             </button>
           </li>
         ))}
       </ul>
     </div>
+  );
+}
+
+function TileProgress({ done, total }: { done: number; total: number }) {
+  return (
+    <span className="tile__progress">
+      <span className="tile__meter" aria-hidden="true">
+        <span style={{ width: `${(done / total) * 100}%` }} />
+      </span>
+      <span>{done}/{total} combos</span>
+    </span>
   );
 }

@@ -331,9 +331,12 @@ input[type='search'], select {
   border-top: 6px solid var(--accent);
 }
 .tile:hover { --cut-fill: var(--panel-2); }
-.tile__name { font-family: var(--display); font-weight: 900; font-size: 1.9rem; line-height: 1; }
+.tile__name { font-family: var(--display); font-weight: 900; font-size: 2.1rem; line-height: 1; }
 .tile__arch { color: var(--muted); font-size: var(--t-sm); }
 .tile__meta { display: flex; gap: 0.75rem; margin-top: auto; padding-top: 0.6rem; font-size: var(--t-sm); color: var(--muted); }
+.tile__progress { display: flex; align-items: center; gap: 0.5rem; margin-top: 0.4rem; font-size: var(--t-sm); color: var(--muted); }
+.tile__meter { flex: 1; max-width: 6rem; height: 0.4rem; background: var(--asphalt); border: 1px solid var(--line); }
+.tile__meter > span { display: block; height: 100%; background: var(--accent); }
 
 .diff { font-weight: 700; }
 .diff--1 { color: var(--good); }
@@ -343,9 +346,19 @@ input[type='search'], select {
 /* ---------- personagem ---------- */
 
 .back { margin-bottom: 1.25rem; }
-.detail__header { border-left: 8px solid var(--accent); padding-left: 1.5rem; max-width: 50rem; }
-.detail__name { font-size: 5rem; line-height: 0.9; }
-.detail__facts { display: flex; flex-wrap: wrap; gap: 0.4rem 1.25rem; margin-top: 0.75rem; color: var(--muted); }
+.detail__header { max-width: 56rem; }
+/* banner do lutador: a cor dele, faixas diagonais e o nome em letreiro */
+.detail__banner { --chamfer: 22px; padding: 1.75rem 2rem 1.75rem; }
+.detail__banner { --cut-edge: color-mix(in srgb, var(--accent) 70%, var(--line)); }
+/* (seletor composto: vence a regra genérica dos painéis, que vem depois) */
+.detail__header.detail__banner::after {
+  background:
+    linear-gradient(118deg, transparent 0 80%, color-mix(in srgb, var(--accent) 50%, transparent) 80% 84%, transparent 84% 86%, color-mix(in srgb, var(--accent) 28%, transparent) 86% 88.5%, transparent 88.5%),
+    linear-gradient(100deg, color-mix(in srgb, var(--accent) 34%, var(--asphalt)) 0%, var(--panel) 62%);
+}
+.detail__name { font-size: clamp(3.5rem, 9vw, 6.5rem); line-height: 0.9; text-shadow: 0 4px 0 rgb(0 0 0 / 0.35); overflow-wrap: anywhere; }
+.detail__facts { display: flex; flex-wrap: wrap; gap: 0.4rem 0.5rem; margin-top: 0.9rem; color: var(--text); }
+.detail__facts > span { padding: 0.15rem 0.6rem; background: rgb(0 0 0 / 0.35); border-radius: 999px; font-size: var(--t-sm); }
 .detail__summary { margin-top: 1rem; font-size: var(--t-md); max-width: 42rem; }
 
 .split { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; margin-top: 2.5rem; max-width: 50rem; }
@@ -495,8 +508,13 @@ kbd { font-family: var(--body); font-weight: 700; padding: 0.05rem 0.4rem; borde
 }
 .path, .tile, .combo, .board, .compare__col { filter: drop-shadow(0 6px 14px rgb(0 0 0 / 0.35)); }
 .tile { border-top: 0; }
-.tile::before { background: linear-gradient(180deg, var(--accent) 0 7px, var(--cut-edge) 7px); }
-.tile::after { top: 7px; clip-path: polygon(calc(var(--chamfer) - 7px) 0, 100% 0, 100% calc(100% - var(--chamfer)), calc(100% - var(--chamfer)) 100%, 0 100%, 0 calc(var(--chamfer) - 7px)); }
+.tile::before { background: linear-gradient(135deg, var(--accent) 0 calc(var(--chamfer) + 2px), var(--cut-edge) calc(var(--chamfer) + 2px)); }
+/* duas faixas diagonais na cor do lutador, no canto de cima, como pintura de máquina de fliperama */
+.tile::after {
+  background:
+    linear-gradient(122deg, transparent 0 70%, color-mix(in srgb, var(--accent) 55%, transparent) 70% 78%, transparent 78% 81%, color-mix(in srgb, var(--accent) 30%, transparent) 81% 85%, transparent 85%) top / 100% 3.2rem no-repeat,
+    linear-gradient(180deg, color-mix(in srgb, #ffffff 5%, var(--cut-fill)), var(--cut-fill) 40%);
+}
 
 /* o card é um botão dentro do item da lista: o anel de foco fica no item, inteiro */
 .tile:focus-visible { outline: none; }

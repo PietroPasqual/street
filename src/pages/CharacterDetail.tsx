@@ -38,7 +38,7 @@ export function CharacterDetail({ id }: { id: string }) {
   return (
     <article className="page detail" style={{ '--accent': c.color } as React.CSSProperties}>
       <button type="button" className="link back" onClick={() => go('personagens')}>Voltar ao elenco</button>
-      <header className="detail__header">
+      <header className="detail__header detail__banner">
         <h1 className="detail__name">{c.name}</h1>
         <p className="detail__facts">
           <span>{c.archetype}</span>

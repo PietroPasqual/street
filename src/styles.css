@@ -141,6 +141,7 @@ nav { display: flex; flex-direction: column; gap: 0.25rem; }
   --btn-edge: #635a99;
   /* a base fica mais clara que o fundo da página, para aparecer no escuro */
   --btn-base: var(--line);
+  position: relative;
   flex-shrink: 0;
   display: inline-flex;
   align-items: center;
@@ -159,12 +160,16 @@ nav { display: flex; flex-direction: column; gap: 0.25rem; }
   letter-spacing: 0.01em;
   line-height: 1.1;
 }
+/* área de clique parada: o botão desce até 4 px ao apertar, mas quem solta perto da borda de cima ainda acerta */
+.btn::before { content: ''; position: absolute; inset: -6px -1px -6px; }
 .btn:hover { --btn-bg: #362f60; --btn-edge: var(--neon-b); --btn-base: #17788f; }
 .btn--primary { --btn-bg: var(--sign); --btn-fg: var(--asphalt); --btn-edge: var(--sign); --btn-base: #a87b00; }
 .btn--primary:hover, .btn--secondary[aria-pressed='true']:hover { --btn-bg: #ffd95e; --btn-edge: #ffd95e; --btn-base: #a87b00; }
 .btn--learn[aria-pressed='true']:hover { --btn-bg: #9ae6a7; --btn-edge: #9ae6a7; --btn-base: #3c8a4a; }
 .btn--secondary[aria-pressed='true'] { --btn-bg: var(--sign); --btn-fg: var(--asphalt); --btn-edge: var(--sign); --btn-base: #a87b00; }
 .btn--learn[aria-pressed='true'] { --btn-bg: var(--good); --btn-fg: var(--asphalt); --btn-edge: var(--good); --btn-base: #3c8a4a; }
+/* sem movimento, o aperto aparece pela base que some (vence também as regras de hover) */
+.btn:active, .btn.btn:active:hover { --btn-base: transparent; }
 .btn--small { padding: 0.35rem 0.8rem 0.3rem; font-size: 0.95rem; }
 @media (prefers-reduced-motion: no-preference) {
   .btn { transition: transform 90ms ease-out, box-shadow 90ms ease-out, background-color 120ms; }
@@ -228,7 +233,7 @@ nav { display: flex; flex-direction: column; gap: 0.25rem; }
 .input--large { gap: 0.6rem; }
 .input--large .cap { min-width: 5.5rem; height: 5.5rem; font-size: 3rem; border-width: 4px; margin-bottom: 7px; }
 .input--large .cap--dir { box-shadow: inset 0 2px 0 #ffffff, 0 7px 0 #8e85b3; }
-.input--large .cap--h { box-shadow: inset 0 2px 0 rgb(255 255 255 / 0.35), 0 7px 0 var(--c-base); }
+.input--large .cap--h, .input--large .cap--any { box-shadow: inset 0 2px 0 rgb(255 255 255 / 0.35), 0 7px 0 var(--c-base); }
 .input--large .cap--dir { border-radius: 1rem; }
 .hero__title { font-size: var(--t-xxl); }
 .hero__lede { margin-top: 1rem; font-size: var(--t-md); color: var(--muted); max-width: 36rem; }

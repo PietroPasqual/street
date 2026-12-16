@@ -101,3 +101,33 @@ test('aperto mais novo afunda no histórico', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   expect(await css(cap, 'animation-name')).toBe('none');
 });
+
+test('clique devagar na borda de cima do botão não se perde', async ({ page }) => {
+  await fresh(page);
+  await openTraining(page);
+  const pause = page.getByRole('button', { name: 'Pausar leitura' });
+  const box = (await pause.boundingBox())!;
+  await page.mouse.move(box.x + box.width / 2, box.y + 1);
+  await page.mouse.down();
+  await page.waitForTimeout(150);
+  await page.mouse.up();
+  await expect(pause).toHaveAttribute('aria-pressed', 'true');
+});
+
+test('o P grande do início tem a mesma base das setas', async ({ page }) => {
+  await page.goto('/');
+  expect(await css(page.locator('.input--large .cap--btn').first(), 'box-shadow')).toContain('0px 7px 0px');
+});
+
+test('com movimento reduzido o botão ainda mostra que foi apertado', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await fresh(page);
+  await nav(page, 'Combos');
+  const b = page.getByRole('button', { name: 'Treinar', exact: true }).first();
+  await b.hover();
+  const before = await css(b, 'box-shadow');
+  await page.mouse.down();
+  const held = await css(b, 'box-shadow');
+  await page.mouse.up();
+  expect(held).not.toBe(before);
+});

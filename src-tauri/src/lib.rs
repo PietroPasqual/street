@@ -2,6 +2,7 @@
 //! teclado e controle lidos com o jogo em foco, e a janela compacta por cima do jogo.
 
 pub mod keyboard;
+pub mod legacy;
 pub mod pads;
 pub mod window;
 
@@ -53,6 +54,15 @@ fn pads_stop(shell: State<'_, Shell>) {
     lock(&shell.pads).stop();
 }
 
+/// O que a versão em Electron deixou salvo; a interface pede uma vez, na primeira abertura.
+#[tauri::command(async)]
+fn legacy_storage(app: AppHandle) -> sf6_core::legacy::LegacyStorage {
+    match app.path().config_dir() {
+        Ok(dir) => legacy::read(&legacy::electron_dir(&dir)),
+        Err(_) => Default::default(),
+    }
+}
+
 pub fn run() {
     tauri::Builder::default()
         .manage(Shell::default())
@@ -65,7 +75,14 @@ pub fn run() {
                 window::set_compact(&shell.compact, &webview.window(), false);
             }
         })
-        .invoke_handler(tauri::generate_handler![keyboard_start, keyboard_stop, set_compact, pads_start, pads_stop])
+        .invoke_handler(tauri::generate_handler![
+            legacy_storage,
+            keyboard_start,
+            keyboard_stop,
+            set_compact,
+            pads_start,
+            pads_stop
+        ])
         .run(tauri::generate_context!())
         .expect("falha ao abrir o SF6 Guia");
 }

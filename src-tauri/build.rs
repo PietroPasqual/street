@@ -1,6 +1,7 @@
 fn main() {
     // Com um manifesto, cada comando do app precisa de permissão explícita em capabilities/.
     let manifest = tauri_build::AppManifest::new().commands(&[
+        "legacy_storage",
         "keyboard_start",
         "keyboard_stop",
         "set_compact",

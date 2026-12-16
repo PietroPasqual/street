@@ -56,6 +56,12 @@ O que ele lê e o que não lê:
 - Passos como Drive Rush, Drive Impact, Super Arts e golpes no ar aparecem tracejados como
   "não verificado": o app não consegue julgar esses com segurança.
 
+## Vindo da versão anterior
+
+Quem usava a versão anterior (Electron) não perde nada: na primeira abertura, o app traz os combos
+marcados como aprendidos e a calibração de teclas e botões. A versão anterior pode ser desinstalada
+depois (Configurações → Aplicativos → SF6 Guia).
+
 ## Gerar o instalador do Windows
 
 ```bash

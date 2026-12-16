@@ -5,6 +5,7 @@
   "windows": ["main"],
   "permissions": [
     "core:event:default",
+    "allow-legacy-storage",
     "allow-keyboard-start",
     "allow-keyboard-stop",
     "allow-set-compact",

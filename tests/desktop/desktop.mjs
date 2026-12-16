@@ -2,14 +2,25 @@
 // Uso: cargo build -p sf6-guia --release --features tauri/custom-protocol
 //      xvfb-run -a node tests/desktop/desktop.mjs
 import { spawn } from 'node:child_process';
-import { existsSync } from 'node:fs';
-import { homedir } from 'node:os';
+import { cpSync, existsSync, mkdtempSync } from 'node:fs';
+import { homedir, tmpdir } from 'node:os';
 import path from 'node:path';
 import assert from 'node:assert/strict';
 
 const root = path.resolve(import.meta.dirname, '..', '..');
 const app = path.join(root, 'target', 'release', process.platform === 'win32' ? 'sf6-guia.exe' : 'sf6-guia');
 assert.ok(existsSync(app), `compile antes: ${app}`);
+
+// Perfil limpo, e na pasta de configuração o localStorage que a versão em Electron deixou
+// (gravado por um Electron de verdade: src-tauri/tests/fixtures/electron-localstorage).
+const sandbox = mkdtempSync(path.join(tmpdir(), 'sf6guia-desktop-'));
+process.env.XDG_DATA_HOME = path.join(sandbox, 'data');
+process.env.XDG_CONFIG_HOME = path.join(sandbox, 'config');
+cpSync(
+  path.join(root, 'src-tauri', 'tests', 'fixtures', 'electron-localstorage'),
+  path.join(sandbox, 'config', 'SF6 Guia', 'Local Storage', 'leveldb'),
+  { recursive: true },
+);
 
 const driverBin = process.env.TAURI_DRIVER ?? path.join(homedir(), '.cargo', 'bin', 'tauri-driver');
 const driver = spawn(driverBin, [], { stdio: ['ignore', 'inherit', 'inherit'] });
@@ -71,6 +82,12 @@ try {
   });
   session = created.sessionId;
   await until('interface carregada', () => run('return !!document.querySelector("nav button")'), 15000);
+
+  await test('traz o progresso salvo pela versão em Electron', async () => {
+    const text = await until('botão continuar', () => run('return document.querySelector(".continue")?.textContent'));
+    assert.equal(text.trim(), 'Continuar com E. Honda');
+    assert.match(await run('return document.querySelector(".progress__count").textContent'), /^1 de /);
+  });
 
   await test('título e menu', async () => {
     assert.equal(await call('GET', s('/title')), 'SF6 Guia');

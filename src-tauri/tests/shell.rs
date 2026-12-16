@@ -147,3 +147,25 @@ fn ligar_e_desligar_o_controle_usa_uma_thread_so() {
     }
     assert_eq!(pads.threads_started(), 1);
 }
+
+#[test]
+fn le_o_progresso_salvo_pelo_electron() {
+    let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/electron-localstorage");
+    let before: Vec<_> = std::fs::read_dir(&dir).unwrap().map(|e| e.unwrap().path()).collect();
+    let got = sf6_guia_lib::legacy::read(&dir);
+    let progress: serde_json::Value = serde_json::from_str(got.progress.as_deref().unwrap()).unwrap();
+    assert_eq!(progress["learned"], serde_json::json!(["ryu-poke-com-hadoken", "ken-combo-básico"]));
+    assert_eq!(progress["lastCharacter"], "e-honda");
+    let bindings: serde_json::Value = serde_json::from_str(got.bindings.as_deref().unwrap()).unwrap();
+    assert_eq!(bindings["HP"][0]["code"], "KeyZ");
+    // ler não mexe nos arquivos do app antigo
+    let after: Vec<_> = std::fs::read_dir(&dir).unwrap().map(|e| e.unwrap().path()).collect();
+    assert_eq!(before.len(), after.len());
+}
+
+#[test]
+fn sem_app_antigo_nao_ha_nada_para_importar() {
+    let got = sf6_guia_lib::legacy::read(std::path::Path::new("/caminho/que/nao/existe"));
+    assert_eq!(got.progress, None);
+    assert_eq!(got.bindings, None);
+}

@@ -4,5 +4,6 @@ pub mod data;
 pub mod filters;
 pub mod input;
 pub mod keymap;
+pub mod legacy;
 pub mod notation;
 pub mod progress;

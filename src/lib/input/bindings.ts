@@ -98,6 +98,18 @@ export interface PadSnapshot {
   axes: ReadonlyArray<number>;
 }
 
+/** Junta vários controles num só: botão apertado em qualquer um conta; em cada eixo fica o valor mais forte. */
+export function mergePads(snaps: ReadonlyArray<PadSnapshot>): PadSnapshot | null {
+  if (snaps.length === 0) return null;
+  const nb = Math.max(...snaps.map((s) => s.buttons.length));
+  const na = Math.max(...snaps.map((s) => s.axes.length));
+  const buttons = Array.from({ length: nb }, (_, i) => ({ pressed: snaps.some((s) => s.buttons[i]?.pressed === true) }));
+  const axes = Array.from({ length: na }, (_, i) =>
+    snaps.reduce((best, s) => (Math.abs(s.axes[i] ?? 0) > Math.abs(best) ? (s.axes[i] ?? 0) : best), 0),
+  );
+  return { buttons, axes };
+}
+
 export function padControls(pad: PadSnapshot | null, b: Bindings): Set<Control> {
   const active = new Set<Control>();
   if (!pad) return active;

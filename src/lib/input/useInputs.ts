@@ -1,11 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
-import { controlsForKey, diffControls, keyCodes, padCapture, padControls, type Binding, type Bindings, type PadSnapshot } from './bindings';
+import { controlsForKey, diffControls, keyCodes, mergePads, padCapture, padControls, type Binding, type Bindings, type PadSnapshot } from './bindings';
 import type { Control, InputEvent } from './types';
 
 /** De onde vem o teclado: dos eventos da janela (precisa de foco) ou do leitor global do Electron. */
 export type KeyboardSource = 'janela' | 'global';
 
 const PAD_POLL_MS = 4;
+/** Sem controle conectado, só uma olhada de vez em quando (o evento gamepadconnected costuma avisar antes). */
+const PAD_PROBE_MS = 1000;
 
 interface Options {
   bindings: Bindings;
@@ -14,14 +16,12 @@ interface Options {
   capture: ((b: Binding | null) => void) | null;
 }
 
-function firstPad(): Gamepad | null {
+function connectedPads(): Gamepad[] {
   const pads = typeof navigator.getGamepads === 'function' ? navigator.getGamepads() : [];
-  for (const p of pads) if (p && p.connected) return p;
-  return null;
+  return [...pads].filter((p): p is Gamepad => p !== null && p.connected);
 }
 
-function snapshot(p: Gamepad | null): PadSnapshot | null {
-  if (!p) return null;
+function snapshot(p: Gamepad): PadSnapshot {
   return { buttons: p.buttons.map((b) => ({ pressed: b.pressed })), axes: [...p.axes] };
 }
 
@@ -126,19 +126,35 @@ export function useInputs({ bindings, onEvent, capture }: Options): { keyboard: 
     };
   }, []);
 
-  // Controle: a API de gamepad não tem eventos de botão, então consultamos em intervalos curtos.
+  // Controle: a API de gamepad não tem eventos de botão, então consultamos em intervalos curtos —
+  // mas só enquanto há controle conectado. Sem controle, a tela fica parada (evento + olhada a cada 1 s).
+  // Todos os controles conectados contam, como se fossem um só.
   useEffect(() => {
     let prevControls = new Set<Control>();
     let prevSnap: PadSnapshot | null = null;
-    let prevId: string | null = null;
-    const timer = window.setInterval(() => {
-      const p = firstPad();
-      const id = p ? p.id : null;
-      if (id !== prevId) {
-        prevId = id;
-        setPad(id);
+    let prevName: string | null = null;
+    let fast: number | undefined;
+    let slow: number | undefined;
+
+    const startSlow = () => {
+      if (fast !== undefined) window.clearInterval(fast);
+      fast = undefined;
+      if (slow === undefined) slow = window.setInterval(probe, PAD_PROBE_MS);
+    };
+    const startFast = () => {
+      if (slow !== undefined) window.clearInterval(slow);
+      slow = undefined;
+      if (fast === undefined) fast = window.setInterval(read, PAD_POLL_MS);
+    };
+
+    function read() {
+      const pads = connectedPads();
+      const name = pads.length > 0 ? pads.map((p) => p.id).join(' + ') : null;
+      if (name !== prevName) {
+        prevName = name;
+        setPad(name);
       }
-      const snap = snapshot(p);
+      const snap = mergePads(pads.map(snapshot));
       const next = padControls(snap, bindingsRef.current);
       const events = diffControls(prevControls, next, performance.now());
       const cap = captureRef.current;
@@ -149,13 +165,31 @@ export function useInputs({ bindings, onEvent, capture }: Options): { keyboard: 
         for (const e of events) if (!e.down) onEventRef.current(e);
         prevControls = new Set([...prevControls].filter((c) => next.has(c)));
         if (b) cap(b);
-        return;
+      } else {
+        prevSnap = snap;
+        for (const e of events) onEventRef.current(e);
+        prevControls = next;
       }
-      prevSnap = snap;
-      for (const e of events) onEventRef.current(e);
-      prevControls = next;
-    }, PAD_POLL_MS);
-    return () => window.clearInterval(timer);
+      // o último controle saiu (o que estava apertado já foi solto acima): volta a ficar parado
+      if (pads.length === 0) startSlow();
+    }
+    function probe() {
+      if (connectedPads().length > 0) {
+        startFast();
+        read();
+      }
+    }
+
+    window.addEventListener('gamepadconnected', probe);
+    window.addEventListener('gamepaddisconnected', read);
+    if (connectedPads().length > 0) startFast();
+    else startSlow();
+    return () => {
+      window.removeEventListener('gamepadconnected', probe);
+      window.removeEventListener('gamepaddisconnected', read);
+      if (fast !== undefined) window.clearInterval(fast);
+      if (slow !== undefined) window.clearInterval(slow);
+    };
   }, []);
 
   return { keyboard, pad };

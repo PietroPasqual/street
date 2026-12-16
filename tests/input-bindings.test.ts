@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  BINDINGS_KEY, DEFAULT_BINDINGS, controlsForKey, diffControls, keyCodes, loadBindings, padControls, saveBindings, setBinding, bindingLabel, padCapture,
+  BINDINGS_KEY, DEFAULT_BINDINGS, controlsForKey, diffControls, keyCodes, loadBindings, padControls, saveBindings, setBinding, bindingLabel, padCapture, mergePads,
 } from '../src/lib/input/bindings';
 import type { Control } from '../src/lib/input/types';
 
@@ -113,5 +113,25 @@ describe('padrões que não brigam com o jogo', () => {
     for (const c of ['side', 'pause'] as Control[]) {
       expect((DEFAULT_BINDINGS[c] ?? []).every((b) => b.kind === 'key')).toBe(true);
     }
+  });
+});
+
+describe('vários controles', () => {
+  it('sem controle não há leitura', () => {
+    expect(mergePads([])).toBeNull();
+  });
+  it('soma os botões e fica com o eixo mais forte', () => {
+    const merged = mergePads([pad([], [-0.2, 0]), pad([2], [0.9, 0])])!;
+    expect(merged.buttons[2].pressed).toBe(true);
+    expect(merged.buttons[3].pressed).toBe(false);
+    expect(merged.axes[0]).toBe(0.9);
+  });
+  it('controles de tamanhos diferentes somam até o maior', () => {
+    const small = { buttons: [{ pressed: true }], axes: [0.5] };
+    const merged = mergePads([small, pad([16], [0, -1])])!;
+    expect(merged.buttons).toHaveLength(17);
+    expect(merged.buttons[0].pressed).toBe(true);
+    expect(merged.buttons[16].pressed).toBe(true);
+    expect(merged.axes).toEqual([0.5, -1]);
   });
 });

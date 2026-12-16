@@ -114,11 +114,13 @@ export function Training({ initialCombo }: { initialCombo?: string }) {
 
   const { keyboard, pad } = useInputs({ bindings, onEvent, capture });
 
-  // relógio para perceber quando o próximo golpe não veio a tempo
+  // relógio para perceber quando o próximo golpe não veio a tempo — só durante uma tentativa em andamento
+  const running = verdict.startedAt !== undefined && !verdict.done;
   useEffect(() => {
+    if (!running) return;
     const timer = window.setInterval(() => setNow(performance.now()), TICK_MS);
     return () => window.clearInterval(timer);
-  }, []);
+  }, [running]);
 
   // cada tentativa terminada conta uma vez
   useEffect(() => {

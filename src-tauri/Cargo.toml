@@ -1,0 +1,33 @@
+[package]
+name = "sf6-guia"
+description = "SF6 Guia: casca desktop (Tauri) com leitura global de teclado e controle."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[lib]
+name = "sf6_guia_lib"
+path = "src/lib.rs"
+
+[[bin]]
+name = "sf6-guia"
+path = "src/main.rs"
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+sf6-core = { path = "../core" }
+tauri = { version = "2", features = [] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+# XInput no Windows: lê o controle mesmo com o jogo em foco (o backend WGI só lê com a janela em foco)
+gilrs = { version = "0.11", default-features = false, features = ["xinput"] }
+
+[target.'cfg(not(windows))'.dependencies]
+rdev = "0.5"
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.61", features = [
+  "Win32_Foundation", "Win32_UI_WindowsAndMessaging", "Win32_System_LibraryLoader", "Win32_System_Threading",
+] }

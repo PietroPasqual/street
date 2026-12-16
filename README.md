@@ -7,15 +7,31 @@ e mostra onde o combo quebrou. Funciona offline.
 
 > Projeto de fã, sem vínculo com a Capcom. Nenhuma arte do jogo é usada.
 
+## Como é feito
+
+Tudo em Rust:
+
+- `core/`: dados (personagens, combos, guias), notação, filtros, progresso salvo e a leitura dos
+  inputs (histórico, direções, juiz do combo, calibração). Sem dependência de interface.
+- `ui/`: a interface, em [Leptos](https://leptos.dev), compilada para WebAssembly com
+  [Trunk](https://trunkrs.dev).
+- `src-tauri/`: a casca desktop em [Tauri 2](https://tauri.app). Usa o WebView do sistema
+  (WebView2 no Windows) em vez de levar um navegador inteiro, e lê teclado e controle com o jogo
+  em foco.
+
 ## Rodar
 
-Requer Node.js 22+.
+Requer Rust estável com o alvo `wasm32-unknown-unknown`, o Trunk e o Tauri CLI:
 
 ```bash
-npm install
-npm run app        # compila a interface e abre o aplicativo
-npm run dev        # só a interface, no navegador (http://localhost:5173)
+rustup target add wasm32-unknown-unknown
+cargo install trunk tauri-cli --locked
+cargo tauri dev                              # abre o aplicativo
+trunk serve --config ui/Trunk.toml          # só a interface, no navegador (http://localhost:1420)
 ```
+
+No Linux, instale antes as bibliotecas do WebKitGTK
+(`libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev libxdo-dev libudev-dev libxtst-dev`).
 
 ## Treino com leitura de inputs
 
@@ -35,56 +51,28 @@ O que ele lê e o que não lê:
 - Lê só o **seu** dispositivo, nunca a memória do jogo. Não sabe se o golpe acertou o rival.
 - O teclado é lido mesmo com o jogo em foco, mas **só na tela de Treino e só as teclas calibradas**.
   Ao sair da tela, a leitura desliga. Antivírus podem estranhar esse tipo de leitura de teclado.
-- Controles e hitboxes que aparecem como controle (XInput) são lidos pela API de gamepad da janela.
+- Controles e hitboxes do tipo XInput (Xbox e compatíveis) são lidos mesmo com o jogo em foco.
+  Outros controles (DualShock, DualSense) são lidos pela API de gamepad da janela.
 - Passos como Drive Rush, Drive Impact, Super Arts e golpes no ar aparecem tracejados como
   "não verificado": o app não consegue julgar esses com segurança.
 
 ## Gerar o instalador do Windows
 
 ```bash
-npm run dist:win   # cria release/SF6 Guia Setup x.y.z.exe e a versão portátil
+cargo tauri build   # cria target/release/bundle/nsis/SF6 Guia_x.y.z_x64-setup.exe
 ```
 
 O executável não é assinado, então o Windows SmartScreen pode avisar na primeira execução
-("Mais informações" → "Executar assim mesmo").
+("Mais informações" → "Executar assim mesmo"). Se o Windows não tiver o WebView2 (o 10 antigo),
+o instalador baixa.
 
 Cada push no GitHub também roda os testes e gera o `.exe` em **Actions → Testes e build Windows → Artifacts**.
 
 ## Testes
 
 ```bash
-npm test                                         # lógica e integridade dos dados (Vitest)
-npm run test:e2e                                 # interface e app desktop (Playwright)
-xvfb-run -a npx playwright test                  # no Linux sem tela
-```
-
-## Editar o conteúdo
-
-Todo o conteúdo fica em `src/data/`, em TypeScript tipado: um erro de digitação aparece no `npm test`.
-
-| Arquivo | O que tem |
-|---|---|
-| `src/data/characters/launch.ts` | 18 personagens de lançamento |
-| `src/data/characters/dlc.ts` | Anos 1, 2 e 3 |
-| `src/data/devices.ts` | Guias de teclado, controle e hitbox, Clássico x Moderno e glossário |
-
-Comandos usam a notação numérica (`236P`, `[4]6P`, `360P`). Separadores de combo:
-`>` cancelamento, `,` link, `~` encadeamento. Marque com `review: true` o que ainda não foi
-conferido no Training Mode, e a interface mostra um aviso.
-
-## Fontes
-
-Nomes de golpes, comandos e combos foram conferidos na [wiki SuperCombo](https://wiki.supercombo.gg/w/Street_Fighter_6)
-(dez/2026). Textos de estratégia são próprios. Dano e frames mudam com patches: confira no Training Mode.
-
-## Estrutura
-
-```
-electron/main.cjs      processo principal (janela, segurança, leitor global de teclado)
-electron/preload.cjs   ponte mínima para a tela de Treino
-src/lib/               notação, filtros e progresso (lógica pura, testada)
-src/lib/input/         leitura de inputs: direção, histórico, juiz do combo, calibração
-src/data/              conteúdo
-src/pages/             Início, Controles, Personagens, Personagem, Combos, Treino
-src/components/        barra lateral, comandos como botões, linha de combo
+cargo test --workspace                          # núcleo (dados, juiz, calibração) e casca desktop
+npm install && xvfb-run -a npx playwright test  # interface no navegador (Playwright)
+cargo build -p sf6-guia --release --features tauri/custom-protocol
+xvfb-run -a node tests/desktop/desktop.mjs      # o app desktop de verdade (precisa do tauri-driver)
 ```

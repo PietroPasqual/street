@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { AppContext, type AppState, type PageId } from './state';
-import { loadProgress, saveProgress, toggleLearned, type Progress } from './lib/progress';
+import { loadProgress, saveProgress, toggleLearned, withLastCharacter, type Progress } from './lib/progress';
 import { Sidebar } from './components/Sidebar';
 import { Home } from './pages/Home';
 import { Controls } from './pages/Controls';
@@ -37,6 +37,7 @@ export function App() {
       setNotation: (notation) => setProgress((p) => ({ ...p, notation })),
       toggle: (id) => setProgress((p) => toggleLearned(p, id)),
       go: (next, id) => {
+        if (next === 'personagem' && id) setProgress((p) => withLastCharacter(p, id));
         setPage(next);
         setTarget(id);
         mainRef.current?.scrollTo({ top: 0 });

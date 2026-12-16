@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { DEFAULT_PROGRESS, loadProgress, saveProgress, toggleLearned, PROGRESS_KEY } from '../src/lib/progress';
+import { DEFAULT_PROGRESS, loadProgress, saveProgress, toggleLearned, withLastCharacter, PROGRESS_KEY } from '../src/lib/progress';
 
 const store = (value: string | null) => ({ getItem: () => value });
 
@@ -35,5 +35,17 @@ describe('toggleLearned', () => {
     expect(p1.learned).toEqual(['ryu-1']);
     expect(toggleLearned(p1, 'ryu-1').learned).toEqual([]);
     expect(DEFAULT_PROGRESS.learned).toEqual([]);
+  });
+});
+
+describe('último personagem visto', () => {
+  it('lê lastCharacter válido', () => {
+    expect(loadProgress(store('{"learned":[],"notation":"arrows","lastCharacter":"ryu"}'))).toEqual({ learned: [], notation: 'arrows', lastCharacter: 'ryu' });
+  });
+  it('ignora lastCharacter de tipo errado, mantendo o resto', () => {
+    expect(loadProgress(store('{"learned":["a"],"notation":"numpad","lastCharacter":5}'))).toEqual({ learned: ['a'], notation: 'numpad' });
+  });
+  it('withLastCharacter troca só o último personagem', () => {
+    expect(withLastCharacter({ learned: ['a'], notation: 'numpad', lastCharacter: 'ken' }, 'ryu')).toEqual({ learned: ['a'], notation: 'numpad', lastCharacter: 'ryu' });
   });
 });

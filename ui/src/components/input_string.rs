@@ -7,7 +7,8 @@ use crate::state::use_app;
 fn button_class(value: &str) -> String {
     let kind = if value.ends_with('K') { "kick" } else { "punch" };
     let b = value.as_bytes();
-    let strength = if b.len() == 2 && b[0] != b[1] { (b[0] as char).to_ascii_lowercase().to_string() } else { "any".into() };
+    let strength =
+        if b.len() == 2 && b[0] != b[1] { (b[0] as char).to_ascii_lowercase().to_string() } else { "any".into() };
     format!("cap cap--btn cap--{kind} cap--{strength}")
 }
 

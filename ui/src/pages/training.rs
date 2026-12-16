@@ -1,13 +1,465 @@
+use std::rc::Rc;
+use std::time::Duration;
+
 use leptos::prelude::*;
+use sf6_core::data::{Character, Combo, characters};
+use sf6_core::input::bindings::{
+    BINDINGS_KEY, Binding, Bindings, CONTROLS, binding_label, default_bindings, load_bindings, save_bindings,
+    set_binding,
+};
+use sf6_core::input::combo::parse_combo;
+use sf6_core::input::judge::{StepStatus, judge};
+use sf6_core::input::recorder::Recorder;
+use sf6_core::input::types::{Control, Entry, InputEvent};
+use wasm_bindgen::JsValue;
+
+use crate::components::input_log::InputLog;
+use crate::components::input_string::InputString;
+use crate::input::{now, use_inputs};
+use crate::state::use_app;
+use crate::{bridge, storage};
+
+const GOAL: u32 = 10;
+const TICK_MS: u64 = 150;
+
+fn with_combos() -> impl Iterator<Item = &'static Character> {
+    characters().iter().filter(|c| !c.combos.is_empty())
+}
+
+fn character(id: &str) -> &'static Character {
+    with_combos().find(|c| c.id == id).or_else(|| with_combos().next()).expect("há personagens com combos")
+}
+
+fn combo_of(ch: &'static Character, id: &str) -> &'static Combo {
+    ch.combos.iter().find(|c| c.id == id).unwrap_or(&ch.combos[0])
+}
+
+fn find_combo(id: Option<&str>) -> (String, String) {
+    for c in with_combos() {
+        if let Some(combo) = c.combos.iter().find(|x| Some(x.id.as_str()) == id) {
+            return (c.id.clone(), combo.id.clone());
+        }
+    }
+    let first = character("");
+    (first.id.clone(), first.combos[0].id.clone())
+}
+
+fn control_label(c: Control) -> &'static str {
+    match c {
+        Control::Up => "Cima",
+        Control::Down => "Baixo",
+        Control::Left => "Esquerda",
+        Control::Right => "Direita",
+        Control::Side => "Trocar lado",
+        Control::Pause => "Pausar leitura",
+        other => other.id(),
+    }
+}
+
+fn status_text(s: StepStatus) -> &'static str {
+    match s {
+        StepStatus::Pending => "",
+        StepStatus::Ok => "Certo",
+        StepStatus::Fail => "Errado",
+        StepStatus::Skip => "Não verificado",
+    }
+}
+
+fn shortcut(b: &Bindings, c: Control) -> Option<String> {
+    b.get(c).iter().find(|x| matches!(x, Binding::Key { .. })).map(binding_label)
+}
+
+fn save(b: &Bindings) {
+    storage::set(BINDINGS_KEY, &save_bindings(b));
+}
 
 #[component]
 pub fn Training(initial_combo: Option<String>) -> impl IntoView {
-    let _ = initial_combo;
+    let s = use_app();
+    let (first_char, first_combo) = find_combo(initial_combo.as_deref());
+    let character_id = RwSignal::new(first_char);
+    let combo_id = RwSignal::new(first_combo);
+    let bindings = RwSignal::new(load_bindings(storage::get(BINDINGS_KEY).as_deref()));
+    let facing_right = RwSignal::new(true);
+    let paused = RwSignal::new(false);
+    let compact = RwSignal::new(false);
+    let calibrating = RwSignal::new(None::<Control>);
+    let entries = RwSignal::new(Vec::<Entry>::new());
+    let clock = RwSignal::new(now());
+    let streak = RwSignal::new(0u32);
+    let recorder = StoredValue::new(Recorder::new(true));
+    let counted = StoredValue::new(None::<f64>);
+
+    let current = move || combo_of(character(&character_id.get()), &combo_id.get());
+    let current_id = Memo::new(move |_| current().id.clone());
+    let steps = Memo::new(move |_| parse_combo(&current().input));
+    let verdict = Memo::new(move |_| steps.with(|st| entries.with(|en| judge(st, en, Some(clock.get())))));
+
+    // da próxima vez, o Treino abre neste combo
+    Effect::new(move |_| s.set_last_combo(&current_id.get()));
+
+    let restart = move || {
+        recorder.update_value(Recorder::reset);
+        counted.set_value(None);
+        entries.set(Vec::new());
+        streak.set(0);
+    };
+    let flip_side = move || {
+        let f = !facing_right.get_untracked();
+        facing_right.set(f);
+        recorder.update_value(|r| r.set_facing(f));
+    };
+
+    let on_event = Rc::new(move |e: InputEvent| {
+        match e.control {
+            Control::Pause => {
+                if e.down {
+                    paused.update(|p| *p = !*p);
+                }
+                return;
+            }
+            Control::Side => {
+                if e.down {
+                    flip_side();
+                }
+                return;
+            }
+            _ => {}
+        }
+        // pausado, direções continuam sendo acompanhadas (soltar ↓ na pausa não pode deixá-la presa)
+        if paused.get_untracked() && e.control.dir().is_none() {
+            return;
+        }
+        recorder.update_value(|r| r.feed(&e));
+        entries.set(recorder.with_value(|r| r.entries().to_vec()));
+        clock.set(now());
+    });
+    let on_capture = Rc::new(move |b: Option<Binding>| {
+        if let (Some(b), Some(c)) = (b, calibrating.get_untracked()) {
+            bindings.update(|prev| *prev = set_binding(prev, c, b));
+            bindings.with_untracked(save);
+        }
+        calibrating.set(None);
+    });
+    let inputs = use_inputs(bindings, calibrating, on_event, on_capture);
+
+    // relógio para perceber quando o próximo golpe não veio a tempo — só durante uma tentativa em andamento
+    let running = Memo::new(move |_| verdict.with(|v| v.started_at.is_some() && !v.done));
+    Effect::new(move |_| {
+        if !running.get() {
+            return;
+        }
+        let h = set_interval_with_handle(move || clock.set(now()), Duration::from_millis(TICK_MS)).ok();
+        on_cleanup(move || {
+            if let Some(h) = h {
+                h.clear();
+            }
+        });
+    });
+
+    // cada tentativa terminada conta uma vez
+    Effect::new(move |_| {
+        verdict.with(|v| {
+            let Some(started) = v.started_at else { return };
+            if !v.done || counted.get_value() == Some(started) {
+                return;
+            }
+            counted.set_value(Some(started));
+            let ok = v.success;
+            streak.update(|s| *s = if ok { *s + 1 } else { 0 });
+        });
+    });
+
+    let set_root_compact = |on: bool| {
+        if let Some(root) = document().document_element() {
+            let _ = root.class_list().toggle_with_force("compact", on);
+        }
+        bridge::fire("set_compact", bridge::args(&[("on", JsValue::from_bool(on))]));
+    };
+    Effect::new(move |_| set_root_compact(compact.get()));
+    // ao sair da tela, a janela volta ao tamanho normal
+    on_cleanup(move || set_root_compact(false));
+
+    let restore_defaults = move |_| {
+        let d = default_bindings();
+        save(&d);
+        bindings.set(d);
+    };
+
+    let status_key = Memo::new(move |_| verdict.with(|v| (v.started_at.map(f64::to_bits), v.done, paused.get())));
+    let status = Memo::new(move |_| {
+        verdict.with(|v| {
+            if paused.get() {
+                "Leitura pausada.".to_owned()
+            } else if v.started_at.is_none() {
+                "Faça o combo.".to_owned()
+            } else if v.done && v.success {
+                "Acertou!".to_owned()
+            } else if v.done {
+                let reason = v.steps.iter().find(|s| s.status == StepStatus::Fail).and_then(|s| s.reason.clone());
+                format!("Errou: {}", reason.unwrap_or_else(|| "tente de novo.".to_owned()))
+            } else {
+                "Continue…".to_owned()
+            }
+        })
+    });
+    let tone = move || {
+        verdict.with(|v| {
+            if paused.get() {
+                "paused"
+            } else if !v.done {
+                "idle"
+            } else if v.success {
+                "ok"
+            } else {
+                "fail"
+            }
+        })
+    };
+    let side_key = move || bindings.with(|b| shortcut(b, Control::Side));
+    let pause_key = move || bindings.with(|b| shortcut(b, Control::Pause));
+    let has_bridge = bridge::available();
+
     view! {
         <div class="page training">
             <header class="page__header training__header">
                 <h1>"Treino"</h1>
+                <p class="page__lede">
+                    "Escolha um combo e faça no jogo. O app lê o seu teclado ou controle (não o jogo) e mostra onde o combo quebrou."
+                </p>
             </header>
+
+            <form class="filters training__pick" on:submit=|e| e.prevent_default()>
+                <label>
+                    <span>"Personagem"</span>
+                    <select on:change=move |e| {
+                        let next = character(&event_target_value(&e));
+                        character_id.set(next.id.clone());
+                        combo_id.set(next.combos[0].id.clone());
+                        restart();
+                    }>
+                        {with_combos()
+                            .map(|c| {
+                                let id = c.id.clone();
+                                view! {
+                                    <option value=c.id.clone() prop:selected=move || character(&character_id.get()).id == id>
+                                        {c.name.clone()}
+                                    </option>
+                                }
+                            })
+                            .collect_view()}
+                    </select>
+                </label>
+                <label>
+                    <span>"Combo"</span>
+                    <select on:change=move |e| {
+                        combo_id.set(event_target_value(&e));
+                        restart();
+                    }>
+                        {move || {
+                            character(&character_id.get())
+                                .combos
+                                .iter()
+                                .map(|c| {
+                                    let id = c.id.clone();
+                                    view! {
+                                        <option value=c.id.clone() prop:selected=move || current_id.get() == id>
+                                            {c.name.clone()}
+                                        </option>
+                                    }
+                                })
+                                .collect_view()
+                        }}
+                    </select>
+                </label>
+            </form>
+
+            <section class=move || format!("board board--{}", tone()) aria-label="Combo em treino">
+                <div class="board__top">
+                    // o texto troca dentro da mesma região viva; recriar o span reinicia só a animação de entrada
+                    <p role="status" class="board__status">
+                        {move || {
+                            status_key.track();
+                            view! { <span class="board__status-text">{move || status.get()}</span> }
+                        }}
+                    </p>
+                    <div class="board__streak">
+                        <p class="board__streak-count">
+                            <span class="board__streak-num" data-testid="streak">{move || streak.get()}</span>
+                            <span class="board__streak-label">"seguidos"</span>
+                        </p>
+                        <div
+                            class="streakbar"
+                            role="progressbar"
+                            aria-label=format!("Rumo aos {GOAL} seguidos")
+                            aria-valuemin="0"
+                            aria-valuemax=GOAL.to_string()
+                            aria-valuenow=move || streak.get().min(GOAL).to_string()
+                        >
+                            {(0..GOAL)
+                                .map(|i| {
+                                    view! {
+                                        <span class=move || {
+                                            if i < streak.get() { "streakbar__seg streakbar__seg--on" } else { "streakbar__seg" }
+                                        }></span>
+                                    }
+                                })
+                                .collect_view()}
+                        </div>
+                    </div>
+                </div>
+
+                <ol class="steps" aria-label="Passos do combo">
+                    {move || {
+                        steps
+                            .get()
+                            .into_iter()
+                            .enumerate()
+                            .map(|(i, step)| {
+                                let st = move || verdict.with(|v| v.steps.get(i).map(|x| x.status).unwrap_or(StepStatus::Pending));
+                                let reason = move || verdict.with(|v| v.steps.get(i).and_then(|x| x.reason.clone()));
+                                view! {
+                                    <li class=move || format!("step step--{}", st().id()) data-status=move || st().id()>
+                                        <InputString input=step.label.clone() />
+                                        {move || {
+                                            let t = status_text(st());
+                                            (!t.is_empty()).then(|| view! { <span class="step__status">{t}</span> })
+                                        }}
+                                        {move || reason().map(|r| view! { <span class="step__reason">{r}</span> })}
+                                    </li>
+                                }
+                            })
+                            .collect_view()
+                    }}
+                </ol>
+
+                <Show when=move || { streak.get() >= GOAL }>
+                    <p class="board__goal">
+                        {move || {
+                            let id = current_id.get();
+                            if s.is_learned(&id) {
+                                view! { {format!("{GOAL} seguidos. Esse combo já está marcado como aprendido.")} }.into_any()
+                            } else {
+                                view! {
+                                    {format!("{GOAL} seguidos! ")}
+                                    <button type="button" class="btn btn--primary" on:click=move |_| s.toggle(&id)>
+                                        "Marcar como aprendido"
+                                    </button>
+                                }
+                                    .into_any()
+                            }
+                        }}
+                    </p>
+                </Show>
+
+                <div class="board__actions">
+                    <button
+                        type="button"
+                        class="btn btn--secondary"
+                        aria-pressed=move || (!facing_right.get()).to_string()
+                        on:click=move |_| flip_side()
+                    >
+                        "Estou do lado direito"
+                    </button>
+                    <button
+                        type="button"
+                        class="btn btn--secondary"
+                        aria-pressed=move || paused.get().to_string()
+                        on:click=move |_| paused.update(|p| *p = !*p)
+                    >
+                        "Pausar leitura"
+                    </button>
+                    {has_bridge
+                        .then(|| {
+                            view! {
+                                <button
+                                    type="button"
+                                    class="btn btn--secondary"
+                                    aria-pressed=move || compact.get().to_string()
+                                    on:click=move |_| compact.update(|c| *c = !*c)
+                                >
+                                    "Janela compacta"
+                                </button>
+                            }
+                        })}
+                    <button type="button" class="link" on:click=move |_| restart()>"Zerar"</button>
+                </div>
+                <p class="board__hint">
+                    {move || side_key().map(|k| view! { "Atalho para trocar de lado: " <kbd>{k}</kbd> ". " })}
+                    {move || pause_key().map(|k| view! { "Pausar: " <kbd>{k}</kbd> "." })}
+                </p>
+            </section>
+
+            <InputLog entries=entries />
+
+            <p class="sources">
+                {move || {
+                    format!(
+                        "Teclado: {}. Controle: {}.",
+                        if inputs.global.get() {
+                            "lido em qualquer janela, inclusive com o jogo em foco"
+                        } else {
+                            "só com esta janela em foco"
+                        },
+                        inputs
+                            .pad
+                            .get()
+                            .map(|p| format!("conectado ({p})"))
+                            .unwrap_or_else(|| "nenhum detectado; aperte um botão dele para acordar".to_owned()),
+                    )
+                }}
+            </p>
+
+            <details class="calibrate">
+                <summary>"Calibrar teclas e botões"</summary>
+                <p class="calibrate__intro">
+                    "Use as mesmas teclas que você configurou no jogo. Clique em Trocar e aperte a tecla ou o botão. Cada controle guarda uma tecla e um botão de controle."
+                </p>
+                {move || {
+                    calibrating
+                        .get()
+                        .map(|c| {
+                            view! {
+                                <p class="calibrate__wait" role="alert">
+                                    {format!("Aperte a tecla ou o botão de {}. Esc cancela.", control_label(c))}
+                                </p>
+                            }
+                        })
+                }}
+                <table class="settings calibrate__table">
+                    <tbody>
+                        {CONTROLS
+                            .iter()
+                            .map(|&c| {
+                                let label = control_label(c);
+                                view! {
+                                    <tr>
+                                        <th scope="row">{label}</th>
+                                        <td data-testid=format!("binding-{}", c.id())>
+                                            {move || {
+                                                let l = bindings.with(|b| b.get(c).iter().map(binding_label).collect::<Vec<_>>().join(" · "));
+                                                if l.is_empty() { "Nada".to_owned() } else { l }
+                                            }}
+                                        </td>
+                                        <td>
+                                            <button
+                                                type="button"
+                                                class="link"
+                                                aria-label=format!("Trocar {label}")
+                                                aria-pressed=move || (calibrating.get() == Some(c)).to_string()
+                                                on:click=move |_| calibrating.set(Some(c))
+                                            >
+                                                "Trocar"
+                                            </button>
+                                        </td>
+                                    </tr>
+                                }
+                            })
+                            .collect_view()}
+                    </tbody>
+                </table>
+                <button type="button" class="link" on:click=restore_defaults>"Restaurar o padrão"</button>
+            </details>
         </div>
     }
 }

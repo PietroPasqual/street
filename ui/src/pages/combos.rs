@@ -1,7 +1,9 @@
 use std::collections::HashSet;
 
 use leptos::prelude::*;
-use sf6_core::data::{ComboWithCharacter, Resource, all_combos, characters, difficulty_label, get_character, resource_label};
+use sf6_core::data::{
+    ComboWithCharacter, Resource, all_combos, characters, difficulty_label, get_character, resource_label,
+};
 use sf6_core::filters::{ComboFilter, filter_combos};
 
 use crate::components::combo_row::ComboRow;

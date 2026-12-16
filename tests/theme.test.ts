@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import { characters } from '../src/data/characters';
 
 const css = readFileSync(new URL('../src/styles.css', import.meta.url), 'utf8');
 const root = /:root\s*\{([^}]*)\}/.exec(css)?.[1] ?? '';
@@ -14,7 +15,23 @@ const contrast = (a: string, b: string) => {
   return (hi + 0.05) / (lo + 0.05);
 };
 
+const mix = (a: string, b: string, pa: number) =>
+  '#' + [1, 3, 5].map((i) => Math.round(parseInt(a.slice(i, i + 2), 16) * pa + parseInt(b.slice(i, i + 2), 16) * (1 - pa)).toString(16).padStart(2, '0')).join('');
+
 describe('tema', () => {
+  it('as faixas do banner não tiram o resumo do AA em nenhum lutador', () => {
+    const stripe = /--stripe:\s*(\d+)%/.exec(css)?.[1];
+    expect(stripe, '--stripe definido em %').toBeTruthy();
+    const text = token('text')!;
+    for (const c of characters) {
+      // fundo mais claro possível sob a faixa: o painel ou o começo do degradê na cor do lutador
+      for (const base of [token('panel')!, mix(c.color, token('asphalt')!, 0.34)]) {
+        const under = mix(c.color, base, Number(stripe) / 100);
+        expect(contrast(text, under), `${c.name} (${c.color})`).toBeGreaterThanOrEqual(4.5);
+      }
+    }
+  });
+
   it('texto tem contraste AA sobre os fundos', () => {
     for (const fg of ['text', 'muted']) {
       for (const bg of ['asphalt', 'panel']) {

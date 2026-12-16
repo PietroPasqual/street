@@ -348,12 +348,12 @@ input[type='search'], select {
 .back { margin-bottom: 1.25rem; }
 .detail__header { max-width: 56rem; }
 /* banner do lutador: a cor dele, faixas diagonais e o nome em letreiro */
-.detail__banner { --chamfer: 22px; padding: 1.75rem 2rem 1.75rem; }
+.detail__banner { --chamfer: 22px; --stripe: 18%; padding: 1.75rem 2rem 1.75rem; }
 .detail__banner { --cut-edge: color-mix(in srgb, var(--accent) 70%, var(--line)); }
 /* (seletor composto: vence a regra genérica dos painéis, que vem depois) */
 .detail__header.detail__banner::after {
   background:
-    linear-gradient(118deg, transparent 0 80%, color-mix(in srgb, var(--accent) 50%, transparent) 80% 84%, transparent 84% 86%, color-mix(in srgb, var(--accent) 28%, transparent) 86% 88.5%, transparent 88.5%),
+    linear-gradient(118deg, transparent 0 80%, color-mix(in srgb, var(--accent) var(--stripe), transparent) 80% 84%, transparent 84% 86%, color-mix(in srgb, var(--accent) calc(var(--stripe) * 0.6), transparent) 86% 88.5%, transparent 88.5%),
     linear-gradient(100deg, color-mix(in srgb, var(--accent) 34%, var(--asphalt)) 0%, var(--panel) 62%);
 }
 .detail__name { font-size: clamp(3.5rem, 9vw, 6.5rem); line-height: 0.9; text-shadow: 0 4px 0 rgb(0 0 0 / 0.35); overflow-wrap: anywhere; }
@@ -549,6 +549,12 @@ kbd { font-family: var(--body); font-weight: 700; padding: 0.05rem 0.4rem; borde
 
 /* ---------- janelas estreitas ---------- */
 
+/* a sequência grande do Início só cabe ao lado do progresso em janelas largas */
+@media (max-width: 1100px) {
+  .home__top { grid-template-columns: 1fr; }
+  .progress { max-width: 28rem; }
+}
+
 @media (max-width: 900px) {
   .shell { grid-template-columns: 1fr; grid-template-rows: auto 1fr; }
   .sidebar { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 1rem; padding: 0.75rem 1rem; }
@@ -558,8 +564,7 @@ kbd { font-family: var(--body); font-weight: 700; padding: 0.05rem 0.4rem; borde
   .nav__item[aria-current='page'] { border-bottom-color: var(--sign); }
   .sidebar__foot { display: none; }
   .page { padding: 1.5rem 1.25rem 3rem; }
-  .paths, .compare, .split, .home__top { grid-template-columns: 1fr; }
-  .progress { max-width: 28rem; }
+  .paths, .compare, .split { grid-template-columns: 1fr; }
   .detail__name { font-size: 3.5rem; }
   .input--large .cap { min-width: 4rem; height: 4rem; font-size: 2.2rem; }
 }
@@ -576,4 +581,9 @@ kbd { font-family: var(--body); font-weight: 700; padding: 0.05rem 0.4rem; borde
   .path::before, .tile::before, .combo::before, .board::before, .compare__col::before, .detail__banner::before,
   .path::after, .tile::after, .combo::after, .board::after, .compare__col::after, .detail__banner::after { display: none; }
   .roster li:has(> .tile:focus-visible) { outline-color: Highlight; }
+  /* sem o fundo dos painéis, a sombra cairia em cima das letras */
+  .path, .tile, .combo, .board, .compare__col { filter: none; }
+  /* barras: o trilho fica com borda e o que já encheu fica na cor de destaque do sistema */
+  .meter, .tile__meter, .streakbar__seg { border: 1px solid CanvasText; }
+  .meter__fill, .tile__meter > span, .streakbar__seg--on { forced-color-adjust: none; background: Highlight; box-shadow: none; }
 }

@@ -12,8 +12,8 @@ export function InputLog({ entries }: { entries: Entry[] }) {
       <h2 id="log-title" className="log__title">Seus inputs</h2>
       {rows.length === 0 && <p className="log__empty">Aperte qualquer botão de ataque para ver aqui.</p>}
       <ol className="log__list" aria-labelledby="log-title">
-        {rows.map(({ e, gap }) => (
-          <li key={e.t} className="log__row">
+        {rows.map(({ e, gap }, i) => (
+          <li key={e.t} className={i === 0 ? 'log__row log__row--new' : 'log__row'}>
             <span className="log__input">
               {e.dir === 5 ? <span className="cap cap--dir cap--neutral" aria-label="neutro">•</span> : <InputString input={String(e.dir)} />}
               {e.press.map((b) => <InputString key={b} input={b} />)}

@@ -68,3 +68,36 @@ test('alto contraste mantém borda dos botões', async ({ page }) => {
   await nav(page, 'Combos');
   expect(await css(page.getByRole('button', { name: 'Treinar', exact: true }).first(), 'border-top-style')).not.toBe('none');
 });
+
+test('teclas sem degradê e com base', async ({ page }) => {
+  await fresh(page);
+  await nav(page, 'Combos');
+  await page.getByLabel('Personagem').selectOption({ label: 'Ryu' });
+  const bad = await page.locator('.cap').evaluateAll((els) =>
+    els
+      .map((el) => getComputedStyle(el))
+      .filter((s) => s.backgroundImage !== 'none' || !s.boxShadow.includes('0px 3px 0px')).length,
+  );
+  expect(bad).toBe(0);
+});
+
+test('força do golpe distinguível pelo fundo', async ({ page }) => {
+  await fresh(page);
+  await nav(page, 'Combos');
+  const bg = (sel: string) => css(page.locator(sel).first(), 'background-color');
+  const [l, m, h] = [await bg('.cap--l.cap--punch'), await bg('.cap--m.cap--punch'), await bg('.cap--h.cap--punch')];
+  expect(new Set([l, m, h]).size).toBe(3);
+});
+
+test('aperto mais novo afunda no histórico', async ({ page }) => {
+  await fresh(page);
+  await openTraining(page);
+  await page.keyboard.press('u');
+  const row = page.getByRole('list', { name: 'Seus inputs' }).getByRole('listitem').first();
+  await expect(row).toHaveClass(/\blog__row--new\b/);
+  const cap = row.locator('.cap').first();
+  expect(await css(cap, 'animation-name')).toBe('press');
+  expect(parseFloat(await css(cap, 'animation-duration'))).toBeLessThanOrEqual(0.15);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  expect(await css(cap, 'animation-name')).toBe('none');
+});

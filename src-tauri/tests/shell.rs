@@ -1,6 +1,8 @@
-use gilrs::{Axis, Button};
+use std::sync::{Arc, Mutex};
+use std::time::Duration;
+
 use sf6_guia_lib::keyboard::Filter;
-use sf6_guia_lib::pads::{axis_index, button_index};
+use sf6_guia_lib::pads::{Pad, Pads, XINPUT_NAME, xinput_pad};
 use sf6_guia_lib::window::{Bounds, CompactState};
 
 fn codes(list: &[&str]) -> Vec<String> {
@@ -36,8 +38,11 @@ fn filtro_vazio_depois_de_parar() {
     assert!(!f.accept("KeyU", true));
 }
 
+#[cfg(not(windows))]
 #[test]
 fn botoes_no_mapeamento_padrao() {
+    use gilrs::Button;
+    use sf6_guia_lib::pads::button_index;
     let expected = [
         (Button::South, 0),
         (Button::East, 1),
@@ -62,8 +67,11 @@ fn botoes_no_mapeamento_padrao() {
     assert_eq!(button_index(Button::Unknown), None);
 }
 
+#[cfg(not(windows))]
 #[test]
 fn eixo_y_invertido() {
+    use gilrs::Axis;
+    use sf6_guia_lib::pads::axis_index;
     assert_eq!(axis_index(Axis::LeftStickX), Some((0, 1.0)));
     assert_eq!(axis_index(Axis::LeftStickY), Some((1, -1.0)));
     assert_eq!(axis_index(Axis::RightStickX), Some((2, 1.0)));
@@ -87,4 +95,55 @@ fn entrar_duas_vezes_nao_perde_o_tamanho_original() {
     s.enter(NORMAL);
     s.enter(Bounds { x: 0, y: 0, width: 620, height: 340, maximized: false });
     assert_eq!(s.leave(), Some(NORMAL));
+}
+
+#[test]
+fn xinput_no_mapeamento_padrao() {
+    // A + RB + direcional para cima; LT passou do limite, RT não; analógico esquerdo todo para cima
+    let p: Pad = xinput_pad(0x1000 | 0x0200 | 0x0001, 31, 30, [0, 32767, 0, -32768]);
+    assert_eq!(p.name, XINPUT_NAME);
+    let on: Vec<usize> = p.buttons.iter().enumerate().filter(|(_, b)| **b).map(|(i, _)| i).collect();
+    assert_eq!(on, vec![0, 5, 6, 12]);
+    assert_eq!(p.buttons.len(), 17);
+    assert_eq!(p.axes[0], 0.0);
+    assert_eq!(p.axes[1], -1.0);
+    assert_eq!(p.axes[3], 1.0);
+}
+
+#[test]
+fn xinput_todos_os_botoes() {
+    let bits = [
+        (0x1000, 0),
+        (0x2000, 1),
+        (0x4000, 2),
+        (0x8000, 3),
+        (0x0100, 4),
+        (0x0200, 5),
+        (0x0020, 8),
+        (0x0010, 9),
+        (0x0040, 10),
+        (0x0080, 11),
+        (0x0001, 12),
+        (0x0002, 13),
+        (0x0004, 14),
+        (0x0008, 15),
+    ];
+    for (bit, i) in bits {
+        let p = xinput_pad(bit, 0, 0, [0; 4]);
+        assert!(p.buttons[i], "bit {bit:#06x} -> {i}");
+        assert_eq!(p.buttons.iter().filter(|b| **b).count(), 1, "bit {bit:#06x}");
+    }
+}
+
+#[test]
+fn ligar_e_desligar_o_controle_usa_uma_thread_so() {
+    let sent: Arc<Mutex<usize>> = Arc::default();
+    let mut pads = Pads::default();
+    for _ in 0..5 {
+        let s = sent.clone();
+        pads.start(move |_| *s.lock().unwrap() += 1);
+        std::thread::sleep(Duration::from_millis(20));
+        pads.stop();
+    }
+    assert_eq!(pads.threads_started(), 1);
 }

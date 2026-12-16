@@ -8,7 +8,7 @@ pub mod window;
 use std::sync::Mutex;
 
 use tauri::webview::PageLoadEvent;
-use tauri::{AppHandle, Manager, State};
+use tauri::{AppHandle, Emitter, Manager, State};
 
 #[derive(Default)]
 struct Shell {
@@ -38,7 +38,14 @@ fn set_compact(window: tauri::Window, shell: State<'_, Shell>, on: bool) {
 
 #[tauri::command]
 fn pads_start(app: AppHandle, shell: State<'_, Shell>) {
-    lock(&shell.pads).start(app);
+    #[derive(serde::Serialize, Clone)]
+    struct PadsEvent<'a> {
+        at: f64,
+        pads: &'a [pads::Pad],
+    }
+    lock(&shell.pads).start(move |pads| {
+        let _ = app.emit("pads", PadsEvent { at: keyboard::epoch_ms(), pads });
+    });
 }
 
 #[tauri::command]

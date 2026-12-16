@@ -491,6 +491,53 @@ nav { display: flex; flex-direction: column; gap: 2px; }
   .feature:hover .feature__art { transform: scale(1.02); }
 }
 
+/* ---------- escolha de jogo (tela cheia, sem menu) ---------- */
+
+.shell--full { grid-template-columns: 1fr; }
+.gamepick { max-width: 64rem; margin: 0 auto; padding-top: clamp(2rem, 8vh, 5rem); }
+.gamepick__brand { font-family: var(--display); font-weight: 900; font-size: 1.1rem; color: color-mix(in srgb, var(--p1) 55%, #ffffff); margin-bottom: 0.5rem; }
+.games { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); gap: 1.25rem; }
+.game { width: 100%; display: flex; flex-direction: column; gap: 0.35rem; text-align: left; padding: 0; border: 0; background: none; color: inherit; }
+.game__art {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: flex-end;
+  aspect-ratio: 4 / 5;
+  padding: 1rem 1.1rem;
+  margin-bottom: 0.25rem;
+  overflow: hidden;
+  clip-path: polygon(0 0, calc(100% - var(--cut) * 1.5) 0, 100% calc(var(--cut) * 1.5), 100% 100%, calc(var(--cut) * 1.5) 100%, 0 calc(100% - var(--cut) * 1.5));
+  background:
+    linear-gradient(118deg, transparent 0 58%, rgb(0 0 0 / 0.2) 58% 64%, transparent 64% 67%, rgb(0 0 0 / 0.12) 67% 72%, transparent 72%),
+    linear-gradient(160deg, color-mix(in srgb, var(--accent) var(--art-hi), var(--bg)), color-mix(in srgb, var(--accent) var(--art-lo), var(--bg)));
+}
+.game__art::after { content: ''; position: absolute; inset: 0; z-index: -1; background: var(--halftone); mask-image: linear-gradient(200deg, #000, transparent 55%); }
+.game__portrait {
+  position: absolute;
+  inset: 0 0 0 auto;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 60% 0;
+  mask-image: linear-gradient(to bottom, #000 45%, transparent 92%);
+  pointer-events: none;
+}
+.game__name { position: relative; font-family: var(--display); font-weight: 900; font-size: 2.4rem; line-height: 0.9; color: #ffffff; text-shadow: 0 2px 12px rgb(0 0 0 / 0.7); }
+.game__text { font-size: 0.9rem; color: var(--muted); }
+button.game .game__text { color: var(--text); font-weight: 600; }
+.game:hover .game__art { filter: brightness(1.12); }
+.game:focus-visible { outline: 2px solid var(--text); outline-offset: 4px; border-radius: 4px; }
+/* "em breve": só nome e cor, apagado e sem reação ao mouse */
+.game--soon { cursor: default; }
+.game--soon .game__art { --art-hi: 28%; --art-lo: 12%; filter: saturate(0.55); }
+.game--soon .game__name { color: color-mix(in srgb, #ffffff 78%, var(--accent)); text-shadow: none; }
+@media (prefers-reduced-motion: no-preference) {
+  button.game .game__art { transition: transform 160ms ease-out, filter 160ms; }
+  button.game:hover .game__art { transform: scale(1.02); }
+}
+
 /* ---------- controles ---------- */
 
 .tabs { display: flex; gap: 0.25rem; border-bottom: 1px solid var(--stroke); margin-bottom: 1.75rem; flex-wrap: wrap; }
@@ -867,7 +914,7 @@ input[type='search']:focus-visible, select:focus-visible { outline: none; border
 
 /* alto contraste do Windows: as cores de fundo somem, então os cartões voltam a ter borda de verdade */
 @media (forced-colors: active) {
-  .path, .tile, .combo, .board, .compare__col, .detail__banner, .hero, .start, .feature__art { border: 1px solid CanvasText; }
+  .path, .tile, .combo, .board, .compare__col, .detail__banner, .hero, .start, .feature__art, .game__art { border: 1px solid CanvasText; }
   .nav__item::before, .segmented button::before { display: none; }
   .nav__item[aria-current='page'] { border-left: 4px solid Highlight; }
   .segmented button[aria-pressed='true'] { outline: 2px solid Highlight; outline-offset: -2px; }
@@ -882,8 +929,8 @@ input[type='search']:focus-visible, select:focus-visible { outline: none; border
   .cap--m { border-width: 3px; }
   .cap--h, .cap--any { forced-color-adjust: none; background: CanvasText; color: Canvas; box-shadow: none; }
   .btn[aria-pressed='true'] { border-width: 3px; }
-  .hero__monogram, .hero__portrait, .detail__portrait, .feature__portrait { display: none; }
-  .hero::before, .hero::after, .tile::before, .tile::after, .feature__art::after, .detail__banner::after, .board__status::before { display: none; }
+  .hero__monogram, .hero__portrait, .detail__portrait, .feature__portrait, .game__portrait { display: none; }
+  .hero::before, .hero::after, .tile::before, .tile::after, .feature__art::after, .game__art::after, .detail__banner::after, .board__status::before { display: none; }
   /* barras: o trilho fica com borda e o que já encheu fica na cor de destaque do sistema */
   .meter, .tile__meter, .streakbar__seg { border: 1px solid CanvasText; }
   .meter__fill, .tile__meter > span, .streakbar__seg--on { forced-color-adjust: none; background: Highlight; box-shadow: none; }

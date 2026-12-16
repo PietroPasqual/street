@@ -1,6 +1,9 @@
 use leptos::html::Main;
 use leptos::prelude::*;
+use sf6_core::games::{GAME_KEY, Game};
 use sf6_core::progress::{NotationMode, Progress, toggle_learned, with_last_character, with_last_combo};
+
+use crate::storage;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum PageId {
@@ -10,6 +13,10 @@ pub enum PageId {
     Personagem,
     Combos,
     Treino,
+    /// Escolha do jogo de luta (tela cheia, sem menu).
+    Jogos,
+    /// Quiz de nível (tela cheia, sem menu).
+    Quiz,
 }
 
 /// Telas do menu, na ordem dos atalhos 1–5.
@@ -28,6 +35,8 @@ pub type Route = (PageId, Option<String>);
 pub struct AppState {
     pub progress: RwSignal<Progress>,
     pub route: RwSignal<Route>,
+    /// Jogo escolhido; `None` até a pessoa passar pela tela de escolha.
+    pub game: RwSignal<Option<&'static Game>>,
     pub main_ref: NodeRef<Main>,
 }
 
@@ -65,6 +74,19 @@ impl AppState {
 
     pub fn page(&self) -> PageId {
         self.route.with(|r| r.0)
+    }
+
+    /// Grava o jogo e segue para o quiz (primeira vez) ou direto para o início.
+    pub fn choose_game(&self, game: &'static Game) {
+        storage::set(GAME_KEY, game.id);
+        self.game.set(Some(game));
+        let next = if self.progress.with_untracked(|p| p.level.is_none()) { PageId::Quiz } else { PageId::Inicio };
+        self.go(next, None);
+    }
+
+    /// Telas sem menu lateral e sem atalhos 1–5.
+    pub fn full_screen(&self) -> bool {
+        matches!(self.page(), PageId::Jogos | PageId::Quiz)
     }
 }
 

@@ -6,7 +6,7 @@ use crate::state::{NAV_ITEMS, PageId, use_app};
 
 fn icon_for(page: PageId) -> IconName {
     match page {
-        PageId::Inicio => IconName::Home,
+        PageId::Inicio | PageId::Jogos | PageId::Quiz => IconName::Home,
         PageId::Controles => IconName::Pad,
         PageId::Personagens | PageId::Personagem => IconName::Fighter,
         PageId::Combos => IconName::Combos,

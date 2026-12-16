@@ -145,8 +145,13 @@ test('o principal brilha', async ({ page }) => {
   await nav(page, 'Personagens');
   await page.getByRole('button', { name: /^Ryu/ }).click();
   await nav(page, 'Início');
-  const shadow = await css(page.getByRole('button', { name: 'Continuar com Ryu' }), 'box-shadow');
-  expect(shadow.split(/,(?![^(]*\))/).length).toBeGreaterThanOrEqual(3);
+  // a última camada é o brilho: no principal ela tem desfoque; nos outros botões é uma sombra vazia
+  const blur = (shadow: string) => parseFloat(shadow.split(/,(?![^(]*\))/).at(-1)!.replace(/rgba?\([^)]*\)/, '').trim().split(/\s+/)[2]);
+  await page.mouse.move(0, 0);
+  expect(blur(await css(page.getByRole('button', { name: 'Continuar com Ryu' }), 'box-shadow'))).toBeGreaterThan(0);
+  await nav(page, 'Combos');
+  await page.mouse.move(0, 0);
+  expect(blur(await css(page.getByRole('button', { name: 'Treinar', exact: true }).first(), 'box-shadow'))).toBe(0);
 });
 
 test('teclas maiores', async ({ page }) => {
@@ -168,4 +173,16 @@ test('laço do início sem filter', async ({ page }) => {
   });
   expect(text).toContain('light');
   expect(text).not.toContain('filter');
+});
+
+test('aperto que começa logo acima do botão, na área de clique, não se perde', async ({ page }) => {
+  await fresh(page);
+  await openTraining(page);
+  const pause = page.getByRole('button', { name: 'Pausar leitura' });
+  const box = (await pause.boundingBox())!;
+  await page.mouse.move(box.x + box.width / 2, box.y - 5);
+  await page.mouse.down();
+  await page.waitForTimeout(150);
+  await page.mouse.up();
+  await expect(pause).toHaveAttribute('aria-pressed', 'true');
 });

@@ -38,3 +38,23 @@ em vez de degradê de vidro; botão que afunda numa base grossa ao apertar; resp
 
 ## Fica com o construtor
 Tons exatos das bases (escurecer a cor por `color-mix` com preto), tamanhos finos de padding.
+
+## Rodada 2 — mais ousado (pedido do usuário depois de ver o antes/depois)
+O usuário achou a primeira rodada parecida demais com o antes quando vista parada e pediu "mais ousado". Aprovado seguir as três
+sugestões: teclas com cara de botão de controle de verdade, cor nos botões secundários e mais destaque no botão principal.
+
+**Teclas dos comandos**
+- Golpe = botão de fliperama visto de cima, chapado: aro externo escuro na cor do golpe + disco interno; maiores (2.4 rem) e base de 4 px.
+  Leve = aro com miolo escuro; médio = miolo na cor a 55 %; pesado/qualquer = miolo na cor cheia, letra escura.
+- Seta = tecla clara maior (2.4 rem de altura) com base de 4 px.
+- Início: o laço do ↓↘→ P passa a "apertar" cada tecla (desce e volta), só com `transform`/`opacity` — some o brilho por
+  `filter`, que custava CPU sem parar.
+
+**Botões de ação**
+- Maiores (fonte 1.15 rem, padding maior) e base de 5 px.
+- `--primary` amarelo ganha brilho neon em volta (mais forte no hover): o principal da tela salta à vista.
+- `--go` (novo): ciano chapado com letra escura, para a ação de ir treinar ("Treinar").
+- `--learn` desligado: roxo com borda e base verdes; ligado: verde cheio.
+- `--secondary` (toggles do Treino): roxo com borda viva; ligado = amarelo.
+
+Restrições da primeira rodada continuam (AA, foco, movimento reduzido, alto contraste, nomes acessíveis, janela compacta 620×340).

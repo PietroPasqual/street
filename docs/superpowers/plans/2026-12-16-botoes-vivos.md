@@ -75,3 +75,28 @@
   só em `no-preference`. Alto contraste: `.cap` com borda `CanvasText`.
 - [ ] **Step 4: Rodar e ver passar** (vitest + e2e inteira + `xvfb-run -a npx playwright test tests/e2e/electron.spec.ts`).
 - [ ] **Step 5: Commit** — `feat(visual): teclas dos comandos chapadas, força legível e aperto que afunda no treino`.
+
+---
+
+## Rodada 2 — mais ousado
+
+### Task 3: Teclas e botões mais ousados
+
+**Files:**
+- Modify: `src/styles.css`, `src/components/ComboRow.tsx`
+- Test: `tests/e2e/buttons.spec.ts`, `tests/theme.test.ts`
+
+**Interfaces:**
+- Produces: classe `btn--go`; bases: botões 5 px, teclas 4 px; teclas de golpe e setas com 2.4 rem de altura.
+
+- [ ] **Step 1: Testes que falham** (atualizar os da rodada 1 para os novos valores e somar):
+  - bases: `.btn` com `0px 5px 0px`, `.cap` com `0px 4px 0px` (Combos, Ryu).
+  - `treinar é ciano`: `Treinar` tem `btn--go` e `background-color` diferente do de `Marcar como aprendido`.
+  - `principal brilha`: `box-shadow` de `Continuar com Ryu` tem 3 camadas ou mais (fio de luz, base, brilho).
+  - `teclas maiores`: altura de `.cap--btn` e `.cap--dir` em Combos ≥ 38 px.
+  - `laço do início sem filter`: a regra `@keyframes light` não contém `filter`.
+  - `tests/theme.test.ts` › AA: `--asphalt` sobre `--kick` ≥ 4.5 (texto do `btn--go` e das teclas pesadas de chute).
+- [ ] **Step 2: Rodar e ver falhar.**
+- [ ] **Step 3: Implementar** conforme a Rodada 2 do spec.
+- [ ] **Step 4: Rodar e ver passar** (vitest, e2e inteira, electron).
+- [ ] **Step 5: Commit** — `feat(visual): teclas como botões de fliperama e botões de ação com cor e brilho`.

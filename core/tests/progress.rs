@@ -1,11 +1,12 @@
 use serde_json::{Value, json};
 use sf6_core::progress::{
     NotationMode, PROGRESS_KEY, Progress, load_progress, save_progress, toggle_learned, with_last_character,
-    with_last_combo,
+    with_last_combo, with_level,
 };
+use sf6_core::quiz::Level;
 
 fn default() -> Progress {
-    Progress { learned: vec![], notation: NotationMode::Arrows, last_character: None, last_combo: None }
+    Progress { learned: vec![], notation: NotationMode::Arrows, last_character: None, last_combo: None, level: None }
 }
 fn p(learned: &[&str], notation: NotationMode, last_character: Option<&str>, last_combo: Option<&str>) -> Progress {
     Progress {
@@ -13,6 +14,7 @@ fn p(learned: &[&str], notation: NotationMode, last_character: Option<&str>, las
         notation,
         last_character: last_character.map(Into::into),
         last_combo: last_combo.map(Into::into),
+        level: None,
     }
 }
 
@@ -114,4 +116,27 @@ fn with_last_combo_troca_so_o_ultimo_combo() {
         with_last_combo(&p(&[], NotationMode::Arrows, Some("ken"), None), "ryu-poke"),
         p(&[], NotationMode::Arrows, Some("ken"), Some("ryu-poke"))
     );
+}
+
+#[test]
+fn progresso_antigo_abre_sem_nivel() {
+    let loaded = load_progress(Some(r#"{"learned":["a"],"notation":"arrows"}"#));
+    assert_eq!(loaded.level, None);
+    assert_eq!(loaded.learned, ["a"]);
+}
+
+#[test]
+fn le_e_grava_o_nivel() {
+    let saved = save_progress(&with_level(&default(), Level::Avancado));
+    assert!(saved.contains("\"level\":\"avancado\""), "{saved}");
+    assert_eq!(load_progress(Some(&saved)).level, Some(Level::Avancado));
+    assert!(!save_progress(&default()).contains("level"));
+}
+
+#[test]
+fn nivel_estragado_descarta_so_ele() {
+    let loaded = load_progress(Some(r#"{"learned":["a"],"notation":"numpad","level":"mestre"}"#));
+    assert_eq!(loaded.level, None);
+    assert_eq!(loaded.learned, ["a"]);
+    assert_eq!(loaded.notation, NotationMode::Numpad);
 }

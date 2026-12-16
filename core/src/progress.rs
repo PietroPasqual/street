@@ -2,6 +2,8 @@
 use serde::Serialize;
 use serde_json::Value;
 
+use crate::quiz::Level;
+
 pub const PROGRESS_KEY: &str = "sf6guia:progress";
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize)]
@@ -23,6 +25,9 @@ pub struct Progress {
     /// Último combo escolhido no Treino, para abrir nele da próxima vez.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub last_combo: Option<String>,
+    /// Nível escolhido no quiz; recomenda lutadores no Início.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub level: Option<Level>,
 }
 
 fn non_empty(v: Option<&Value>) -> Option<String> {
@@ -30,7 +35,7 @@ fn non_empty(v: Option<&Value>) -> Option<String> {
 }
 
 /// Lê o texto salvo; qualquer coisa estranha volta ao padrão, mas um último personagem/combo estragado
-/// só descarta ele mesmo.
+/// (ou um nível estragado) só descarta ele mesmo.
 pub fn load_progress(raw: Option<&str>) -> Progress {
     let Some(Value::Object(data)) = raw.and_then(|r| serde_json::from_str::<Value>(r).ok()) else {
         return Progress::default();
@@ -52,6 +57,7 @@ pub fn load_progress(raw: Option<&str>) -> Progress {
         notation,
         last_character: non_empty(data.get("lastCharacter")),
         last_combo: non_empty(data.get("lastCombo")),
+        level: data.get("level").and_then(|v| serde_json::from_value::<Level>(v.clone()).ok()),
     }
 }
 
@@ -75,4 +81,8 @@ pub fn with_last_character(p: &Progress, id: &str) -> Progress {
 
 pub fn with_last_combo(p: &Progress, id: &str) -> Progress {
     Progress { last_combo: Some(id.to_string()), ..p.clone() }
+}
+
+pub fn with_level(p: &Progress, level: Level) -> Progress {
+    Progress { level: Some(level), ..p.clone() }
 }

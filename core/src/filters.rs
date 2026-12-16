@@ -1,6 +1,6 @@
 use std::collections::HashSet;
 
-use crate::data::{ComboWithCharacter, Resource};
+use crate::data::{Character, ComboWithCharacter, Resource, characters};
 
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct ComboFilter {
@@ -24,4 +24,12 @@ pub fn filter_combos<'a>(
                 && (!f.only_pending || !learned.contains(&c.combo.id))
         })
         .collect()
+}
+
+/// Lutadores com combos, do mais perto ao mais longe da dificuldade pedida (empate mantém a ordem do elenco).
+pub fn featured_for(difficulty: u8, n: usize) -> Vec<&'static Character> {
+    let mut list: Vec<_> = characters().iter().filter(|c| !c.combos.is_empty()).collect();
+    list.sort_by_key(|c| c.difficulty.abs_diff(difficulty));
+    list.truncate(n);
+    list
 }

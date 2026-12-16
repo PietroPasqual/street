@@ -59,7 +59,7 @@ test('bons para começar abre o lutador', async ({ page }) => {
 });
 
 test('o botão principal é o magenta do P1', async ({ page }) => {
-  const bg = await page.getByRole('button', { name: 'Escolher meu lutador' }).evaluate((el) => getComputedStyle(el).backgroundColor);
+  const bg = await page.getByRole('button', { name: 'Escolher meu lutador' }).evaluate((el) => getComputedStyle(el, '::before').backgroundColor);
   expect(bg).toBe('rgb(255, 61, 139)');
 });
 

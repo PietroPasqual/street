@@ -120,7 +120,9 @@ fn o_respingo_do_acerto_nao_apaga_o_texto() {
 
 #[test]
 fn define_os_tokens_do_tema() {
-    for name in ["p1", "p2", "signal", "soft", "art-hi", "art-lo", "hero-tint", "hero-stripe", "cut", "versus", "halftone"] {
+    for name in
+        ["p1", "p2", "signal", "soft", "art-hi", "art-lo", "hero-tint", "hero-stripe", "cut", "versus", "halftone"]
+    {
         assert!(root().contains(&format!("--{name}:")), "--{name}");
     }
 }

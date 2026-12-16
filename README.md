@@ -13,7 +13,7 @@ e mostra onde o combo quebrou. Funciona offline.
 Identidade própria, "Arena": a estrutura limpa do app do Xbox para PC com a linguagem dos jogos de
 luta atuais, sem copiar a arte de nenhum: a dupla rival magenta (P1) e ciano (P2), cortes na diagonal,
 retícula de quadrinho nas capas dos lutadores, letra gigante nos títulos e um respingo de tinta quando
-o combo sai.
+o combo sai. Tudo o que é clicável é uma placa inclinada com um filete colorido na ponta.
 
 ## Como é feito
 
@@ -53,7 +53,8 @@ No Linux, instale antes as bibliotecas do WebKitGTK
    marcar o combo como aprendido.
 
 Atalhos: **F2** troca o lado da tela (o combo é sempre lido com o personagem olhando para a frente)
-e **F4** pausa a leitura. Os dois podem ser recalibrados.
+e **F4** pausa a leitura. A tecla aparece dentro do próprio botão e acende quando ele está ligado.
+Os dois podem ser recalibrados.
 
 O que ele lê e o que não lê:
 - Lê só o **seu** dispositivo, nunca a memória do jogo. Não sabe se o golpe acertou o rival.

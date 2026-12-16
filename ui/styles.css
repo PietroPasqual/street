@@ -106,30 +106,32 @@ nav { display: flex; flex-direction: column; gap: 2px; }
 
 .nav__item {
   position: relative;
+  isolation: isolate;
   display: flex;
   align-items: center;
   gap: 0.75rem;
   text-align: left;
   background: none;
   border: 0;
-  border-radius: 6px;
-  padding: 0.6rem 0.75rem;
+  padding: 0.6rem 0.9rem;
   font-size: 0.95rem;
   font-weight: 500;
   color: var(--muted);
 }
-.nav__item:hover { background: var(--surface); color: var(--text); }
-.nav__item[aria-current='page'] { background: var(--surface-2); color: var(--text); font-weight: 600; }
-/* traço verde de "você está aqui", como no menu do Xbox */
-.nav__item[aria-current='page']::before {
+/* mesma placa diagonal dos botões: aparece no hover e fica com o filete do P1 na página atual */
+.nav__item::before {
   content: '';
   position: absolute;
-  left: 0;
-  top: 50%;
-  width: 4px;
-  height: 1.3rem;
-  background: linear-gradient(180deg, var(--p1), var(--p2));
-  transform: translateY(-50%) skewY(-20deg);
+  inset: 0 5px;
+  z-index: -1;
+  transform: skewX(-14deg);
+  border-radius: 3px;
+}
+.nav__item:hover { color: var(--text); }
+.nav__item:hover::before { background: var(--surface); }
+.nav__item[aria-current='page'] { color: var(--text); font-weight: 600; }
+.nav__item[aria-current='page']::before {
+  background: linear-gradient(90deg, transparent 4px, var(--p1) 4px 8px, transparent 8px) no-repeat, var(--surface-2);
 }
 .nav__label { flex: 1; }
 .nav__key {
@@ -150,9 +152,12 @@ nav { display: flex; flex-direction: column; gap: 2px; }
 .notation__label { font-size: 0.85rem; color: var(--muted); }
 
 .segmented { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; background: var(--bg); border: 1px solid var(--stroke); border-radius: 8px; padding: 3px; }
-.segmented button { background: none; border: 0; border-radius: 5px; padding: 0.35rem 0.6rem; font-size: 0.9rem; font-weight: 600; color: var(--muted); }
-.segmented button:hover { color: var(--text); background: var(--surface-2); }
-.segmented button[aria-pressed='true'] { background: var(--surface-3); color: var(--text); box-shadow: inset 0 -2px 0 var(--p1); }
+.segmented button { position: relative; isolation: isolate; background: none; border: 0; padding: 0.35rem 0.6rem; font-size: 0.9rem; font-weight: 600; color: var(--muted); }
+.segmented button::before { content: ''; position: absolute; inset: 0 4px; z-index: -1; transform: skewX(-14deg); border-radius: 2px; }
+.segmented button:hover { color: var(--text); }
+.segmented button:hover::before { background: var(--surface-2); }
+.segmented button[aria-pressed='true'] { color: var(--text); }
+.segmented button[aria-pressed='true']::before { background: linear-gradient(90deg, transparent 3px, var(--p1) 3px 6px, transparent 6px) no-repeat, var(--surface-3); }
 
 .sidebar__foot { margin-top: auto; padding: 0 0.5rem; font-size: 0.8rem; line-height: 1.45; color: var(--muted); }
 
@@ -169,56 +174,102 @@ nav { display: flex; flex-direction: column; gap: 2px; }
 .page__lede { margin-top: 0.6rem; color: var(--muted); font-size: 1.05rem; }
 .block { margin-top: 2.5rem; }
 
-/* ---------- botões: chapados e arredondados, como no app do Xbox ---------- */
+/* ---------- botões: placa diagonal ---------- */
 
+/* A placa é o ::before inclinado, com um filete colorido na ponta (o "lado" do jogador).
+   O ::after é só área de clique, folgada em cima e embaixo: no meio de uma luta,
+   quem clica perto da borda ainda acerta. */
 .btn {
-  --btn-bg: var(--surface-3);
-  --btn-fg: var(--text);
-  --btn-edge: var(--stroke-2);
+  --sk: -14deg;
+  --plate: var(--surface-3);
+  --edge: var(--p2);
+  --fg: var(--text);
+  /* contorno da placa (os de contorno e os ligados usam) */
+  --ring: inset 0 0 0 0 transparent;
+  --focus: 0 0 0 0 transparent;
   /* a última camada é o brilho: só o principal acende */
-  --btn-glow: 0 0 0 transparent;
+  --glow: 0 0 0 0 transparent;
   position: relative;
+  isolation: isolate;
   flex-shrink: 0;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 0.45rem;
-  min-height: 2.5rem;
-  padding: 0.45rem 1.15rem;
-  background: var(--btn-bg);
-  color: var(--btn-fg);
-  border: 1px solid var(--btn-edge);
-  border-radius: 6px;
-  box-shadow: var(--btn-glow);
-  font-size: 0.95rem;
-  font-weight: 600;
-  line-height: 1.2;
+  gap: 0.55rem;
+  min-height: 2.6rem;
+  padding: 0.4rem calc(1.25rem + 6px);
+  background: none;
+  border: 0;
+  color: var(--fg);
+  font-family: var(--display);
+  font-size: 1.15rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  line-height: 1;
 }
-/* área de clique folgada em cima e embaixo: no meio de uma luta, quem clica perto da borda ainda acerta */
-.btn::before { content: ''; position: absolute; inset: -7px -1px -7px; }
-.btn:hover { --btn-bg: #3a4046; --btn-edge: #565e65; }
+.btn::before {
+  content: '';
+  position: absolute;
+  /* a inclinação passa uns 5px para fora de cada lado; o recuo mantém a placa dentro da caixa */
+  inset: 0 6px;
+  z-index: -1;
+  transform: skewX(var(--sk));
+  border-radius: 3px;
+  background: linear-gradient(90deg, transparent 5px, var(--edge) 5px 9px, transparent 9px) no-repeat, var(--plate);
+  box-shadow: var(--ring), inset 0 1px 0 rgb(255 255 255 / 0.12), inset 0 -2px 0 rgb(0 0 0 / 0.25), var(--focus), var(--glow);
+}
+.btn::after { content: ''; position: absolute; inset: -7px -1px; }
+.btn:focus-visible { outline: none; --focus: 0 0 0 2px var(--bg), 0 0 0 4px var(--text); }
+.btn:hover { --plate: #3a4046; }
 /* apertado: escurece (aparece mesmo com movimento reduzido) */
-.btn:active, .btn.btn:active:hover { --btn-bg: #24282c; }
+.btn:active, .btn.btn:active:hover { --plate: #24282c; }
 
-/* principal: verde cheio com brilho */
-.btn--primary { --btn-bg: var(--p1); --btn-fg: var(--bg); --btn-edge: #ff86b5; --btn-glow: 0 0 22px -6px rgb(255 61 139 / 0.75); font-weight: 700; }
-.btn--primary:hover { --btn-bg: var(--p1-2); --btn-edge: #ffb3d1; --btn-glow: 0 0 28px -4px rgb(255 61 139 / 0.9); }
-.btn--primary:active, .btn--primary.btn--primary:active:hover { --btn-bg: #e0306f; }
-/* ir treinar: claro, o segundo mais forte da tela */
-.btn--go { --btn-bg: var(--light); --btn-fg: #0f1113; --btn-edge: #ffffff; }
-.btn--go:hover { --btn-bg: #ffffff; --btn-edge: #ffffff; }
-.btn--go:active, .btn--go.btn--go:active:hover { --btn-bg: #c9cfcc; }
+/* principal: magenta do P1, filete branco e brilho */
+.btn--primary { --plate: var(--p1); --fg: var(--bg); --edge: #ffffff; --glow: 0 0 22px -6px rgb(255 61 139 / 0.75); }
+.btn--primary:hover { --plate: var(--p1-2); --glow: 0 0 28px -4px rgb(255 61 139 / 0.9); }
+.btn--primary:active, .btn--primary.btn--primary:active:hover { --plate: #e0306f; }
+/* ir treinar: claro com filete magenta, o segundo mais forte da tela */
+.btn--go { --plate: var(--light); --fg: #0f1113; --edge: var(--p1); }
+.btn--go:hover { --plate: #ffffff; }
+.btn--go:active, .btn--go.btn--go:active:hover { --plate: #c9cfcc; }
 /* aprendido: contorno verde até ser marcado, verde cheio depois */
-.btn--learn { --btn-bg: transparent; --btn-edge: #3f8f4a; --btn-fg: #cdeccf; }
-.btn--learn:hover { --btn-bg: #1d3322; --btn-edge: var(--good); }
-.btn--learn[aria-pressed='true'] { --btn-bg: var(--green); --btn-fg: #ffffff; --btn-edge: #1f9a1f; }
-.btn--learn[aria-pressed='true']:hover { --btn-bg: var(--green-2); }
-/* chaves do treino: ligadas ganham fundo verde-escuro e borda acesa */
-.btn--secondary[aria-pressed='true'] { --btn-bg: #123a44; --btn-edge: var(--p2); --btn-fg: #e3f8fb; }
-.btn--secondary[aria-pressed='true']:hover { --btn-bg: #174955; --btn-edge: var(--p2); }
-.btn--small { min-height: 2.15rem; padding: 0.35rem 0.85rem; font-size: 0.9rem; }
+.btn--learn { --plate: transparent; --edge: var(--good); --fg: #cdeccf; --ring: inset 0 0 0 1.5px #3f8f4a; }
+.btn--learn:hover { --plate: #1d3322; --ring: inset 0 0 0 1.5px var(--good); }
+.btn--learn[aria-pressed='true'] { --plate: var(--green); --fg: #ffffff; --edge: #ffffff; --ring: inset 0 0 0 0 transparent; }
+.btn--learn[aria-pressed='true']:hover { --plate: var(--green-2); }
+/* chaves do treino: ligadas ganham placa azul-petróleo com contorno aceso */
+.btn--secondary[aria-pressed='true'] { --plate: #123a44; --fg: #e3f8fb; --ring: inset 0 0 0 1.5px var(--p2); }
+.btn--secondary[aria-pressed='true']:hover { --plate: #174955; }
+.btn--small { min-height: 2.2rem; padding: 0.3rem calc(0.9rem + 6px); font-size: 1rem; }
+
+/* atalho de teclado dentro do botão, como a etiqueta de comando de uma transmissão */
+.btn__key {
+  position: relative;
+  isolation: isolate;
+  display: inline-grid;
+  place-items: center;
+  min-width: 1.9rem;
+  height: 1.6rem;
+  margin-left: -0.35rem;
+  padding: 0 0.4rem;
+  font: 900 0.95rem / 1 var(--display);
+  color: var(--text);
+}
+.btn__key::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  transform: skewX(var(--sk));
+  border-radius: 2px;
+  background: var(--bg);
+}
+.btn[aria-pressed='true'] .btn__key { color: var(--bg); }
+.btn[aria-pressed='true'] .btn__key::before { background: var(--p2); }
+
 @media (prefers-reduced-motion: no-preference) {
-  .btn { transition: background-color 120ms, border-color 120ms, box-shadow 160ms, transform 90ms ease-out; }
+  .btn { transition: transform 90ms ease-out; }
+  .btn::before { transition: background-color 120ms, box-shadow 160ms; }
   .btn:active { transform: scale(0.97); }
 }
 
@@ -432,10 +483,11 @@ nav { display: flex; flex-direction: column; gap: 2px; }
   position: absolute;
   left: 1rem;
   right: 1rem;
-  bottom: -1px;
-  height: 3px;
-  border-radius: 2px;
-  background: var(--signal);
+  bottom: -2px;
+  height: 4px;
+  /* traço inclinado com o degradê P1 → P2, o mesmo corte das placas */
+  transform: skewX(-30deg);
+  background: var(--versus);
 }
 
 .device > h2 { margin-top: 2rem; }
@@ -674,7 +726,6 @@ input[type='search']:focus-visible, select:focus-visible { outline: none; border
 }
 .board__goal { margin: 0; display: flex; align-items: center; gap: 0.75rem; font-weight: 600; color: var(--good); }
 .board__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.75rem; }
-.board__hint { margin: 0; font-size: 0.875rem; color: var(--muted); }
 
 .steps { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.6rem; }
 .step {
@@ -722,7 +773,6 @@ input[type='search']:focus-visible, select:focus-visible { outline: none; border
 .compact .board__status { font-size: 1.15rem; }
 .compact .board__streak-num { font-size: 1.5rem; }
 .compact .streakbar { width: 8rem; }
-.compact .board__hint { display: none; }
 .compact .log { margin-top: 0.75rem; }
 .compact .log__row:nth-child(n + 5) { display: none; }
 
@@ -746,7 +796,6 @@ input[type='search']:focus-visible, select:focus-visible { outline: none; border
   .shell { grid-template-columns: 1fr; grid-template-rows: auto 1fr; }
   .sidebar { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 0.75rem 1rem; padding: 0.6rem 1rem; border-right: 0; border-bottom: 1px solid var(--stroke); }
   nav { flex-direction: row; flex-wrap: wrap; }
-  .nav__item[aria-current='page']::before { left: 0.75rem; right: 0.75rem; top: auto; bottom: 0; width: auto; height: 3px; transform: none; }
   .notation { flex-direction: row; align-items: center; }
   .sidebar__foot { display: none; }
   .page { padding: 1.5rem 1.25rem 3rem; }
@@ -767,9 +816,15 @@ input[type='search']:focus-visible, select:focus-visible { outline: none; border
 /* alto contraste do Windows: as cores de fundo somem, então os cartões voltam a ter borda de verdade */
 @media (forced-colors: active) {
   .path, .tile, .combo, .board, .compare__col, .detail__banner, .hero, .start, .feature__art { border: 1px solid CanvasText; }
-  .nav__item[aria-current='page']::before { background: Highlight; }
+  .nav__item::before, .segmented button::before { display: none; }
+  .nav__item[aria-current='page'] { border-left: 4px solid Highlight; }
+  .segmented button[aria-pressed='true'] { outline: 2px solid Highlight; outline-offset: -2px; }
   .tile:focus-visible { outline-color: Highlight; }
+  /* sem cores de fundo a placa some: volta a borda de verdade e o foco vira contorno do sistema */
   .btn { border: 1px solid ButtonText; }
+  .btn::before, .btn__key::before { display: none; }
+  .btn:focus-visible { outline: 2px solid Highlight; outline-offset: 2px; }
+  .btn__key { border: 1px solid ButtonText; }
   .cap { border: 1px solid CanvasText; }
   .cap--l { border-style: dashed; }
   .cap--m { border-width: 3px; }

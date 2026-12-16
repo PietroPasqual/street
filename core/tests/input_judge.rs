@@ -1,0 +1,307 @@
+use sf6_core::data::all_combos;
+use sf6_core::input::combo::parse_combo;
+use sf6_core::input::judge::{StepStatus, judge};
+use sf6_core::input::recorder::Recorder;
+use sf6_core::input::types::{Button, Control, Entry, InputEvent};
+
+use Button::*;
+use StepStatus::*;
+
+fn d(t: f64, dir: u8) -> Entry {
+    Entry { t, dir, press: vec![] }
+}
+fn p(t: f64, dir: u8, press: &[Button]) -> Entry {
+    Entry { t, dir, press: press.to_vec() }
+}
+fn statuses(v: &sf6_core::input::judge::Verdict) -> Vec<StepStatus> {
+    v.steps.iter().map(|s| s.status).collect()
+}
+
+#[test]
+fn cria_um_passo_por_golpe() {
+    let labels: Vec<String> = parse_combo("2LK ~ 2LP > 214LK").into_iter().map(|s| s.label).collect();
+    assert_eq!(labels, ["2LK", "2LP", "214LK"]);
+}
+
+#[test]
+fn marca_mecanicas_como_nao_verificaveis() {
+    let steps: Vec<(String, bool)> = parse_combo("5MP > DR 5HP").into_iter().map(|s| (s.label, s.verifiable)).collect();
+    assert_eq!(steps, [("5MP".to_string(), true), ("DR".to_string(), false), ("5HP".to_string(), true)]);
+}
+
+#[test]
+fn golpe_aereo_nao_e_verificavel() {
+    let s = &parse_combo("j.HP, 5HK")[0];
+    assert_eq!((s.label.as_str(), s.verifiable), ("j.HP", false));
+}
+
+fn hadoken() -> Vec<sf6_core::input::combo::Step> {
+    parse_combo("2MK > 236HP")
+}
+
+#[test]
+fn aprova_o_combo_feito_certo() {
+    let v = judge(&hadoken(), &[d(0.0, 2), p(10.0, 2, &[MK]), d(60.0, 3), d(90.0, 6), p(110.0, 6, &[HP])], None);
+    assert_eq!(statuses(&v), [Ok, Ok]);
+    assert!(v.success && v.done);
+}
+
+#[test]
+fn aponta_a_diagonal_que_faltou() {
+    let v = judge(&hadoken(), &[d(0.0, 2), p(10.0, 2, &[MK]), d(90.0, 6), p(110.0, 6, &[HP])], None);
+    assert_eq!(v.steps[1].status, Fail);
+    assert!(v.steps[1].reason.as_deref().unwrap().contains('↘'));
+    assert!(!v.success);
+}
+
+#[test]
+fn aponta_o_botao_errado() {
+    let v = judge(&hadoken(), &[d(0.0, 2), p(10.0, 2, &[MK]), d(60.0, 3), d(90.0, 6), p(110.0, 6, &[MP])], None);
+    assert_eq!(v.steps[1].status, Fail);
+    assert_eq!(v.steps[1].reason.as_deref(), Some("Botão errado: esperado HP, veio MP."));
+}
+
+#[test]
+fn reprova_quando_demora_demais_entre_golpes() {
+    let v = judge(&hadoken(), &[d(0.0, 2), p(10.0, 2, &[MK]), d(900.0, 3), d(950.0, 6), p(1010.0, 6, &[HP])], None);
+    assert_eq!(v.steps[1].status, Fail);
+    assert!(v.steps[1].reason.as_deref().unwrap().starts_with("Demorou"));
+}
+
+#[test]
+fn reprova_por_demora_quando_o_proximo_golpe_nao_vem() {
+    let v = judge(&hadoken(), &[d(0.0, 2), p(10.0, 2, &[MK])], Some(1200.0));
+    assert_eq!(v.steps[1].status, Fail);
+    assert!(v.done);
+}
+
+#[test]
+fn deixa_pendente_enquanto_o_combo_esta_em_andamento() {
+    let v = judge(&hadoken(), &[d(0.0, 2), p(10.0, 2, &[MK])], Some(300.0));
+    assert_eq!(statuses(&v), [Ok, Pending]);
+    assert!(!v.done);
+    assert_eq!(v.started_at, Some(10.0));
+}
+
+#[test]
+fn aceita_rasteira_com_diagonal_para_baixo() {
+    assert!(judge(&parse_combo("2MK"), &[d(0.0, 1), p(10.0, 1, &[MK])], None).success);
+}
+
+#[test]
+fn valida_carga() {
+    let boom = parse_combo("[4]6P");
+    assert!(judge(&boom, &[d(0.0, 4), d(700.0, 6), p(720.0, 6, &[LP])], None).success);
+    let curto = judge(&boom, &[d(0.0, 4), d(200.0, 6), p(220.0, 6, &[LP])], None);
+    assert_eq!(curto.steps[0].status, Fail);
+    assert_eq!(curto.steps[0].reason.as_deref(), Some("Carga curta: segure ← por mais tempo (200 ms)."));
+}
+
+#[test]
+fn exige_dois_socos_para_pp() {
+    let lariat = parse_combo("PP");
+    assert!(judge(&lariat, &[p(0.0, 5, &[LP, MP])], None).success);
+    assert!(!judge(&lariat, &[p(0.0, 5, &[LP])], None).success);
+}
+
+#[test]
+fn pula_passos_nao_verificaveis_e_segue_avaliando() {
+    let v = judge(
+        &parse_combo("5MP > DR 5HP"),
+        &[p(0.0, 5, &[MP]), p(80.0, 5, &[MP, MK]), d(100.0, 6), d(180.0, 5), p(300.0, 5, &[HP])],
+        None,
+    );
+    assert_eq!(statuses(&v), [Ok, Skip, Ok]);
+    assert!(v.success);
+}
+
+#[test]
+fn ignora_apertos_soltos_antes_do_primeiro_golpe_e_comeca_nova_tentativa() {
+    let v = judge(
+        &hadoken(),
+        &[p(0.0, 5, &[LP]), d(100.0, 2), p(110.0, 2, &[MK]), d(160.0, 3), d(190.0, 6), p(210.0, 6, &[HP])],
+        None,
+    );
+    assert!(v.success);
+}
+
+#[test]
+fn avalia_giro_de_360() {
+    let spd = parse_combo("360P");
+    assert!(judge(&spd, &[d(0.0, 6), d(40.0, 2), d(80.0, 4), d(120.0, 8), p(150.0, 8, &[LP])], None).success);
+    assert!(!judge(&spd, &[d(0.0, 6), d(40.0, 2), p(60.0, 2, &[LP])], None).success);
+}
+
+#[test]
+fn todo_combo_do_app_tem_ao_menos_um_passo_verificavel() {
+    for c in all_combos() {
+        assert!(parse_combo(&c.combo.input).iter().any(|s| s.verifiable), "{}", c.combo.id);
+    }
+}
+
+#[test]
+fn combo_sem_passo_verificavel_fica_todo_nao_verificado() {
+    let v = judge(&parse_combo("DR SA3"), &[], None);
+    assert_eq!(statuses(&v), [Skip, Skip]);
+    assert!(v.done && !v.success);
+}
+
+/// Cada item: (ms desde o anterior, controle, apertou?). Passa pelo gravador, como na tela de Treino.
+fn play(seq: &[(f64, Control, bool)]) -> Vec<Entry> {
+    let mut r = Recorder::new(true);
+    let mut t = 1000.0;
+    for &(dt, control, down) in seq {
+        t += dt;
+        r.feed(&InputEvent { t, control, down });
+    }
+    r.entries().to_vec()
+}
+
+use Control as C;
+const DN: bool = true;
+const UP: bool = false;
+
+fn dp_tail(rest: &[(f64, Control, bool)]) -> Vec<Entry> {
+    let mut seq = vec![
+        (0.0, C::MP, DN),
+        (10.0, C::MP, UP),
+        (150.0, C::Down, DN),
+        (20.0, C::MP, DN),
+        (10.0, C::MP, UP),
+        (20.0, C::Down, UP),
+    ];
+    seq.extend_from_slice(rest);
+    play(&seq)
+}
+
+#[test]
+fn aceita_o_shoryuken_6363() {
+    let e = dp_tail(&[
+        (10.0, C::Right, DN),
+        (20.0, C::Down, DN),
+        (20.0, C::Down, UP),
+        (20.0, C::Down, DN),
+        (10.0, C::HP, DN),
+    ]);
+    assert_eq!(statuses(&judge(&parse_combo("5MP, 2MP > 623HP"), &e, None)), [Ok, Ok, Ok]);
+}
+
+#[test]
+fn aceita_o_atalho_323_do_shoryuken_saindo_agachado() {
+    let e = play(&[
+        (0.0, C::MP, DN),
+        (10.0, C::MP, UP),
+        (150.0, C::Down, DN),
+        (20.0, C::MP, DN),
+        (10.0, C::MP, UP),
+        (20.0, C::Right, DN),
+        (20.0, C::Right, UP),
+        (20.0, C::Right, DN),
+        (10.0, C::HP, DN),
+    ]);
+    assert_eq!(statuses(&judge(&parse_combo("5MP, 2MP > 623HP"), &e, None)), [Ok, Ok, Ok]);
+}
+
+#[test]
+fn ainda_recusa_o_shoryuken_sem_a_frente_nem_a_diagonal() {
+    let e = dp_tail(&[(10.0, C::Down, DN), (20.0, C::Down, UP), (10.0, C::HP, DN)]);
+    assert_eq!(judge(&parse_combo("5MP, 2MP > 623HP"), &e, None).steps[2].status, Fail);
+}
+
+#[test]
+fn a_carga_para_baixo_solta_na_diagonal_para_cima_tambem_vale() {
+    let e = play(&[
+        (0.0, C::Left, DN),
+        (0.0, C::Down, DN),
+        (10.0, C::LK, DN),
+        (10.0, C::LK, UP),
+        (200.0, C::LP, DN),
+        (10.0, C::LP, UP),
+        (500.0, C::Down, UP),
+        (5.0, C::Up, DN),
+        (10.0, C::LK, DN),
+    ]);
+    assert_eq!(statuses(&judge(&parse_combo("2LK 2LP > [2]8LK"), &e, None)), [Ok, Ok, Ok]);
+}
+
+#[test]
+fn agarrao_lp_lk_nao_abre_tentativa_de_combo_que_comeca_em_lp() {
+    let e = play(&[(0.0, C::LP, DN), (5.0, C::LK, DN)]);
+    assert_eq!(judge(&parse_combo("2LP, 2LP > 214HK"), &e, Some(5000.0)).started_at, None);
+}
+
+#[test]
+fn lp_e_mp_juntos_com_mudanca_de_direcao_no_meio_ainda_contam_como_pp() {
+    let e = play(&[
+        (0.0, C::Down, DN),
+        (10.0, C::MP, DN),
+        (60.0, C::Right, DN),
+        (30.0, C::Down, UP),
+        (10.0, C::LP, DN),
+        (10.0, C::Right, UP),
+        (20.0, C::MP, DN),
+    ]);
+    assert_eq!(statuses(&judge(&parse_combo("2MP > 236PP"), &e, None)), [Ok, Ok]);
+}
+
+#[test]
+fn super_art_por_comando_aparece_como_nao_verificado() {
+    let s = &parse_combo("6HP > 236236P")[1];
+    assert_eq!((s.label.as_str(), s.verifiable), ("236236P", false));
+}
+
+#[test]
+fn o_22_continua_exato() {
+    let v = judge(&parse_combo("22K"), &[d(0.0, 1), d(30.0, 2), p(50.0, 2, &[MK])], None);
+    assert_eq!(v.steps[0].status, Fail);
+}
+
+#[test]
+fn depois_do_drive_rush_o_botao_errado_mostra_o_motivo_certo() {
+    let v = judge(
+        &parse_combo("2MK > DR 5HP"),
+        &[d(0.0, 2), p(10.0, 2, &[MK]), d(30.0, 5), p(40.0, 5, &[MP, MK]), p(300.0, 5, &[MP])],
+        Some(3000.0),
+    );
+    assert_eq!(v.steps[2].status, Fail);
+    assert!(v.steps[2].reason.as_deref().unwrap().contains("Botão errado"));
+}
+
+#[test]
+fn o_mp_mk_do_drive_rush_cancel_nao_conta_como_o_golpe_seguinte() {
+    let v = judge(
+        &parse_combo("2MK > DRC 5MP > 236HP"),
+        &[
+            d(0.0, 2),
+            p(10.0, 2, &[MK]),
+            d(30.0, 5),
+            p(40.0, 5, &[MP, MK]),
+            p(300.0, 5, &[MP]),
+            d(400.0, 2),
+            d(430.0, 3),
+            d(460.0, 6),
+            p(480.0, 6, &[HP]),
+        ],
+        None,
+    );
+    assert_eq!(statuses(&v), [Ok, Skip, Ok, Ok]);
+}
+
+#[test]
+fn depois_do_drive_rush_um_passo_generico_p_nao_e_confundido_com_o_mp_mk() {
+    let v = judge(
+        &parse_combo("2MK > DR 236P"),
+        &[
+            d(0.0, 2),
+            p(10.0, 2, &[MK]),
+            d(30.0, 5),
+            p(40.0, 5, &[MP, MK]),
+            d(300.0, 2),
+            d(330.0, 3),
+            d(360.0, 6),
+            p(380.0, 6, &[LP]),
+        ],
+        None,
+    );
+    assert_eq!(statuses(&v), [Ok, Skip, Ok]);
+}

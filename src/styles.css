@@ -36,14 +36,22 @@
 
 html, body, #root { height: 100%; margin: 0; }
 
-body {
-  background-color: var(--asphalt);
-  /* asfalto: granulado fino + brilho de letreiro neon nos cantos */
+/* asfalto: granulado fino + brilho de letreiro neon nos cantos.
+   Numa camada fixa própria: rolar a página não obriga a redesenhar o fundo. */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
   background-image:
     radial-gradient(56rem 34rem at 100% 0%, color-mix(in srgb, var(--neon-a) 13%, transparent), transparent 62%),
     radial-gradient(48rem 32rem at 0% 100%, color-mix(in srgb, var(--neon-b) 11%, transparent), transparent 62%),
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-  background-attachment: fixed;
+}
+
+body {
+  background-color: var(--asphalt);
   color: var(--text);
   font: 400 var(--t-base) / 1.55 var(--body);
   -webkit-font-smoothing: antialiased;
@@ -261,7 +269,7 @@ nav { display: flex; flex-direction: column; gap: 0.25rem; }
 
 /* a sequência é apertada tecla por tecla, segura acesa e apaga junta, em laço lento (só transform/opacity: leve para a CPU) */
 @media (prefers-reduced-motion: no-preference) {
-  .hero__step { animation: light 3.2s ease-out infinite; animation-delay: calc(var(--i) * 0.16s); }
+  .hero__step { animation: light 3.2s ease-out 3; animation-delay: calc(var(--i) * 0.16s); }
 }
 @keyframes light {
   0% { opacity: 0.35; transform: none; }
@@ -583,7 +591,8 @@ kbd { font-family: var(--body); font-weight: 700; padding: 0.05rem 0.4rem; borde
   inset: 1px;
   background: linear-gradient(180deg, color-mix(in srgb, #ffffff 5%, var(--cut-fill)), var(--cut-fill) 40%);
 }
-.path, .tile, .combo, .board, .compare__col { filter: drop-shadow(0 6px 14px rgb(0 0 0 / 0.35)); }
+/* sombra só nos painéis que aparecem poucas vezes; cards e combos repetidos ficam sem filter (mais leve ao rolar) */
+.path, .board, .compare__col { filter: drop-shadow(0 6px 14px rgb(0 0 0 / 0.35)); }
 .tile { border-top: 0; }
 .tile::before { background: linear-gradient(135deg, var(--accent) 0 calc(var(--chamfer) + 2px), var(--cut-edge) calc(var(--chamfer) + 2px)); }
 /* duas faixas diagonais na cor do lutador, no canto de cima, como pintura de máquina de fliperama */

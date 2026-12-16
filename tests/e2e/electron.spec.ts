@@ -78,3 +78,25 @@ test('recarregar a página desliga a janela compacta e a leitura global; a ponte
   expect(await win.evaluate(() => (window as unknown as Bridge).sf6.keyboard.start(['Key A\n']))).toMatchObject({ ok: false });
   await app.close();
 });
+
+test('só o Treino mantém o app acordado em segundo plano', async () => {
+  const app = await electron.launch({ args: ['.', '--no-sandbox'] });
+  const win = await app.firstWindow();
+  await win.waitForLoadState();
+  const throttled = () => app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0].webContents.getBackgroundThrottling());
+  const nav = (name: string) => win.getByRole('navigation').getByRole('button', { name, exact: true }).click();
+  expect(await throttled()).toBe(true);
+  await nav('Treino');
+  await expect.poll(throttled).toBe(false);
+  await nav('Início');
+  await expect.poll(throttled).toBe(true);
+  await nav('Treino');
+  await expect.poll(throttled).toBe(false);
+  await win.reload();
+  await win.waitForLoadState();
+  await expect.poll(throttled).toBe(true);
+  // só a janela do app pode pedir: um valor estranho não quebra nada
+  await win.evaluate(() => (window as unknown as { sf6: { setBackgroundActive(on: unknown): Promise<void> } }).sf6.setBackgroundActive('sim'));
+  await expect.poll(throttled).toBe(false);
+  await app.close();
+});

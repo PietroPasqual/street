@@ -9,6 +9,7 @@ interface Sf6Bridge {
     onKey(cb: (code: string, down: boolean, at: number) => void): () => void;
   };
   setCompact(on: boolean): Promise<void>;
+  setBackgroundActive(on: boolean): Promise<void>;
 }
 
 interface Window {

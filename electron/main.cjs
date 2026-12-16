@@ -84,6 +84,11 @@ function setCompact(win, on) {
   }
 }
 
+// O Treino precisa ler o controle com o jogo em foco: só ele desliga a desaceleração de segundo plano.
+ipcMain.handle('window:background', (event, on) => {
+  if (fromOurWindow(event)) mainWindow.webContents.setBackgroundThrottling(!on);
+});
+
 ipcMain.handle('window:compact', (event, on) => {
   if (fromOurWindow(event)) setCompact(mainWindow, Boolean(on));
 });
@@ -95,7 +100,7 @@ function createWindow() {
     minWidth: 720,
     minHeight: 560,
     title: 'SF6 Guia',
-    backgroundColor: '#1d1a2f',
+    backgroundColor: '#16132a',
     autoHideMenuBar: true,
     show: false,
     webPreferences: {
@@ -103,8 +108,8 @@ function createWindow() {
       nodeIntegration: false,
       sandbox: true,
       preload: path.join(__dirname, 'preload.cjs'),
-      // a leitura de gamepad continua com o jogo em foco
-      backgroundThrottling: false,
+      // desacelera em segundo plano como um navegador; só a tela Treino pede para ficar acordada (window:background)
+      backgroundThrottling: true,
     },
   });
 
@@ -119,6 +124,7 @@ function createWindow() {
   const reset = () => {
     stopKeyboard();
     setCompact(win, false);
+    win.webContents.setBackgroundThrottling(true);
   };
   win.webContents.on('did-start-loading', reset);
   win.webContents.on('render-process-gone', reset);

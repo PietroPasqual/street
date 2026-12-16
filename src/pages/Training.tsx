@@ -142,6 +142,11 @@ export function Training({ initialCombo }: { initialCombo?: string }) {
     },
     [],
   );
+  // só aqui o app fica acordado com o jogo em foco; nas outras telas ele desacelera em segundo plano
+  useEffect(() => {
+    void window.sf6?.setBackgroundActive?.(true);
+    return () => void window.sf6?.setBackgroundActive?.(false);
+  }, []);
 
   const restoreDefaults = () => {
     setBindings(DEFAULT_BINDINGS);

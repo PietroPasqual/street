@@ -15,4 +15,6 @@ contextBridge.exposeInMainWorld('sf6', {
   },
   /** Janela pequena e sempre por cima do jogo. */
   setCompact: (on) => ipcRenderer.invoke('window:compact', on),
+  /** Mantém a leitura rodando com o jogo em foco (só o Treino liga). */
+  setBackgroundActive: (on) => ipcRenderer.invoke('window:background', on),
 });

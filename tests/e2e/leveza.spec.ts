@@ -78,3 +78,13 @@ test('segundo controle também conta', async ({ page }) => {
   await setPads(page, [fakePad('Controle A'), fakePad('Controle B')]);
   await expect(page.getByRole('list', { name: 'Seus inputs' }).getByRole('listitem').first()).toContainText('LP');
 });
+
+test('visual mais barato de desenhar', async ({ page }) => {
+  await page.goto('/');
+  expect(await page.evaluate(() => getComputedStyle(document.body).backgroundAttachment)).not.toBe('fixed');
+  expect(await page.locator('.hero__step').first().evaluate((el) => getComputedStyle(el).animationIterationCount)).toBe('3');
+  await page.getByRole('navigation').getByRole('button', { name: 'Personagens', exact: true }).click();
+  expect(await page.locator('.tile').first().evaluate((el) => getComputedStyle(el).filter)).toBe('none');
+  await page.getByRole('navigation').getByRole('button', { name: 'Combos', exact: true }).click();
+  expect(await page.locator('.combo').first().evaluate((el) => getComputedStyle(el).filter)).toBe('none');
+});

@@ -61,6 +61,11 @@
     "npmRebuild": false,
     "asarUnpack": [
       "node_modules/uiohook-napi/**"
+    ],
+    "compression": "maximum",
+    "electronLanguages": [
+      "pt-BR",
+      "en-US"
     ]
   },
   "dependencies": {

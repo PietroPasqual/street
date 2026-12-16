@@ -1,0 +1,74 @@
+use leptos::ev;
+use leptos::html::Main;
+use leptos::prelude::*;
+use sf6_core::progress::{PROGRESS_KEY, load_progress, save_progress};
+use wasm_bindgen::JsCast;
+
+use crate::components::sidebar::Sidebar;
+use crate::pages::{
+    character_detail::CharacterDetail, characters::Characters, combos::Combos, controls::Controls, home::Home,
+    training::Training,
+};
+use crate::state::{AppState, NAV_ITEMS, PageId};
+use crate::storage;
+
+/// Num campo de texto, o número é texto, não atalho.
+fn typing(target: Option<web_sys::EventTarget>) -> bool {
+    let Some(el) = target.and_then(|t| t.dyn_into::<web_sys::HtmlElement>().ok()) else { return false };
+    el.is_content_editable() || el.closest("input, select, textarea").ok().flatten().is_some()
+}
+
+#[component]
+pub fn App() -> impl IntoView {
+    let progress = RwSignal::new(load_progress(storage::get(PROGRESS_KEY).as_deref()));
+    let route = RwSignal::new((PageId::Inicio, None));
+    let main_ref = NodeRef::<Main>::new();
+    let state = AppState { progress, route, main_ref };
+    provide_context(state);
+
+    Effect::new(move |_| progress.with(|p| storage::set(PROGRESS_KEY, &save_progress(p))));
+
+    // Atalhos 1–5 para as telas do menu. No Treino as teclas são do jogo; num campo, o número é texto.
+    let keys = window_event_listener(ev::keydown, move |e| {
+        if e.default_prevented() || e.repeat() || e.ctrl_key() || e.alt_key() || e.meta_key() || e.shift_key() {
+            return;
+        }
+        if state.route.with_untracked(|r| r.0) == PageId::Treino || typing(e.target()) {
+            return;
+        }
+        let Ok(n) = e.key().parse::<usize>() else { return };
+        if (1..=NAV_ITEMS.len()).contains(&n) {
+            e.prevent_default();
+            state.go(NAV_ITEMS[n - 1].0, None);
+        }
+    });
+    on_cleanup(move || keys.remove());
+
+    // só troca de tela quando a rota muda de verdade (clicar de novo no Treino não o reinicia)
+    let current = Memo::new(move |_| route.get());
+
+    view! {
+        <div class="shell">
+            <Sidebar />
+            <main class="main" node_ref=main_ref tabindex="-1">
+                {move || {
+                    let (page, target) = current.get();
+                    match page {
+                        PageId::Inicio => view! { <Home /> }.into_any(),
+                        PageId::Controles => view! { <Controls /> }.into_any(),
+                        PageId::Personagens => view! { <Characters /> }.into_any(),
+                        PageId::Personagem => match target {
+                            Some(id) => view! { <CharacterDetail id=id /> }.into_any(),
+                            None => ().into_any(),
+                        },
+                        PageId::Combos => view! { <Combos initial_character=target /> }.into_any(),
+                        PageId::Treino => {
+                            let initial = target.or_else(|| progress.with_untracked(|p| p.last_combo.clone()));
+                            view! { <Training initial_combo=initial /> }.into_any()
+                        }
+                    }
+                }}
+            </main>
+        </div>
+    }
+}

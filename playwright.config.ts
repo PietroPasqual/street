@@ -5,9 +5,9 @@ export default defineConfig({
   timeout: 30_000,
   use: { baseURL: 'http://localhost:4173', trace: 'off' },
   webServer: {
-    command: 'npx vite build && npx vite preview --port 4173 --strictPort',
+    command: 'trunk build --release --config ui/Trunk.toml && python3 -m http.server 4173 --bind 127.0.0.1 -d ui/dist',
     url: 'http://localhost:4173',
     reuseExistingServer: false,
-    timeout: 120_000,
+    timeout: 600_000,
   },
 });

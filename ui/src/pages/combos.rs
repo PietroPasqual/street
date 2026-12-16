@@ -1,0 +1,112 @@
+use std::collections::HashSet;
+
+use leptos::prelude::*;
+use sf6_core::data::{ComboWithCharacter, Resource, all_combos, characters, difficulty_label, get_character, resource_label};
+use sf6_core::filters::{ComboFilter, filter_combos};
+
+use crate::components::combo_row::ComboRow;
+use crate::state::use_app;
+
+#[component]
+pub fn Combos(initial_character: Option<String>) -> impl IntoView {
+    let s = use_app();
+    let character_id = RwSignal::new(initial_character.unwrap_or_default());
+    let difficulty = RwSignal::new(String::new());
+    let resource = RwSignal::new(String::new());
+    let only_pending = RwSignal::new(false);
+
+    let shown = Memo::new(move |_| {
+        let learned: HashSet<String> = s.progress.with(|p| p.learned.iter().cloned().collect());
+        let f = ComboFilter {
+            character_id: Some(character_id.get()).filter(|x| !x.is_empty()),
+            difficulty: difficulty.get().parse().ok(),
+            resource: Resource::from_id(&resource.get()),
+            only_pending: only_pending.get(),
+        };
+        filter_combos(all_combos(), &f, &learned).into_iter().collect::<Vec<&'static ComboWithCharacter>>()
+    });
+    let reset = move |_| {
+        character_id.set(String::new());
+        difficulty.set(String::new());
+        resource.set(String::new());
+        only_pending.set(false);
+    };
+    let option = move |signal: RwSignal<String>, value: String, label: String| {
+        let v = value.clone();
+        view! { <option value=value prop:selected=move || signal.get() == v>{label}</option> }
+    };
+
+    view! {
+        <div class="page">
+            <header class="page__header">
+                <h1>"Combos"</h1>
+                <p class="page__lede">
+                    "Filtre por personagem e pelo que o combo gasta. Marque os que você já executa com consistência."
+                </p>
+            </header>
+
+            <form class="filters" on:submit=|e| e.prevent_default()>
+                <label>
+                    <span>"Personagem"</span>
+                    <select on:change=move |e| character_id.set(event_target_value(&e))>
+                        {option(character_id, String::new(), "Todos".into())}
+                        {characters().iter().map(|c| option(character_id, c.id.clone(), c.name.clone())).collect_view()}
+                    </select>
+                </label>
+                <label>
+                    <span>"Dificuldade"</span>
+                    <select on:change=move |e| difficulty.set(event_target_value(&e))>
+                        {option(difficulty, String::new(), "Todas".into())}
+                        {[1u8, 2, 3].map(|d| option(difficulty, d.to_string(), difficulty_label(d).into())).collect_view()}
+                    </select>
+                </label>
+                <label>
+                    <span>"Recurso"</span>
+                    <select on:change=move |e| resource.set(event_target_value(&e))>
+                        {option(resource, String::new(), "Qualquer".into())}
+                        {Resource::ALL.map(|r| option(resource, r.id().into(), resource_label(r).into())).collect_view()}
+                    </select>
+                </label>
+                <label class="check">
+                    <input
+                        type="checkbox"
+                        prop:checked=move || only_pending.get()
+                        on:change=move |e| only_pending.set(event_target_checked(&e))
+                    />
+                    <span>"Só os que faltam"</span>
+                </label>
+            </form>
+
+            <p class="count" aria-live="polite">
+                {move || {
+                    let n = shown.with(Vec::len);
+                    format!("{n} {}", if n == 1 { "combo" } else { "combos" })
+                }}
+            </p>
+
+            <Show
+                when=move || shown.with(|v| !v.is_empty())
+                fallback=move || {
+                    view! {
+                        <div class="empty">
+                            <p>
+                                <strong>"Nenhum combo encontrado"</strong>
+                                " com esses filtros."
+                            </p>
+                            <button type="button" class="link" on:click=reset>"Limpar filtros"</button>
+                        </div>
+                    }
+                }
+            >
+                <ul class="combos">
+                    <For each=move || shown.get() key=|c| c.combo.id.clone() let:c>
+                        <ComboRow
+                            combo=&c.combo
+                            character_name=get_character(&c.character_id).map(|ch| ch.name.as_str()).unwrap_or_default()
+                        />
+                    </For>
+                </ul>
+            </Show>
+        </div>
+    }
+}

@@ -1,0 +1,77 @@
+import { expect, test, type Page } from '@playwright/test';
+
+const nav = (page: Page, name: string) => page.getByRole('navigation').getByRole('button', { name, exact: true }).click();
+
+test.beforeEach(async ({ page }) => {
+  await page.goto('/');
+});
+
+test('início mostra os três atalhos', async ({ page }) => {
+  for (const name of ['Configurar meu controle', 'Escolher personagem', 'Treinar combos']) {
+    await expect(page.getByRole('button', { name })).toBeVisible();
+  }
+});
+
+test('controles alterna entre teclado, controle e hitbox', async ({ page }) => {
+  await nav(page, 'Controles');
+  await expect(page.getByRole('tab', { name: 'Teclado' })).toHaveAttribute('aria-selected', 'true');
+  await expect(page.getByText('Espaço', { exact: true })).toBeVisible();
+  await page.getByRole('tab', { name: 'Hitbox (leverless)' }).click();
+  await expect(page.getByText('Polegar', { exact: true })).toBeVisible();
+  await page.getByRole('tab', { name: 'Controle e Arcade Stick' }).click();
+  await expect(page.getByText('D-pad (digital)')).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Clássico ou Moderno?' })).toBeVisible();
+});
+
+test('lista e busca personagens', async ({ page }) => {
+  await nav(page, 'Personagens');
+  const cards = page.getByRole('list', { name: 'Elenco' }).getByRole('button');
+  expect(await cards.count()).toBeGreaterThanOrEqual(18);
+  await page.getByLabel('Buscar personagem').fill('ryu');
+  await expect(cards).toHaveCount(1);
+  await expect(cards.first()).toContainText('Ryu');
+});
+
+test('página do personagem mostra especiais e combos, e a notação alterna', async ({ page }) => {
+  await nav(page, 'Personagens');
+  await page.getByRole('button', { name: /^Ryu/ }).click();
+  await expect(page.getByRole('heading', { name: 'Ryu', level: 1 })).toBeVisible();
+  const hadoken = page.getByRole('row', { name: /^Hadoken/ }).first();
+  await expect(hadoken).toContainText('↓↘→');
+  await page.getByRole('button', { name: 'Números' }).click();
+  await expect(hadoken).toContainText('236');
+  await expect(page.getByRole('heading', { name: 'Combos' })).toBeVisible();
+});
+
+test('marcar combo como aprendido persiste após recarregar', async ({ page }) => {
+  await nav(page, 'Combos');
+  await page.getByLabel('Personagem').selectOption('ryu');
+  const first = page.getByRole('button', { name: 'Marcar como aprendido' }).first();
+  await first.click();
+  await expect(page.getByRole('button', { name: 'Aprendido', exact: true }).first()).toHaveAttribute('aria-pressed', 'true');
+  await page.reload();
+  await nav(page, 'Combos');
+  await page.getByLabel('Personagem').selectOption('ryu');
+  await expect(page.getByRole('button', { name: 'Aprendido', exact: true })).toHaveCount(1);
+  await page.getByLabel('Só os que faltam').check();
+  await expect(page.getByRole('button', { name: 'Aprendido', exact: true })).toHaveCount(0);
+});
+
+test('filtro sem resultado mostra orientação', async ({ page }) => {
+  await nav(page, 'Combos');
+  await page.getByLabel('Personagem').selectOption('ryu');
+  await page.getByLabel('Recurso').selectOption('super');
+  await expect(page.getByText('Nenhum combo encontrado')).toBeVisible();
+});
+
+test('personagem sem combos avisa que estão a caminho', async ({ page }) => {
+  await nav(page, 'Personagens');
+  await page.getByRole('button', { name: /^Lily/ }).click();
+  await expect(page.getByText('Combos em breve')).toBeVisible();
+});
+
+test('abre normalmente com progresso corrompido', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('sf6guia:progress', '{{'));
+  await page.goto('/');
+  await expect(page.getByRole('button', { name: 'Treinar combos' })).toBeVisible();
+});

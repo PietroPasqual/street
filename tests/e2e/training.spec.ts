@@ -32,6 +32,9 @@ test('acerta o combo e conta a sequência', async ({ page }) => {
   await pokeHadoken(page);
   await expect(page.getByRole('status')).toContainText('Acertou');
   await expect(page.getByTestId('streak')).toHaveText('1');
+  const bar = page.getByRole('progressbar', { name: 'Rumo aos 10 seguidos' });
+  await expect(bar).toHaveAttribute('aria-valuenow', '1');
+  await expect(bar).toHaveAttribute('aria-valuemax', '10');
   await expect(steps(page).nth(0)).toHaveAttribute('data-status', 'ok');
   await expect(steps(page).nth(1)).toHaveAttribute('data-status', 'ok');
   await expect(page.getByRole('list', { name: 'Seus inputs' }).getByRole('listitem').first()).toBeVisible();
@@ -55,6 +58,7 @@ test('sem a diagonal, o passo 2 fica vermelho com o motivo', async ({ page }) =>
   await expect(steps(page).nth(1)).toContainText('Faltou');
   await expect(page.getByRole('status')).toContainText('Errou');
   await expect(page.getByTestId('streak')).toHaveText('0');
+  await expect(page.getByRole('progressbar', { name: 'Rumo aos 10 seguidos' })).toHaveAttribute('aria-valuenow', '0');
 });
 
 test('do lado direito, trás e frente se invertem', async ({ page }) => {
@@ -106,6 +110,16 @@ test('soltar uma direção durante a pausa não a deixa presa', async ({ page })
   await k.press('k');
   await expect(steps(page).nth(0)).toHaveAttribute('data-status', 'fail');
   await expect(steps(page).nth(0)).toContainText('Direção errada');
+});
+
+test('placar cabe na janela compacta', async ({ page }) => {
+  await open(page);
+  await page.setViewportSize({ width: 620, height: 340 });
+  await page.evaluate(() => document.documentElement.classList.add('compact'));
+  for (const el of [page.getByRole('status'), page.getByTestId('streak'), steps(page).first()]) {
+    const box = await el.boundingBox();
+    expect(box && box.y + box.height).toBeLessThanOrEqual(340);
+  }
 });
 
 test('o botão Treinar da lista de combos abre o treino daquele combo', async ({ page }) => {

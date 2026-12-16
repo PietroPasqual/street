@@ -201,11 +201,26 @@ export function Training({ initialCombo }: { initialCombo?: string }) {
 
       <section className={`board board--${tone}`} aria-label="Combo em treino">
         <div className="board__top">
-          <p role="status" className="board__status">{status}</p>
-          <p className="board__streak">
-            <span className="board__streak-num" data-testid="streak">{streak}</span>
-            <span className="board__streak-label">seguidos</span>
+          {/* o texto troca dentro da mesma região viva; a chave reinicia só a animação de entrada */}
+          <p role="status" className="board__status">
+            <span key={`${verdict.startedAt ?? 'x'}-${verdict.done}-${paused}`} className="board__status-text">{status}</span>
           </p>
+          <div className="board__streak">
+            <p className="board__streak-count">
+              <span className="board__streak-num" data-testid="streak">{streak}</span>
+              <span className="board__streak-label">seguidos</span>
+            </p>
+            <div
+              className="streakbar"
+              role="progressbar"
+              aria-label={`Rumo aos ${GOAL} seguidos`}
+              aria-valuemin={0}
+              aria-valuemax={GOAL}
+              aria-valuenow={Math.min(streak, GOAL)}
+            >
+              {Array.from({ length: GOAL }, (_, i) => <span key={i} className={i < streak ? 'streakbar__seg streakbar__seg--on' : 'streakbar__seg'} />)}
+            </div>
+          </div>
         </div>
 
         <ol className="steps" aria-label="Passos do combo">

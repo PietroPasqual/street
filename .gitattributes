@@ -1,0 +1,2 @@
+# Bancos de dados gravados por um Electron de verdade: nada de conversão de fim de linha
+src-tauri/tests/fixtures/** binary

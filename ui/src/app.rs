@@ -1,6 +1,7 @@
 use leptos::ev;
 use leptos::html::Main;
 use leptos::prelude::*;
+use sf6_core::data::get_character;
 use sf6_core::progress::{PROGRESS_KEY, load_progress, save_progress};
 use wasm_bindgen::JsCast;
 
@@ -47,10 +48,25 @@ pub fn App() -> impl IntoView {
     // só troca de tela quando a rota muda de verdade (clicar de novo no Treino não o reinicia)
     let current = Memo::new(move |_| route.get());
 
+    // luz ambiente no topo da tela, na cor do lutador em foco (como a arte de capa no app do Xbox)
+    let ambient = Memo::new(move |_| {
+        let id = match current.get() {
+            (PageId::Personagem, Some(id)) => Some(id),
+            (PageId::Inicio, _) => progress.with(|p| p.last_character.clone()),
+            _ => None,
+        };
+        id.and_then(|id| get_character(&id)).map_or_else(|| "var(--p1)".to_owned(), |c| c.color.clone())
+    });
+
     view! {
         <div class="shell">
             <Sidebar />
-            <main class="main" node_ref=main_ref tabindex="-1">
+            <main
+                class="main"
+                node_ref=main_ref
+                tabindex="-1"
+                style=move || format!("--ambient: {};", ambient.get())
+            >
                 {move || {
                     let (page, target) = current.get();
                     match page {

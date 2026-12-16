@@ -1,0 +1,63 @@
+use leptos::prelude::*;
+
+/// Ícones de traço do menu e dos atalhos, desenhados aqui (sem pacote de ícones).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum IconName {
+    Home,
+    Pad,
+    Fighter,
+    Combos,
+    Target,
+}
+
+impl IconName {
+    /// Desenho fixo em texto: sai mais leve no WASM do que montar cada forma pela macro `view!`.
+    fn shape(self) -> &'static str {
+        match self {
+            IconName::Home => r#"<path d="M3.5 10.5 12 3.5l8.5 7V20a1 1 0 0 1-1 1H15v-6H9v6H4.5a1 1 0 0 1-1-1z"/>"#,
+            IconName::Pad => concat!(
+                r#"<path d="M7.5 7h9a4.5 4.5 0 0 1 4.4 5.4l-.9 4.4a2.3 2.3 0 0 1-3.9 1.1L14 15.8h-4l-2.1 2.1A2.3 2.3 0 0 1 4 16.8l-.9-4.4A4.5 4.5 0 0 1 7.5 7z"/>"#,
+                r#"<path d="M8 9.8v3.4M6.3 11.5h3.4"/>"#,
+                r#"<circle cx="15.3" cy="10.6" r=".9" fill="currentColor" stroke="none"/>"#,
+                r#"<circle cx="17.4" cy="12.6" r=".9" fill="currentColor" stroke="none"/>"#,
+            ),
+            IconName::Fighter => r#"<circle cx="12" cy="7.5" r="3.5"/><path d="M5 20.5v-.8a7 7 0 0 1 14 0v.8"/>"#,
+            IconName::Combos => r#"<path d="M13.5 2.5 5 13.5h6.2l-1 8 8.5-11h-6.2z"/>"#,
+            IconName::Target => concat!(
+                r#"<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/>"#,
+                r#"<circle cx="12" cy="12" r="1" fill="currentColor" stroke="none"/>"#,
+            ),
+        }
+    }
+}
+
+#[component]
+pub fn Icon(name: IconName) -> impl IntoView {
+    view! {
+        <svg
+            class="icon"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.7"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+            inner_html=name.shape()
+        ></svg>
+    }
+}
+
+/// Desenho da marca Hit Confirm: botão de fliperama visto de cima, cortado na diagonal,
+/// metade P1 (magenta) e metade P2 (ciano). O mesmo desenho gera o ícone do app (`src-tauri/icons`).
+pub const BRAND_SVG: &str = concat!(
+    r##"<circle cx="16" cy="16" r="14" fill="#ff3d8b"/>"##,
+    r##"<path d="M25.9 6.1A14 14 0 0 1 6.1 25.9z" fill="#27d3f2"/>"##,
+    r##"<path d="M27.5 4.5 4.5 27.5" stroke="#0f1113" stroke-width="2.4"/>"##,
+    r##"<circle cx="16" cy="16" r="8.5" fill="none" stroke="#ffffff" stroke-opacity=".45" stroke-width="1.6"/>"##,
+);
+
+#[component]
+pub fn BrandMark() -> impl IntoView {
+    view! { <svg class="brand__mark" viewBox="0 0 32 32" aria-hidden="true" inner_html=BRAND_SVG></svg> }
+}

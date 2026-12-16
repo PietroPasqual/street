@@ -1,4 +1,4 @@
-//! Interface do SF6 Guia em Rust: mesmas telas, mesmo HTML e mesmo CSS da versão anterior.
+//! Interface do Hit Confirm em Rust: mesmas telas, mesmo HTML e mesmo CSS da versão anterior.
 mod app;
 mod bridge;
 mod components;

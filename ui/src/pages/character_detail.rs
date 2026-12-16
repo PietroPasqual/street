@@ -1,6 +1,7 @@
 use leptos::prelude::*;
 use sf6_core::data::{Move, difficulty_label, get_character};
 
+use crate::components::art::Portrait;
 use crate::components::combo_row::ComboRow;
 use crate::components::input_string::InputString;
 use crate::state::{PageId, use_app};
@@ -69,6 +70,7 @@ pub fn CharacterDetail(id: String) -> impl IntoView {
         <article class="page detail" style=format!("--accent: {};", c.color)>
             <button type="button" class="link back" on:click=back>"Voltar ao elenco"</button>
             <header class="detail__header detail__banner">
+                <Portrait id=c.id.clone() class="detail__portrait" />
                 <h1 class="detail__name">{c.name.clone()}</h1>
                 <p class="detail__facts">
                     <span>{c.archetype.clone()}</span>

@@ -1,6 +1,6 @@
 [package]
 name = "sf6-core"
-description = "Lógica e dados do SF6 Guia: notação, combos, juiz de inputs, progresso."
+description = "Lógica e dados do Hit Confirm: notação, combos, juiz de inputs, progresso."
 version.workspace = true
 edition.workspace = true
 license.workspace = true

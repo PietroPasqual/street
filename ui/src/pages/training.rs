@@ -359,6 +359,7 @@ pub fn Training(initial_combo: Option<String>) -> impl IntoView {
                         aria-pressed=move || (!facing_right.get()).to_string()
                         on:click=move |_| flip_side()
                     >
+                        {move || side_key().map(|k| view! { <kbd class="btn__key">{k}</kbd> })}
                         "Estou do lado direito"
                     </button>
                     <button
@@ -367,6 +368,7 @@ pub fn Training(initial_combo: Option<String>) -> impl IntoView {
                         aria-pressed=move || paused.get().to_string()
                         on:click=move |_| paused.update(|p| *p = !*p)
                     >
+                        {move || pause_key().map(|k| view! { <kbd class="btn__key">{k}</kbd> })}
                         "Pausar leitura"
                     </button>
                     {has_bridge
@@ -384,10 +386,6 @@ pub fn Training(initial_combo: Option<String>) -> impl IntoView {
                         })}
                     <button type="button" class="link" on:click=move |_| restart()>"Zerar"</button>
                 </div>
-                <p class="board__hint">
-                    {move || side_key().map(|k| view! { "Atalho para trocar de lado: " <kbd>{k}</kbd> ". " })}
-                    {move || pause_key().map(|k| view! { "Pausar: " <kbd>{k}</kbd> "." })}
-                </p>
             </section>
 
             <InputLog entries=entries />

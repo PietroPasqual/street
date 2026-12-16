@@ -1,0 +1,66 @@
+import { expect, test, type Locator, type Page } from '@playwright/test';
+
+const nav = (page: Page, name: string) => page.getByRole('navigation').getByRole('button', { name, exact: true }).click();
+
+async function fresh(page: Page) {
+  await page.goto('/');
+  await page.evaluate(() => localStorage.clear());
+  await page.goto('/');
+}
+
+// imagem decorativa que carregou de verdade (o nome do lutador já está em texto ao lado)
+async function expectLoaded(img: Locator) {
+  await img.scrollIntoViewIfNeeded();
+  await expect(img).toHaveAttribute('alt', '');
+  await expect.poll(() => img.evaluate((el: HTMLImageElement) => el.complete && el.naturalWidth > 0)).toBe(true);
+}
+
+test('cada lutador do elenco mostra o rosto', async ({ page }) => {
+  await fresh(page);
+  await nav(page, 'Personagens');
+  const faces = page.getByRole('list', { name: 'Elenco' }).locator('img.tile__face');
+  await expect(faces).toHaveCount(30);
+  for (const face of await faces.all()) await expectLoaded(face);
+});
+
+test('a página do lutador tem o retrato dele', async ({ page }) => {
+  await fresh(page);
+  await nav(page, 'Personagens');
+  await page.getByRole('button', { name: /^Chun-Li/ }).click();
+  const img = page.locator('.detail__banner img.detail__portrait');
+  await expect(img).toHaveAttribute('src', /chun-li\.webp$/);
+  await expectLoaded(img);
+});
+
+test('o destaque do início mostra o último lutador e os cartões têm retrato', async ({ page }) => {
+  await fresh(page);
+  await expect(page.locator('.hero img')).toHaveCount(0);
+  const picks = page.getByRole('list', { name: 'Bons para começar' }).locator('img.feature__portrait');
+  await expect(picks).toHaveCount(4);
+  for (const p of await picks.all()) await expectLoaded(p);
+  await nav(page, 'Personagens');
+  await page.getByRole('button', { name: /^Ryu/ }).click();
+  await nav(page, 'Início');
+  const hero = page.locator('.hero img.hero__portrait');
+  await expect(hero).toHaveAttribute('src', /ryu\.webp$/);
+  await expectLoaded(hero);
+});
+
+test('a lista de combos mostra o rosto ao lado do nome do lutador', async ({ page }) => {
+  await fresh(page);
+  await nav(page, 'Combos');
+  const face = page.locator('.combo').first().locator('img.combo__face');
+  await expectLoaded(face);
+  await expect(face).toHaveAttribute('src', /ryu\.webp$/);
+});
+
+test('o texto da faixa não passa por cima do retrato', async ({ page }) => {
+  await fresh(page);
+  await nav(page, 'Personagens');
+  await page.getByRole('button', { name: /^Kimberly/ }).click();
+  const img = (await page.locator('.detail__portrait').boundingBox())!;
+  for (const sel of ['.detail__name', '.detail__facts', '.detail__summary']) {
+    const box = (await page.locator(`.detail__banner ${sel}`).boundingBox())!;
+    expect(box.x + box.width, sel).toBeLessThanOrEqual(img.x + img.width * 0.2);
+  }
+});

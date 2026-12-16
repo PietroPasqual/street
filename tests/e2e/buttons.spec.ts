@@ -2,6 +2,8 @@ import { expect, test, type Locator, type Page } from '@playwright/test';
 
 const nav = (page: Page, name: string) => page.getByRole('navigation').getByRole('button', { name, exact: true }).click();
 const css = (l: Locator, prop: string) => l.evaluate((el, p) => getComputedStyle(el).getPropertyValue(p), prop);
+// a placa colorida do botão é o ::before inclinado
+const plate = (l: Locator, prop: string) => l.evaluate((el, p) => getComputedStyle(el, '::before').getPropertyValue(p), prop);
 
 async function fresh(page: Page) {
   await page.goto('/');
@@ -15,10 +17,21 @@ async function openTraining(page: Page) {
   await page.getByRole('combobox', { name: 'Combo', exact: true }).selectOption({ label: 'Poke com Hadoken' });
 }
 
+// botão do sistema novo: placa diagonal (o ::before inclinado), sem base 3D embaixo
 async function expectNewButton(b: Locator) {
   await expect(b).toHaveClass(/\bbtn\b/);
   expect(await css(b, 'background-image')).toBe('none');
-  expect(await css(b, 'box-shadow')).toContain('0px 5px 0px');
+  const m = (await plate(b, 'transform')).match(/^matrix\(([^)]+)\)$/);
+  expect(m, 'a placa deveria estar inclinada').not.toBeNull();
+  const [a, , c] = m![1].split(',').map(Number);
+  expect(a).toBe(1);
+  expect(Math.abs(c)).toBeGreaterThan(0.15);
+  // nenhuma sombra externa deslocada para baixo (a "base" dos botões antigos)
+  const outerDrop = (await plate(b, 'box-shadow'))
+    .split(/,(?![^(]*\))/)
+    .filter((l) => !l.includes('inset'))
+    .some((l) => parseFloat(l.replace(/rgba?\([^)]*\)/, '').trim().split(/\s+/)[1]) > 0);
+  expect(outerDrop).toBe(false);
 }
 
 test('botões de ação são do sistema novo', async ({ page }) => {
@@ -39,7 +52,7 @@ test('ligado muda de cor', async ({ page }) => {
   await pause.click();
   await page.mouse.move(0, 0);
   await expect(pause).toHaveAttribute('aria-pressed', 'true');
-  expect(await css(pause, 'background-color')).not.toBe(await css(page.getByRole('button', { name: 'Estou do lado direito' }), 'background-color'));
+  expect(await plate(pause, 'background-color')).not.toBe(await plate(page.getByRole('button', { name: 'Estou do lado direito' }), 'background-color'));
 });
 
 test('continuar é o principal', async ({ page }) => {
@@ -50,16 +63,17 @@ test('continuar é o principal', async ({ page }) => {
   await expect(page.getByRole('button', { name: 'Continuar com Ryu' })).toHaveClass(/\bbtn--primary\b/);
 });
 
-test('hover sobe e movimento reduzido não', async ({ page }) => {
+test('hover clareia e movimento reduzido não encolhe ao apertar', async ({ page }) => {
   await fresh(page);
   await nav(page, 'Combos');
-  const b = page.getByRole('button', { name: 'Treinar', exact: true }).first();
+  const b = page.getByRole('button', { name: 'Marcar como aprendido' }).first();
+  const rest = await plate(b, 'background-color');
   await b.hover();
-  await expect.poll(() => css(b, 'transform')).not.toBe('none');
+  await expect.poll(() => plate(b, 'background-color')).not.toBe(rest);
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.mouse.move(0, 0);
-  await b.hover();
+  await page.mouse.down();
   expect(await css(b, 'transform')).toBe('none');
+  await page.mouse.up();
 });
 
 test('alto contraste mantém borda dos botões', async ({ page }) => {
@@ -125,19 +139,19 @@ test('com movimento reduzido o botão ainda mostra que foi apertado', async ({ p
   await nav(page, 'Combos');
   const b = page.getByRole('button', { name: 'Treinar', exact: true }).first();
   await b.hover();
-  const before = await css(b, 'box-shadow');
+  const before = await plate(b, 'background-color');
   await page.mouse.down();
-  const held = await css(b, 'box-shadow');
+  const held = await plate(b, 'background-color');
   await page.mouse.up();
   expect(held).not.toBe(before);
 });
 
-test('treinar é ciano e diferente do marcar', async ({ page }) => {
+test('treinar é claro e diferente do marcar', async ({ page }) => {
   await fresh(page);
   await nav(page, 'Combos');
   const go = page.getByRole('button', { name: 'Treinar', exact: true }).first();
   await expect(go).toHaveClass(/\bbtn--go\b/);
-  expect(await css(go, 'background-color')).not.toBe(await css(page.getByRole('button', { name: 'Marcar como aprendido' }).first(), 'background-color'));
+  expect(await plate(go, 'background-color')).not.toBe(await plate(page.getByRole('button', { name: 'Marcar como aprendido' }).first(), 'background-color'));
 });
 
 test('o principal brilha', async ({ page }) => {
@@ -148,10 +162,10 @@ test('o principal brilha', async ({ page }) => {
   // a última camada é o brilho: no principal ela tem desfoque; nos outros botões é uma sombra vazia
   const blur = (shadow: string) => parseFloat(shadow.split(/,(?![^(]*\))/).at(-1)!.replace(/rgba?\([^)]*\)/, '').trim().split(/\s+/)[2]);
   await page.mouse.move(0, 0);
-  expect(blur(await css(page.getByRole('button', { name: 'Continuar com Ryu' }), 'box-shadow'))).toBeGreaterThan(0);
+  expect(blur(await plate(page.getByRole('button', { name: 'Continuar com Ryu' }), 'box-shadow'))).toBeGreaterThan(0);
   await nav(page, 'Combos');
   await page.mouse.move(0, 0);
-  expect(blur(await css(page.getByRole('button', { name: 'Treinar', exact: true }).first(), 'box-shadow'))).toBe(0);
+  expect(blur(await plate(page.getByRole('button', { name: 'Treinar', exact: true }).first(), 'box-shadow'))).toBe(0);
 });
 
 test('teclas maiores', async ({ page }) => {
@@ -205,4 +219,33 @@ test('cada aperto novo ganha a própria linha no histórico, e mexer a direção
   expect(await lp!.evaluate((n) => n === n.parentElement!.firstElementChild)).toBe(false);
   expect(await lp!.evaluate((n) => n.classList.contains('log__row--new'))).toBe(false);
   await expect(first()).toHaveClass(/\blog__row--new\b/);
+});
+
+test('as chaves do treino mostram o atalho, e a tecla acende quando ligada', async ({ page }) => {
+  await fresh(page);
+  await openTraining(page);
+  const side = page.getByRole('button', { name: 'Estou do lado direito' });
+  const pause = page.getByRole('button', { name: 'Pausar leitura' });
+  await expect(side.locator('.btn__key')).toHaveText('F2');
+  await expect(pause.locator('.btn__key')).toHaveText('F4');
+  const key = pause.locator('.btn__key');
+  const off = await plate(key, 'background-color');
+  await page.keyboard.press('F4');
+  await expect(pause).toHaveAttribute('aria-pressed', 'true');
+  await expect.poll(() => plate(key, 'background-color')).not.toBe(off);
+  // a dica solta embaixo saiu: o atalho já está no botão
+  await expect(page.getByText('Atalho para trocar de lado')).toHaveCount(0);
+});
+
+test('foco pelo teclado aparece em volta da placa', async ({ page }) => {
+  await fresh(page);
+  await nav(page, 'Combos');
+  const go = page.getByRole('button', { name: 'Treinar', exact: true }).first();
+  const rest = await plate(go, 'box-shadow');
+  await go.focus();
+  await page.keyboard.press('Shift+Tab');
+  await page.keyboard.press('Tab');
+  await expect(go).toBeFocused();
+  await expect.poll(() => plate(go, 'box-shadow')).not.toBe(rest);
+  await expect.poll(() => plate(go, 'box-shadow')).toContain('0px 0px 0px 4px');
 });

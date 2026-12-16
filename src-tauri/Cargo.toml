@@ -1,6 +1,6 @@
 [package]
 name = "sf6-guia"
-description = "SF6 Guia: casca desktop (Tauri) com leitura global de teclado e controle."
+description = "Hit Confirm: casca desktop (Tauri) com leitura global de teclado e controle."
 version.workspace = true
 edition.workspace = true
 license.workspace = true

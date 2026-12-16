@@ -1,4 +1,4 @@
-//! Casca desktop do SF6 Guia: abre a interface (Leptos/WASM) e oferece o que o navegador não tem —
+//! Casca desktop do Hit Confirm: abre a interface (Leptos/WASM) e oferece o que o navegador não tem —
 //! teclado e controle lidos com o jogo em foco, e a janela compacta por cima do jogo.
 
 pub mod keyboard;
@@ -84,5 +84,5 @@ pub fn run() {
             pads_stop
         ])
         .run(tauri::generate_context!())
-        .expect("falha ao abrir o SF6 Guia");
+        .expect("falha ao abrir o Hit Confirm");
 }

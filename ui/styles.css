@@ -1,6 +1,8 @@
-/* Visual no estilo do app do Xbox para PC: grafite quase preto, verde de destaque,
-   cantos arredondados e cartões com "arte de capa" na cor de cada lutador.
-   Os comandos (setas e botões de fliperama) continuam com cara de jogo. */
+/* Hit Confirm — identidade "Arena".
+   Estrutura do app do Xbox (grafite, cartões arredondados, menu com ícones) com a linguagem dos jogos de luta:
+   dupla rival P1 magenta × P2 ciano, corte diagonal (Tekken/Guilty Gear), retícula de quadrinho (Fatal Fury),
+   letra gigante nos títulos (Guilty Gear) e respingo de tinta no acerto (Street Fighter 6).
+   A interface do dia a dia fica limpa: a personalidade mora nas capas, nos títulos e no acerto. */
 :root {
   --bg: #0f1113;
   --rail: #15171a;
@@ -12,10 +14,15 @@
   --text: #f2f4f3;
   --muted: #a6adb2;
 
-  /* verde do Xbox: cheio nos botões (texto branco legível), aceso nos detalhes */
+  /* a dupla rival da marca: P1 magenta, P2 ciano (as mesmas cores de soco e chute) */
+  --p1: #ff3d8b;
+  --p1-2: #ff5c9e;
+  --p2: #27d3f2;
+  /* detalhes acesos (links, barras, foco dos campos): o ciano do P2 */
+  --signal: #27d3f2;
+  /* verde só quer dizer "deu certo" (combo aprendido) */
   --green: #107c10;
   --green-2: #138713;
-  --signal: #45d145;
   /* botão claro ("Treinar") */
   --light: #e8ecea;
 
@@ -37,10 +44,16 @@
 
   --ui: 'Segoe UI Variable Text', 'Segoe UI', 'Atkinson Hyperlegible', system-ui, sans-serif;
   --ui-display: 'Segoe UI Variable Display', 'Segoe UI', 'Atkinson Hyperlegible', system-ui, sans-serif;
-  /* letra de jogo: só nos comandos e nos nomes dos lutadores */
+  /* letra de jogo: comandos, nomes dos lutadores e títulos grandes */
   --display: 'Big Shoulders Display', 'Arial Narrow', sans-serif;
 
   --radius: 10px;
+  /* corte diagonal dos cantos (cartões de destaque e capas) */
+  --cut: 18px;
+  /* barra "versus": P1 encontra P2 */
+  --versus: linear-gradient(90deg, var(--p1), var(--p2));
+  /* retícula de quadrinho */
+  --halftone: radial-gradient(circle, rgb(0 0 0 / 0.38) 0 1.15px, transparent 1.6px) 0 0 / 6px 6px;
 
   color-scheme: dark;
 }
@@ -57,7 +70,8 @@ body {
 }
 
 h1, h2, h3 { font-family: var(--ui-display); font-weight: 600; line-height: 1.15; margin: 0; }
-h1 { font-size: 2rem; letter-spacing: -0.01em; }
+/* títulos das telas em letra de jogo, grandes como num pôster */
+h1 { font-family: var(--display); font-size: 3rem; font-weight: 900; line-height: 0.95; letter-spacing: 0.005em; }
 h2 { font-size: 1.25rem; margin-bottom: 0.9rem; }
 h3 { font-size: 1.05rem; }
 p { margin: 0; }
@@ -82,21 +96,11 @@ button { cursor: pointer; }
   border-right: 1px solid var(--stroke);
 }
 
-.brand { display: flex; align-items: center; gap: 0.6rem; padding: 0 0.5rem; }
-.brand__mark {
-  display: grid;
-  place-items: center;
-  width: 2.25rem;
-  height: 2.25rem;
-  border-radius: 7px;
-  background: var(--green);
-  font-family: var(--display);
-  font-size: 1.05rem;
-  font-weight: 900;
-  letter-spacing: 0.02em;
-  color: #ffffff;
-}
-.brand__name { font-family: var(--ui-display); font-size: 1.2rem; font-weight: 600; }
+.brand { display: flex; align-items: center; gap: 0.65rem; padding: 0 0.5rem; }
+.brand__mark { width: 2.4rem; height: 2.4rem; flex-shrink: 0; }
+.brand__text { display: flex; flex-direction: column; line-height: 1; }
+.brand__name { font-family: var(--display); font-size: 1.55rem; font-weight: 900; letter-spacing: 0.01em; }
+.brand__tag { margin-top: 0.2rem; font-size: 0.72rem; color: var(--muted); }
 
 nav { display: flex; flex-direction: column; gap: 2px; }
 
@@ -122,11 +126,10 @@ nav { display: flex; flex-direction: column; gap: 2px; }
   position: absolute;
   left: 0;
   top: 50%;
-  width: 3px;
-  height: 1.1rem;
-  border-radius: 2px;
-  background: var(--signal);
-  transform: translateY(-50%);
+  width: 4px;
+  height: 1.3rem;
+  background: linear-gradient(180deg, var(--p1), var(--p2));
+  transform: translateY(-50%) skewY(-20deg);
 }
 .nav__label { flex: 1; }
 .nav__key {
@@ -149,7 +152,7 @@ nav { display: flex; flex-direction: column; gap: 2px; }
 .segmented { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; background: var(--bg); border: 1px solid var(--stroke); border-radius: 8px; padding: 3px; }
 .segmented button { background: none; border: 0; border-radius: 5px; padding: 0.35rem 0.6rem; font-size: 0.9rem; font-weight: 600; color: var(--muted); }
 .segmented button:hover { color: var(--text); background: var(--surface-2); }
-.segmented button[aria-pressed='true'] { background: var(--surface-3); color: var(--text); box-shadow: inset 0 -2px 0 var(--signal); }
+.segmented button[aria-pressed='true'] { background: var(--surface-3); color: var(--text); box-shadow: inset 0 -2px 0 var(--p1); }
 
 .sidebar__foot { margin-top: auto; padding: 0 0.5rem; font-size: 0.8rem; line-height: 1.45; color: var(--muted); }
 
@@ -157,7 +160,7 @@ nav { display: flex; flex-direction: column; gap: 2px; }
 .main {
   overflow-y: auto;
   outline: none;
-  --ambient: var(--green);
+  --ambient: var(--p1);
   background: radial-gradient(70rem 24rem at 30% -8rem, color-mix(in srgb, var(--ambient) 22%, transparent), transparent 72%) no-repeat, var(--bg);
 }
 
@@ -198,9 +201,9 @@ nav { display: flex; flex-direction: column; gap: 2px; }
 .btn:active, .btn.btn:active:hover { --btn-bg: #24282c; }
 
 /* principal: verde cheio com brilho */
-.btn--primary { --btn-bg: var(--green); --btn-fg: #ffffff; --btn-edge: #1f9a1f; --btn-glow: 0 0 22px -6px rgb(69 209 69 / 0.7); }
-.btn--primary:hover { --btn-bg: var(--green-2); --btn-edge: #2fb52f; --btn-glow: 0 0 28px -4px rgb(69 209 69 / 0.85); }
-.btn--primary:active, .btn--primary.btn--primary:active:hover { --btn-bg: #0c650c; }
+.btn--primary { --btn-bg: var(--p1); --btn-fg: var(--bg); --btn-edge: #ff86b5; --btn-glow: 0 0 22px -6px rgb(255 61 139 / 0.75); font-weight: 700; }
+.btn--primary:hover { --btn-bg: var(--p1-2); --btn-edge: #ffb3d1; --btn-glow: 0 0 28px -4px rgb(255 61 139 / 0.9); }
+.btn--primary:active, .btn--primary.btn--primary:active:hover { --btn-bg: #e0306f; }
 /* ir treinar: claro, o segundo mais forte da tela */
 .btn--go { --btn-bg: var(--light); --btn-fg: #0f1113; --btn-edge: #ffffff; }
 .btn--go:hover { --btn-bg: #ffffff; --btn-edge: #ffffff; }
@@ -211,8 +214,8 @@ nav { display: flex; flex-direction: column; gap: 2px; }
 .btn--learn[aria-pressed='true'] { --btn-bg: var(--green); --btn-fg: #ffffff; --btn-edge: #1f9a1f; }
 .btn--learn[aria-pressed='true']:hover { --btn-bg: var(--green-2); }
 /* chaves do treino: ligadas ganham fundo verde-escuro e borda acesa */
-.btn--secondary[aria-pressed='true'] { --btn-bg: #1b3a1d; --btn-edge: var(--signal); --btn-fg: #e3f8e3; }
-.btn--secondary[aria-pressed='true']:hover { --btn-bg: #224a25; --btn-edge: var(--signal); }
+.btn--secondary[aria-pressed='true'] { --btn-bg: #123a44; --btn-edge: var(--p2); --btn-fg: #e3f8fb; }
+.btn--secondary[aria-pressed='true']:hover { --btn-bg: #174955; --btn-edge: var(--p2); }
 .btn--small { min-height: 2.15rem; padding: 0.35rem 0.85rem; font-size: 0.9rem; }
 @media (prefers-reduced-motion: no-preference) {
   .btn { transition: background-color 120ms, border-color 120ms, box-shadow 160ms, transform 90ms ease-out; }
@@ -281,7 +284,7 @@ nav { display: flex; flex-direction: column; gap: 2px; }
 
 /* destaque: um cartão grande com arte na cor do último lutador */
 .hero {
-  --accent: var(--green);
+  --accent: var(--p1);
   position: relative;
   isolation: isolate;
   overflow: hidden;
@@ -290,15 +293,28 @@ nav { display: flex; flex-direction: column; gap: 2px; }
   justify-content: space-between;
   gap: 1.5rem;
   min-height: 21rem;
-  padding: 1.75rem 2rem 1.75rem;
+  padding: 1.75rem 2rem 2rem;
   border: 1px solid var(--stroke);
-  border-radius: 12px;
+  /* cantos cortados na diagonal, como as placas de vida dos jogos de luta */
+  clip-path: polygon(0 0, calc(100% - var(--cut) * 1.5) 0, 100% calc(var(--cut) * 1.5), 100% 100%, calc(var(--cut) * 1.5) 100%, 0 calc(100% - var(--cut) * 1.5));
   /* a luz forte fica no canto de cima à direita, onde estão a sequência e o nome; embaixo, onde está o texto, só a tinta fraca */
   background:
     radial-gradient(ellipse 60% 75% at 100% 0%, color-mix(in srgb, var(--accent) 45%, transparent), transparent 70%),
     linear-gradient(118deg, transparent 0 62%, color-mix(in srgb, var(--accent) var(--hero-stripe), transparent) 62% 69%, transparent 69% 72%, color-mix(in srgb, var(--accent) calc(var(--hero-stripe) * 0.6), transparent) 72% 77%, transparent 77%),
     color-mix(in srgb, var(--accent) var(--hero-tint), var(--surface));
 }
+/* retícula de quadrinho só no canto da arte (o texto embaixo fica sem ela) */
+.hero::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--halftone);
+  mask-image: radial-gradient(ellipse 55% 75% at 100% 0%, #000, transparent 70%);
+  pointer-events: none;
+}
+/* barra "versus" no pé do cartão */
+.hero::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 4px; background: var(--versus); }
 .hero__art { display: flex; justify-content: flex-end; }
 .hero__seq { display: flex; gap: 0.6rem; }
 .hero__seq--quiet { display: none; }
@@ -315,7 +331,7 @@ nav { display: flex; flex-direction: column; gap: 2px; }
 }
 .hero__body { max-width: 34rem; }
 .hero__kicker { font-size: 0.9rem; font-weight: 600; color: color-mix(in srgb, var(--accent) 45%, #ffffff); margin-bottom: 0.4rem; }
-.hero__title { font-size: 2.6rem; font-weight: 700; letter-spacing: -0.015em; }
+.hero__title { font-family: var(--display); font-size: 4.25rem; font-weight: 900; line-height: 0.9; letter-spacing: 0.005em; }
 .hero__lede { margin-top: 0.6rem; font-size: 1.05rem; color: var(--soft); max-width: 30rem; }
 .hero .progress__count { color: var(--soft); }
 .hero__foot { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 1rem 1.5rem; margin-top: 1.5rem; }
@@ -343,7 +359,7 @@ nav { display: flex; flex-direction: column; gap: 2px; }
 
 /* barra fina e acesa, como a de download do Xbox */
 .meter { height: 6px; border-radius: 3px; background: rgb(255 255 255 / 0.14); overflow: hidden; }
-.meter__fill { display: block; height: 100%; min-width: 0; border-radius: 3px; background: var(--signal); box-shadow: 0 0 10px var(--signal); }
+.meter__fill { display: block; height: 100%; min-width: 0; border-radius: 3px; background: var(--versus); box-shadow: 0 0 10px color-mix(in srgb, var(--p1) 60%, transparent); }
 
 /* "Comece algo novo": lista curta ao lado do destaque */
 .start { display: flex; flex-direction: column; padding: 1.1rem 0.75rem 0.75rem; border: 1px solid var(--stroke); border-radius: 12px; background: var(--surface); }
@@ -366,7 +382,7 @@ nav { display: flex; flex-direction: column; gap: 2px; }
 .path__icon .icon { width: 1.4rem; height: 1.4rem; }
 .path__icon--controls { background: color-mix(in srgb, var(--kick) 55%, var(--bg)); }
 .path__icon--roster { background: color-mix(in srgb, var(--punch) 55%, var(--bg)); }
-.path__icon--combos { background: var(--green); }
+.path__icon--combos { background: linear-gradient(135deg, color-mix(in srgb, var(--p1) 55%, var(--bg)) 50%, color-mix(in srgb, var(--p2) 50%, var(--bg)) 50%); }
 .path__title { font-weight: 600; font-size: 0.98rem; align-self: end; }
 .path__text { font-size: 0.85rem; color: var(--muted); align-self: start; }
 
@@ -374,25 +390,26 @@ nav { display: flex; flex-direction: column; gap: 2px; }
 .features { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr)); gap: 1rem; }
 .feature { width: 100%; display: flex; flex-direction: column; gap: 0.1rem; text-align: left; padding: 0; border: 0; background: none; }
 .feature__art {
+  position: relative;
+  isolation: isolate;
   display: flex;
   align-items: flex-end;
   aspect-ratio: 16 / 9;
   padding: 0.75rem 0.9rem;
   margin-bottom: 0.5rem;
-  border-radius: 10px;
-  overflow: hidden;
+  clip-path: polygon(0 0, calc(100% - var(--cut)) 0, 100% var(--cut), 100% 100%, var(--cut) 100%, 0 calc(100% - var(--cut)));
   background:
     linear-gradient(118deg, transparent 0 58%, rgb(0 0 0 / 0.2) 58% 64%, transparent 64% 67%, rgb(0 0 0 / 0.12) 67% 72%, transparent 72%),
     linear-gradient(150deg, color-mix(in srgb, var(--accent) var(--art-hi), var(--bg)), color-mix(in srgb, var(--accent) var(--art-lo), var(--bg)));
 }
+.feature__art::after { content: ''; position: absolute; inset: 0; z-index: -1; background: var(--halftone); mask-image: linear-gradient(250deg, #000, transparent 60%); }
 .feature__mark { font-family: var(--display); font-weight: 900; font-size: 2.6rem; line-height: 0.9; color: #ffffff; text-shadow: 0 2px 10px rgb(0 0 0 / 0.45); }
 .feature__name { font-weight: 600; }
 .feature__text { font-size: 0.85rem; color: var(--muted); }
-.feature:hover .feature__art { box-shadow: 0 0 0 2px var(--text); }
-.feature:focus-visible { outline: none; }
-.feature:focus-visible .feature__art { outline: 2px solid var(--text); outline-offset: 3px; }
+.feature:hover .feature__art { filter: brightness(1.12); }
+.feature:focus-visible { outline: 2px solid var(--text); outline-offset: 4px; border-radius: 4px; }
 @media (prefers-reduced-motion: no-preference) {
-  .feature__art { transition: transform 160ms ease-out, box-shadow 160ms; }
+  .feature__art { transition: transform 160ms ease-out, filter 160ms; }
   .feature:hover .feature__art { transform: scale(1.02); }
 }
 
@@ -483,6 +500,9 @@ input[type='search']:focus-visible, select:focus-visible { outline: none; border
 /* cards do elenco: faixa de "capa" na cor do lutador com o nome em letra de jogo por cima */
 .roster { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr)); gap: 0.85rem; }
 .tile {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
   width: 100%;
   height: 100%;
   display: flex;
@@ -492,18 +512,33 @@ input[type='search']:focus-visible, select:focus-visible { outline: none; border
   padding: 2.35rem 1rem 0.9rem;
   border: 1px solid var(--stroke);
   border-radius: var(--radius);
-  background:
-    linear-gradient(118deg, transparent 0 66%, rgb(0 0 0 / 0.2) 66% 72%, transparent 72% 75%, rgb(0 0 0 / 0.12) 75% 80%, transparent 80%) top / 100% 4.4rem no-repeat,
-    linear-gradient(150deg, color-mix(in srgb, var(--accent) var(--art-hi), var(--bg)), color-mix(in srgb, var(--accent) var(--art-lo), var(--bg))) top / 100% 4.4rem no-repeat,
-    var(--surface);
+  background: var(--surface);
 }
+/* capa do lutador: faixa na cor dele, cortada na diagonal embaixo, com retícula vindo da direita */
+.tile::before, .tile::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4.6rem;
+  z-index: -1;
+  clip-path: polygon(0 0, 100% 0, 100% 62%, 0 100%);
+  pointer-events: none;
+}
+.tile::before {
+  background:
+    linear-gradient(118deg, transparent 0 66%, rgb(0 0 0 / 0.2) 66% 72%, transparent 72% 75%, rgb(0 0 0 / 0.12) 75% 80%, transparent 80%),
+    linear-gradient(150deg, color-mix(in srgb, var(--accent) var(--art-hi), var(--bg)), color-mix(in srgb, var(--accent) var(--art-lo), var(--bg)));
+}
+.tile::after { background: var(--halftone); mask-image: linear-gradient(270deg, #000, transparent 65%); }
 .tile:hover { border-color: var(--muted); background-color: var(--surface-2); }
 .tile__name { font-family: var(--display); font-weight: 900; font-size: 2.1rem; line-height: 1; color: #ffffff; text-shadow: 0 2px 8px rgb(0 0 0 / 0.45); margin-bottom: 0.55rem; }
 .tile__arch { color: var(--muted); font-size: 0.875rem; }
 .tile__meta { display: flex; gap: 0.75rem; margin-top: auto; padding-top: 0.5rem; font-size: 0.875rem; color: var(--muted); }
 .tile__progress { display: flex; align-items: center; gap: 0.5rem; margin-top: 0.35rem; font-size: 0.85rem; color: var(--muted); }
 .tile__meter { flex: 1; max-width: 6rem; height: 4px; border-radius: 2px; background: rgb(255 255 255 / 0.14); overflow: hidden; }
-.tile__meter > span { display: block; height: 100%; background: var(--signal); }
+.tile__meter > span { display: block; height: 100%; background: var(--versus); }
 
 .diff { font-weight: 600; }
 .diff--1 { color: var(--good); }
@@ -520,14 +555,17 @@ input[type='search']:focus-visible, select:focus-visible { outline: none; border
   --tint: 35%;
   --stripe: 20%;
   position: relative;
+  isolation: isolate;
   overflow: hidden;
   padding: 2rem 2.25rem;
   border: 1px solid color-mix(in srgb, var(--accent) 45%, var(--stroke));
-  border-radius: 14px;
+  clip-path: polygon(0 0, calc(100% - var(--cut) * 1.5) 0, 100% calc(var(--cut) * 1.5), 100% 100%, calc(var(--cut) * 1.5) 100%, 0 calc(100% - var(--cut) * 1.5));
   background:
+    var(--versus) bottom / 100% 4px no-repeat,
     linear-gradient(118deg, transparent 0 76%, color-mix(in srgb, var(--accent) var(--stripe), transparent) 76% 81%, transparent 81% 83.5%, color-mix(in srgb, var(--accent) calc(var(--stripe) * 0.6), transparent) 83.5% 87%, transparent 87%),
     linear-gradient(100deg, color-mix(in srgb, var(--accent) var(--tint), var(--bg)) 0%, var(--surface) 68%);
 }
+.detail__banner::after { content: ''; position: absolute; inset: 0; z-index: -1; background: var(--halftone); mask-image: linear-gradient(250deg, #000, transparent 45%); pointer-events: none; }
 .detail__name { font-family: var(--display); font-weight: 900; font-size: clamp(3.5rem, 9vw, 6.25rem); line-height: 0.9; text-shadow: 0 4px 16px rgb(0 0 0 / 0.4); overflow-wrap: anywhere; }
 .detail__facts { display: flex; flex-wrap: wrap; gap: 0.4rem 0.5rem; margin-top: 0.9rem; color: var(--text); }
 .detail__facts > span { padding: 0.15rem 0.65rem; background: rgb(0 0 0 / 0.4); border-radius: 999px; font-size: 0.85rem; }
@@ -552,7 +590,7 @@ input[type='search']:focus-visible, select:focus-visible { outline: none; border
 .filters { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 1rem; margin-bottom: 1rem; }
 .filters label { display: flex; flex-direction: column; gap: 0.35rem; }
 .filters .check { flex-direction: row; align-items: center; gap: 0.5rem; padding-bottom: 0.6rem; }
-.check input { width: 1.1rem; height: 1.1rem; accent-color: var(--green); }
+.check input { width: 1.1rem; height: 1.1rem; accent-color: var(--p1); }
 .count { color: var(--muted); font-size: 0.875rem; margin-bottom: 0.75rem; }
 
 .combos { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.6rem; max-width: 58rem; }
@@ -572,7 +610,7 @@ input[type='search']:focus-visible, select:focus-visible { outline: none; border
 .empty .link { margin-top: 0.5rem; }
 
 .link { background: none; border: 0; padding: 0; color: var(--signal); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
-.link:hover { color: #7be87b; }
+.link:hover { color: #8be6f8; }
 
 /* ---------- treino ---------- */
 
@@ -589,14 +627,35 @@ input[type='search']:focus-visible, select:focus-visible { outline: none; border
 .board--paused .board__status { color: var(--muted); }
 .board__streak { display: flex; flex-direction: column; align-items: flex-end; gap: 0.45rem; flex-shrink: 0; }
 .board__streak-count { margin: 0; display: flex; align-items: baseline; gap: 0.4rem; line-height: 1; }
-.board__streak-num { font-family: var(--ui-display); font-weight: 700; font-size: 2.25rem; color: var(--signal); font-variant-numeric: tabular-nums; }
+.board__streak-num { font-family: var(--display); font-weight: 900; font-size: 2.6rem; color: var(--p2); font-variant-numeric: tabular-nums; }
 .board__streak-label { font-size: 0.875rem; color: var(--muted); }
 
 /* barra de 10 gomos, como a barra de super de um jogo de luta */
 .streakbar { display: grid; grid-template-columns: repeat(10, 1fr); gap: 3px; width: 11rem; }
-.streakbar__seg { height: 6px; border-radius: 3px; background: rgb(255 255 255 / 0.14); }
-.streakbar__seg--on { background: var(--signal); box-shadow: 0 0 8px color-mix(in srgb, var(--signal) 70%, transparent); }
+/* gomos inclinados, como a barra de super */
+.streakbar__seg { height: 7px; background: rgb(255 255 255 / 0.14); transform: skewX(-20deg); }
+.streakbar__seg--on { background: var(--p2); box-shadow: 0 0 8px color-mix(in srgb, var(--p2) 70%, transparent); }
+.streakbar__seg--on:nth-child(-n + 5) { background: var(--p1); box-shadow: 0 0 8px color-mix(in srgb, var(--p1) 70%, transparent); }
 
+/* acerto: um respingo de tinta atrás do "Combo completo!", como os respingos de spray do SF6 */
+.board__status { position: relative; isolation: isolate; }
+.board--ok .board__status::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  left: -1.2rem;
+  top: 62%;
+  width: 13rem;
+  height: 4.4rem;
+  transform: translateY(-50%) rotate(-3deg);
+  transform-origin: left center;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 220 80'%3E%3Cpath d='M226.6 40.0Q226.6 40.0 207.7 42.7Q188.7 45.5 188.1 48.5Q187.5 51.5 190.0 58.7Q192.6 65.9 175.7 62.9Q158.9 60.0 149.3 61.1Q139.7 62.2 131.5 70.4Q123.3 78.6 111.5 71.3Q99.7 64.0 90.7 62.5Q81.8 61.0 62.0 67.9Q42.2 74.7 46.2 64.8Q50.1 55.0 44.5 52.8Q38.9 50.5 16.6 50.3Q-5.6 50.1 7.3 45.0Q20.2 40.0 25.9 37.3Q31.6 34.5 20.3 27.9Q9.0 21.3 26.8 22.5Q44.7 23.7 51.4 21.2Q58.1 18.8 62.3 9.1Q66.4 -0.6 83.1 7.9Q99.8 16.4 110.4 15.3Q121.1 14.3 135.0 9.0Q148.9 3.8 155.1 11.4Q161.2 19.0 166.6 21.7Q172.0 24.5 190.7 23.0Q209.3 21.6 198.8 28.1Q188.3 34.5 207.4 37.3Z' fill='%23ff3d8b' fill-opacity='.24'/%3E%3Ccircle cx='214' cy='14' r='5.0' fill='%2327d3f2' fill-opacity='.55'/%3E%3Ccircle cx='8' cy='70' r='3.5' fill='%2327d3f2' fill-opacity='.55'/%3E%3Ccircle cx='200' cy='74' r='3.0' fill='%23ff3d8b' fill-opacity='.45'/%3E%3Ccircle cx='22' cy='8' r='2.5' fill='%23ff3d8b' fill-opacity='.45'/%3E%3Ccircle cx='170' cy='4' r='2.0' fill='%2327d3f2' fill-opacity='.55'/%3E%3C/svg%3E") center / contain no-repeat;
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .board--ok .board__status::before { animation: splat 280ms ease-out; }
+}
+@keyframes splat { from { scale: 0.35; opacity: 0; } }
 .board__status-text { display: inline-block; }
 @media (prefers-reduced-motion: no-preference) {
   .board--ok .board__status-text { animation: hit 220ms ease-out; }
@@ -693,7 +752,8 @@ input[type='search']:focus-visible, select:focus-visible { outline: none; border
   .page { padding: 1.5rem 1.25rem 3rem; }
   .compare, .split { grid-template-columns: 1fr; }
   .hero { padding: 1.5rem; }
-  .hero__title { font-size: 2.1rem; }
+  .hero__title { font-size: 3rem; }
+  h1 { font-size: 2.5rem; }
   .detail__name { font-size: 3.5rem; }
   .input--large .cap { min-width: 4rem; height: 4rem; font-size: 2.2rem; }
 }
@@ -716,6 +776,7 @@ input[type='search']:focus-visible, select:focus-visible { outline: none; border
   .cap--h, .cap--any { forced-color-adjust: none; background: CanvasText; color: Canvas; box-shadow: none; }
   .btn[aria-pressed='true'] { border-width: 3px; }
   .hero__monogram { display: none; }
+  .hero::before, .hero::after, .tile::before, .tile::after, .feature__art::after, .detail__banner::after, .board__status::before { display: none; }
   /* barras: o trilho fica com borda e o que já encheu fica na cor de destaque do sistema */
   .meter, .tile__meter, .streakbar__seg { border: 1px solid CanvasText; }
   .meter__fill, .tile__meter > span, .streakbar__seg--on { forced-color-adjust: none; background: Highlight; box-shadow: none; }

@@ -1,7 +1,7 @@
 use leptos::prelude::*;
 use sf6_core::progress::NotationMode;
 
-use crate::components::icon::{Icon, IconName};
+use crate::components::icon::{BrandMark, Icon, IconName};
 use crate::state::{NAV_ITEMS, PageId, use_app};
 
 fn icon_for(page: PageId) -> IconName {
@@ -48,8 +48,11 @@ pub fn Sidebar() -> impl IntoView {
     view! {
         <aside class="sidebar">
             <div class="brand">
-                <span class="brand__mark">"SF6"</span>
-                <span class="brand__name">"Guia"</span>
+                <BrandMark />
+                <span class="brand__text">
+                    <span class="brand__name">"Hit Confirm"</span>
+                    <span class="brand__tag">"para Street Fighter 6"</span>
+                </span>
             </div>
             <nav aria-label="Seções">{items}</nav>
             <div class="notation" role="group" aria-labelledby="notation-label">

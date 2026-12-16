@@ -90,7 +90,7 @@ try {
   });
 
   await test('título e menu', async () => {
-    assert.equal(await call('GET', s('/title')), 'SF6 Guia');
+    assert.equal(await call('GET', s('/title')), 'Hit Confirm');
     assert.equal(await run('return document.querySelectorAll("nav button").length >= 5'), true);
   });
 

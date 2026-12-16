@@ -40,7 +40,7 @@ pub fn Home() -> impl IntoView {
         .collect_view();
 
     // o destaque ganha a cor do último lutador aberto; sem histórico, o verde do app
-    let accent = move || last.get().map_or_else(|| "var(--green)".to_owned(), |c| c.color.clone());
+    let accent = move || last.get().map_or_else(|| "var(--p1)".to_owned(), |c| c.color.clone());
     let art = move || match last.get() {
         Some(c) => view! { <span class="hero__monogram">{c.name.clone()}</span> }.into_any(),
         None => ().into_any(),

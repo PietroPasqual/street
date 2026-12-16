@@ -1,6 +1,6 @@
 [package]
 name = "sf6-ui"
-description = "Interface do SF6 Guia (Leptos, compilada para WebAssembly)."
+description = "Interface do Hit Confirm (Leptos, compilada para WebAssembly)."
 version.workspace = true
 edition.workspace = true
 license.workspace = true

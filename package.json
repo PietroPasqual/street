@@ -1,7 +1,7 @@
 {
   "name": "sf6-guia-testes",
   "version": "0.2.0",
-  "description": "Testes de interface (Playwright) do SF6 Guia. O app em si é Rust: veja o README.",
+  "description": "Testes de interface (Playwright) do Hit Confirm. O app em si é Rust: veja o README.",
   "private": true,
   "type": "module",
   "scripts": {

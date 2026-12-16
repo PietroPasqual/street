@@ -1,11 +1,19 @@
-# SF6 Guia
+# Hit Confirm
 
-Aplicativo para PC de apoio ao **Street Fighter 6**: configurações de teclado, controle e hitbox,
+**Hit Confirm** é um aplicativo para PC de apoio ao **Street Fighter 6**: configurações de teclado, controle e hitbox,
 guia dos 30 personagens (especiais, Super Arts, plano de jogo) e combos para treinar, com marcação
 de progresso, e uma tela de **Treino** que lê o seu teclado, controle ou hitbox enquanto você joga
 e mostra onde o combo quebrou. Funciona offline.
 
-> Projeto de fã, sem vínculo com a Capcom. Nenhuma arte do jogo é usada.
+> Projeto de fã, sem vínculo com a Capcom. Nenhuma arte do jogo é usada. O nome vem do termo dos
+> jogos de luta para "confirmar que o golpe acertou antes de completar o combo", que é o que o Treino ajuda a praticar.
+
+## Visual
+
+Identidade própria, "Arena": a estrutura limpa do app do Xbox para PC com a linguagem dos jogos de
+luta atuais, sem copiar a arte de nenhum: a dupla rival magenta (P1) e ciano (P2), cortes na diagonal,
+retícula de quadrinho nas capas dos lutadores, letra gigante nos títulos e um respingo de tinta quando
+o combo sai.
 
 ## Como é feito
 
@@ -58,14 +66,19 @@ O que ele lê e o que não lê:
 
 ## Vindo da versão anterior
 
-Quem usava a versão anterior (Electron) não perde nada: na primeira abertura, o app traz os combos
-marcados como aprendidos e a calibração de teclas e botões. A versão anterior pode ser desinstalada
-depois (Configurações → Aplicativos → SF6 Guia).
+O app se chamava **SF6 Guia**. Quem usava a versão em Electron não perde nada: na primeira abertura,
+o app traz os combos marcados como aprendidos e a calibração de teclas e botões. Quem instalou a versão
+em Rust ainda com o nome antigo mantém tudo também (os dados ficam no mesmo lugar). Em ambos os casos,
+a versão antiga aparece com o nome "SF6 Guia" em Configurações → Aplicativos e pode ser desinstalada
+depois de abrir o Hit Confirm uma vez.
+
+> Ao desinstalar o "SF6 Guia" em Rust, **não marque "apagar os dados do aplicativo"**: são os mesmos
+> dados que o Hit Confirm usa (progresso e calibração).
 
 ## Gerar o instalador do Windows
 
 ```bash
-cargo tauri build   # cria target/release/bundle/nsis/SF6 Guia_x.y.z_x64-setup.exe
+cargo tauri build   # cria target/release/bundle/nsis/Hit Confirm_x.y.z_x64-setup.exe
 ```
 
 O executável não é assinado, então o Windows SmartScreen pode avisar na primeira execução

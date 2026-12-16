@@ -55,7 +55,7 @@ pub fn App() -> impl IntoView {
             (PageId::Inicio, _) => progress.with(|p| p.last_character.clone()),
             _ => None,
         };
-        id.and_then(|id| get_character(&id)).map_or_else(|| "var(--green)".to_owned(), |c| c.color.clone())
+        id.and_then(|id| get_character(&id)).map_or_else(|| "var(--p1)".to_owned(), |c| c.color.clone())
     });
 
     view! {

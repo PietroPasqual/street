@@ -47,3 +47,17 @@ pub fn Icon(name: IconName) -> impl IntoView {
         ></svg>
     }
 }
+
+/// Desenho da marca Hit Confirm: botão de fliperama visto de cima, cortado na diagonal,
+/// metade P1 (magenta) e metade P2 (ciano). O mesmo desenho gera o ícone do app (`src-tauri/icons`).
+pub const BRAND_SVG: &str = concat!(
+    r##"<circle cx="16" cy="16" r="14" fill="#ff3d8b"/>"##,
+    r##"<path d="M25.9 6.1A14 14 0 0 1 6.1 25.9z" fill="#27d3f2"/>"##,
+    r##"<path d="M27.5 4.5 4.5 27.5" stroke="#0f1113" stroke-width="2.4"/>"##,
+    r##"<circle cx="16" cy="16" r="8.5" fill="none" stroke="#ffffff" stroke-opacity=".45" stroke-width="1.6"/>"##,
+);
+
+#[component]
+pub fn BrandMark() -> impl IntoView {
+    view! { <svg class="brand__mark" viewBox="0 0 32 32" aria-hidden="true" inner_html=BRAND_SVG></svg> }
+}

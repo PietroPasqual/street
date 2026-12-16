@@ -101,15 +101,26 @@ fn texto_tem_contraste_aa_sobre_os_fundos() {
 
 #[test]
 fn texto_dos_botoes_tem_aa() {
-    assert!(contrast("#ffffff", &t("green")) >= 4.5, "branco sobre o verde");
+    assert!(contrast(&t("bg"), &t("p1")) >= 4.5, "escuro sobre o magenta do principal");
+    assert!(contrast(&t("bg"), &t("p1-2")) >= 4.5, "escuro sobre o magenta do hover");
+    assert!(contrast("#ffffff", &t("green")) >= 4.5, "branco sobre o verde de aprendido");
     assert!(contrast("#ffffff", &t("green-2")) >= 4.5, "branco sobre o verde do hover");
     assert!(contrast(&t("text"), &t("surface-3")) >= 4.5, "claro sobre --surface-3");
     assert!(contrast(&t("bg"), &t("light")) >= 4.5, "escuro sobre o botão claro");
 }
 
 #[test]
+fn o_respingo_do_acerto_nao_apaga_o_texto() {
+    // o respingo é magenta a 24% de opacidade atrás do "Combo completo!" (verde) no painel
+    let at = CSS.find("fill-opacity='.").expect("opacidade do respingo") + "fill-opacity='".len();
+    let opacity: f64 = CSS[at..].split('\'').next().unwrap().parse().unwrap();
+    let under = mix(&t("p1"), &t("surface"), opacity);
+    assert!(contrast(&t("good"), &under) >= 4.5, "verde sobre o respingo");
+}
+
+#[test]
 fn define_os_tokens_do_tema() {
-    for name in ["green", "signal", "soft", "art-hi", "art-lo", "hero-tint", "hero-stripe"] {
+    for name in ["p1", "p2", "signal", "soft", "art-hi", "art-lo", "hero-tint", "hero-stripe", "cut", "versus", "halftone"] {
         assert!(root().contains(&format!("--{name}:")), "--{name}");
     }
 }

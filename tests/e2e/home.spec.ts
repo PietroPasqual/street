@@ -58,7 +58,13 @@ test('bons para começar abre o lutador', async ({ page }) => {
   await expect(page.getByRole('heading', { name: 'Ryu', level: 1 })).toBeVisible();
 });
 
-test('o botão principal é verde', async ({ page }) => {
+test('o botão principal é o magenta do P1', async ({ page }) => {
   const bg = await page.getByRole('button', { name: 'Escolher meu lutador' }).evaluate((el) => getComputedStyle(el).backgroundColor);
-  expect(bg).toBe('rgb(16, 124, 16)');
+  expect(bg).toBe('rgb(255, 61, 139)');
+});
+
+test('a marca Hit Confirm aparece no menu e no título da janela', async ({ page }) => {
+  await expect(page).toHaveTitle('Hit Confirm');
+  await expect(page.locator('.brand')).toContainText('Hit Confirm');
+  await expect(page.locator('.brand')).toContainText('para Street Fighter 6');
 });

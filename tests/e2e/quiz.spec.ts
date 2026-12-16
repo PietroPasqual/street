@@ -38,3 +38,40 @@ test('atalhos não saem do quiz', async ({ page }) => {
   await expect(page.getByRole('heading', { name: 'Há quanto tempo você joga jogos de luta?' })).toBeVisible();
   await expect(page.getByRole('navigation')).toHaveCount(0);
 });
+
+const comNivel = async (page: Page, level: string) => {
+  await page.addInitScript((lvl) => {
+    if (localStorage.getItem('hitconfirm:jogo') === null) {
+      localStorage.setItem('hitconfirm:jogo', 'sf6');
+      localStorage.setItem('sf6guia:progress', JSON.stringify({ learned: [], notation: 'arrows', level: lvl }));
+    }
+  }, level);
+  await page.goto('/');
+};
+
+test('refazer e pular mantém o nível', async ({ page }) => {
+  await comNivel(page, 'avancado');
+  await page.getByRole('button', { name: 'Refazer quiz' }).click();
+  await expect(page.getByText('Pergunta 1 de 3')).toBeVisible();
+  await page.getByRole('button', { name: 'Pular' }).click();
+  await expect(page.getByRole('heading', { name: 'Para o seu nível' })).toBeVisible();
+  expect(await nivelSalvo(page)).toBe('avancado');
+  await expect(page.getByText('Seu nível: Avançado')).toBeVisible();
+});
+
+test('menu mostra o nível e troca de jogo', async ({ page }) => {
+  await comNivel(page, 'intermediario');
+  await expect(page.getByText('Seu nível: Intermediário')).toBeVisible();
+  await page.getByRole('button', { name: 'Trocar jogo' }).click();
+  await expect(page.getByRole('heading', { name: 'Escolha seu jogo' })).toBeVisible();
+  await page.getByRole('list', { name: 'Jogos' }).getByRole('button', { name: /Street Fighter 6/ }).click();
+  await expect(page.getByRole('heading', { name: 'Treine o que importa.' })).toBeVisible();
+});
+
+test('sem nível, o menu chama para o quiz', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('hitconfirm:jogo', 'sf6'));
+  await page.goto('/');
+  await expect(page.getByText(/Seu nível:/)).toHaveCount(0);
+  await page.getByRole('button', { name: 'Fazer o quiz' }).click();
+  await expect(page.getByText('Pergunta 1 de 3')).toBeVisible();
+});

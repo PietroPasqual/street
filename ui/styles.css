@@ -159,7 +159,10 @@ nav { display: flex; flex-direction: column; gap: 2px; }
 .segmented button[aria-pressed='true'] { color: var(--text); }
 .segmented button[aria-pressed='true']::before { background: linear-gradient(90deg, transparent 3px, var(--p1) 3px 6px, transparent 6px) no-repeat, var(--surface-3); }
 
-.sidebar__foot { margin-top: auto; padding: 0 0.5rem; font-size: 0.8rem; line-height: 1.45; color: var(--muted); }
+.sidebar__game { margin-top: auto; padding: 0 0.5rem; display: flex; flex-direction: column; gap: 0.35rem; font-size: 0.85rem; }
+.sidebar__level { font-weight: 600; }
+.sidebar__links { display: flex; flex-wrap: wrap; gap: 0.3rem 0.9rem; }
+.sidebar__foot { margin-top: 0.9rem; padding: 0 0.5rem; font-size: 0.8rem; line-height: 1.45; color: var(--muted); }
 
 /* luz ambiente no topo, na cor do lutador em foco (como a arte de capa vazando no app do Xbox) */
 .main {

@@ -10,6 +10,14 @@ e mostra onde o combo quebrou. Funciona offline.
 > resto do visual é próprio. Se a Capcom pedir, elas saem do projeto. O nome vem do termo dos
 > jogos de luta para "confirmar que o golpe acertou antes de completar o combo", que é o que o Treino ajuda a praticar.
 
+## Escolha de jogo e quiz de nível
+
+Na primeira abertura o app pergunta qual jogo você joga. Por enquanto só o **Street Fighter 6** abre;
+**Tekken 8** e **Guilty Gear -Strive-** aparecem como "em breve" (só o nome, sem arte). Depois vêm três
+perguntas rápidas que dão o seu nível (Iniciante, Intermediário ou Avançado). O nível só muda a fileira
+de lutadores sugeridos no Início ("Para o seu nível"); nada fica escondido. Dá para pular o quiz, refazê-lo
+ou trocar de jogo pelo menu. A escolha fica salva em `hitconfirm:jogo` e o nível junto do progresso.
+
 ## Visual
 
 Identidade própria, "Arena": a estrutura limpa do app do Xbox para PC com a linguagem dos jogos de

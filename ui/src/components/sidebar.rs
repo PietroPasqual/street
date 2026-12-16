@@ -22,6 +22,8 @@ pub fn Sidebar() -> impl IntoView {
         p => p,
     };
     let notation = move || s.progress.with(|p| p.notation);
+    let level = move || s.progress.with(|p| p.level);
+    let game_tag = move || s.game.get().map(|g| format!("para {}", g.name)).unwrap_or_default();
     let items = NAV_ITEMS
         .iter()
         .enumerate()
@@ -51,7 +53,7 @@ pub fn Sidebar() -> impl IntoView {
                 <BrandMark />
                 <span class="brand__text">
                     <span class="brand__name">"Hit Confirm"</span>
-                    <span class="brand__tag">"para Street Fighter 6"</span>
+                    <span class="brand__tag">{game_tag}</span>
                 </span>
             </div>
             <nav aria-label="Seções">{items}</nav>
@@ -73,6 +75,17 @@ pub fn Sidebar() -> impl IntoView {
                         on:click=move |_| s.set_notation(NotationMode::Numpad)
                     >
                         "Números"
+                    </button>
+                </div>
+            </div>
+            <div class="sidebar__game">
+                {move || level().map(|l| view! { <p class="sidebar__level">"Seu nível: "{l.label()}</p> })}
+                <div class="sidebar__links">
+                    <button type="button" class="link" on:click=move |_| s.go(PageId::Quiz, None)>
+                        {move || if level().is_some() { "Refazer quiz" } else { "Fazer o quiz" }}
+                    </button>
+                    <button type="button" class="link" on:click=move |_| s.go(PageId::Jogos, None)>
+                        "Trocar jogo"
                     </button>
                 </div>
             </div>

@@ -16,6 +16,10 @@ interface Options {
   capture: ((b: Binding | null) => void) | null;
 }
 
+const isButtonKey = (code: string) => code === 'Space' || code === 'Enter' || code === 'NumpadEnter';
+
+const focusedButton = () => document.activeElement instanceof HTMLButtonElement;
+
 function connectedPads(): Gamepad[] {
   const pads = typeof navigator.getGamepads === 'function' ? navigator.getGamepads() : [];
   return [...pads].filter((p): p is Gamepad => p !== null && p.connected);
@@ -94,7 +98,14 @@ export function useInputs({ bindings, onEvent, capture }: Options): { keyboard: 
 
   // Teclado da janela: calibração sempre passa por aqui.
   useEffect(() => {
+    // Foco trazido pelo Tab (e não por clique)? O :focus-visible não serve: o Chromium o liga
+    // em qualquer tecla, até num botão que foi clicado.
+    let tabbed = false;
+    const onPointer = () => {
+      tabbed = false;
+    };
     const onDown = (e: KeyboardEvent) => {
+      if (e.key === 'Tab') tabbed = true;
       const cap = captureRef.current;
       if (cap) {
         e.preventDefault();
@@ -103,6 +114,8 @@ export function useInputs({ bindings, onEvent, capture }: Options): { keyboard: 
         return;
       }
       if (controlsForKey(e.code, bindingsRef.current).length === 0) return;
+      // Espaço/Enter num botão focado pelo teclado (Tab): aperta o botão. Com foco de clique, continua tecla do jogo.
+      if (!held.current.has(e.code) && isButtonKey(e.code) && tabbed && focusedButton()) return;
       // tecla de jogo: não deixa o Espaço apertar botões nem as letras mexerem em listas
       e.preventDefault();
       // a repetição automática só serve para recuperar uma tecla que já estava segurada ao ganhar foco
@@ -110,15 +123,19 @@ export function useInputs({ bindings, onEvent, capture }: Options): { keyboard: 
     };
     const onUp = (e: KeyboardEvent) => {
       if (controlsForKey(e.code, bindingsRef.current).length === 0) return;
+      // não virou tecla do jogo ao descer (apertou um botão focado): o navegador termina o clique
+      if (!held.current.has(e.code)) return;
       e.preventDefault();
       keyUp(e.code, e.timeStamp || performance.now());
     };
     // trocar de janela não pode deixar tecla "presa" (cada fonte só vê metade da história)
+    window.addEventListener('pointerdown', onPointer, true);
     window.addEventListener('keydown', onDown, true);
     window.addEventListener('keyup', onUp, true);
     window.addEventListener('blur', releaseAll);
     window.addEventListener('focus', releaseAll);
     return () => {
+      window.removeEventListener('pointerdown', onPointer, true);
       window.removeEventListener('keydown', onDown, true);
       window.removeEventListener('keyup', onUp, true);
       window.removeEventListener('blur', releaseAll);

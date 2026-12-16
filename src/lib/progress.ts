@@ -5,6 +5,8 @@ export interface Progress {
   notation: NotationMode;
   /** Último personagem aberto, para o "Continuar com…" do Início. */
   lastCharacter?: string;
+  /** Último combo escolhido no Treino, para abrir nele da próxima vez. */
+  lastCombo?: string;
 }
 
 export const PROGRESS_KEY = 'sf6guia:progress';
@@ -16,11 +18,14 @@ export function loadProgress(storage: Pick<Storage, 'getItem'>): Progress {
     if (!raw) return { ...DEFAULT_PROGRESS, learned: [] };
     const data: unknown = JSON.parse(raw);
     if (typeof data !== 'object' || data === null) return { ...DEFAULT_PROGRESS, learned: [] };
-    const { learned, notation, lastCharacter } = data as Record<string, unknown>;
+    const { learned, notation, lastCharacter, lastCombo } = data as Record<string, unknown>;
     if (!Array.isArray(learned) || !learned.every((x) => typeof x === 'string')) return { ...DEFAULT_PROGRESS, learned: [] };
     if (notation !== 'arrows' && notation !== 'numpad') return { ...DEFAULT_PROGRESS, learned: [] };
-    // um último personagem estragado não pode apagar o progresso: só ele é descartado
-    return typeof lastCharacter === 'string' && lastCharacter ? { learned, notation, lastCharacter } : { learned, notation };
+    // um último personagem/combo estragado não pode apagar o progresso: só ele é descartado
+    const out: Progress = { learned, notation };
+    if (typeof lastCharacter === 'string' && lastCharacter) out.lastCharacter = lastCharacter;
+    if (typeof lastCombo === 'string' && lastCombo) out.lastCombo = lastCombo;
+    return out;
   } catch {
     return { ...DEFAULT_PROGRESS, learned: [] };
   }
@@ -41,4 +46,8 @@ export function toggleLearned(p: Progress, comboId: string): Progress {
 
 export function withLastCharacter(p: Progress, id: string): Progress {
   return { ...p, lastCharacter: id };
+}
+
+export function withLastCombo(p: Progress, id: string): Progress {
+  return p.lastCombo === id ? p : { ...p, lastCombo: id };
 }

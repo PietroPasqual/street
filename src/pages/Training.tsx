@@ -45,7 +45,7 @@ function findCombo(id?: string) {
 const shortcut = (b: Bindings, c: Control) => (b[c] ?? []).filter((x) => x.kind === 'key').map(bindingLabel)[0];
 
 export function Training({ initialCombo }: { initialCombo?: string }) {
-  const { learned, toggle } = useApp();
+  const { learned, toggle, setLastCombo } = useApp();
   const [characterId, setCharacterId] = useState(() => findCombo(initialCombo).characterId);
   const [comboId, setComboId] = useState(() => findCombo(initialCombo).comboId);
   const [bindings, setBindings] = useState<Bindings>(() => {
@@ -68,6 +68,9 @@ export function Training({ initialCombo }: { initialCombo?: string }) {
   const combo = character.combos.find((c) => c.id === comboId) ?? character.combos[0];
   const steps = useMemo(() => parseCombo(combo.input), [combo.input]);
   const verdict = useMemo(() => judge(steps, entries, now), [steps, entries, now]);
+
+  // da próxima vez, o Treino abre neste combo
+  useEffect(() => setLastCombo(combo.id), [combo.id, setLastCombo]);
 
   const restart = () => {
     recorder.current.reset();

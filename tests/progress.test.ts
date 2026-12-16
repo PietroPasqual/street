@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { DEFAULT_PROGRESS, loadProgress, saveProgress, toggleLearned, withLastCharacter, PROGRESS_KEY } from '../src/lib/progress';
+import { DEFAULT_PROGRESS, loadProgress, saveProgress, toggleLearned, withLastCharacter, withLastCombo, PROGRESS_KEY } from '../src/lib/progress';
 
 const store = (value: string | null) => ({ getItem: () => value });
 
@@ -47,5 +47,22 @@ describe('último personagem visto', () => {
   });
   it('withLastCharacter troca só o último personagem', () => {
     expect(withLastCharacter({ learned: ['a'], notation: 'numpad', lastCharacter: 'ken' }, 'ryu')).toEqual({ learned: ['a'], notation: 'numpad', lastCharacter: 'ryu' });
+  });
+});
+
+describe('último combo treinado', () => {
+  const store = (v: string | null) => ({ getItem: () => v });
+  it('lê lastCombo válido junto com o resto', () => {
+    expect(loadProgress(store('{"learned":["a"],"notation":"arrows","lastCharacter":"ryu","lastCombo":"ryu-poke"}'))).toEqual({
+      learned: ['a'], notation: 'arrows', lastCharacter: 'ryu', lastCombo: 'ryu-poke',
+    });
+  });
+  it('descarta só o lastCombo estragado', () => {
+    expect(loadProgress(store('{"learned":["a"],"notation":"numpad","lastCombo":["x"]}'))).toEqual({ learned: ['a'], notation: 'numpad' });
+  });
+  it('withLastCombo troca só o último combo', () => {
+    expect(withLastCombo({ learned: [], notation: 'arrows', lastCharacter: 'ken' }, 'ryu-poke')).toEqual({
+      learned: [], notation: 'arrows', lastCharacter: 'ken', lastCombo: 'ryu-poke',
+    });
   });
 });

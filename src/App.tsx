@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { AppContext, type AppState, type PageId } from './state';
-import { loadProgress, saveProgress, toggleLearned, withLastCharacter, type Progress } from './lib/progress';
+import { AppContext, NAV_ITEMS, type AppState, type PageId } from './state';
+import { loadProgress, saveProgress, toggleLearned, withLastCharacter, withLastCombo, type Progress } from './lib/progress';
 import { Sidebar } from './components/Sidebar';
 import { Home } from './pages/Home';
 import { Controls } from './pages/Controls';
@@ -36,6 +36,7 @@ export function App() {
       learned: new Set(progress.learned),
       setNotation: (notation) => setProgress((p) => ({ ...p, notation })),
       toggle: (id) => setProgress((p) => toggleLearned(p, id)),
+      setLastCombo: (id) => setProgress((p) => withLastCombo(p, id)),
       go: (next, id) => {
         if (next === 'personagem' && id) setProgress((p) => withLastCharacter(p, id));
         setPage(next);
@@ -47,6 +48,22 @@ export function App() {
     [progress],
   );
 
+  // Atalhos 1–5 para as telas do menu. No Treino as teclas são do jogo; num campo, o número é texto.
+  const { go } = state;
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.defaultPrevented || e.repeat || e.ctrlKey || e.altKey || e.metaKey || e.shiftKey || page === 'treino') return;
+      const el = e.target as HTMLElement | null;
+      if (el && (el.isContentEditable || el.closest('input, select, textarea'))) return;
+      const n = Number(e.key);
+      if (!Number.isInteger(n) || n < 1 || n > NAV_ITEMS.length) return;
+      e.preventDefault();
+      go(NAV_ITEMS[n - 1].id);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [page, go]);
+
   return (
     <AppContext.Provider value={state}>
       <div className="shell">
@@ -57,7 +74,7 @@ export function App() {
           {page === 'personagens' && <Characters />}
           {page === 'personagem' && target && <CharacterDetail id={target} />}
           {page === 'combos' && <Combos initialCharacter={target} />}
-          {page === 'treino' && <Training key={target ?? ''} initialCombo={target} />}
+          {page === 'treino' && <Training key={target ?? ''} initialCombo={target ?? progress.lastCombo} />}
         </main>
       </div>
     </AppContext.Provider>

@@ -5,7 +5,9 @@ guia dos 30 personagens (especiais, Super Arts, plano de jogo) e combos para tre
 de progresso, e uma tela de **Treino** que lê o seu teclado, controle ou hitbox enquanto você joga
 e mostra onde o combo quebrou. Funciona offline.
 
-> Projeto de fã, sem vínculo com a Capcom. Nenhuma arte do jogo é usada. O nome vem do termo dos
+> Projeto de fã, gratuito e sem vínculo com a Capcom. Os retratos e rostos dos lutadores (em `ui/art`) são
+> arte oficial de Street Fighter 6, © CAPCOM, obtida na wiki SuperCombo e usada sem fins comerciais; todo o
+> resto do visual é próprio. Se a Capcom pedir, elas saem do projeto. O nome vem do termo dos
 > jogos de luta para "confirmar que o golpe acertou antes de completar o combo", que é o que o Treino ajuda a praticar.
 
 ## Visual
@@ -13,7 +15,9 @@ e mostra onde o combo quebrou. Funciona offline.
 Identidade própria, "Arena": a estrutura limpa do app do Xbox para PC com a linguagem dos jogos de
 luta atuais, sem copiar a arte de nenhum: a dupla rival magenta (P1) e ciano (P2), cortes na diagonal,
 retícula de quadrinho nas capas dos lutadores, letra gigante nos títulos e um respingo de tinta quando
-o combo sai. Tudo o que é clicável é uma placa inclinada com um filete colorido na ponta.
+o combo sai. Tudo o que é clicável é uma placa inclinada com um filete colorido na ponta. Cada lutador
+aparece com o retrato oficial na página dele, no destaque do início e nos cartões, e com o rosto no elenco
+e na lista de combos.
 
 ## Como é feito
 

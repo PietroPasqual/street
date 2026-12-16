@@ -1,3 +1,4 @@
+pub mod art;
 pub mod combo_row;
 pub mod icon;
 pub mod input_log;

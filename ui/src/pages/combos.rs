@@ -102,10 +102,7 @@ pub fn Combos(initial_character: Option<String>) -> impl IntoView {
             >
                 <ul class="combos">
                     <For each=move || shown.get() key=|c| c.combo.id.clone() let:c>
-                        <ComboRow
-                            combo=&c.combo
-                            character_name=get_character(&c.character_id).map(|ch| ch.name.as_str()).unwrap_or_default()
-                        />
+                        <ComboRow combo=&c.combo character=get_character(&c.character_id) />
                     </For>
                 </ul>
             </Show>

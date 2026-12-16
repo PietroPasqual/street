@@ -1,6 +1,7 @@
 use leptos::prelude::*;
 use sf6_core::data::{Character, characters, difficulty_label, normalize};
 
+use crate::components::art::Face;
 use crate::state::{PageId, use_app};
 
 #[component]
@@ -55,6 +56,7 @@ pub fn Characters() -> impl IntoView {
                             style=format!("--accent: {};", c.color)
                             on:click=move |_| s.go(PageId::Personagem, Some(c.id.clone()))
                         >
+                            <Face id=c.id.clone() class="tile__face" />
                             <span class="tile__name">{c.name.clone()}</span>
                             <span class="tile__arch">{c.archetype.clone()}</span>
                             <span class="tile__meta">

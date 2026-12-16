@@ -1,18 +1,26 @@
 use leptos::prelude::*;
-use sf6_core::data::{Combo, difficulty_label, resource_label};
+use sf6_core::data::{Character, Combo, difficulty_label, resource_label};
 
+use crate::components::art::Face;
 use crate::components::input_string::InputString;
 use crate::state::{PageId, use_app};
 
 #[component]
-pub fn ComboRow(combo: &'static Combo, #[prop(optional)] character_name: Option<&'static str>) -> impl IntoView {
+pub fn ComboRow(combo: &'static Combo, #[prop(default = None)] character: Option<&'static Character>) -> impl IntoView {
     let s = use_app();
     let done = move || s.is_learned(&combo.id);
     view! {
         <li class=move || if done() { "combo combo--done" } else { "combo" }>
             <div class="combo__head">
                 <h3 class="combo__name">
-                    {character_name.map(|n| view! { <span class="combo__char">{n}</span> })}
+                    {character.map(|c| {
+                        view! {
+                            <span class="combo__char">
+                                <Face id=c.id.clone() class="combo__face" />
+                                {c.name.clone()}
+                            </span>
+                        }
+                    })}
                     {combo.name.clone()}
                 </h3>
                 <div class="combo__actions">

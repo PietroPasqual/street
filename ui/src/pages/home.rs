@@ -1,6 +1,7 @@
 use leptos::prelude::*;
 use sf6_core::data::{Character, all_combos, characters, get_character};
 
+use crate::components::art::Portrait;
 use crate::components::icon::{Icon, IconName};
 use crate::components::input_string::InputString;
 use crate::state::{PageId, use_app};
@@ -42,7 +43,12 @@ pub fn Home() -> impl IntoView {
     // o destaque ganha a cor do último lutador aberto; sem histórico, o verde do app
     let accent = move || last.get().map_or_else(|| "var(--p1)".to_owned(), |c| c.color.clone());
     let art = move || match last.get() {
-        Some(c) => view! { <span class="hero__monogram">{c.name.clone()}</span> }.into_any(),
+        // nome gigante atrás e o lutador na frente, como na tela de seleção
+        Some(c) => view! {
+            <span class="hero__monogram">{c.name.clone()}</span>
+            <Portrait id=c.id.clone() class="hero__portrait" />
+        }
+        .into_any(),
         None => ().into_any(),
     };
 
@@ -84,6 +90,7 @@ pub fn Home() -> impl IntoView {
                         on:click=move |_| s.go(PageId::Personagem, Some(id.clone()))
                     >
                         <span class="feature__art">
+                            <Portrait id=c.id.clone() class="feature__portrait" />
                             <span class="feature__mark">{c.name.clone()}</span>
                         </span>
                         <span class="feature__name">{c.archetype.clone()}</span>
@@ -97,7 +104,12 @@ pub fn Home() -> impl IntoView {
     view! {
         <div class="page home">
             <div class="home__top">
-                <section class="hero" aria-labelledby="hero-title" style=move || format!("--accent: {};", accent())>
+                <section
+                    class="hero"
+                    class:hero--fighter=move || last.get().is_some()
+                    aria-labelledby="hero-title"
+                    style=move || format!("--accent: {};", accent())
+                >
                     <div class="hero__art" aria-hidden="true">
                         {art}
                         <div class="hero__seq" class:hero__seq--quiet=move || last.get().is_some()>

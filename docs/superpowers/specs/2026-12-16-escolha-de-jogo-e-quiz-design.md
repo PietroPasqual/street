@@ -49,8 +49,11 @@ um quiz curto que descobre o nível dela, para o app recomendar por onde começa
   combos na dificuldade do nível (1, 2 ou 3; se faltar, completa com a mais próxima). Sem nível, fica como hoje.
 - **Menu lateral:** a frase "para Street Fighter 6" vem do jogo escolhido; no pé, o nível atual com
   "Refazer quiz" e o link "Trocar jogo".
-- **Armazenamento:** jogo escolhido e nível no progresso salvo (campos novos com valor padrão, então o
-  progresso antigo abre igual). Chaves `sf6guia:*` mantidas.
+- **Armazenamento:** o jogo escolhido fica numa chave própria, `hitconfirm:jogo` (vale para o app todo);
+  o nível fica no progresso do jogo (campo novo `level`, opcional, então o progresso antigo abre igual e o
+  nível pode ser diferente em cada jogo). Chaves `sf6guia:*` mantidas.
+- **Pular** nunca apaga um nível já salvo (quem refaz o quiz e pula continua com o nível antigo).
+- Nas telas de escolha e de quiz não há menu lateral, e os atalhos 1–5 ficam desligados.
 
 ## Decisões deixadas para quem implementa
 

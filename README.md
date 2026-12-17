@@ -1,37 +1,58 @@
 # Hit Confirm
 
-**Hit Confirm** é um aplicativo para PC de apoio ao **Street Fighter 6** e ao **Guilty Gear -Strive-**:
+**Hit Confirm** é um aplicativo para PC de apoio ao **Street Fighter 6**, ao **Tekken 8** e ao **Guilty Gear -Strive-**:
 configurações de teclado, controle e hitbox, guia dos personagens (especiais, supers, plano de jogo) e
 combos para treinar, com marcação de progresso, e uma tela de **Treino** que lê o seu teclado, controle
 ou hitbox enquanto você joga e mostra onde o combo quebrou (por enquanto, só no Street Fighter 6).
 Funciona offline.
 
-> Projeto de fã, gratuito e sem vínculo com a Capcom ou com a Arc System Works. Os retratos e rostos dos
+> Projeto de fã, gratuito e sem vínculo com a Capcom, a Bandai Namco ou a Arc System Works. Os retratos e rostos dos
 > lutadores do Street Fighter 6 (em `ui/art/sf6`) são arte oficial, © CAPCOM, obtida na wiki SuperCombo e
 > usada sem fins comerciais; se a Capcom pedir, elas saem do projeto. Os retratos e rostos dos lutadores do
 > Guilty Gear -Strive- (em `ui/art/ggst`) são arte oficial, © ARC SYSTEM WORKS, obtida na wiki Dustloop e
-> usada sem fins comerciais; se a dona pedir, elas saem do projeto. Todo o resto do visual é próprio. O nome vem do termo dos
+> usada sem fins comerciais; se a dona pedir, elas saem do projeto. Os retratos e rostos dos lutadores do
+> Tekken 8 (em `ui/art/tekken8`) são arte oficial, © Bandai Namco Entertainment Inc., obtida no site oficial
+> do jogo (tk8.tekken-official.jp) e usada sem fins comerciais; se a dona pedir, elas saem do projeto.
+> Todo o resto do visual é próprio. O nome vem do termo dos
 > jogos de luta para "confirmar que o golpe acertou antes de completar o combo", que é o que o Treino ajuda a praticar.
 
 ## Escolha de jogo e quiz de nível
 
-Na primeira abertura o app pergunta qual jogo você joga: **Street Fighter 6** ou **Guilty Gear -Strive-**;
-**Tekken 8** aparece como "em breve" (só o nome, sem arte). Depois vêm três
+Na primeira abertura o app pergunta qual jogo você joga: **Street Fighter 6**, **Tekken 8** ou
+**Guilty Gear -Strive-**. Depois vêm três
 perguntas rápidas que dão o seu nível (Iniciante, Intermediário ou Avançado). O nível só muda a fileira
 de lutadores sugeridos no Início ("Para o seu nível"); nada fica escondido. Dá para pular o quiz, refazê-lo
 ou trocar de jogo pelo menu. A escolha fica salva em `hitconfirm:jogo` e o nível junto do progresso.
 
 ## Escada de combos
 
-Cada lutador, nos dois jogos, tem uma escada de 6 a 9 combos que sobe de **Fácil** a **Difícil**, com pelo
+Cada lutador, nos três jogos, tem uma escada de 6 a 9 combos que sobe de **Fácil** a **Difícil**, com pelo
 menos dois de cada degrau (Fácil, Média e Difícil). São 201 combos no Street Fighter 6, tirados da wiki
-SuperCombo, e 274 no Strive, da Dustloop. O grau segue a marcação da wiki; onde a página marca menos de dois
-combos como difíceis (Manon, Dee Jay, Dhalsim, A.K.I., Alex, Asuka, Queen Dizzy) o lutador fica com o que a
-wiki tem. Na página do lutador a escada aparece em ordem.
+SuperCombo, 311 no Tekken 8, da Wavu Wiki, e 274 no Strive, da Dustloop. No SF6 e no Strive o grau segue a
+marcação da wiki; onde a página marca menos de dois combos como difíceis (Manon, Dee Jay, Dhalsim, A.K.I.,
+Alex, Asuka, Queen Dizzy) o lutador fica com o que a wiki tem. A Wavu não marca dificuldade, então no Tekken o
+grau é escolha nossa, pelo tamanho e pela execução da rota (Kunimitsu tem um só combo difícil). Na página do
+lutador a escada aparece em ordem.
 
 Todo combo também diz **quando usar**: uma etiqueta de situação (Confirmação, Punição, Anti-aéreo,
-Counter Hit, Canto ou Pulando) e uma frase curta, como "Quando o c.S pega um botão do rival". A lista de
+Counter Hit, Canto, Pulando ou, no Tekken, Parede) e uma frase curta, como "Quando o c.S pega um botão do rival". A lista de
 Combos filtra por situação, e a dica do card fica só com a execução.
+
+## Tekken 8
+
+O Tekken 8 tem o mesmo guia, adaptado ao jogo:
+
+- **43 lutadores** com resumo, pontos fortes e fracos, Heat Engagers, Rage Art e Heat Smash, golpes-chave e
+  plano de jogo.
+- **311 combos**, tirados das páginas de combos da [Wavu Wiki](https://wavu.wiki/t/Main_Page) e reescritos em
+  português. Cada lutador mostra o mês da página da Wavu em que os combos foram conferidos. A página do Panda
+  na Wavu tem um combo só; como os dois dividem o moveset, o Panda usa as rotas do Kuma.
+- Notação do Tekken: direções em letras (`df`, `b`, `uf`), botões 1 e 2 (socos) e 3 e 4 (chutes) com cores
+  próprias, direção em maiúscula para segurar (`F`, `B`) e `:` para golpes de frame exato (`df+1:4`). As
+  posturas e mecânicas (`FC.`, `WS`, `T!`, `H.`, `ZEN.`, `EWGF`…) estão no glossário.
+- Filtro de combos por **Heat** e pela situação **Parede**; guias de teclado, controle e hitbox com 1, 2, 3 e 4.
+- O progresso fica em `hitconfirm:progress:tekken8`.
+- O **Treino** do Tekken, como o do Strive, só mostra o combo escolhido em tamanho grande por enquanto.
 
 ## Guilty Gear -Strive-
 

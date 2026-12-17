@@ -98,7 +98,7 @@ pub fn Combos(initial_character: Option<String>) -> impl IntoView {
                     <span>"Situação"</span>
                     <select on:change=move |e| situation.set(event_target_value(&e))>
                         {option(situation, String::new(), "Qualquer".into())}
-                        {Situation::ALL.map(|x| option(situation, x.id().into(), situation_label(x).into())).collect_view()}
+                        {game.situations.iter().map(|&x| option(situation, x.id().into(), situation_label(x).into())).collect_view()}
                     </select>
                 </label>
                 <label class="check">

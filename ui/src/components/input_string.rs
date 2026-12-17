@@ -5,6 +5,18 @@ use sf6_core::progress::NotationMode;
 use crate::state::use_app;
 
 fn button_class(value: &str) -> String {
+    // Tekken: 1 e 2 são socos, 3 e 4 chutes; o membro esquerdo leva o miolo escuro, o direito o miolo cheio
+    if value.starts_with(|c: char| c.is_ascii_digit()) {
+        let punches = value.contains('1') || value.contains('2');
+        let kicks = value.contains('3') || value.contains('4');
+        let kind = if kicks && !punches { "kick" } else { "punch" };
+        let strength = match value {
+            "1" | "3" => "l",
+            "2" | "4" => "h",
+            _ => "any",
+        };
+        return format!("cap cap--btn cap--{kind} cap--{strength}");
+    }
     // botões do Strive que não são soco nem chute
     let own = match value {
         "S" => Some("slash"),
@@ -22,16 +34,17 @@ fn button_class(value: &str) -> String {
     format!("cap cap--btn cap--{kind} cap--{strength}")
 }
 
-fn angle(digit: char) -> Option<u16> {
-    Some(match digit {
-        '6' => 0,
-        '3' => 45,
-        '2' => 90,
-        '1' => 135,
-        '4' => 180,
-        '7' => 225,
-        '8' => 270,
-        '9' => 315,
+/// Ângulo da seta desenhada a partir do glifo (o mesmo para a notação numérica e a do Tekken).
+fn angle(glyph: char) -> Option<u16> {
+    Some(match glyph {
+        '→' => 0,
+        '↘' => 45,
+        '↓' => 90,
+        '↙' => 135,
+        '←' => 180,
+        '↖' => 225,
+        '↑' => 270,
+        '↗' => 315,
         _ => return None,
     })
 }
@@ -56,16 +69,17 @@ fn direction(value: &str, arrows: &str) -> AnyView {
     if value == "360" || value == "720" {
         return view! { <span class="cap cap--dir">{arrows.to_string()}</span> }.into_any();
     }
-    let parts = value
+    let parts = arrows
         .chars()
-        .filter_map(|ch| match angle(ch) {
-            Some(deg) => Some(arrow(deg).into_any()),
-            None if ch == '5' => None,
-            None => Some(view! { <span aria-hidden="true">{ch.to_string()}</span> }.into_any()),
+        .map(|ch| match angle(ch) {
+            Some(deg) => arrow(deg).into_any(),
+            None => view! { <span aria-hidden="true">{ch.to_string()}</span> }.into_any(),
         })
         .collect_view();
+    // Tekken: direção em maiúscula é segurada
+    let held = value.chars().any(|c| c.is_ascii_uppercase());
     view! {
-        <span class="cap cap--dir">
+        <span class="cap cap--dir" class:cap--hold=held title=held.then_some("Segure")>
             <span class="sr">{arrows.to_string()}</span>
             {parts}
         </span>

@@ -12,10 +12,13 @@ pub enum Resource {
     Super,
     /// Barra de Tensão do Strive (Roman Cancel, Overdrive).
     Tension,
+    /// Heat do Tekken 8 (Heat Burst, Heat Smash, Heat Dash), uma vez por round.
+    Heat,
 }
 
 impl Resource {
-    pub const ALL: [Resource; 4] = [Resource::Nenhum, Resource::Drive, Resource::Super, Resource::Tension];
+    pub const ALL: [Resource; 5] =
+        [Resource::Nenhum, Resource::Drive, Resource::Super, Resource::Tension, Resource::Heat];
 
     pub fn id(self) -> &'static str {
         match self {
@@ -23,6 +26,7 @@ impl Resource {
             Resource::Drive => "drive",
             Resource::Super => "super",
             Resource::Tension => "tension",
+            Resource::Heat => "heat",
         }
     }
 
@@ -41,16 +45,19 @@ pub enum Situation {
     Counter,
     Canto,
     Pulo,
+    /// Tekken: perto da parede (o canto dos jogos 3D).
+    Parede,
 }
 
 impl Situation {
-    pub const ALL: [Situation; 6] = [
+    pub const ALL: [Situation; 7] = [
         Situation::Confirmacao,
         Situation::Punicao,
         Situation::AntiAereo,
         Situation::Counter,
         Situation::Canto,
         Situation::Pulo,
+        Situation::Parede,
     ];
 
     pub fn id(self) -> &'static str {
@@ -61,6 +68,7 @@ impl Situation {
             Situation::Counter => "counter",
             Situation::Canto => "canto",
             Situation::Pulo => "pulo",
+            Situation::Parede => "parede",
         }
     }
 
@@ -213,11 +221,18 @@ impl Content {
     }
 }
 
-/// Conteúdo do jogo pelo id (`"ggst"` é o Strive; qualquer outro é o Street Fighter 6).
+/// Conteúdo do jogo pelo id (`"ggst"` é o Strive, `"tekken8"` o Tekken 8; qualquer outro é o Street Fighter 6).
 pub fn content_for(game_id: &str) -> &'static Content {
     static SF6: OnceLock<Content> = OnceLock::new();
     static GGST: OnceLock<Content> = OnceLock::new();
+    static TEKKEN8: OnceLock<Content> = OnceLock::new();
     match game_id {
+        "tekken8" => TEKKEN8.get_or_init(|| {
+            Content::parse(
+                include_str!("../data/tekken8/characters.json"),
+                include_str!("../data/tekken8/devices.json"),
+            )
+        }),
         "ggst" => GGST.get_or_init(|| {
             Content::parse(include_str!("../data/ggst/characters.json"), include_str!("../data/ggst/devices.json"))
         }),
@@ -272,6 +287,7 @@ pub fn situation_label(s: Situation) -> &'static str {
         Situation::Counter => "Counter Hit",
         Situation::Canto => "Canto",
         Situation::Pulo => "Pulando",
+        Situation::Parede => "Parede",
     }
 }
 
@@ -281,6 +297,7 @@ pub fn resource_label(r: Resource) -> &'static str {
         Resource::Drive => "Barra Drive",
         Resource::Super => "Super Art",
         Resource::Tension => "Tensão",
+        Resource::Heat => "Heat",
     }
 }
 

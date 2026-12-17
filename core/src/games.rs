@@ -1,5 +1,5 @@
 //! Jogos de luta que o app conhece. Só os disponíveis podem ser escolhidos; os outros aparecem como "em breve".
-use crate::data::Resource;
+use crate::data::{Resource, Situation};
 use crate::notation::{self, Notation};
 
 /// Chave do localStorage com o id do jogo escolhido.
@@ -20,16 +20,30 @@ pub struct Game {
     pub reference: &'static str,
     /// Título dos golpes de barra cheia na página do lutador.
     pub supers_title: &'static str,
+    /// Título da seção de golpes especiais na página do lutador.
+    pub specials_title: &'static str,
     /// Complemento da legenda da tabela de especiais.
     pub specials_suffix: &'static str,
     /// Legenda da tabela de supers na página do lutador.
     pub supers_note: &'static str,
     /// Recursos que os combos deste jogo gastam, na ordem do filtro.
     pub resources: &'static [Resource],
+    /// Situações do filtro de combos deste jogo.
+    pub situations: &'static [Situation],
     pub notation: &'static Notation,
     /// O Treino lê teclado, controle e hitbox neste jogo.
     pub reads_inputs: bool,
 }
+
+/// Situações dos jogos 2D (SF6 e Strive).
+const CLASSIC_SITUATIONS: &[Situation] = &[
+    Situation::Confirmacao,
+    Situation::Punicao,
+    Situation::AntiAereo,
+    Situation::Counter,
+    Situation::Canto,
+    Situation::Pulo,
+];
 
 pub const GAMES: [Game; 3] = [
     Game {
@@ -41,9 +55,11 @@ pub const GAMES: [Game; 3] = [
         progress_key: "sf6guia:progress",
         reference: "Street Fighter 6, Temporada 3",
         supers_title: "Super Arts",
+        specials_title: "Golpes especiais",
         specials_suffix: " no controle Clássico",
         supers_note: "Gastam a barra de Super",
         resources: &[Resource::Nenhum, Resource::Drive, Resource::Super],
+        situations: CLASSIC_SITUATIONS,
         notation: &notation::SF6,
         reads_inputs: true,
     },
@@ -51,15 +67,17 @@ pub const GAMES: [Game; 3] = [
         id: "tekken8",
         name: "Tekken 8",
         color: "#f0a020",
-        available: false,
-        cover: "",
-        progress_key: "",
-        reference: "",
-        supers_title: "",
-        specials_suffix: "",
-        supers_note: "",
-        resources: &[],
-        notation: &notation::SF6,
+        available: true,
+        cover: "jin",
+        progress_key: "hitconfirm:progress:tekken8",
+        reference: "Tekken 8, combos da Wavu Wiki (versão conferida na página de cada lutador)",
+        supers_title: "Rage Art e Heat Smash",
+        specials_title: "Heat Engagers",
+        specials_suffix: " que ativam o Heat",
+        supers_note: "A Rage Art sai com pouca vida; o Heat Smash gasta o Heat",
+        resources: &[Resource::Nenhum, Resource::Heat],
+        situations: &[Situation::Confirmacao, Situation::Punicao, Situation::Counter, Situation::Parede],
+        notation: &notation::TEKKEN,
         reads_inputs: false,
     },
     Game {
@@ -71,9 +89,11 @@ pub const GAMES: [Game; 3] = [
         progress_key: "hitconfirm:progress:ggst",
         reference: "Guilty Gear -Strive-, combos da wiki Dustloop (versão na página de cada lutador)",
         supers_title: "Overdrives",
+        specials_title: "Golpes especiais",
         specials_suffix: "",
         supers_note: "Gastam metade da Tensão",
         resources: &[Resource::Nenhum, Resource::Tension],
+        situations: CLASSIC_SITUATIONS,
         notation: &notation::GGST,
         reads_inputs: false,
     },

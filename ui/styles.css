@@ -166,13 +166,15 @@ nav { display: flex; flex-direction: column; gap: 2px; }
 
 /* luz ambiente no topo, na cor do lutador em foco (como a arte de capa vazando no app do Xbox) */
 .main {
+  /* o texto só para leitor de tela (.sr) fica preso aqui dentro; sem isso ele estica a janela e cria uma segunda rolagem */
+  position: relative;
   overflow-y: auto;
   outline: none;
   --ambient: var(--p1);
   background: radial-gradient(70rem 24rem at 30% -8rem, color-mix(in srgb, var(--ambient) 22%, transparent), transparent 72%) no-repeat, var(--bg);
 }
 
-.page { max-width: 74rem; padding: 2rem 2.5rem 4rem; }
+.page { max-width: 74rem; padding: 2rem 2.5rem 2rem; }
 .page__header { margin-bottom: 1.75rem; max-width: 46rem; }
 .page__lede { margin-top: 0.6rem; color: var(--muted); font-size: 1.05rem; }
 .block { margin-top: 2.5rem; }
@@ -918,7 +920,7 @@ input[type='search']:focus-visible, select:focus-visible { outline: none; border
   nav { flex-direction: row; flex-wrap: wrap; }
   .notation { flex-direction: row; align-items: center; }
   .sidebar__foot { display: none; }
-  .page { padding: 1.5rem 1.25rem 3rem; }
+  .page { padding: 1.5rem 1.25rem 1.5rem; }
   .compare, .split { grid-template-columns: 1fr; }
   .hero { padding: 1.5rem; }
   .hero__title { font-size: 3rem; }

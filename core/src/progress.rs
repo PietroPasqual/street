@@ -28,7 +28,13 @@ pub struct Progress {
     /// Nível escolhido no quiz; recomenda lutadores no Início.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub level: Option<Level>,
+    /// Mains: até [`MAX_FAVORITES`] lutadores que sobem para o topo das listas, na ordem em que foram marcados.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub favorites: Vec<String>,
 }
+
+/// Quantos mains cabem.
+pub const MAX_FAVORITES: usize = 3;
 
 fn non_empty(v: Option<&Value>) -> Option<String> {
     v.and_then(Value::as_str).filter(|s| !s.is_empty()).map(str::to_string)
@@ -58,6 +64,20 @@ pub fn load_progress(raw: Option<&str>) -> Progress {
         last_character: non_empty(data.get("lastCharacter")),
         last_combo: non_empty(data.get("lastCombo")),
         level: data.get("level").and_then(|v| serde_json::from_value::<Level>(v.clone()).ok()),
+        // lista estragada descarta só ela; ids repetidos ou demais são aparados
+        favorites: data
+            .get("favorites")
+            .and_then(Value::as_array)
+            .map(|a| {
+                let mut out: Vec<String> = Vec::new();
+                for id in a.iter().filter_map(Value::as_str).filter(|s| !s.is_empty()) {
+                    if out.len() < MAX_FAVORITES && !out.iter().any(|x| x == id) {
+                        out.push(id.to_string());
+                    }
+                }
+                out
+            })
+            .unwrap_or_default(),
     }
 }
 
@@ -71,6 +91,17 @@ pub fn toggle_learned(p: &Progress, combo_id: &str) -> Progress {
         next.learned.remove(i);
     } else {
         next.learned.push(combo_id.to_string());
+    }
+    next
+}
+
+/// Marca ou desmarca um main. Com [`MAX_FAVORITES`] já marcados, um novo não entra (o progresso fica igual).
+pub fn toggle_favorite(p: &Progress, id: &str) -> Progress {
+    let mut next = p.clone();
+    if let Some(i) = next.favorites.iter().position(|x| x == id) {
+        next.favorites.remove(i);
+    } else if next.favorites.len() < MAX_FAVORITES {
+        next.favorites.push(id.to_string());
     }
     next
 }

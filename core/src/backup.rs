@@ -1,0 +1,103 @@
+//! Backup do app num JSON só: jogo escolhido, progresso de cada jogo, calibração e preferências.
+//! O app é offline e guarda tudo no localStorage; o arquivo serve para formatar o PC ou trocar de máquina.
+use serde_json::{Map, Value, json};
+
+use crate::games::{GAME_KEY, GAMES, load_game};
+use crate::input::bindings::BINDINGS_KEY;
+use crate::progress::load_progress;
+
+pub const BACKUP_APP: &str = "hit-confirm";
+pub const BACKUP_VERSION: u64 = 1;
+pub use crate::hud::HUD_KEY;
+
+/// Chaves do localStorage que entram no backup.
+pub fn backup_keys() -> Vec<&'static str> {
+    let mut keys = vec![GAME_KEY];
+    for g in &GAMES {
+        if !g.progress_key.is_empty() && !keys.contains(&g.progress_key) {
+            keys.push(g.progress_key);
+        }
+    }
+    keys.extend([BINDINGS_KEY, HUD_KEY]);
+    keys
+}
+
+/// Monta o arquivo. Valores que já são JSON entram como objeto (o arquivo fica legível); o resto, como texto.
+pub fn make_backup(values: &[(&str, Option<String>)], exported_at: &str) -> String {
+    let mut data = Map::new();
+    for (key, raw) in values {
+        if let Some(raw) = raw {
+            let v =
+                serde_json::from_str::<Value>(raw).ok().filter(Value::is_object).unwrap_or(Value::String(raw.clone()));
+            data.insert((*key).to_owned(), v);
+        }
+    }
+    let out = json!({ "app": BACKUP_APP, "version": BACKUP_VERSION, "exportedAt": exported_at, "data": data });
+    serde_json::to_string_pretty(&out).unwrap_or_default()
+}
+
+/// Um backup lido e conferido: o que vai para cada chave do localStorage.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Backup {
+    pub exported_at: Option<String>,
+    pub entries: Vec<(&'static str, String)>,
+}
+
+impl Backup {
+    /// O que o backup traz, em frases, para a pessoa confirmar antes de importar.
+    pub fn summary(&self) -> Vec<String> {
+        let mut out = Vec::new();
+        for (key, raw) in &self.entries {
+            if *key == GAME_KEY {
+                if let Some(g) = load_game(Some(raw)) {
+                    out.push(format!("Jogo escolhido: {}", g.name));
+                }
+            } else if let Some(g) = GAMES.iter().find(|g| g.progress_key == *key) {
+                let n = load_progress(Some(raw)).learned.len();
+                let combos = if n == 1 { "1 combo aprendido".to_owned() } else { format!("{n} combos aprendidos") };
+                out.push(format!("{}: {combos}", g.name));
+            } else if *key == BINDINGS_KEY {
+                out.push("Calibração de teclas e botões".to_owned());
+            } else if *key == HUD_KEY {
+                out.push("Preferências da janela compacta".to_owned());
+            }
+        }
+        out
+    }
+}
+
+/// Lê um arquivo de backup. Só aceita chaves conhecidas, e cada valor no formato que o app grava.
+pub fn read_backup(text: &str) -> Result<Backup, String> {
+    let not_ours = || "Esse arquivo não é um backup do Hit Confirm.".to_owned();
+    let v: Value = serde_json::from_str(text).map_err(|_| not_ours())?;
+    if v.get("app").and_then(Value::as_str) != Some(BACKUP_APP) {
+        return Err(not_ours());
+    }
+    match v.get("version").and_then(Value::as_u64) {
+        Some(n) if n <= BACKUP_VERSION => {}
+        _ => return Err("Esse backup é de uma versão mais nova do Hit Confirm. Atualize o app e tente de novo.".into()),
+    }
+    let data = v.get("data").and_then(Value::as_object).ok_or_else(not_ours)?;
+    let mut entries = Vec::new();
+    for key in backup_keys() {
+        let Some(value) = data.get(key) else { continue };
+        let raw = match value {
+            Value::String(s) => s.clone(),
+            Value::Object(_) => value.to_string(),
+            _ => return Err(format!("O backup está estragado ({key}).")),
+        };
+        let ok = if key == GAME_KEY {
+            load_game(Some(&raw)).is_some()
+        } else {
+            serde_json::from_str::<Value>(&raw).is_ok_and(|x| x.is_object())
+        };
+        if !ok {
+            return Err(format!("O backup está estragado ({key})."));
+        }
+        entries.push((key, raw));
+    }
+    if entries.is_empty() {
+        return Err("O backup está vazio.".into());
+    }
+    Ok(Backup { exported_at: v.get("exportedAt").and_then(Value::as_str).map(str::to_owned), entries })
+}

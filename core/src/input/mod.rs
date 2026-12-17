@@ -3,5 +3,6 @@ pub mod bindings;
 pub mod combo;
 pub mod direction;
 pub mod judge;
+pub mod log;
 pub mod recorder;
 pub mod types;

@@ -3,8 +3,13 @@
   {
    "id": "teclado",
    "name": "Teclado",
-   "intro": "Jogar no teclado é como usar um hitbox: cada direção é uma tecla. É preciso e barato, desde que o teclado aceite várias teclas ao mesmo tempo.",
+   "intro": "Jogar no teclado é como usar um hitbox: cada direção é uma tecla. Estas são as teclas que o jogo traz de fábrica no controle Clássico; dá para trocar em Opções › Controles.",
+   "layoutTitle": "Teclas padrão do jogo (Clássico)",
    "layout": [
+    {
+     "key": "W",
+     "action": "Cima / pulo (↑)"
+    },
     {
      "key": "A",
      "action": "Trás (←)"
@@ -18,10 +23,6 @@
      "action": "Frente (→)"
     },
     {
-     "key": "Espaço",
-     "action": "Cima / pulo (↑) — com o polegar"
-    },
-    {
      "key": "U · I · O",
      "action": "LP · MP · HP"
     },
@@ -30,12 +31,20 @@
      "action": "LK · MK · HK"
     },
     {
-     "key": "P",
+     "key": "H",
+     "action": "Drive Parry (MP+MK)"
+    },
+    {
+     "key": "Y",
      "action": "Drive Impact (HP+HK)"
     },
     {
-     "key": "Ç (ou ;)",
-     "action": "Drive Parry (MP+MK)"
+     "key": "U + J",
+     "action": "Agarrão (LP+LK)"
+    },
+    {
+     "key": "Tab",
+     "action": "Pausa e menu"
     }
    ],
    "settings": [
@@ -55,15 +64,16 @@
      "why": "Veja a comparação abaixo."
     },
     {
-     "label": "Pulo no espaço",
-     "value": "Ligado",
-     "why": "O polegar pula enquanto os outros dedos seguram trás/baixo para defender."
+     "label": "Pulo no Espaço",
+     "value": "Opcional (o padrão é o W)",
+     "why": "Muita gente passa o pulo para o Espaço: o polegar pula enquanto os outros dedos seguram trás/baixo para defender."
     }
    ],
    "tips": [
     "Shoryuken (623) no teclado: frente, baixo, e aperte frente+baixo juntos antes do soco.",
     "Meia-lua (236): baixo, baixo+frente, frente — role os dedos de S para D.",
     "Para defender agachado, segure A+S ao mesmo tempo.",
+    "No controle Moderno as teclas mudam: U leve, J médio, K pesado, I especial, L assistência, O Drive Parry, Y Drive Impact e H agarrão.",
     "Configure as teclas dentro do jogo, não em programas externos, para evitar atraso."
    ]
   },

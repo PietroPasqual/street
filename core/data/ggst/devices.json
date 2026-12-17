@@ -3,26 +3,31 @@
     {
       "id": "teclado",
       "name": "Teclado",
-      "intro": "No teclado cada direção é uma tecla, como num hitbox. O Strive tem cinco botões de ataque, então sobra dedo para os atalhos de Dash e Roman Cancel.",
+      "intro": "No teclado cada direção é uma tecla, como num hitbox. Estas são as teclas que o jogo traz de fábrica; dá para trocar em Button Settings.",
+      "layoutTitle": "Teclas padrão do jogo",
       "layout": [
+        { "key": "W", "action": "Cima / pulo (↑)" },
         { "key": "A", "action": "Trás (←)" },
         { "key": "S", "action": "Baixo (↓)" },
         { "key": "D", "action": "Frente (→)" },
-        { "key": "Espaço", "action": "Cima / pulo (↑) — com o polegar" },
-        { "key": "U · I · O", "action": "P · S · H" },
-        { "key": "J · K", "action": "K · D (Dust)" },
-        { "key": "L", "action": "Dash (atalho)" },
-        { "key": "Ç (ou ;)", "action": "Roman Cancel (atalho de três botões)" }
+        { "key": "J", "action": "P (Punch)" },
+        { "key": "U", "action": "K (Kick)" },
+        { "key": "I · O", "action": "S · H (Slash · Heavy Slash)" },
+        { "key": "L", "action": "D (Dust)" },
+        { "key": "Q", "action": "Dash" },
+        { "key": "Espaço", "action": "Voltar às posições (Treino)" },
+        { "key": "Enter", "action": "Pausa" }
       ],
       "settings": [
         { "label": "SOCD (direções opostas)", "value": "Esquerda + Direita = neutro · Cima + Baixo = cima", "why": "É o padrão aceito em torneios. Modos em que \"a última tecla vence\" costumam ser proibidos." },
         { "label": "Rollover (NKRO)", "value": "N-key rollover ou anti-ghosting", "why": "O Roman Cancel aperta três botões de uma vez; sem rollover ele pode falhar." },
-        { "label": "Atalho de Dash", "value": "Ligado", "why": "Correr apertando frente duas vezes (66) no teclado é lento; o atalho deixa o dash instantâneo." },
-        { "label": "Pulo no espaço", "value": "Ligado", "why": "O polegar pula enquanto os outros dedos seguram trás/baixo para defender." }
+        { "label": "Dash no Q", "value": "Ligado (já vem assim)", "why": "Correr apertando frente duas vezes (66) no teclado é lento; o Q dá o dash na hora." },
+        { "label": "Pulo no Espaço", "value": "Opcional (o padrão é o W)", "why": "O Espaço vem como voltar às posições no Treino; quem prefere pular com o polegar troca os dois." }
       ],
       "tips": [
         "Volcanic Viper e outros 623 no teclado: frente, baixo e frente+baixo juntos antes do botão.",
         "Meia-volta (41236 ou 632146): role os dedos de A para D passando por S, sem pressa.",
+        "Roman Cancel não tem tecla própria de fábrica: aperte J+U+I (três ataques, sem o D) ou crie um atalho em Button Settings.",
         "Faultless Defense: segure trás e aperte dois botões de ataque (não o D).",
         "Configure as teclas dentro do jogo, não em programas externos, para evitar atraso."
       ]

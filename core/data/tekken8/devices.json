@@ -3,8 +3,13 @@
     {
       "id": "teclado",
       "name": "Teclado",
-      "intro": "No teclado cada direção é uma tecla, como num hitbox. O Tekken tem quatro botões, um para cada membro: 1 e 2 são os socos esquerdo e direito, 3 e 4 os chutes esquerdo e direito.",
+      "intro": "No teclado cada direção é uma tecla, como num hitbox. O Tekken tem quatro botões, um para cada membro: 1 e 2 são os socos esquerdo e direito, 3 e 4 os chutes esquerdo e direito. Estas são as teclas que o jogo traz de fábrica; dá para trocar nas configurações de botões.",
+      "layoutTitle": "Teclas padrão do jogo",
       "layout": [
+        {
+          "key": "W",
+          "action": "Cima (u)"
+        },
         {
           "key": "A",
           "action": "Trás (b)"
@@ -18,10 +23,6 @@
           "action": "Frente (f)"
         },
         {
-          "key": "Espaço",
-          "action": "Cima (u) — com o polegar"
-        },
-        {
           "key": "U · I",
           "action": "1 · 2 (soco esquerdo · soco direito)"
         },
@@ -30,12 +31,16 @@
           "action": "3 · 4 (chute esquerdo · chute direito)"
         },
         {
-          "key": "O",
-          "action": "Heat Burst (2+3) — atalho"
+          "key": "P",
+          "action": "Heat: Heat Burst e Heat Smash"
         },
         {
-          "key": "L",
-          "action": "Rage Art / Heat Smash — atalho"
+          "key": "Ç (ou ;)",
+          "action": "Rage Art"
+        },
+        {
+          "key": "O",
+          "action": "Special Style (controle simplificado), liga e desliga"
         }
       ],
       "settings": [
@@ -59,6 +64,7 @@
         "Crouch dash (f,n,d,df) no teclado: solte a frente antes de apertar baixo, depois baixo e frente juntos.",
         "Passo lateral: toque cima ou baixo uma vez, sem segurar. Segurar faz andar de lado (ssl/ssr).",
         "Golpe ao levantar (ws): segure baixo, solte e aperte o botão logo em seguida.",
+        "Agarrões no padrão do teclado: U+J (1+3) ou I+K (2+4).",
         "Configure as teclas dentro do jogo, não em programas externos, para evitar atraso."
       ]
     },

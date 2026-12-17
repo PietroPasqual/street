@@ -15,7 +15,9 @@ test('início mostra os três atalhos', async ({ page }) => {
 test('controles alterna entre teclado, controle e hitbox', async ({ page }) => {
   await nav(page, 'Controles');
   await expect(page.getByRole('tab', { name: 'Teclado' })).toHaveAttribute('aria-selected', 'true');
-  await expect(page.getByText('Espaço', { exact: true })).toBeVisible();
+  // o teclado mostra as teclas de fábrica do jogo: Drive Impact no Y, Drive Parry no H
+  await expect(page.getByRole('heading', { name: 'Teclas padrão do jogo (Clássico)' })).toBeVisible();
+  await expect(page.getByText('Drive Impact (HP+HK)')).toBeVisible();
   await page.getByRole('tab', { name: 'Hitbox (leverless)' }).click();
   await expect(page.getByText('Polegar', { exact: true })).toBeVisible();
   await page.getByRole('tab', { name: 'Controle e Arcade Stick' }).click();

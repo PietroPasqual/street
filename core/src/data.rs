@@ -147,6 +147,9 @@ pub struct DeviceGuide {
     pub id: String,
     pub name: String,
     pub intro: String,
+    /// Título da lista de teclas; sem ele, "Layout recomendado". O teclado usa o padrão de fábrica do jogo.
+    #[serde(default, rename = "layoutTitle")]
+    pub layout_title: Option<String>,
     pub layout: Vec<LayoutKey>,
     pub settings: Vec<Setting>,
     pub tips: Vec<String>,

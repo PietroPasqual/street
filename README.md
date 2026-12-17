@@ -112,7 +112,7 @@ No Linux, instale antes as bibliotecas do WebKitGTK
    pode ficar por cima do jogo.
 2. No app, vá em **Treino**, escolha personagem e combo e clique em **Janela compacta**.
 3. Em **Calibrar teclas e botões**, deixe as mesmas teclas que você usa no jogo
-   (o padrão segue o guia de teclado do app: W/Espaço A S D, U I O socos, J K L chutes).
+   (o padrão é o mesmo do teclado do SF6 no Clássico: W A S D, U I O socos, J K L chutes; o Espaço também vale como cima).
 4. Faça o combo no Training Mode. Cada passo acende verde ou vermelho, com o motivo do erro
    (direção faltando, botão errado, demora entre golpes). Com 10 acertos seguidos, o app oferece
    marcar o combo como aprendido.

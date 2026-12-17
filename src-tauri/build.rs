@@ -6,6 +6,7 @@ fn main() {
         "keyboard_start",
         "keyboard_stop",
         "set_compact",
+        "set_click_through",
         "pads_start",
         "pads_stop",
     ]);

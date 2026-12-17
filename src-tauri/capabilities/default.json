@@ -10,6 +10,7 @@
     "allow-keyboard-start",
     "allow-keyboard-stop",
     "allow-set-compact",
+    "allow-set-click-through",
     "allow-pads-start",
     "allow-pads-stop"
   ]

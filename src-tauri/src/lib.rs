@@ -10,7 +10,8 @@ pub mod window;
 use std::sync::Mutex;
 
 use tauri::webview::PageLoadEvent;
-use tauri::{AppHandle, Emitter, Manager, State};
+use tauri::{AppHandle, Emitter, Manager, Runtime, State};
+use tauri_plugin_global_shortcut::{GlobalShortcut, ShortcutState};
 
 #[derive(Default)]
 struct Shell {
@@ -33,9 +34,49 @@ fn keyboard_stop(shell: State<'_, Shell>) {
     lock(&shell.keyboard).stop();
 }
 
+/// Liga ou desliga a janela compacta; `shape` ausente é o cartão. Sair dela devolve os cliques.
 #[tauri::command]
-fn set_compact(window: tauri::Window, shell: State<'_, Shell>, on: bool) {
-    window::set_compact(&shell.compact, &window, on);
+fn set_compact(window: tauri::Window, shell: State<'_, Shell>, on: bool, shape: Option<window::Shape>) {
+    if !on {
+        release_click_through(&window);
+    }
+    window::set_compact(&shell.compact, &window, on, shape.unwrap_or_default());
+}
+
+/// Deixa os cliques passarem para o jogo atrás da janela compacta. Só liga depois de registrar o
+/// atalho que devolve os cliques: sem ele, a janela ficaria impossível de usar.
+#[tauri::command]
+fn set_click_through(window: tauri::Window, on: bool) -> Result<(), String> {
+    if !on {
+        release_click_through(&window);
+        return Ok(());
+    }
+    let shortcuts = window
+        .try_state::<GlobalShortcut<tauri::Wry>>()
+        .ok_or_else(|| "O atalho global não está disponível neste sistema.".to_string())?;
+    if !shortcuts.is_registered(window::RELEASE_SHORTCUT) {
+        shortcuts.register(window::RELEASE_SHORTCUT).map_err(|e| {
+            format!(
+                "Não deu para reservar o atalho {} ({e}). Os cliques continuam na janela.",
+                window::RELEASE_SHORTCUT
+            )
+        })?;
+    }
+    if let Err(e) = window.set_ignore_cursor_events(true) {
+        let _ = shortcuts.unregister(window::RELEASE_SHORTCUT);
+        return Err(format!("A janela não aceitou deixar os cliques passarem ({e})."));
+    }
+    Ok(())
+}
+
+/// Devolve os cliques à janela e solta o atalho global (que fica livre para o jogo e outros apps).
+fn release_click_through<R: Runtime>(window: &tauri::Window<R>) {
+    let _ = window.set_ignore_cursor_events(false);
+    if let Some(shortcuts) = window.try_state::<GlobalShortcut<R>>()
+        && shortcuts.is_registered(window::RELEASE_SHORTCUT)
+    {
+        let _ = shortcuts.unregister(window::RELEASE_SHORTCUT);
+    }
 }
 
 #[tauri::command]
@@ -72,16 +113,45 @@ fn legacy_storage(app: AppHandle) -> sf6_core::legacy::LegacyStorage {
     }
 }
 
+/// O plugin do atalho global entra depois de o app abrir: se o sistema não deixar registrar atalhos
+/// (algumas sessões Wayland, por exemplo), o app abre mesmo assim, só sem "cliques passam".
+fn add_shortcut_plugin(app: &AppHandle) {
+    let plugin = tauri_plugin_global_shortcut::Builder::new()
+        .with_handler(|app, _shortcut, event| {
+            if event.state != ShortcutState::Pressed {
+                return;
+            }
+            // fora da thread do atalho: soltar o atalho espera a thread principal
+            let app = app.clone();
+            std::thread::spawn(move || {
+                if let Some(main) = app.get_webview_window("main") {
+                    release_click_through(&main.as_ref().window());
+                }
+                let _ = app.emit("hud:click-through", false);
+            });
+        })
+        .build();
+    if let Err(e) = app.plugin(plugin) {
+        eprintln!("atalho global indisponível: {e}");
+    }
+}
+
 pub fn run() {
     tauri::Builder::default()
         .manage(Shell::default())
+        .setup(|app| {
+            add_shortcut_plugin(app.handle());
+            Ok(())
+        })
         // Recarregar (F5) não roda as limpezas da interface: desliga tudo aqui.
         .on_page_load(|webview, payload| {
             if payload.event() == PageLoadEvent::Started {
                 let shell = webview.state::<Shell>();
                 lock(&shell.keyboard).stop();
                 lock(&shell.pads).stop();
-                window::set_compact(&shell.compact, &webview.window(), false);
+                let window = webview.window();
+                release_click_through(&window);
+                window::set_compact(&shell.compact, &window, false, window::Shape::Card);
             }
         })
         .invoke_handler(tauri::generate_handler![
@@ -90,6 +160,7 @@ pub fn run() {
             keyboard_start,
             keyboard_stop,
             set_compact,
+            set_click_through,
             pads_start,
             pads_stop
         ])

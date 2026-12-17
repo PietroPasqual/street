@@ -954,8 +954,7 @@ input[type='search']:focus-visible, select:focus-visible { outline: none; border
 
 /* janela compacta: só o essencial, por cima do jogo */
 .compact .sidebar, .compact .training__header, .compact .training__pick, .compact .sources, .compact .calibrate { display: none; }
-.compact .shell { grid-template-columns: 1fr; }
-.compact .main { background: var(--bg); }
+.compact .shell { grid-template-columns: 1fr; grid-template-rows: 1fr; }
 .compact .page { padding: 0.75rem; }
 .compact .board { padding: 0.75rem 1rem; gap: 0.6rem; }
 .compact .board__status { font-size: 1.15rem; }
@@ -963,6 +962,67 @@ input[type='search']:focus-visible, select:focus-visible { outline: none; border
 .compact .streakbar { width: 8rem; }
 .compact .log { margin-top: 0.75rem; }
 .compact .log__row:nth-child(n + 5) { display: none; }
+
+/* translucidez: a janela fica transparente e o app pinta o próprio fundo com a opacidade escolhida */
+html.compact { --hud-alpha: 1; background: transparent; }
+html.compact body { background: transparent; }
+.compact .main { background: rgb(15 17 19 / var(--hud-alpha)); }
+.compact :where(.board) { background: rgb(28 31 34 / var(--hud-alpha)); }
+.compact .step:not(.step--fail) { background: rgb(15 17 19 / var(--hud-alpha)); }
+/* a barra de opções fica no alto; o conteúdo desce para não ficar por baixo dela */
+.compact .page { padding-top: 2.6rem; }
+
+.hud {
+  position: fixed; inset: 0 0 auto 0; z-index: 10;
+  display: flex; align-items: center; gap: 0.75rem;
+  height: 2.1rem; padding: 0 0.75rem; white-space: nowrap; overflow: hidden;
+  background: rgb(21 23 26 / max(var(--hud-alpha), 0.9));
+  border-bottom: 1px solid var(--stroke);
+  font-size: 0.8rem;
+}
+.hud__group { display: flex; border: 1px solid var(--stroke-2); border-radius: 6px; overflow: hidden; }
+.hud__seg, .hud__exit {
+  font: inherit; color: var(--text); background: transparent; border: 0; cursor: pointer;
+  padding: 0.2rem 0.6rem; min-height: 1.6rem;
+}
+.hud__group .hud__seg + .hud__seg { border-left: 1px solid var(--stroke-2); }
+.hud > .hud__seg { border: 1px solid var(--stroke-2); border-radius: 6px; }
+.hud__seg:hover, .hud__exit:hover { background: var(--surface-2); }
+.hud__seg[aria-pressed='true'] { background: var(--signal); color: var(--bg); font-weight: 600; }
+.hud__range { display: flex; align-items: center; gap: 0.4rem; color: var(--muted); }
+.hud__range input { width: 6rem; accent-color: var(--signal); }
+.hud__value { min-width: 2.6rem; color: var(--text); font-variant-numeric: tabular-nums; }
+.hud__hint { color: var(--muted); }
+.hud__hint kbd { font: inherit; font-weight: 600; color: var(--text); }
+.hud__exit { margin-left: auto; border: 1px solid var(--stroke-2); border-radius: 6px; }
+.hud__error { position: fixed; top: 2.1rem; left: 0; right: 0; margin: 0; padding: 0.3rem 0.75rem; white-space: normal; background: var(--bg); color: var(--bad); border-bottom: 1px solid var(--bad); }
+/* com os cliques passando, a dica do atalho toma o lugar do controle de fundo */
+.hud--through .hud__range { display: none; }
+/* janela estreita: o controle de fundo sai e volta quando a janela alarga */
+@media (max-width: 540px) { .hud__range { display: none; } }
+@media (forced-colors: active) {
+  .hud__seg[aria-pressed='true'] { forced-color-adjust: none; background: Highlight; color: HighlightText; }
+}
+
+/* faixa: uma linha só com o estado, o contador e os passos, para caber junto da barra de vida */
+.compact--strip .page { padding: 2.4rem 0.5rem 0.5rem; max-width: none; }
+.compact--strip .hud { gap: 0.5rem; height: 1.9rem; padding: 0 0.5rem; }
+.compact--strip .board {
+  flex-direction: row; align-items: center; gap: 0.75rem;
+  max-width: none; padding: 0.4rem 0.75rem;
+}
+.compact--strip .board__top { flex-shrink: 0; align-items: center; gap: 0.75rem; }
+.compact--strip .board__status { font-size: 1rem; max-width: 11rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.compact--strip .board__streak { flex-direction: row; align-items: center; }
+.compact--strip .board__streak-num { font-size: 1.35rem; }
+.compact--strip .board__streak-label { display: none; }
+.compact--strip .streakbar { width: 5rem; }
+.compact--strip .steps { flex-wrap: nowrap; overflow: hidden; gap: 0.4rem; min-width: 0; padding: 3px 3px 8px; }
+.compact--strip .step { flex-shrink: 0; min-width: 0; padding: 0.25rem 0.5rem; }
+.compact--strip :is(.log, .board__goal, .step__status, .step__reason, .preview__tip) { display: none; }
+.compact--strip .preview__name { font-size: 1rem; flex-shrink: 0; }
+.compact--strip .board__actions { display: contents; }
+.compact--strip .board__actions > :not(.hud) { display: none; }
 
 /* ---------- cartões ---------- */
 

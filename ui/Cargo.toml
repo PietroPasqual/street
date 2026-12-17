@@ -18,5 +18,5 @@ serde = { version = "1", features = ["derive"] }
 web-sys = { version = "0.3", features = [
   "Document", "Element", "HtmlElement", "HtmlButtonElement", "Window", "Storage", "Navigator", "Performance",
   "KeyboardEvent", "PointerEvent", "Event", "FocusEvent", "DomTokenList", "DomRect", "NodeList",
-  "HtmlDialogElement", "HtmlInputElement", "HtmlAnchorElement", "FileList", "File", "Blob", "BlobPropertyBag", "Url", "Location",
+  "HtmlDialogElement", "HtmlInputElement", "HtmlAnchorElement", "FileList", "File", "Blob", "BlobPropertyBag", "Url", "Location", "CssStyleDeclaration",
 ] }

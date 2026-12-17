@@ -8,8 +8,7 @@ use crate::progress::load_progress;
 
 pub const BACKUP_APP: &str = "hit-confirm";
 pub const BACKUP_VERSION: u64 = 1;
-/// Preferências da janela compacta (formato e transparência).
-pub const HUD_KEY: &str = "hitconfirm:hud";
+pub use crate::hud::HUD_KEY;
 
 /// Chaves do localStorage que entram no backup.
 pub fn backup_keys() -> Vec<&'static str> {

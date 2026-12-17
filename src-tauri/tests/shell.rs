@@ -3,7 +3,7 @@ use std::time::Duration;
 
 use sf6_guia_lib::keyboard::Filter;
 use sf6_guia_lib::pads::{Pad, Pads, XINPUT_NAME, xinput_pad};
-use sf6_guia_lib::window::{Bounds, CompactState, Frame, toggle_compact};
+use sf6_guia_lib::window::{Bounds, CompactState, Frame, Shape, toggle_compact};
 
 fn codes(list: &[&str]) -> Vec<String> {
     list.iter().map(|s| s.to_string()).collect()
@@ -176,6 +176,18 @@ struct FakeFrame {
     maximized: std::cell::Cell<bool>,
     normal: std::cell::Cell<Bounds>,
     on_top: std::cell::Cell<bool>,
+    see_through: std::cell::Cell<bool>,
+}
+
+impl FakeFrame {
+    fn new(maximized: bool) -> Self {
+        FakeFrame {
+            maximized: std::cell::Cell::new(maximized),
+            normal: std::cell::Cell::new(NORMAL),
+            on_top: std::cell::Cell::new(false),
+            see_through: std::cell::Cell::new(false),
+        }
+    }
 }
 
 const SCREEN: Bounds = Bounds { x: -8, y: -8, width: 1936, height: 1056, maximized: true };
@@ -190,13 +202,14 @@ impl Frame for FakeFrame {
     fn unmaximize(&self) {
         self.maximized.set(false);
     }
-    fn set_compact_size(&self, on: bool) {
-        if on {
+    fn set_compact_size(&self, shape: Option<Shape>) {
+        if let Some(shape) = shape {
+            let (w, h) = shape.size();
             self.normal.set(Bounds {
                 x: self.normal.get().x,
                 y: self.normal.get().y,
-                width: 620,
-                height: 340,
+                width: w as u32,
+                height: h as u32,
                 maximized: false,
             });
         }
@@ -207,19 +220,18 @@ impl Frame for FakeFrame {
     fn set_on_top(&self, on: bool) {
         self.on_top.set(on);
     }
+    fn set_see_through(&self, on: bool) {
+        self.see_through.set(on);
+    }
 }
 
 #[test]
 fn compacta_a_partir_de_maximizada_volta_maximizada_e_desmaximiza_no_tamanho_de_antes() {
-    let w = FakeFrame {
-        maximized: std::cell::Cell::new(true),
-        normal: std::cell::Cell::new(NORMAL),
-        on_top: std::cell::Cell::new(false),
-    };
+    let w = FakeFrame::new(true);
     let st = std::sync::Mutex::new(CompactState::default());
-    toggle_compact(&st, &w, true);
+    toggle_compact(&st, &w, true, Shape::Card);
     assert!(!w.maximized.get() && w.on_top.get());
-    toggle_compact(&st, &w, false);
+    toggle_compact(&st, &w, false, Shape::Card);
     assert!(w.maximized.get(), "volta maximizada");
     assert!(!w.on_top.get());
     w.unmaximize();
@@ -228,17 +240,39 @@ fn compacta_a_partir_de_maximizada_volta_maximizada_e_desmaximiza_no_tamanho_de_
 
 #[test]
 fn compacta_a_partir_de_janela_normal_volta_ao_mesmo_lugar() {
-    let w = FakeFrame {
-        maximized: std::cell::Cell::new(false),
-        normal: std::cell::Cell::new(NORMAL),
-        on_top: std::cell::Cell::new(false),
-    };
+    let w = FakeFrame::new(false);
     let st = std::sync::Mutex::new(CompactState::default());
-    toggle_compact(&st, &w, true);
+    toggle_compact(&st, &w, true, Shape::Card);
     assert_eq!(w.bounds().map(|b| (b.width, b.height)), Some((620, 340)));
-    toggle_compact(&st, &w, false);
+    toggle_compact(&st, &w, false, Shape::Card);
     assert!(!w.maximized.get());
     assert_eq!(w.bounds(), Some(NORMAL));
+}
+
+#[test]
+fn faixa_e_mais_larga_e_baixa_e_trocar_de_formato_nao_perde_o_tamanho_normal() {
+    let w = FakeFrame::new(false);
+    let st = std::sync::Mutex::new(CompactState::default());
+    toggle_compact(&st, &w, true, Shape::Card);
+    assert!(w.see_through.get(), "compacta, a interface pinta o próprio fundo");
+    toggle_compact(&st, &w, true, Shape::Strip);
+    assert_eq!(w.bounds().map(|b| (b.width, b.height)), Some((720, 140)));
+    toggle_compact(&st, &w, false, Shape::Strip);
+    assert_eq!(w.bounds(), Some(NORMAL), "volta ao tamanho de antes do cartão");
+    assert!(!w.see_through.get() && !w.on_top.get());
+}
+
+#[test]
+fn formato_vem_da_interface_em_minusculas() {
+    assert_eq!(serde_json::from_str::<Shape>("\"strip\"").unwrap(), Shape::Strip);
+    assert_eq!(serde_json::from_str::<Shape>("\"card\"").unwrap(), Shape::Card);
+    assert!(Shape::Strip.min().1 < Shape::Card.min().1);
+}
+
+#[test]
+fn atalho_que_devolve_os_cliques_e_valido() {
+    use std::str::FromStr;
+    assert!(tauri_plugin_global_shortcut::Shortcut::from_str(sf6_guia_lib::window::RELEASE_SHORTCUT).is_ok());
 }
 
 #[test]

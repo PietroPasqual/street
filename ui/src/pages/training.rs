@@ -3,6 +3,7 @@ use std::time::Duration;
 
 use leptos::prelude::*;
 use sf6_core::data::{Character, Combo, characters};
+use sf6_core::filters::by_difficulty;
 use sf6_core::input::bindings::{
     BINDINGS_KEY, Binding, Bindings, CONTROLS, binding_label, default_bindings, load_bindings, save_bindings,
     set_binding,
@@ -11,13 +12,13 @@ use sf6_core::input::combo::parse_combo;
 use sf6_core::input::judge::{StepStatus, judge};
 use sf6_core::input::recorder::Recorder;
 use sf6_core::input::types::{Control, Entry, InputEvent};
-use wasm_bindgen::JsValue;
 
+use crate::components::compact_button::CompactButton;
 use crate::components::input_log::InputLog;
 use crate::components::input_string::InputString;
 use crate::input::{now, use_inputs};
 use crate::state::use_app;
-use crate::{bridge, storage};
+use crate::storage;
 
 const GOAL: u32 = 10;
 const TICK_MS: u64 = 150;
@@ -31,7 +32,7 @@ fn character(id: &str) -> &'static Character {
 }
 
 fn combo_of(ch: &'static Character, id: &str) -> &'static Combo {
-    ch.combos.iter().find(|c| c.id == id).unwrap_or(&ch.combos[0])
+    ch.combos.iter().find(|c| c.id == id).unwrap_or(by_difficulty(&ch.combos)[0])
 }
 
 fn find_combo(id: Option<&str>) -> (String, String) {
@@ -41,7 +42,7 @@ fn find_combo(id: Option<&str>) -> (String, String) {
         }
     }
     let first = character("");
-    (first.id.clone(), first.combos[0].id.clone())
+    (first.id.clone(), by_difficulty(&first.combos)[0].id.clone())
 }
 
 fn control_label(c: Control) -> &'static str {
@@ -82,7 +83,6 @@ pub fn Training(initial_combo: Option<String>) -> impl IntoView {
     let bindings = RwSignal::new(load_bindings(storage::get(BINDINGS_KEY).as_deref()));
     let facing_right = RwSignal::new(true);
     let paused = RwSignal::new(false);
-    let compact = RwSignal::new(false);
     let calibrating = RwSignal::new(None::<Control>);
     let entries = RwSignal::new(Vec::<Entry>::new());
     let clock = RwSignal::new(now());
@@ -126,8 +126,12 @@ pub fn Training(initial_combo: Option<String>) -> impl IntoView {
             }
             _ => {}
         }
-        // pausado, direções continuam sendo acompanhadas (soltar ↓ na pausa não pode deixá-la presa)
-        if paused.get_untracked() && e.control.dir().is_none() {
+        // pausado: direções só são acompanhadas (soltar ↓ na pausa não pode deixá-la presa),
+        // sem entrar no histórico que o juiz lê
+        if paused.get_untracked() {
+            recorder.update_value(|r| {
+                r.track(&e);
+            });
             return;
         }
         recorder.update_value(|r| r.feed(&e));
@@ -170,16 +174,6 @@ pub fn Training(initial_combo: Option<String>) -> impl IntoView {
         });
     });
 
-    let set_root_compact = |on: bool| {
-        if let Some(root) = document().document_element() {
-            let _ = root.class_list().toggle_with_force("compact", on);
-        }
-        bridge::fire("set_compact", bridge::args(&[("on", JsValue::from_bool(on))]));
-    };
-    Effect::new(move |_| set_root_compact(compact.get()));
-    // ao sair da tela, a janela volta ao tamanho normal
-    on_cleanup(move || set_root_compact(false));
-
     let restore_defaults = move |_| {
         let d = default_bindings();
         save(&d);
@@ -218,7 +212,6 @@ pub fn Training(initial_combo: Option<String>) -> impl IntoView {
     };
     let side_key = move || bindings.with(|b| shortcut(b, Control::Side));
     let pause_key = move || bindings.with(|b| shortcut(b, Control::Pause));
-    let has_bridge = bridge::available();
 
     view! {
         <div class="page training">
@@ -235,7 +228,7 @@ pub fn Training(initial_combo: Option<String>) -> impl IntoView {
                     <select on:change=move |e| {
                         let next = character(&event_target_value(&e));
                         character_id.set(next.id.clone());
-                        combo_id.set(next.combos[0].id.clone());
+                        combo_id.set(by_difficulty(&next.combos)[0].id.clone());
                         restart();
                     }>
                         {with_combos()
@@ -257,9 +250,8 @@ pub fn Training(initial_combo: Option<String>) -> impl IntoView {
                         restart();
                     }>
                         {move || {
-                            character(&character_id.get())
-                                .combos
-                                .iter()
+                            by_difficulty(&character(&character_id.get()).combos)
+                                .into_iter()
                                 .map(|c| {
                                     let id = c.id.clone();
                                     view! {
@@ -371,19 +363,7 @@ pub fn Training(initial_combo: Option<String>) -> impl IntoView {
                         {move || pause_key().map(|k| view! { <kbd class="btn__key">{k}</kbd> })}
                         "Pausar leitura"
                     </button>
-                    {has_bridge
-                        .then(|| {
-                            view! {
-                                <button
-                                    type="button"
-                                    class="btn btn--secondary"
-                                    aria-pressed=move || compact.get().to_string()
-                                    on:click=move |_| compact.update(|c| *c = !*c)
-                                >
-                                    "Janela compacta"
-                                </button>
-                            }
-                        })}
+                    <CompactButton />
                     <button type="button" class="link" on:click=move |_| restart()>"Zerar"</button>
                 </div>
             </section>

@@ -122,3 +122,44 @@ test('a página do Sol sobe de Fácil a Difícil', async ({ page }) => {
   expect(niveis.indexOf('Difícil')).toBeGreaterThan(niveis.lastIndexOf('Fácil'));
   expect(niveis.lastIndexOf('Fácil')).toBeGreaterThanOrEqual(0);
 });
+
+test('treino do Strive tem janela compacta por cima do jogo no app desktop', async ({ page }) => {
+  await page.addInitScript(() => {
+    const w = window as unknown as { __calls: [string, unknown][]; __TAURI__: unknown };
+    w.__calls = [];
+    w.__TAURI__ = {
+      core: {
+        invoke: async (cmd: string, args: unknown) => {
+          w.__calls.push([cmd, args]);
+          if (cmd === 'legacy_storage') return { progress: null, bindings: null };
+          return null;
+        },
+      },
+      event: { listen: async () => () => {} },
+    };
+  });
+  const compacta = (on: boolean) =>
+    page.evaluate((on) => (window as unknown as { __calls: [string, { on?: boolean }][] }).__calls.some(([c, a]) => c === 'set_compact' && a?.on === on), on);
+  await page.goto('/');
+  await nav(page, 'Treino');
+  const botao = page.getByRole('button', { name: 'Janela compacta' });
+  await botao.click();
+  await expect(botao).toHaveAttribute('aria-pressed', 'true');
+  await expect.poll(() => compacta(true)).toBe(true);
+  await page.setViewportSize({ width: 620, height: 340 });
+  await expect(page.locator('html')).toHaveClass(/compact/);
+  await expect(page.locator('.sidebar')).toBeHidden();
+  const combo = await page.locator('.preview .input').first().boundingBox();
+  expect(combo && combo.y + combo.height).toBeLessThanOrEqual(340);
+  // sair da janela compacta volta ao tamanho normal
+  await botao.click();
+  await expect.poll(() => compacta(false)).toBe(true);
+  await expect(page.locator('html')).not.toHaveClass(/compact/);
+});
+
+test('no navegador o treino do Strive não oferece janela compacta', async ({ page }) => {
+  await page.goto('/');
+  await nav(page, 'Treino');
+  await expect(page.getByText(/chega na próxima versão/)).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Janela compacta' })).toHaveCount(0);
+});

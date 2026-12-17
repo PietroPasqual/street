@@ -1,5 +1,8 @@
 use leptos::prelude::*;
 use sf6_core::data::{Character, Combo, Content};
+use sf6_core::filters::by_difficulty;
+
+use crate::components::compact_button::CompactButton;
 
 use crate::components::input_string::InputString;
 use crate::state::use_app;
@@ -16,7 +19,7 @@ fn character(content: &'static Content, id: &str) -> &'static Character {
 }
 
 fn combo_of(ch: &'static Character, id: &str) -> &'static Combo {
-    ch.combos.iter().find(|c| c.id == id).unwrap_or(&ch.combos[0])
+    ch.combos.iter().find(|c| c.id == id).unwrap_or(by_difficulty(&ch.combos)[0])
 }
 
 /// Lutador e combo onde o Treino abre: o pedido, se for deste jogo; senão o primeiro.
@@ -27,7 +30,7 @@ fn find_combo(content: &'static Content, id: Option<&str>) -> (String, String) {
         }
     }
     let first = character(content, "");
-    (first.id.clone(), first.combos[0].id.clone())
+    (first.id.clone(), by_difficulty(&first.combos)[0].id.clone())
 }
 
 /// Treino de um jogo cuja leitura de comandos ainda não chegou: escolhe o combo e mostra em tamanho grande.
@@ -64,7 +67,7 @@ pub fn TrainingPreview(initial_combo: Option<String>) -> impl IntoView {
                     <select on:change=move |e| {
                         let next = character(content, &event_target_value(&e));
                         character_id.set(next.id.clone());
-                        combo_id.set(next.combos[0].id.clone());
+                        combo_id.set(by_difficulty(&next.combos)[0].id.clone());
                     }>
                         {with_combos(content)
                             .map(|c| {
@@ -85,9 +88,8 @@ pub fn TrainingPreview(initial_combo: Option<String>) -> impl IntoView {
                     <span>"Combo"</span>
                     <select on:change=move |e| combo_id.set(event_target_value(&e))>
                         {move || {
-                            character(content, &character_id.get())
-                                .combos
-                                .iter()
+                            by_difficulty(&character(content, &character_id.get()).combos)
+                                .into_iter()
                                 .map(|c| {
                                     let id = c.id.clone();
                                     view! {
@@ -111,6 +113,9 @@ pub fn TrainingPreview(initial_combo: Option<String>) -> impl IntoView {
                         <p class="preview__tip">{combo.tip.clone()}</p>
                     }
                 }}
+                <div class="board__actions">
+                    <CompactButton />
+                </div>
             </section>
         </div>
     }

@@ -152,7 +152,7 @@ nav { display: flex; flex-direction: column; gap: 2px; }
 .notation__label { font-size: 0.85rem; color: var(--muted); }
 
 .segmented { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; background: var(--bg); border: 1px solid var(--stroke); border-radius: 8px; padding: 3px; }
-.segmented button { position: relative; isolation: isolate; background: none; border: 0; padding: 0.35rem 0.6rem; font-size: 0.9rem; font-weight: 600; color: var(--muted); }
+.segmented button { position: relative; isolation: isolate; background: none; border: 0; padding: 0.35rem 0.5rem 0.35rem 1.1rem; font-size: 0.9rem; font-weight: 600; color: var(--muted); }
 .segmented button::before { content: ''; position: absolute; inset: 0 4px; z-index: -1; transform: skewX(-14deg); border-radius: 2px; }
 .segmented button:hover { color: var(--text); }
 .segmented button:hover::before { background: var(--surface-2); }
@@ -770,9 +770,9 @@ input[type='search']:focus-visible, select:focus-visible { outline: none; border
 .count { color: var(--muted); font-size: 0.875rem; margin-bottom: 0.75rem; }
 
 .combos { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.6rem; max-width: 58rem; }
-.combo { padding: 1rem 1.25rem; display: flex; flex-direction: column; gap: 0.6rem; }
+.combo { padding: 1rem 1.25rem; display: flex; flex-direction: column; gap: 0.6rem; content-visibility: auto; contain-intrinsic-size: auto 15rem; }
 .combo--done { border-color: color-mix(in srgb, var(--good) 55%, var(--stroke)); }
-.combo__head { display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
+.combo__head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.5rem 1rem; }
 .combo__name { display: flex; flex-wrap: wrap; align-items: center; gap: 0.2rem 0.5rem; }
 .combo__char { display: inline-flex; align-items: center; gap: 0.45rem; color: var(--muted); font-weight: 600; }
 .combo__face { width: 1.9rem; height: 1.9rem; object-fit: cover; clip-path: polygon(16% 0, 100% 0, 84% 100%, 0 100%); background: var(--surface-3); }

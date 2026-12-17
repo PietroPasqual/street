@@ -129,3 +129,22 @@ test('o botão Treinar da lista de combos abre o treino daquele combo', async ({
   await page.getByRole('listitem').filter({ hasText: 'Poke com Hadoken' }).getByRole('button', { name: 'Treinar' }).click();
   await expect(page.getByRole('combobox', { name: 'Combo', exact: true })).toHaveValue('ryu-poke-com-hadoken');
 });
+
+test('direções feitas na pausa não contam para o golpe depois dela', async ({ page }) => {
+  await open(page);
+  const k = page.keyboard;
+  await k.down('s');
+  await k.press('k'); // 2MK
+  await k.up('s');
+  await page.waitForTimeout(80);
+  await k.press('F4'); // pausa
+  await expect(page.getByRole('status')).toContainText('Leitura pausada');
+  await k.down('s');
+  await k.down('d');
+  await k.up('s'); // ↓ ↘ → feitos na pausa
+  await k.press('F4'); // volta a ler, ainda segurando →
+  await k.press('o'); // HP
+  await k.up('d');
+  await expect(page.getByRole('status')).not.toContainText('Acertou');
+  await expect(steps(page).nth(1)).not.toHaveAttribute('data-status', 'ok');
+});

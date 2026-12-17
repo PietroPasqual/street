@@ -35,6 +35,29 @@ fn golpe_aereo_nao_e_verificavel() {
     assert_eq!((s.label.as_str(), s.verifiable), ("j.HP", false));
 }
 
+#[test]
+fn direcao_do_pulo_fica_antes_do_golpe_aereo() {
+    let steps: Vec<(String, bool)> =
+        parse_combo("PC DI, 8 j.HK, 236KK").into_iter().map(|s| (s.label, s.verifiable)).collect();
+    let labels: Vec<&str> = steps.iter().map(|(l, _)| l.as_str()).collect();
+    assert_eq!(labels, ["PC", "DI", "8", "j.HK", "236KK"]);
+    assert!(!steps[2].1 && !steps[3].1, "pulo e golpe aéreo seguem sem julgamento");
+}
+
+#[test]
+fn atraso_vai_junto_do_golpe_atrasado() {
+    let labels: Vec<String> = parse_combo("236KK ~ dl.6HK, KK").into_iter().map(|s| s.label).collect();
+    assert_eq!(labels, ["236KK", "dl.6HK", "KK"]);
+    let labels: Vec<String> = parse_combo("9, dl. j.HK").into_iter().map(|s| s.label).collect();
+    assert_eq!(labels, ["9", "dl. j.HK"]);
+}
+
+#[test]
+fn atraso_nao_muda_o_que_e_julgado() {
+    let s = &parse_combo("236KK ~ dl.6HK")[1];
+    assert_eq!((s.motion.as_str(), s.buttons.as_str(), s.verifiable), ("6", "HK", true));
+}
+
 fn hadoken() -> Vec<sf6_core::input::combo::Step> {
     parse_combo("2MK > 236HP")
 }
@@ -304,4 +327,19 @@ fn depois_do_drive_rush_um_passo_generico_p_nao_e_confundido_com_o_mp_mk() {
         None,
     );
     assert_eq!(statuses(&v), [Ok, Skip, Ok]);
+}
+
+#[test]
+fn na_pausa_as_direcoes_sao_acompanhadas_sem_entrar_no_historico() {
+    let mut r = Recorder::new(true);
+    r.track(&InputEvent { t: 1000.0, control: C::Down, down: true });
+    r.track(&InputEvent { t: 1010.0, control: C::Right, down: true });
+    r.track(&InputEvent { t: 1020.0, control: C::Right, down: false });
+    assert!(r.entries().is_empty(), "pausado não grava nada");
+    // ↓ ficou segurado durante a pausa: o soco depois dela sai como 2MP, e soltar ↓ volta ao neutro
+    r.feed(&InputEvent { t: 1100.0, control: C::MP, down: true });
+    r.feed(&InputEvent { t: 1200.0, control: C::Down, down: false });
+    let e = r.entries();
+    assert_eq!((e[0].dir, e[0].press.clone()), (2, vec![Button::MP]));
+    assert_eq!(e[1].dir, 5);
 }

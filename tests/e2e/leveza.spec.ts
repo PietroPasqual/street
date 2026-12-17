@@ -88,3 +88,17 @@ test('visual mais barato de desenhar', async ({ page }) => {
   await page.getByRole('navigation').getByRole('button', { name: 'Combos', exact: true }).click();
   expect(await page.locator('.combo').first().evaluate((el) => getComputedStyle(el).filter)).toBe('none');
 });
+
+test('a lista de combos não desenha os cards fora da tela', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('navigation').getByRole('button', { name: 'Combos', exact: true }).click();
+  const cards = page.locator('.combo');
+  await expect(cards.first()).toBeVisible();
+  // o navegador pula layout e pintura dos cards longe da tela (content-visibility: auto)
+  const pulados = await cards.evaluateAll((els) => els.filter((el) => !el.firstElementChild!.checkVisibility({ contentVisibilityAuto: true })).length);
+  expect(pulados).toBeGreaterThan(150);
+  // e continuam lá: rolar até o último mostra o card
+  await cards.last().scrollIntoViewIfNeeded();
+  await expect(cards.last()).toBeInViewport();
+  await expect.poll(() => cards.last().evaluate((el) => el.firstElementChild!.checkVisibility({ contentVisibilityAuto: true }))).toBe(true);
+});

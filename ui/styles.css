@@ -770,7 +770,7 @@ input[type='search']:focus-visible, select:focus-visible { outline: none; border
 .count { color: var(--muted); font-size: 0.875rem; margin-bottom: 0.75rem; }
 
 .combos { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.6rem; max-width: 58rem; }
-.combo { padding: 1rem 1.25rem; display: flex; flex-direction: column; gap: 0.6rem; }
+.combo { padding: 1rem 1.25rem; display: flex; flex-direction: column; gap: 0.6rem; content-visibility: auto; contain-intrinsic-size: auto 15rem; }
 .combo--done { border-color: color-mix(in srgb, var(--good) 55%, var(--stroke)); }
 .combo__head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.5rem 1rem; }
 .combo__name { display: flex; flex-wrap: wrap; align-items: center; gap: 0.2rem 0.5rem; }

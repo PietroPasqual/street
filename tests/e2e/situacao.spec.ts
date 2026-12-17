@@ -40,7 +40,7 @@ test('card mostra quando usar', async ({ page }) => {
 test('filtro sem resultado avisa e limpa a situação', async ({ page }) => {
   await page.goto('/');
   await nav(page, 'Combos');
-  await page.getByLabel('Personagem').selectOption({ label: 'Lily' });
+  await page.getByLabel('Personagem').selectOption({ label: 'Zangief' });
   await page.getByLabel('Situação').selectOption({ label: 'Anti-aéreo' });
   await expect(page.getByText('Nenhum combo encontrado')).toBeVisible();
   await page.getByRole('button', { name: 'Limpar filtros' }).click();

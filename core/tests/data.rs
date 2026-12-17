@@ -253,6 +253,12 @@ fn glossario_do_sf6_explica_a_notacao_usada() {
 const POUCOS_DIFICEIS: &[(&str, usize)] = &[
     // SuperCombo não marca nenhum combo da Manon como Hard.
     ("manon", 0),
+    // Nem a do Dee Jay: as rotas longas de canto estão marcadas como Medium.
+    ("dee-jay", 0),
+    // A página do Dhalsim só tem confirmações leves e extensões do OD Yoga Flame.
+    ("dhalsim", 0),
+    // A da A.K.I. tem um único combo Hard.
+    ("aki", 1),
 ];
 
 /// Escada: ao menos 2 combos de cada dificuldade, no máximo 9, todos com situação e "quando usar".
@@ -277,6 +283,15 @@ const SF6_LOTE_1: &str = "ryu ken chun-li guile luke jamie kimberly juri manon m
 #[test]
 fn escada_do_sf6_lote_1() {
     for id in SF6_LOTE_1.split_whitespace() {
+        assert_escada(content_for("sf6").get_character(id).unwrap());
+    }
+}
+
+const SF6_LOTE_2: &str = "jp zangief dee-jay cammy lily e-honda blanka dhalsim rashid aki ed akuma";
+
+#[test]
+fn escada_do_sf6_lote_2() {
+    for id in SF6_LOTE_2.split_whitespace() {
         assert_escada(content_for("sf6").get_character(id).unwrap());
     }
 }

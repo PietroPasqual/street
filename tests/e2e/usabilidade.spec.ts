@@ -87,3 +87,19 @@ test('chegar no treino pelo atalho não faz o Espaço apertar o menu', async ({ 
   await expect(heading(page)).toHaveText('Treino');
   await expect(page.getByRole('list', { name: 'Seus inputs' }).getByRole('listitem').first()).toContainText('LP');
 });
+
+for (const [id, nome] of [['jamie', 'Jamie'], ['kimberly', 'Kimberly'], ['akuma', 'Akuma'], ['elena', 'Elena']]) {
+  test(`o treino lista os combos de ${nome} na ordem da página do lutador e abre no mais fácil`, async ({ page }) => {
+    await nav(page, 'Personagens').click();
+    await page.getByRole('main').getByRole('button', { name: new RegExp(`^${nome}`) }).first().click();
+    await expect(heading(page)).toHaveText(nome);
+    const ordem = (await page.locator('.combo__name').allTextContents()).map((t) => t.trim());
+    expect(ordem.length).toBeGreaterThan(1);
+
+    await nav(page, 'Treino').click();
+    await page.getByLabel('Personagem').selectOption(id);
+    const combo = page.getByRole('combobox', { name: 'Combo', exact: true });
+    expect((await combo.locator('option').allTextContents()).map((t) => t.trim())).toEqual(ordem);
+    await expect(combo.locator('option:checked')).toHaveText(ordem[0]);
+  });
+}

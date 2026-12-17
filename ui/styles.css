@@ -152,7 +152,7 @@ nav { display: flex; flex-direction: column; gap: 2px; }
 .notation__label { font-size: 0.85rem; color: var(--muted); }
 
 .segmented { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; background: var(--bg); border: 1px solid var(--stroke); border-radius: 8px; padding: 3px; }
-.segmented button { position: relative; isolation: isolate; background: none; border: 0; padding: 0.35rem 0.6rem; font-size: 0.9rem; font-weight: 600; color: var(--muted); }
+.segmented button { position: relative; isolation: isolate; background: none; border: 0; padding: 0.35rem 0.5rem 0.35rem 1.1rem; font-size: 0.9rem; font-weight: 600; color: var(--muted); }
 .segmented button::before { content: ''; position: absolute; inset: 0 4px; z-index: -1; transform: skewX(-14deg); border-radius: 2px; }
 .segmented button:hover { color: var(--text); }
 .segmented button:hover::before { background: var(--surface-2); }

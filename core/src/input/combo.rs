@@ -21,6 +21,8 @@ pub fn parse_combo(input: &str) -> Vec<Step> {
     let mut steps = Vec::new();
     let mut motion = String::new();
     let mut air = false;
+    // "dl." (atraso) e "j." (pulo) prefixam o golpe seguinte, não viram passo à parte
+    let mut prefix = String::new();
     for t in tokenize(input) {
         match t.kind {
             TokenKind::Dir => {
@@ -33,14 +35,25 @@ pub fn parse_combo(input: &str) -> Vec<Step> {
                 // Super Arts por comando (236236, 214214) têm atalhos demais para julgar com segurança
                 let super_art = motion.len() >= 6 && motion.bytes().all(|b| b.is_ascii_digit());
                 steps.push(Step {
-                    label: format!("{}{}{}", if air { "j." } else { "" }, motion, t.value),
+                    label: format!("{}{}{}", std::mem::take(&mut prefix), motion, t.value),
                     motion: std::mem::take(&mut motion),
                     buttons: t.value,
                     verifiable: !air && !super_art,
                 });
                 air = false;
             }
-            TokenKind::Text if t.value == "j." => air = true,
+            TokenKind::Text if t.value == "j." || t.value == "dl." => {
+                // a direção antes do "j." é o pulo (8 j.HK), um passo próprio
+                if !motion.is_empty() {
+                    let pulo = std::mem::take(&mut motion);
+                    steps.push(loose(&pulo, &pulo));
+                }
+                if !prefix.is_empty() {
+                    prefix.push(' ');
+                }
+                prefix.push_str(&t.value);
+                air |= t.value == "j.";
+            }
             TokenKind::Text => steps.push(loose(&t.value, "")),
             TokenKind::Sep => {}
         }

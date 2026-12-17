@@ -249,3 +249,26 @@ test('foco pelo teclado aparece em volta da placa', async ({ page }) => {
   await expect.poll(() => plate(go, 'box-shadow')).not.toBe(rest);
   await expect.poll(() => plate(go, 'box-shadow')).toContain('0px 0px 0px 4px');
 });
+
+for (const [w, h] of [[720, 560], [1280, 800]]) {
+  test(`o filete do botão Setas/Números não encosta no texto (${w}x${h})`, async ({ page }) => {
+    await page.setViewportSize({ width: w, height: h });
+    await page.goto('/');
+    for (const nome of ['Setas', 'Números']) {
+      const botao = page.locator('.segmented').getByRole('button', { name: nome, exact: true });
+      await botao.click();
+      await expect(botao).toHaveAttribute('aria-pressed', 'true');
+      const m = await botao.evaluate((b) => {
+        const r = b.getBoundingClientRect();
+        const range = document.createRange();
+        range.selectNodeContents(b);
+        const t = range.getBoundingClientRect();
+        // filete: termina 6px depois do início da placa (inset 4px), e a inclinação de 14° o empurra metade da altura
+        const filete = r.left + 4 + 6 + Math.tan((14 * Math.PI) / 180) * (r.height / 2);
+        return { folga: t.left - filete, sobra: r.right - t.right };
+      });
+      expect(m.folga, `${nome}: texto encosta no filete`).toBeGreaterThanOrEqual(2);
+      expect(m.sobra, `${nome}: texto passa da placa`).toBeGreaterThanOrEqual(0);
+    }
+  });
+}

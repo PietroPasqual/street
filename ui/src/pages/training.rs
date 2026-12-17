@@ -3,6 +3,7 @@ use std::time::Duration;
 
 use leptos::prelude::*;
 use sf6_core::data::{Character, Combo, characters};
+use sf6_core::filters::by_difficulty;
 use sf6_core::input::bindings::{
     BINDINGS_KEY, Binding, Bindings, CONTROLS, binding_label, default_bindings, load_bindings, save_bindings,
     set_binding,
@@ -31,7 +32,7 @@ fn character(id: &str) -> &'static Character {
 }
 
 fn combo_of(ch: &'static Character, id: &str) -> &'static Combo {
-    ch.combos.iter().find(|c| c.id == id).unwrap_or(&ch.combos[0])
+    ch.combos.iter().find(|c| c.id == id).unwrap_or(by_difficulty(&ch.combos)[0])
 }
 
 fn find_combo(id: Option<&str>) -> (String, String) {
@@ -41,7 +42,7 @@ fn find_combo(id: Option<&str>) -> (String, String) {
         }
     }
     let first = character("");
-    (first.id.clone(), first.combos[0].id.clone())
+    (first.id.clone(), by_difficulty(&first.combos)[0].id.clone())
 }
 
 fn control_label(c: Control) -> &'static str {
@@ -235,7 +236,7 @@ pub fn Training(initial_combo: Option<String>) -> impl IntoView {
                     <select on:change=move |e| {
                         let next = character(&event_target_value(&e));
                         character_id.set(next.id.clone());
-                        combo_id.set(next.combos[0].id.clone());
+                        combo_id.set(by_difficulty(&next.combos)[0].id.clone());
                         restart();
                     }>
                         {with_combos()
@@ -257,9 +258,8 @@ pub fn Training(initial_combo: Option<String>) -> impl IntoView {
                         restart();
                     }>
                         {move || {
-                            character(&character_id.get())
-                                .combos
-                                .iter()
+                            by_difficulty(&character(&character_id.get()).combos)
+                                .into_iter()
                                 .map(|c| {
                                     let id = c.id.clone();
                                     view! {

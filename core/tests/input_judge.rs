@@ -35,6 +35,29 @@ fn golpe_aereo_nao_e_verificavel() {
     assert_eq!((s.label.as_str(), s.verifiable), ("j.HP", false));
 }
 
+#[test]
+fn direcao_do_pulo_fica_antes_do_golpe_aereo() {
+    let steps: Vec<(String, bool)> =
+        parse_combo("PC DI, 8 j.HK, 236KK").into_iter().map(|s| (s.label, s.verifiable)).collect();
+    let labels: Vec<&str> = steps.iter().map(|(l, _)| l.as_str()).collect();
+    assert_eq!(labels, ["PC", "DI", "8", "j.HK", "236KK"]);
+    assert!(!steps[2].1 && !steps[3].1, "pulo e golpe aéreo seguem sem julgamento");
+}
+
+#[test]
+fn atraso_vai_junto_do_golpe_atrasado() {
+    let labels: Vec<String> = parse_combo("236KK ~ dl.6HK, KK").into_iter().map(|s| s.label).collect();
+    assert_eq!(labels, ["236KK", "dl.6HK", "KK"]);
+    let labels: Vec<String> = parse_combo("9, dl. j.HK").into_iter().map(|s| s.label).collect();
+    assert_eq!(labels, ["9", "dl. j.HK"]);
+}
+
+#[test]
+fn atraso_nao_muda_o_que_e_julgado() {
+    let s = &parse_combo("236KK ~ dl.6HK")[1];
+    assert_eq!((s.motion.as_str(), s.buttons.as_str(), s.verifiable), ("6", "HK", true));
+}
+
 fn hadoken() -> Vec<sf6_core::input::combo::Step> {
     parse_combo("2MK > 236HP")
 }

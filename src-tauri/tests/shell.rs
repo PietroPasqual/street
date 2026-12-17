@@ -3,7 +3,7 @@ use std::time::Duration;
 
 use sf6_guia_lib::keyboard::Filter;
 use sf6_guia_lib::pads::{Pad, Pads, XINPUT_NAME, xinput_pad};
-use sf6_guia_lib::window::{Bounds, CompactState};
+use sf6_guia_lib::window::{Bounds, CompactState, Frame, toggle_compact};
 
 fn codes(list: &[&str]) -> Vec<String> {
     list.iter().map(|s| s.to_string()).collect()
@@ -168,4 +168,75 @@ fn sem_app_antigo_nao_ha_nada_para_importar() {
     let got = sf6_guia_lib::legacy::read(std::path::Path::new("/caminho/que/nao/existe"));
     assert_eq!(got.progress, None);
     assert_eq!(got.bindings, None);
+}
+
+/// Janela de mentira que imita o Windows: maximizada, ela informa o tamanho da tela;
+/// `normal` é o tamanho que volta ao desmaximizar.
+struct FakeFrame {
+    maximized: std::cell::Cell<bool>,
+    normal: std::cell::Cell<Bounds>,
+    on_top: std::cell::Cell<bool>,
+}
+
+const SCREEN: Bounds = Bounds { x: -8, y: -8, width: 1936, height: 1056, maximized: true };
+
+impl Frame for FakeFrame {
+    fn bounds(&self) -> Option<Bounds> {
+        Some(if self.maximized.get() { SCREEN } else { self.normal.get() })
+    }
+    fn maximize(&self) {
+        self.maximized.set(true);
+    }
+    fn unmaximize(&self) {
+        self.maximized.set(false);
+    }
+    fn set_compact_size(&self, on: bool) {
+        if on {
+            self.normal.set(Bounds {
+                x: self.normal.get().x,
+                y: self.normal.get().y,
+                width: 620,
+                height: 340,
+                maximized: false,
+            });
+        }
+    }
+    fn set_bounds(&self, b: Bounds) {
+        self.normal.set(Bounds { maximized: false, ..b });
+    }
+    fn set_on_top(&self, on: bool) {
+        self.on_top.set(on);
+    }
+}
+
+#[test]
+fn compacta_a_partir_de_maximizada_volta_maximizada_e_desmaximiza_no_tamanho_de_antes() {
+    let w = FakeFrame {
+        maximized: std::cell::Cell::new(true),
+        normal: std::cell::Cell::new(NORMAL),
+        on_top: std::cell::Cell::new(false),
+    };
+    let st = std::sync::Mutex::new(CompactState::default());
+    toggle_compact(&st, &w, true);
+    assert!(!w.maximized.get() && w.on_top.get());
+    toggle_compact(&st, &w, false);
+    assert!(w.maximized.get(), "volta maximizada");
+    assert!(!w.on_top.get());
+    w.unmaximize();
+    assert_eq!(w.bounds(), Some(NORMAL), "desmaximizar volta ao tamanho de antes, não ao da tela");
+}
+
+#[test]
+fn compacta_a_partir_de_janela_normal_volta_ao_mesmo_lugar() {
+    let w = FakeFrame {
+        maximized: std::cell::Cell::new(false),
+        normal: std::cell::Cell::new(NORMAL),
+        on_top: std::cell::Cell::new(false),
+    };
+    let st = std::sync::Mutex::new(CompactState::default());
+    toggle_compact(&st, &w, true);
+    assert_eq!(w.bounds().map(|b| (b.width, b.height)), Some((620, 340)));
+    toggle_compact(&st, &w, false);
+    assert!(!w.maximized.get());
+    assert_eq!(w.bounds(), Some(NORMAL));
 }

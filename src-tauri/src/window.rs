@@ -38,39 +38,79 @@ pub const COMPACT: (f64, f64) = (620.0, 340.0);
 const COMPACT_MIN: (f64, f64) = (360.0, 220.0);
 const NORMAL_MIN: (f64, f64) = (720.0, 560.0);
 
-fn bounds<R: Runtime>(w: &Window<R>) -> Option<Bounds> {
-    let pos = w.outer_position().ok()?;
-    let size = w.inner_size().ok()?;
-    Some(Bounds {
-        x: pos.x,
-        y: pos.y,
-        width: size.width,
-        height: size.height,
-        maximized: w.is_maximized().unwrap_or(false),
-    })
+/// O que a janela compacta precisa da janela de verdade (separado para dar para testar sem o Windows).
+pub trait Frame {
+    /// Posição e tamanho atuais (o da tela, se maximizada) e se está maximizada.
+    fn bounds(&self) -> Option<Bounds>;
+    fn maximize(&self);
+    fn unmaximize(&self);
+    /// Liga: tamanho e mínimo da janela compacta. Desliga: só o mínimo normal.
+    fn set_compact_size(&self, on: bool);
+    fn set_bounds(&self, b: Bounds);
+    fn set_on_top(&self, on: bool);
+}
+
+impl<R: Runtime> Frame for Window<R> {
+    fn bounds(&self) -> Option<Bounds> {
+        let pos = self.outer_position().ok()?;
+        let size = self.inner_size().ok()?;
+        Some(Bounds {
+            x: pos.x,
+            y: pos.y,
+            width: size.width,
+            height: size.height,
+            maximized: self.is_maximized().unwrap_or(false),
+        })
+    }
+    fn maximize(&self) {
+        let _ = Window::maximize(self);
+    }
+    fn unmaximize(&self) {
+        let _ = Window::unmaximize(self);
+    }
+    fn set_compact_size(&self, on: bool) {
+        if on {
+            let _ = self.set_min_size(Some(LogicalSize::new(COMPACT_MIN.0, COMPACT_MIN.1)));
+            let _ = self.set_size(LogicalSize::new(COMPACT.0, COMPACT.1));
+        } else {
+            let _ = self.set_min_size(Some(LogicalSize::new(NORMAL_MIN.0, NORMAL_MIN.1)));
+        }
+    }
+    fn set_bounds(&self, b: Bounds) {
+        let _ = self.set_size(PhysicalSize::new(b.width, b.height));
+        let _ = self.set_position(PhysicalPosition::new(b.x, b.y));
+    }
+    fn set_on_top(&self, on: bool) {
+        let _ = self.set_always_on_top(on);
+    }
 }
 
 /// Liga ou desliga a janela compacta.
-pub fn set_compact<R: Runtime>(state: &Mutex<CompactState>, w: &Window<R>, on: bool) {
+pub fn toggle_compact(state: &Mutex<CompactState>, w: &impl Frame, on: bool) {
     let mut st = state.lock().unwrap_or_else(|e| e.into_inner());
     if on {
-        if let Some(b) = bounds(w) {
-            st.enter(b);
+        // maximizada, a janela informa o tamanho da tela: desmaximiza antes para guardar o tamanho normal
+        let maximized = w.bounds().is_some_and(|b| b.maximized);
+        w.unmaximize();
+        if let Some(b) = w.bounds() {
+            st.enter(Bounds { maximized, ..b });
         }
-        let _ = w.unmaximize();
-        let _ = w.set_min_size(Some(LogicalSize::new(COMPACT_MIN.0, COMPACT_MIN.1)));
-        let _ = w.set_size(LogicalSize::new(COMPACT.0, COMPACT.1));
-        let _ = w.set_always_on_top(true);
+        w.set_compact_size(true);
+        w.set_on_top(true);
     } else {
-        let _ = w.set_always_on_top(false);
+        w.set_on_top(false);
         let restore = st.leave();
-        let _ = w.set_min_size(Some(LogicalSize::new(NORMAL_MIN.0, NORMAL_MIN.1)));
+        w.set_compact_size(false);
         if let Some(b) = restore {
-            let _ = w.set_size(PhysicalSize::new(b.width, b.height));
-            let _ = w.set_position(PhysicalPosition::new(b.x, b.y));
+            w.set_bounds(b);
             if b.maximized {
-                let _ = w.maximize();
+                w.maximize();
             }
         }
     }
+}
+
+/// Liga ou desliga a janela compacta da janela do app.
+pub fn set_compact<R: Runtime>(state: &Mutex<CompactState>, w: &Window<R>, on: bool) {
+    toggle_compact(state, w, on);
 }

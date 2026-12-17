@@ -114,7 +114,7 @@
     "id": "ryu-punicao-media",
     "name": "Punição média",
     "input": "5MP, 2MP > 623HP",
-    "difficulty": 2,
+    "difficulty": 1,
     "resource": "nenhum",
     "damage": 2320,
     "situation": "punicao",
@@ -132,6 +132,52 @@
     "situation": "canto",
     "when": "Rival encurralado no canto e você com 2 barras Drive sobrando.",
     "tip": "Só no canto: o OD Tatsu deixa o rival no ar para o Shoryuken."
+   },
+   {
+    "id": "ryu-punicao-forte-no-canto",
+    "name": "Punição forte no canto",
+    "input": "PC 5HK, 4HP > 236HK, 623MP",
+    "difficulty": 2,
+    "resource": "nenhum",
+    "damage": 3760,
+    "position": "canto",
+    "situation": "canto",
+    "when": "Rival no canto errou um Shoryuken ou um golpe muito inseguro.",
+    "tip": "O link 5HK, 4HP é curto: aperte o 4HP assim que o 5HK acertar."
+   },
+   {
+    "id": "ryu-rasteira-com-drive-rush",
+    "name": "Rasteira com Drive Rush",
+    "input": "DR 2MK, 5LK > 214MK",
+    "difficulty": 2,
+    "resource": "drive",
+    "damage": 1440,
+    "situation": "confirmacao",
+    "when": "Para abrir a defesa: avance com Drive Rush e ataque baixo.",
+    "tip": "A vantagem do Drive Rush faz o 5LK ligar depois do 2MK."
+   },
+   {
+    "id": "ryu-confirmacao-no-6hk",
+    "name": "Confirmação no 6HK",
+    "input": "6HK > 214KK",
+    "difficulty": 3,
+    "resource": "drive",
+    "damage": 2300,
+    "situation": "confirmacao",
+    "when": "No meio da tela, quando o 6HK passa por cima de um golpe baixo do rival.",
+    "tip": "Veja se o 6HK acertou antes de cancelar no OD Tatsu."
+   },
+   {
+    "id": "ryu-nivel-3-no-canto",
+    "name": "Nível 3 no canto",
+    "input": "5HP > DRC, 5HP, 4HP > 236HK, 623MP, 236236K",
+    "difficulty": 3,
+    "resource": "super",
+    "damage": 4683,
+    "position": "canto",
+    "situation": "canto",
+    "when": "Rival no canto, com 3 barras Drive e a Super Art 3 cheia: dano máximo.",
+    "tip": "Link apertado entre 5HP e 4HP; o 623MP sai logo depois do Donkey Kick."
    }
   ],
   "patch": "Temporada 3 (2026)"
@@ -228,6 +274,8 @@
     "input": "2MK > 236HP",
     "difficulty": 1,
     "resource": "nenhum",
+    "situation": "confirmacao",
+    "when": "De longe: se a rasteira acertar, o Hadoken sai junto e afasta o rival.",
     "tip": "Mesmo princípio do Ryu: cancele a rasteira no projétil.",
     "review": true
    },
@@ -235,11 +283,58 @@
     "id": "ken-juggle-com-2hp",
     "name": "Juggle com 2HP",
     "input": "2HP > 236HK",
-    "difficulty": 2,
+    "difficulty": 1,
     "resource": "nenhum",
     "damage": 1500,
+    "situation": "confirmacao",
+    "when": "Quando o 2HP acerta de perto; derruba e deixa um pulo seguro.",
     "tip": "O 2HP inicia juggle; cancele no Jinrai forte.",
     "review": true
+   },
+   {
+    "id": "ken-target-combo-do-5mk",
+    "name": "Target combo do 5MK",
+    "input": "5MK ~ MK ~ HK",
+    "difficulty": 2,
+    "resource": "nenhum",
+    "damage": 1560,
+    "situation": "confirmacao",
+    "when": "De média distância: o 5MK alcança longe e dá tempo de ver se acertou.",
+    "tip": "Só aperte MK e HK se o primeiro chute acertar."
+   },
+   {
+    "id": "ken-2hp-com-od-dragonlash",
+    "name": "2HP com OD Dragonlash",
+    "input": "2HP > 236HK, 623KK, 623HP",
+    "difficulty": 2,
+    "resource": "drive",
+    "damage": 3300,
+    "situation": "confirmacao",
+    "when": "Quando o 2HP acerta e você tem 2 barras Drive para dano a mais.",
+    "tip": "O OD Shoryuken pega o rival no ar logo depois do Dragonlash."
+   },
+   {
+    "id": "ken-jinrai-atrasado-no-canto",
+    "name": "Jinrai atrasado no canto",
+    "input": "2HP > 236HK ~ dl.6LK, 623LP, 623LP",
+    "difficulty": 3,
+    "resource": "nenhum",
+    "damage": 3300,
+    "position": "canto",
+    "situation": "canto",
+    "when": "Rival no canto e você sem barra: dano alto só com execução.",
+    "tip": "O dl.6LK tem janela de 1 frame: atrase o chute até o Jinrai quase acabar."
+   },
+   {
+    "id": "ken-punicao-com-drive-impact",
+    "name": "Punição com Drive Impact",
+    "input": "PC DI, 8 j.HK, 236KK ~ dl.6HK, KK ~ 623P",
+    "difficulty": 3,
+    "resource": "drive",
+    "damage": 3430,
+    "situation": "punicao",
+    "when": "Quando o seu Drive Impact pega o rival no meio de um golpe (Punish Counter).",
+    "tip": "Pule reto, acerte o j.HK e atrase o 6HK do Jinrai em 3 frames."
    }
   ],
   "patch": "Temporada 3 (2026)"
@@ -333,6 +428,8 @@
     "input": "2LK 2LP > [2]8LK",
     "difficulty": 1,
     "resource": "nenhum",
+    "situation": "confirmacao",
+    "when": "Pressão agachada: segurando baixo, os leves já carregam o Spinning Bird Kick.",
     "tip": "Comece a segurar baixo antes dos leves para ter a carga pronta."
    },
    {
@@ -341,7 +438,51 @@
     "input": "5LP 5LP 5LP > 236LK",
     "difficulty": 1,
     "resource": "nenhum",
+    "situation": "confirmacao",
+    "when": "Pressão de pé, quando você não segurou baixo para carregar.",
     "tip": "Três socos leves e cancele no chute."
+   },
+   {
+    "id": "chun-li-leves-com-od-kikoken",
+    "name": "Leves com OD Kikoken",
+    "input": "2LK 5LP 5LK > [4]6PP, 2MK",
+    "difficulty": 2,
+    "resource": "drive",
+    "situation": "confirmacao",
+    "when": "Leves que acertaram de perto, com trás seguro para carregar o Kikoken.",
+    "tip": "O OD Kikoken deixa vantagem: o 2MK liga se você estiver perto."
+   },
+   {
+    "id": "chun-li-drive-rush-cancel-no-canto",
+    "name": "Drive Rush Cancel no canto",
+    "input": "2MP > DRC 5MP, 4HP > 236HK",
+    "difficulty": 2,
+    "resource": "drive",
+    "position": "canto",
+    "situation": "canto",
+    "when": "Rival no canto e você com 3 barras Drive depois de um médio que acertou.",
+    "tip": "Cancele o 2MP em Drive Rush e ligue os médios com calma."
+   },
+   {
+    "id": "chun-li-od-spinning-bird-com-drive-rush",
+    "name": "OD Spinning Bird com Drive Rush",
+    "input": "2LK 2LP > [2]8KK, DR 5LP > 214P~MK",
+    "difficulty": 3,
+    "resource": "drive",
+    "situation": "confirmacao",
+    "when": "No meio da tela, com barra Drive, para levar o rival mais longe.",
+    "tip": "Segure baixo durante os leves; depois do OD SBK, avance com DR e ataque."
+   },
+   {
+    "id": "chun-li-od-spinning-bird-no-canto",
+    "name": "OD Spinning Bird no canto",
+    "input": "2LK 2LP > [2]8KK, DR 2LP > 236HK",
+    "difficulty": 3,
+    "resource": "drive",
+    "position": "canto",
+    "situation": "canto",
+    "when": "Rival no canto: o Drive Rush depois do OD SBK estende o combo.",
+    "tip": "Segure baixo desde o 2LK; o DR tem que sair logo que o rival cai."
    }
   ],
   "patch": "Temporada 3 (2026)"
@@ -427,7 +568,61 @@
     "difficulty": 1,
     "resource": "nenhum",
     "damage": 1520,
+    "situation": "confirmacao",
+    "when": "Pressão agachada: os leves seguram baixo e o Flash Kick derruba.",
     "tip": "Os socos baixos já mantêm a carga para baixo."
+   },
+   {
+    "id": "guile-confirmacao-no-4hp",
+    "name": "Confirmação no 4HP",
+    "input": "4HP > [4]6P",
+    "difficulty": 1,
+    "resource": "nenhum",
+    "situation": "confirmacao",
+    "when": "Quando o 4HP acerta de perto e você já segura trás.",
+    "tip": "Segure trás antes do 4HP para o Sonic Boom sair carregado."
+   },
+   {
+    "id": "guile-medios-em-flash-kick",
+    "name": "Médios em Flash Kick",
+    "input": "5MP, 2MP > [2]8HK",
+    "difficulty": 2,
+    "resource": "nenhum",
+    "situation": "confirmacao",
+    "when": "Na pressão de perto, quando o 5MP acerta.",
+    "tip": "Comece a segurar baixo logo depois do 5MP para o Flash Kick ter carga."
+   },
+   {
+    "id": "guile-counter-hit-no-2mk",
+    "name": "Counter Hit no 2MK",
+    "input": "CH 2MK, 2MP > [2]8HK",
+    "difficulty": 2,
+    "resource": "nenhum",
+    "situation": "counter",
+    "when": "Quando o 2MK acerta o rival no meio de um golpe dele.",
+    "tip": "Só funciona de perto: na ponta do 2MK o link não alcança."
+   },
+   {
+    "id": "guile-leves-com-link-em-flash-kick",
+    "name": "Leves com link em Flash Kick",
+    "input": "2LK > 2LP > 5LK > [2]8HK",
+    "difficulty": 3,
+    "resource": "nenhum",
+    "situation": "confirmacao",
+    "when": "Pressão de perto: confirma os leves num knockdown sem gastar barra.",
+    "tip": "Segure baixo durante todos os leves; o 5LK é um link curto."
+   },
+   {
+    "id": "guile-boom-loop-no-canto",
+    "name": "Boom loop no canto",
+    "input": "j.HK, 5HP > DR, 5HK, 2MP > [4]6LP, 2MP > [4]6LP, 4HP > [4]6LP, [2]8HK",
+    "difficulty": 3,
+    "resource": "drive",
+    "damage": 3774,
+    "position": "canto",
+    "situation": "canto",
+    "when": "Rival no canto depois de um pulo que acertou: dano máximo sem Super.",
+    "tip": "Alterne a carga entre trás e baixo; cada Sonic Boom liga no golpe seguinte."
    }
   ],
   "patch": "Temporada 3 (2026)"
@@ -516,19 +711,66 @@
     "id": "luke-target-combo-em-flash-knuckle",
     "name": "Target combo em Flash Knuckle",
     "input": "5LP~MP~HP > 214HP",
-    "difficulty": 2,
+    "difficulty": 1,
     "resource": "nenhum",
     "damage": 1780,
+    "situation": "confirmacao",
+    "when": "Leves de perto: o target combo dá tempo de ver se acertou e derruba.",
     "tip": "Aperte LP, MP, HP em ritmo e cancele no especial."
    },
    {
     "id": "luke-brutal-spike",
     "name": "Brutal Spike",
     "input": "6HP~HP > 214HP",
-    "difficulty": 2,
+    "difficulty": 1,
     "resource": "nenhum",
     "damage": 2100,
+    "situation": "confirmacao",
+    "when": "Quando o 6HP acerta: confirme no segundo golpe e termine no Flash Knuckle.",
     "tip": "Ótimo para punir golpes lentos."
+   },
+   {
+    "id": "luke-target-combo-no-canto",
+    "name": "Target combo no canto",
+    "input": "5LP~MP~HP > 236MP, 623LP",
+    "difficulty": 2,
+    "resource": "nenhum",
+    "damage": 1990,
+    "position": "canto",
+    "situation": "canto",
+    "when": "Leves de perto com o rival no canto: mais dano que o Flash Knuckle.",
+    "tip": "O 623LP pega o rival no ar logo depois do Sand Blast."
+   },
+   {
+    "id": "luke-5mp-em-super-art-1",
+    "name": "5MP em Super Art 1",
+    "input": "5MP~MP > 236236P",
+    "difficulty": 2,
+    "resource": "super",
+    "damage": 2500,
+    "situation": "confirmacao",
+    "when": "O 5MP pune golpes que erraram; com barra de Super, confirme no segundo acerto.",
+    "tip": "Veja se o segundo MP acertou antes de soltar a Super."
+   },
+   {
+    "id": "luke-knuckles-encadeados",
+    "name": "Knuckles encadeados",
+    "input": "2HP > 214MP, 214LP, 214HP",
+    "difficulty": 3,
+    "resource": "nenhum",
+    "situation": "confirmacao",
+    "when": "Quando o 2HP acerta: o melhor dano sem gastar barra.",
+    "tip": "Faça os Knuckles no tempo Perfect (o brilho) para o próximo ligar."
+   },
+   {
+    "id": "luke-punicao-com-nivel-3",
+    "name": "Punição com nível 3",
+    "input": "PC 5HP > 214MP, 214LP, 214HP > 236236K",
+    "difficulty": 3,
+    "resource": "super",
+    "situation": "punicao",
+    "when": "Rival errou um golpe inseguro e a sua Super Art 3 está cheia.",
+    "tip": "Mesmo combo dos Knuckles, cancelando o último na Super."
    }
   ],
   "patch": "Temporada 3 (2026)"
@@ -627,7 +869,64 @@
     "difficulty": 2,
     "resource": "nenhum",
     "damage": 1566,
+    "situation": "confirmacao",
+    "when": "Pressão de perto: confirme os leves num combo que derruba.",
     "tip": "O 5LK~LK é um target combo; cancele no Arrow Kick forte."
+   },
+   {
+    "id": "jamie-2hp-em-palm",
+    "name": "2HP em Palm",
+    "input": "2HP > 214HP",
+    "difficulty": 1,
+    "resource": "nenhum",
+    "damage": 1890,
+    "situation": "confirmacao",
+    "when": "Quando o 2HP acerta de perto.",
+    "tip": "Cancele o 2HP direto no especial assim que acertar."
+   },
+   {
+    "id": "jamie-2hp-em-swagger-step",
+    "name": "2HP em Swagger Step",
+    "input": "2HP > 236HK",
+    "difficulty": 1,
+    "resource": "nenhum",
+    "damage": 2700,
+    "situation": "confirmacao",
+    "when": "Quando o 2HP acerta e você quer mais dano que o Palm.",
+    "tip": "Mesmo cancelamento do 2HP, terminando no chute."
+   },
+   {
+    "id": "jamie-punicao-em-super-art-1",
+    "name": "Punição em Super Art 1",
+    "input": "6HK, 2MP > 236236K",
+    "difficulty": 2,
+    "resource": "super",
+    "damage": 3024,
+    "situation": "punicao",
+    "when": "Golpe do rival bloqueado com -16 ou pior e a Super Art 1 pronta.",
+    "tip": "O 2MP liga depois do 6HK; cancele o 2MP na Super."
+   },
+   {
+    "id": "jamie-drive-rush-com-super-art-2",
+    "name": "Drive Rush com Super Art 2",
+    "input": "2HP > 214214P, 2HP > DR 6HK~4HK~P > 214PP~6P",
+    "difficulty": 3,
+    "resource": "super",
+    "damage": 3755,
+    "situation": "confirmacao",
+    "when": "Funciona em qualquer lugar, mas custa caro: 5 barras Drive e a Super Art 2.",
+    "tip": "Depois da Super, o 2HP pega o rival no chão; o DR liga o target combo."
+   },
+   {
+    "id": "jamie-punicao-com-drive-rush",
+    "name": "Punição com Drive Rush",
+    "input": "PC 5HK, DR 2KK > j.HK, 5HP, 2HK~K~P",
+    "difficulty": 3,
+    "resource": "drive",
+    "damage": 2936,
+    "situation": "punicao",
+    "when": "Golpe do rival com -15 ou pior, no meio da tela.",
+    "tip": "O 5HP ligar na rasteira é o trecho difícil: aperte cedo."
    }
   ],
   "patch": "Temporada 3 (2026)"
@@ -729,6 +1028,8 @@
     "difficulty": 2,
     "resource": "nenhum",
     "damage": 1287,
+    "situation": "confirmacao",
+    "when": "Pressão de perto: leves que acertaram viram knockdown.",
     "tip": "Confirme o acerto antes de cancelar."
    },
    {
@@ -738,7 +1039,53 @@
     "difficulty": 2,
     "resource": "nenhum",
     "damage": 2277,
+    "situation": "punicao",
+    "when": "Golpe do rival bloqueado com bastante desvantagem: o 5HK pune forte.",
     "tip": "O 5HK liga no target combo médio."
+   },
+   {
+    "id": "kimberly-leves-em-bushin-chain",
+    "name": "Leves em Bushin Chain",
+    "input": "2LP, 2LP, 5LP~MP~HP~HK",
+    "difficulty": 1,
+    "resource": "nenhum",
+    "damage": 1319,
+    "situation": "confirmacao",
+    "when": "Pressão colada: o 2LP sai em 4 frames.",
+    "tip": "Comece bem perto, senão o MP da corrente erra."
+   },
+   {
+    "id": "kimberly-punicao-de-longe-com-5lk",
+    "name": "Punição de longe com 5LK",
+    "input": "PC 5LK > 236MP",
+    "difficulty": 1,
+    "resource": "nenhum",
+    "damage": 1188,
+    "situation": "punicao",
+    "when": "Golpe do rival bloqueado com pouca desvantagem, longe demais para outro leve.",
+    "tip": "Cancele o 5LK no especial logo que acertar."
+   },
+   {
+    "id": "kimberly-slide-com-link",
+    "name": "Slide com link",
+    "input": "3MK, 2LP > 214HK",
+    "difficulty": 3,
+    "resource": "nenhum",
+    "damage": 1556,
+    "situation": "confirmacao",
+    "when": "Quando o slide acerta bem na ponta do alcance.",
+    "tip": "Só cancele o 2LP se ele acertar; a distância tem que ser exata."
+   },
+   {
+    "id": "kimberly-punicao-com-spray-e-nivel-3",
+    "name": "Punição com spray e nível 3",
+    "input": "22MP, PC 2HP > 236MP, j.236PP, 6HK~j.MP, 236MP > SA3",
+    "difficulty": 3,
+    "resource": "super",
+    "damage": 5375,
+    "situation": "punicao",
+    "when": "Contra Shoryuken ou Super muito inseguro, com spray pronto e a Super Art 3 cheia.",
+    "tip": "O spray explode no 236MP; siga no ar com o OD e termine na Super."
    }
   ],
   "patch": "Temporada 3 (2026)"
@@ -831,19 +1178,63 @@
     "id": "juri-leves-em-fuhajin",
     "name": "Leves em Fuhajin",
     "input": "2LK~2LP~2LP > 214MK",
-    "difficulty": 2,
+    "difficulty": 1,
     "resource": "nenhum",
     "damage": 1010,
+    "situation": "confirmacao",
+    "when": "Pressão de perto: leves que acertaram terminam no Fuhajin.",
     "tip": "Ganha uma carga no fim."
    },
    {
     "id": "juri-medios-em-fuhajin",
     "name": "Médios em Fuhajin",
     "input": "5MP, 2MP > 214MK",
-    "difficulty": 2,
+    "difficulty": 1,
     "resource": "nenhum",
     "damage": 1680,
+    "situation": "confirmacao",
+    "when": "Quando o rival não está colado: o 5MP liga no 2MP.",
     "tip": "O 5MP liga no 2MP."
+   },
+   {
+    "id": "juri-5mk-em-super",
+    "name": "5MK em Super",
+    "input": "PC 5MK, 236236K",
+    "difficulty": 2,
+    "resource": "super",
+    "situation": "punicao",
+    "when": "Quando qualquer acerto do 5MK sai como Punish Counter e a Super Art 1 está pronta.",
+    "tip": "Cancele o 5MK direto na Super Art 1."
+   },
+   {
+    "id": "juri-fuhajin-forte-em-super-art-2",
+    "name": "Fuhajin forte em Super Art 2",
+    "input": "2HP > 214HK, 214214P",
+    "difficulty": 2,
+    "resource": "super",
+    "situation": "confirmacao",
+    "when": "Quando o 2HP acerta e você tem a Super Art 2: o Fuhajin forte joga o rival para cima.",
+    "tip": "Solte a Super logo que o Fuhajin levantar o rival."
+   },
+   {
+    "id": "juri-poke-de-medio-em-fuhajin",
+    "name": "Poke de médio em Fuhajin",
+    "input": "2MP > 214MK",
+    "difficulty": 3,
+    "resource": "nenhum",
+    "situation": "confirmacao",
+    "when": "Na luta de distância: confirme o 2MP que acertou direto no especial.",
+    "tip": "É confirmação de um acerto só: decida no reflexo."
+   },
+   {
+    "id": "juri-poke-forte-em-fuhajin",
+    "name": "Poke forte em Fuhajin",
+    "input": "5HP > 214HK",
+    "difficulty": 3,
+    "resource": "nenhum",
+    "situation": "confirmacao",
+    "when": "Quando o 5HP acerta de média distância.",
+    "tip": "Confirme o 5HP no reflexo e cancele no Fuhajin forte."
    }
   ],
   "patch": "Temporada 3 (2026)"
@@ -933,6 +1324,8 @@
     "difficulty": 1,
     "resource": "nenhum",
     "damage": 1210,
+    "situation": "confirmacao",
+    "when": "Pressão de perto: leves que acertaram viram knockdown.",
     "tip": "Bom para se acostumar com os cancelamentos."
    },
    {
@@ -942,7 +1335,49 @@
     "difficulty": 2,
     "resource": "nenhum",
     "damage": 1270,
+    "situation": "confirmacao",
+    "when": "Leves de perto quando você quer terminar com o Dégagé.",
     "tip": "Deixa boa vantagem para continuar a pressão."
+   },
+   {
+    "id": "manon-punicao-com-5hp",
+    "name": "Punição com 5HP",
+    "input": "5HP~HP",
+    "difficulty": 1,
+    "resource": "nenhum",
+    "situation": "punicao",
+    "when": "Quando um golpe do rival erra na sua frente: o 5HP alcança longe.",
+    "tip": "Aperte o segundo HP só se o primeiro acertar."
+   },
+   {
+    "id": "manon-counter-hit-em-od-grand-fouette",
+    "name": "Counter Hit em OD Grand Fouetté",
+    "input": "CH 2MP, 4HP > 236PP~K > 4HP > 236HK, 236HK > 2HK",
+    "difficulty": 2,
+    "resource": "drive",
+    "situation": "counter",
+    "when": "Quando o 2MP acerta o rival no meio de um golpe dele.",
+    "tip": "O 4HP liga no OD Grand Fouetté; termine com a rasteira para derrubar."
+   },
+   {
+    "id": "manon-pulo-em-lancamentos-duplos",
+    "name": "Pulo em lançamentos duplos",
+    "input": "j.HK, 4HP > 236KK, 236KK, 214MK, 214214K",
+    "difficulty": 2,
+    "resource": "super",
+    "situation": "pulo",
+    "when": "Depois de um pulo que acertou, com barra Drive e Super Art 2.",
+    "tip": "Dois OD seguidos jogam o rival bem alto; termine na Super."
+   },
+   {
+    "id": "manon-link-de-medio-em-leve",
+    "name": "Link de médio em leve",
+    "input": "2MP, 5LK > 236HK",
+    "difficulty": 1,
+    "resource": "nenhum",
+    "situation": "confirmacao",
+    "when": "Quando o 2MP acerta de perto: é o único link da Manon em acerto normal.",
+    "tip": "Aperte o 5LK logo que o 2MP acertar e cancele no Rond-point."
    }
   ],
   "patch": "Temporada 3 (2026)"
@@ -1032,7 +1467,63 @@
     "input": "2LK, 2LP > 214LP~6P",
     "difficulty": 1,
     "resource": "nenhum",
+    "situation": "confirmacao",
+    "when": "Pressão de perto: leves que acertaram terminam no Dimachaerus.",
     "tip": "O combo mais simples dela."
+   },
+   {
+    "id": "marisa-punicao-com-6mp",
+    "name": "Punição com 6MP",
+    "input": "PC 6MP > 2LP > 214LP~6P",
+    "difficulty": 1,
+    "resource": "nenhum",
+    "damage": 2160,
+    "situation": "punicao",
+    "when": "O 6MP pegou o rival no meio de um golpe (Punish Counter).",
+    "tip": "Funciona também em Counter Hit; siga direto no 2LP."
+   },
+   {
+    "id": "marisa-medios-com-drive-rush",
+    "name": "Médios com Drive Rush",
+    "input": "5MP~MP > 214PP~6P, DR 4HP > 623HP",
+    "difficulty": 2,
+    "resource": "drive",
+    "damage": 3156,
+    "situation": "confirmacao",
+    "when": "Médio que acertou no meio da tela: leva o rival para o canto.",
+    "tip": "Avance com DR logo depois do OD Dimachaerus e ligue o 4HP."
+   },
+   {
+    "id": "marisa-4hp-com-drive-rush",
+    "name": "4HP com Drive Rush",
+    "input": "4HP > 214HP~6P, DR 4HP > 623HP",
+    "difficulty": 2,
+    "resource": "drive",
+    "damage": 3353,
+    "situation": "confirmacao",
+    "when": "Quando o 4HP acerta perto do canto; deixa um pulo seguro depois.",
+    "tip": "O DR sai do Dimachaerus; o segundo 4HP liga no Phalanx."
+   },
+   {
+    "id": "marisa-6hk-com-drive-rush",
+    "name": "6HK com Drive Rush",
+    "input": "6HK > 236KK, DR 6HK > 214HP~6P",
+    "difficulty": 3,
+    "resource": "drive",
+    "situation": "confirmacao",
+    "when": "Um pouco além do meio da tela: o DR 6HK alcança o rival no ar.",
+    "tip": "Mais perto do canto, troque o DR 6HK por DR 4HP."
+   },
+   {
+    "id": "marisa-counter-hit-com-drive-rush-cancel",
+    "name": "Counter Hit com Drive Rush Cancel",
+    "input": "CH 5LP~LP > DRC 5MK > 4HP > 214HP~6P",
+    "difficulty": 3,
+    "resource": "drive",
+    "damage": 2460,
+    "situation": "counter",
+    "when": "O 5LP~LP pegou o rival no meio de um golpe e você tem 3 barras Drive.",
+    "tip": "Caro, mas garante bom dano; o 4HP tem que ligar no 5MK."
    }
   ],
   "patch": "Temporada 3 (2026)"

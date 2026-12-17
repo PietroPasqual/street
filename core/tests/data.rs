@@ -1,10 +1,11 @@
 use std::collections::HashSet;
 
 use sf6_core::data::{
-    Situation, all_combos, characters, content_for, control_types, devices, get_character, glossary, situation_label,
-    slug,
+    Character, Situation, all_combos, characters, content_for, control_types, devices, get_character, glossary,
+    situation_label, slug,
 };
 use sf6_core::games::GAMES;
+use sf6_core::input::combo::parse_combo;
 use sf6_core::notation::tokenize;
 use sf6_core::notation::{TokenKind, tokenize_with};
 
@@ -199,15 +200,16 @@ fn elenco_completo_do_strive() {
     assert!(ggst.all_combos().len() >= 70);
 }
 
-#[test]
-fn glossario_do_strive_explica_a_notacao_usada() {
-    let n = GAMES[2].notation;
-    let terms: Vec<String> = ggst().glossary().iter().map(|g| g.term.clone()).collect();
+fn assert_glossario(game: usize) {
+    let g = &GAMES[game];
+    let content = content_for(g.id);
+    let n = g.notation;
+    let terms: Vec<String> = content.glossary().iter().map(|g| g.term.clone()).collect();
     let words: HashSet<&str> =
         terms.iter().flat_map(|t| t.split(|c: char| c.is_whitespace() || "/(),".contains(c))).collect();
     let explained = |s: &str| terms.iter().any(|t| t.contains(s));
     let mut missing = Vec::new();
-    for ch in ggst().characters() {
+    for ch in content.characters() {
         let inputs = ch
             .combos
             .iter()
@@ -233,7 +235,57 @@ fn glossario_do_strive_explica_a_notacao_usada() {
     }
     missing.sort();
     missing.dedup_by(|a, b| a.split(" em ").next() == b.split(" em ").next());
-    assert!(missing.is_empty(), "sem explicação no glossário: {missing:?}");
+    assert!(missing.is_empty(), "{}: sem explicação no glossário: {missing:?}", g.id);
+}
+
+#[test]
+fn glossario_do_strive_explica_a_notacao_usada() {
+    assert_glossario(2);
+}
+
+#[test]
+fn glossario_do_sf6_explica_a_notacao_usada() {
+    assert_glossario(0);
+}
+
+/// Lutadores cuja wiki não tem combos difíceis suficientes: (id, mínimo de difíceis).
+/// O que falta foi completado com o nível mais alto que a wiki oferece.
+const POUCOS_DIFICEIS: &[(&str, usize)] = &[
+    // SuperCombo não marca nenhum combo da Manon como Hard.
+    ("manon", 0),
+];
+
+/// Escada: ao menos 2 combos de cada dificuldade, no máximo 9, todos com situação e "quando usar".
+fn assert_escada(ch: &Character) {
+    let hard_min = POUCOS_DIFICEIS.iter().find(|(id, _)| *id == ch.id).map_or(2, |&(_, n)| n);
+    for d in 1..=3u8 {
+        let n = ch.combos.iter().filter(|c| c.difficulty == d).count();
+        let min = if d == 3 { hard_min } else { 2 };
+        assert!(n >= min, "{}: só {n} combo(s) de dificuldade {d}", ch.id);
+    }
+    assert!(ch.combos.len() >= 6, "{}: só {} combos", ch.id, ch.combos.len());
+    assert!(ch.combos.len() <= 9, "{}: {} combos", ch.id, ch.combos.len());
+    for c in &ch.combos {
+        assert!(c.situation.is_some(), "{}: sem situação", c.id);
+        let when = c.when.as_deref().unwrap_or("");
+        assert!(!when.is_empty() && when.chars().count() <= 120, "{}: quando usar {:?}", c.id, when);
+    }
+}
+
+const SF6_LOTE_1: &str = "ryu ken chun-li guile luke jamie kimberly juri manon marisa";
+
+#[test]
+fn escada_do_sf6_lote_1() {
+    for id in SF6_LOTE_1.split_whitespace() {
+        assert_escada(content_for("sf6").get_character(id).unwrap());
+    }
+}
+
+#[test]
+fn treino_do_sf6_julga_todo_combo() {
+    for c in content_for("sf6").all_combos() {
+        assert!(parse_combo(&c.combo.input).iter().any(|s| s.verifiable), "{}: nada verificável", c.combo.id);
+    }
 }
 
 #[test]

@@ -867,6 +867,15 @@ input[type='search']:focus-visible, select:focus-visible { outline: none; border
 .step--ok { border-color: var(--good); }
 .step--fail { border-color: var(--bad); background: color-mix(in srgb, var(--bad) 12%, var(--bg)); }
 .step--skip { border-style: dashed; opacity: 0.75; }
+/* o golpe da vez: borda em ciano, levemente acima dos outros e com um filete embaixo, para a visão periférica */
+.step--current {
+  position: relative; border-color: var(--signal); transform: translateY(-2px);
+  box-shadow: 0 0 0 1px var(--signal), 0 6px 18px -8px var(--signal);
+}
+.step--current::after { content: ''; position: absolute; left: 0.75rem; right: 0.75rem; bottom: -6px; height: 3px; border-radius: 2px; background: var(--signal); }
+@media (prefers-reduced-motion: no-preference) {
+  .step { transition: transform 120ms ease-out, border-color 120ms, box-shadow 160ms; }
+}
 .step__status { font-size: 0.85rem; font-weight: 600; color: var(--muted); }
 .step--ok .step__status { color: var(--good); }
 .step--fail .step__status { color: var(--bad); }
@@ -878,7 +887,11 @@ input[type='search']:focus-visible, select:focus-visible { outline: none; border
 .log__list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.3rem; }
 .log__row { display: flex; align-items: center; gap: 1rem; }
 .log__row:first-child { font-weight: 700; }
-.log__input { display: inline-flex; gap: 0.3rem; min-width: 9rem; }
+.log__input { display: inline-flex; align-items: center; gap: 0.3rem; min-width: 9rem; }
+/* direções feitas antes do aperto: menores e apagadas, lidas da esquerda para a direita até o botão */
+.log__trail { display: inline-flex; align-items: center; gap: 0.15rem; margin-right: 0.15rem; padding-right: 0.45rem; border-right: 1px solid var(--stroke-2); opacity: 0.6; font-weight: 400; }
+.log__trail .cap { min-width: 1.6rem; height: 1.6rem; padding: 0 0.2rem; font-size: 0.85rem; }
+.log__trail .arrow { width: 1rem; height: 1rem; }
 .log__gap { font-size: 0.875rem; color: var(--muted); font-variant-numeric: tabular-nums; }
 .cap--neutral { justify-content: center; }
 /* o aperto mais novo afunda uma vez, como se a tecla tivesse acabado de ser apertada */
@@ -967,4 +980,6 @@ input[type='search']:focus-visible, select:focus-visible { outline: none; border
   /* barras: o trilho fica com borda e o que já encheu fica na cor de destaque do sistema */
   .meter, .tile__meter, .streakbar__seg { border: 1px solid CanvasText; }
   .meter__fill, .tile__meter > span, .streakbar__seg--on { forced-color-adjust: none; background: Highlight; box-shadow: none; }
+  .step--current { border: 3px solid Highlight; }
+  .step--current::after { forced-color-adjust: none; background: Highlight; }
 }

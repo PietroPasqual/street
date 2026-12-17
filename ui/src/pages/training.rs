@@ -185,6 +185,16 @@ pub fn Training(initial_combo: Option<String>) -> impl IntoView {
         bindings.set(d);
     };
 
+    // o golpe que o jogador deve fazer agora: o primeiro passo ainda em aberto de uma tentativa viva
+    let current_step = Memo::new(move |_| {
+        verdict.with(|v| {
+            if paused.get() || v.done {
+                return None;
+            }
+            Some(v.steps.iter().position(|x| x.status == StepStatus::Pending).unwrap_or(0))
+        })
+    });
+
     let status_key = Memo::new(move |_| verdict.with(|v| (v.started_at.map(f64::to_bits), v.done, paused.get())));
     let status = Memo::new(move |_| {
         verdict.with(|v| {
@@ -321,7 +331,12 @@ pub fn Training(initial_combo: Option<String>) -> impl IntoView {
                                 let st = move || verdict.with(|v| v.steps.get(i).map(|x| x.status).unwrap_or(StepStatus::Pending));
                                 let reason = move || verdict.with(|v| v.steps.get(i).and_then(|x| x.reason.clone()));
                                 view! {
-                                    <li class=move || format!("step step--{}", st().id()) data-status=move || st().id()>
+                                    <li
+                                        class=move || format!("step step--{}", st().id())
+                                        class:step--current=move || current_step.get() == Some(i)
+                                        aria-current=move || (current_step.get() == Some(i)).then_some("step")
+                                        data-status=move || st().id()
+                                    >
                                         <InputString input=step.label.clone() />
                                         {move || {
                                             let t = status_text(st());

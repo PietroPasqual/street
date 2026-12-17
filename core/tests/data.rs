@@ -263,6 +263,8 @@ const POUCOS_DIFICEIS: &[(&str, usize)] = &[
     ("alex", 0),
     // O único combo Hard da Asuka depende de feitiços sorteados.
     ("asuka", 0),
+    // A página da Queen Dizzy não marca nenhum combo como Hard.
+    ("dizzy", 0),
 ];
 
 /// Escada: ao menos 2 combos de cada dificuldade, no máximo 9, todos com situação e "quando usar".
@@ -304,22 +306,25 @@ fn situacao_em_todo_combo_do_sf6() {
     }
 }
 
-const GGST_LOTE_1: &str = "sol ky may axl chipp potemkin faust millia zato ramlethal leo";
-
 #[test]
-fn escada_do_strive_lote_1() {
-    for id in GGST_LOTE_1.split_whitespace() {
-        assert_escada(content_for("ggst").get_character(id).unwrap());
+fn escada_completa_do_strive() {
+    let content = content_for("ggst");
+    assert_eq!(content.characters().len(), 35);
+    for ch in content.characters() {
+        assert_escada(ch);
     }
 }
 
-const GGST_LOTE_2: &str =
-    "nagoriyuki giovanna anji ino goldlewis jacko happy-chaos baiken testament bridget sin bedman asuka";
-
 #[test]
-fn escada_do_strive_lote_2() {
-    for id in GGST_LOTE_2.split_whitespace() {
-        assert_escada(content_for("ggst").get_character(id).unwrap());
+fn situacao_em_todo_combo_do_strive() {
+    for ch in content_for("ggst").characters() {
+        for c in &ch.combos {
+            assert!(c.situation.is_some(), "{}: sem situação", c.id);
+            assert!(c.when.as_deref().is_some_and(|w| !w.trim().is_empty()), "{}: sem quando usar", c.id);
+            if c.position.as_deref() == Some("canto") {
+                assert_eq!(c.situation, Some(Situation::Canto), "{}: combo só de canto", c.id);
+            }
+        }
     }
 }
 

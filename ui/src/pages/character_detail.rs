@@ -1,5 +1,5 @@
 use leptos::prelude::*;
-use sf6_core::data::{Move, difficulty_label};
+use sf6_core::data::{Combo, Move, difficulty_label};
 use sf6_core::filters::by_difficulty;
 
 use crate::components::art::Portrait;
@@ -36,6 +36,41 @@ fn move_table(moves: &'static [Move], caption: String) -> impl IntoView {
     }
 }
 
+/// Um degrau da escada: os combos de uma dificuldade, com quantos já foram aprendidos.
+#[component]
+fn Rung(step: usize, difficulty: u8, combos: Vec<&'static Combo>) -> impl IntoView {
+    let s = use_app();
+    let total = combos.len();
+    let ids: Vec<String> = combos.iter().map(|c| c.id.clone()).collect();
+    let done = Memo::new(move |_| ids.iter().filter(|id| s.is_learned(id)).count());
+    let done = move || done.get();
+    let title_id = format!("degrau-{step}");
+    let labelled_by = title_id.clone();
+    let label = format!("Degrau {step} · {}", difficulty_label(difficulty));
+    view! {
+        <section class="rung" class:rung--done=move || done() == total aria-labelledby=labelled_by>
+            <header class="rung__head">
+                <h3 class="rung__title" id=title_id>
+                    {format!("Degrau {step}")}
+                    <span class=format!("diff diff--{difficulty}")>{difficulty_label(difficulty)}</span>
+                </h3>
+                <span class="rung__count">{move || format!("{}/{total}", done())}</span>
+                <span
+                    class="rung__meter"
+                    role="progressbar"
+                    aria-label=format!("{label}: aprendidos")
+                    aria-valuemin="0"
+                    aria-valuemax=total.to_string()
+                    aria-valuenow=move || done().to_string()
+                >
+                    <span style=move || format!("width: {}%;", done() as f64 / total as f64 * 100.0)></span>
+                </span>
+            </header>
+            <ul class="combos">{combos.into_iter().map(|combo| view! { <ComboRow combo=combo /> }).collect_view()}</ul>
+        </section>
+    }
+}
+
 fn items(list: &'static [String]) -> impl IntoView {
     list.iter().map(|s| view! { <li>{s.clone()}</li> }).collect_view()
 }
@@ -65,7 +100,18 @@ pub fn CharacterDetail(id: String) -> impl IntoView {
         }
         .into_any()
     } else {
-        view! { <ul class="combos">{by_difficulty(&c.combos).into_iter().map(|combo| view! { <ComboRow combo=combo /> }).collect_view()}</ul> }
+        // a escada em degraus: do Fácil ao Difícil, cada um com o seu progresso
+        let ladder = by_difficulty(&c.combos);
+        let mut levels: Vec<u8> = ladder.iter().map(|x| x.difficulty).collect();
+        levels.dedup();
+        levels
+            .into_iter()
+            .enumerate()
+            .map(|(i, d)| {
+                let combos: Vec<&'static Combo> = ladder.iter().copied().filter(|x| x.difficulty == d).collect();
+                view! { <Rung step=i + 1 difficulty=d combos=combos /> }
+            })
+            .collect_view()
             .into_any()
     };
     view! {

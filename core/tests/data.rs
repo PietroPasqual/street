@@ -302,6 +302,15 @@ fn situacao_em_todo_combo_do_sf6() {
     }
 }
 
+const GGST_LOTE_1: &str = "sol ky may axl chipp potemkin faust millia zato ramlethal leo";
+
+#[test]
+fn escada_do_strive_lote_1() {
+    for id in GGST_LOTE_1.split_whitespace() {
+        assert_escada(content_for("ggst").get_character(id).unwrap());
+    }
+}
+
 #[test]
 fn treino_do_sf6_julga_todo_combo() {
     for c in content_for("sf6").all_combos() {

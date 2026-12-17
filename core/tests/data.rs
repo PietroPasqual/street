@@ -282,7 +282,7 @@ const POUCOS_DIFICEIS: &[(&str, usize)] = &[
     ("kunimitsu", 1),
 ];
 
-/// Escada: ao menos 2 combos de cada dificuldade, no máximo 9, todos com situação e "quando usar".
+/// Escada: ao menos 2 combos de cada dificuldade, no máximo 12, todos com situação e "quando usar".
 fn assert_escada(ch: &Character) {
     let hard_min = POUCOS_DIFICEIS.iter().find(|(id, _)| *id == ch.id).map_or(2, |&(_, n)| n);
     for d in 1..=3u8 {
@@ -291,7 +291,7 @@ fn assert_escada(ch: &Character) {
         assert!(n >= min, "{}: só {n} combo(s) de dificuldade {d}", ch.id);
     }
     assert!(ch.combos.len() >= 6, "{}: só {} combos", ch.id, ch.combos.len());
-    assert!(ch.combos.len() <= 9, "{}: {} combos", ch.id, ch.combos.len());
+    assert!(ch.combos.len() <= 12, "{}: {} combos", ch.id, ch.combos.len());
     for c in &ch.combos {
         assert!(c.situation.is_some(), "{}: sem situação", c.id);
         let when = c.when.as_deref().unwrap_or("");

@@ -162,6 +162,50 @@
         "situation": "parede",
         "when": "Perto da parede: o b+1+2 leva o rival até ela e o combo termina com ele grudado (W!).",
         "tip": "Perto da parede o dano sobe muito: leve o rival até lá antes de fechar o combo."
+      },
+      {
+        "id": "alisa-motosserras-e-des-b-1-2",
+        "name": "Motosserras e DES.b+1+2",
+        "input": "DES.f+1+2 > DES.b+1+2",
+        "difficulty": 1,
+        "resource": "nenhum",
+        "damage": 54,
+        "situation": "confirmacao",
+        "when": "Quando o DES.f+1+2 acerta de perto: o DES.b+1+2 pega o rival antes que ele se recupere.",
+        "tip": "O segundo golpe sai logo depois do primeiro: treine o ritmo até ficar natural."
+      },
+      {
+        "id": "alisa-confirmacao-no-b-4-4",
+        "name": "Confirmação no b+4,4",
+        "input": "b+4,4 > DBT.2,1",
+        "difficulty": 1,
+        "resource": "nenhum",
+        "damage": 59,
+        "situation": "confirmacao",
+        "when": "Confirmação curta: o b+4,4 acertou, siga com o DBT.2,1 e volte à pressão.",
+        "tip": "Se o primeiro golpe for bloqueado, não aperte o resto."
+      },
+      {
+        "id": "alisa-db-1-4-com-2-3-3",
+        "name": "db+1~4 com 2,3,3",
+        "input": "db+1~4 > f+2 > 2,3,3 > u+1,f+3 T! > DBT.f+1",
+        "difficulty": 2,
+        "resource": "nenhum",
+        "damage": 83,
+        "situation": "confirmacao",
+        "when": "Quando o db+1~4 acerta e o rival sobe: siga a rota inteira até o fim.",
+        "tip": "Rota mais longa: treine em partes, primeiro até o T!, depois o final."
+      },
+      {
+        "id": "alisa-u-1-2-com-final-f-4-1-4",
+        "name": "u+1+2 com final f+4,1,4",
+        "input": "u+1+2 > b+1 > ws1,2,3 > b+3+4 T! > f+4,1,4",
+        "difficulty": 3,
+        "resource": "nenhum",
+        "damage": 68,
+        "situation": "confirmacao",
+        "when": "Quando o u+1+2 lança o rival: rota com mais dano, para quando a básica já sai.",
+        "tip": "O tempo entre os golpes importa mais que a velocidade: não aperte rápido demais."
       }
     ]
   },
@@ -316,6 +360,36 @@
         "situation": "counter",
         "when": "Quando o qcf+1 entra de counter (CH), em geral quando o rival aperta botão junto com você.",
         "tip": "Só vira combo no counter. No acerto normal, pare depois do primeiro golpe."
+      },
+      {
+        "id": "anna-uf-3-com-u-2",
+        "name": "uf+3 com u+2",
+        "input": "uf+3 > u+2",
+        "difficulty": 1,
+        "resource": "nenhum",
+        "situation": "confirmacao",
+        "when": "Quando o uf+3 acerta de perto: o u+2 pega o rival antes que ele se recupere.",
+        "tip": "O segundo golpe sai logo depois do primeiro: treine o ritmo até ficar natural."
+      },
+      {
+        "id": "anna-counter-no-ham-3",
+        "name": "Counter no HAM.3",
+        "input": "CH HAM.3~B > CJM.3,2",
+        "difficulty": 2,
+        "resource": "nenhum",
+        "situation": "counter",
+        "when": "Quando o rival aperta botão contra o seu HAM.3~B e leva counter (CH): emende na hora.",
+        "tip": "Treine com o rival do Training Mode apertando botão para sentir o counter."
+      },
+      {
+        "id": "anna-counter-no-cjm-1",
+        "name": "Counter no CJM.1",
+        "input": "CH CJM.1 > f+2,3",
+        "difficulty": 2,
+        "resource": "nenhum",
+        "situation": "counter",
+        "when": "Contra quem ataca depois de bloquear: o CJM.1 entra de counter e vira combo.",
+        "tip": "Sem o counter, pare no primeiro golpe: o resto não sai."
       }
     ]
   },
@@ -470,6 +544,61 @@
         "situation": "confirmacao",
         "when": "Depois de lançar o rival com o uf+4: a rota básica, com o Tornado (T!) no meio.",
         "tip": "Treine a rota inteira devagar; o tempo de cada golpe importa mais do que a velocidade."
+      },
+      {
+        "id": "armor-king-ub-1-com-golpe-no-chao",
+        "name": "ub+1 com golpe no chão",
+        "input": "ub+1 > OTG.d+4,4,3+4",
+        "difficulty": 1,
+        "resource": "nenhum",
+        "damage": 48,
+        "situation": "confirmacao",
+        "when": "Quando o ub+1 acerta de perto: o OTG.d+4,4,3+4 pega o rival antes que ele se recupere.",
+        "tip": "O segundo golpe sai logo depois do primeiro: treine o ritmo até ficar natural."
+      },
+      {
+        "id": "armor-king-counter-no-f-f-n-2",
+        "name": "Counter no f,f,n,2",
+        "input": "CH f,f,n,2 > 2,1",
+        "difficulty": 1,
+        "resource": "nenhum",
+        "damage": 65,
+        "situation": "counter",
+        "when": "Quando o rival aperta botão contra o seu f,f,n,2 e leva counter (CH): emende na hora.",
+        "tip": "Treine com o rival do Training Mode apertando botão para sentir o counter."
+      },
+      {
+        "id": "armor-king-f-n-d-df-2-no-ar",
+        "name": "f,n,d,df+2 no ar",
+        "input": "f,n,d,df+2 > f+3,2~DF > CD.1 > f+3,2,1 T! > run f+1+2 > BAD.2+4",
+        "difficulty": 2,
+        "resource": "nenhum",
+        "damage": 52,
+        "situation": "confirmacao",
+        "when": "Quando o f,n,d,df+2 pega o rival no ar ou numa investida: a rota continua.",
+        "tip": "Reaja ao pulo ou à investida do rival: o golpe rápido pega ele no ar."
+      },
+      {
+        "id": "armor-king-counter-no-uf-3-com-heat-burst",
+        "name": "Counter no uf+3 com Heat Burst",
+        "input": "CH uf+3 > f,n,df+2 > df+3 > f+3,2~DF > CD.1 > f+3,2,1 T! > run f+1+2 HB! > iws3,1,H.f > OTG.d+4,4,3+4",
+        "difficulty": 3,
+        "resource": "heat",
+        "damage": 98,
+        "situation": "counter",
+        "when": "Contra quem ataca depois de bloquear: o uf+3 entra de counter e vira combo.",
+        "tip": "Sem o counter, pare no primeiro golpe: o resto não sai."
+      },
+      {
+        "id": "armor-king-ws1-com-heat-burst",
+        "name": "ws1 com Heat Burst",
+        "input": "ws1 > f,n,df+2 > df+3 > f+3,2~DF > CD.1 > f+3,2,1 T! > run f+1+2 HB! > iws3,1,H.f > OTG.d+4,4,3+4",
+        "difficulty": 3,
+        "resource": "heat",
+        "damage": 94,
+        "situation": "punicao",
+        "when": "Depois de bloquear um golpe baixo, levantando com ws1: lança e segue o combo.",
+        "tip": "Solte o baixo e aperte o botão junto: o golpe sai ao se levantar."
       }
     ]
   },
@@ -776,6 +905,61 @@
         "situation": "parede",
         "when": "Perto da parede: o b+1,1,2 leva o rival até ela e o combo termina com ele grudado (W!).",
         "tip": "Perto da parede o dano sobe muito: leve o rival até lá antes de fechar o combo."
+      },
+      {
+        "id": "azucena-f-3-2-com-f-f-3",
+        "name": "f+3,2 com f,F+3",
+        "input": "f+3,2 > f,F+3",
+        "difficulty": 1,
+        "resource": "nenhum",
+        "damage": 51,
+        "situation": "confirmacao",
+        "when": "Quando o f+3,2 acerta de perto: o f,F+3 pega o rival antes que ele se recupere.",
+        "tip": "O segundo golpe sai logo depois do primeiro: treine o ritmo até ficar natural."
+      },
+      {
+        "id": "azucena-lib-3-4-com-db-1-2",
+        "name": "LIB.3+4 com db+1+2",
+        "input": "LIB.3+4 > db+1+2",
+        "difficulty": 1,
+        "resource": "nenhum",
+        "damage": 43,
+        "situation": "confirmacao",
+        "when": "Confirmação curta: o LIB.3+4 acertou, siga com o db+1+2 e volte à pressão.",
+        "tip": "Se o primeiro golpe for bloqueado, não aperte o resto."
+      },
+      {
+        "id": "azucena-db-1-2-com-lib-3-4",
+        "name": "db+1+2 com LIB.3+4",
+        "input": "db+1+2 > f+3,4 > d+2,3 > LIB.3+4 > f,F+3 T! > f+2,1,4",
+        "difficulty": 2,
+        "resource": "nenhum",
+        "damage": 83,
+        "situation": "confirmacao",
+        "when": "Quando o db+1+2 acerta e o rival sobe: siga a rota inteira até o fim.",
+        "tip": "Rota mais longa: treine em partes, primeiro até o T!, depois o final."
+      },
+      {
+        "id": "azucena-counter-no-ws1",
+        "name": "Counter no ws1",
+        "input": "CH ws1 > f+3,4 > d+2,3 > LIB.3+4 > f,F+3 T! > f+2,1,4",
+        "difficulty": 3,
+        "resource": "nenhum",
+        "damage": 80,
+        "situation": "counter",
+        "when": "Quando o rival aperta botão contra o seu ws1 e leva counter (CH): emende na hora.",
+        "tip": "Treine com o rival do Training Mode apertando botão para sentir o counter."
+      },
+      {
+        "id": "azucena-lancamento-com-lib-1-2",
+        "name": "Lançamento com LIB.1+2",
+        "input": "LIB.1+2 > f+3,4 > d+2,3 > LIB.3+4 > f,F+3 T! > f+2,1,4",
+        "difficulty": 3,
+        "resource": "nenhum",
+        "damage": 83,
+        "situation": "confirmacao",
+        "when": "Quando o LIB.1+2 lança o rival: rota com mais dano, para quando a básica já sai.",
+        "tip": "O tempo entre os golpes importa mais que a velocidade: não aperte rápido demais."
       }
     ]
   },
@@ -942,6 +1126,50 @@
         "situation": "confirmacao",
         "when": "Depois de lançar o rival com o db+1+2: a rota básica, com o Tornado (T!) no meio.",
         "tip": "Se a rota cair, pare no golpe com T!: o dano já é bom."
+      },
+      {
+        "id": "bob-f-4-com-b-3",
+        "name": "f+4 com b+3",
+        "input": "f+4 > b+3",
+        "difficulty": 1,
+        "resource": "nenhum",
+        "damage": 36,
+        "situation": "confirmacao",
+        "when": "Quando o f+4 acerta de perto: o b+3 pega o rival antes que ele se recupere.",
+        "tip": "O segundo golpe sai logo depois do primeiro: treine o ritmo até ficar natural."
+      },
+      {
+        "id": "bob-bal-3-4-com-b-3",
+        "name": "BAL.3+4 com b+3",
+        "input": "BAL.3+4 > b+3",
+        "difficulty": 1,
+        "resource": "nenhum",
+        "damage": 44,
+        "situation": "confirmacao",
+        "when": "Confirmação curta: o BAL.3+4 acertou, siga com o b+3 e volte à pressão.",
+        "tip": "Se o primeiro golpe for bloqueado, não aperte o resto."
+      },
+      {
+        "id": "bob-heat-no-bal-1-2",
+        "name": "Heat no BAL.1,2",
+        "input": "H.BAL.1,2~F > wr3",
+        "difficulty": 2,
+        "resource": "heat",
+        "damage": 56,
+        "situation": "confirmacao",
+        "when": "Com o Heat disponível: o BAL.1,2~F abre a rota e o resto do Heat vira dano.",
+        "tip": "Gasta o Heat: guarde para quando o dano fechar o round."
+      },
+      {
+        "id": "bob-ws2-1-com-cd-1",
+        "name": "ws2,1 com CD.1",
+        "input": "ws2,1 > CD.1 > db+2 > d+2,3 > microdash b+4,3 T! > f,F+3~DF > CD.3,4",
+        "difficulty": 3,
+        "resource": "nenhum",
+        "damage": 83,
+        "situation": "punicao",
+        "when": "Depois de bloquear um golpe baixo, levantando com ws2,1: lança e segue o combo.",
+        "tip": "Solte o baixo e aperte o botão junto: o golpe sai ao se levantar."
       }
     ]
   },
@@ -1093,6 +1321,58 @@
         "situation": "parede",
         "when": "Perto da parede: o b+4 leva o rival até ela e o combo termina com ele grudado (W!).",
         "tip": "Perto da parede o dano sobe muito: leve o rival até lá antes de fechar o combo."
+      },
+      {
+        "id": "bryan-uf-3-com-f-f-2",
+        "name": "uf+3 com f,F+2",
+        "input": "uf+3 > f,F+2",
+        "difficulty": 1,
+        "resource": "nenhum",
+        "damage": 35,
+        "situation": "confirmacao",
+        "when": "Quando o uf+3 acerta de perto: o f,F+2 pega o rival antes que ele se recupere.",
+        "tip": "O segundo golpe sai logo depois do primeiro: treine o ritmo até ficar natural."
+      },
+      {
+        "id": "bryan-f-f-4-com-qcb-4",
+        "name": "f,F+4 com qcb+4",
+        "input": "f,F+4 > qcb+4",
+        "difficulty": 1,
+        "resource": "nenhum",
+        "damage": 50,
+        "situation": "confirmacao",
+        "when": "Confirmação curta: o f,F+4 acertou, siga com o qcb+4 e volte à pressão.",
+        "tip": "Se o primeiro golpe for bloqueado, não aperte o resto."
+      },
+      {
+        "id": "bryan-f-n-b-2-com-corrida",
+        "name": "f,n,b+2 com corrida",
+        "input": "f,n,b+2 > dash qcf+3,4 > b+2,1,f~2,4 T! > b+3,f~2,2",
+        "difficulty": 2,
+        "resource": "nenhum",
+        "situation": "confirmacao",
+        "when": "Quando o f,n,b+2 acerta e o rival sobe: siga a rota inteira até o fim.",
+        "tip": "Rota mais longa: treine em partes, primeiro até o T!, depois o final."
+      },
+      {
+        "id": "bryan-f-4-1-com-rota-longa",
+        "name": "f+4,1 com rota longa",
+        "input": "f+4,1 > 1+2,1 > 1 > b+2,1,f~2,4 T! > dash b+3,f~2,2",
+        "difficulty": 3,
+        "resource": "nenhum",
+        "situation": "confirmacao",
+        "when": "Quando o f+4,1 lança o rival: rota com mais dano, para quando a básica já sai.",
+        "tip": "O tempo entre os golpes importa mais que a velocidade: não aperte rápido demais."
+      },
+      {
+        "id": "bryan-ws1-com-d-3-4-2",
+        "name": "ws1 com d+3+4,2",
+        "input": "ws1 > b+2,4 > uf+3 > d+3+4,2 T! > b+3,f~2,1",
+        "difficulty": 3,
+        "resource": "nenhum",
+        "situation": "punicao",
+        "when": "Depois de bloquear um golpe baixo, levantando com ws1: lança e segue o combo.",
+        "tip": "Solte o baixo e aperte o botão junto: o golpe sai ao se levantar."
       }
     ]
   },
@@ -1243,6 +1523,56 @@
         "situation": "counter",
         "when": "Quando o db+1+2 entra de counter (CH), em geral quando o rival aperta botão junto com você.",
         "tip": "Ouça o som e veja o brilho do counter antes de continuar."
+      },
+      {
+        "id": "claudio-uf-3-com-3-4",
+        "name": "uf+3 com 3+4",
+        "input": "uf+3 > 3+4",
+        "difficulty": 1,
+        "resource": "nenhum",
+        "situation": "confirmacao",
+        "when": "Quando o uf+3 acerta de perto: o 3+4 pega o rival antes que ele se recupere.",
+        "tip": "O segundo golpe sai logo depois do primeiro: treine o ritmo até ficar natural."
+      },
+      {
+        "id": "claudio-counter-no-f-4",
+        "name": "Counter no f+4",
+        "input": "CH f+4 > 3+4",
+        "difficulty": 1,
+        "resource": "nenhum",
+        "situation": "counter",
+        "when": "Quando o rival aperta botão contra o seu f+4 e leva counter (CH): emende na hora.",
+        "tip": "Treine com o rival do Training Mode apertando botão para sentir o counter."
+      },
+      {
+        "id": "claudio-heat-no-3-2",
+        "name": "Heat no 3,2",
+        "input": "H.3,2~F > db+1+2",
+        "difficulty": 2,
+        "resource": "heat",
+        "situation": "confirmacao",
+        "when": "Com o Heat disponível: o 3,2~F abre a rota e o resto do Heat vira dano.",
+        "tip": "Gasta o Heat: guarde para quando o dano fechar o round."
+      },
+      {
+        "id": "claudio-uf-4-com-b-2",
+        "name": "uf+4 com b+2",
+        "input": "uf+4 > b+2 T! > f,F+4 > b+3 > f+2 > f,F+4 > 3,2",
+        "difficulty": 3,
+        "resource": "nenhum",
+        "situation": "confirmacao",
+        "when": "Quando o uf+4 acerta e o rival sobe: siga a rota inteira até o fim.",
+        "tip": "Rota mais longa: treine em partes, primeiro até o T!, depois o final."
+      },
+      {
+        "id": "claudio-f-3-4-com-db-1-2",
+        "name": "f+3+4 com db+1+2",
+        "input": "f+3+4 > db+1+2 T! > SSR f,F+4 > b+3 > f+2 > f,F+4 > 3,2",
+        "difficulty": 3,
+        "resource": "nenhum",
+        "situation": "confirmacao",
+        "when": "Quando o f+3+4 lança o rival: rota com mais dano, para quando a básica já sai.",
+        "tip": "O tempo entre os golpes importa mais que a velocidade: não aperte rápido demais."
       }
     ]
   },
@@ -1398,6 +1728,61 @@
         "situation": "confirmacao",
         "when": "Depois de lançar o rival com o f+3: a rota básica, com o Tornado (T!) no meio.",
         "tip": "Se a rota cair, pare no golpe com T!: o dano já é bom."
+      },
+      {
+        "id": "clive-f-1-2-com-df-3-1",
+        "name": "f+1+2 com df+3,1",
+        "input": "f+1+2 > df+3,1",
+        "difficulty": 1,
+        "resource": "nenhum",
+        "damage": 52,
+        "situation": "confirmacao",
+        "when": "Quando o f+1+2 acerta de perto: o df+3,1 pega o rival antes que ele se recupere.",
+        "tip": "O segundo golpe sai logo depois do primeiro: treine o ritmo até ficar natural."
+      },
+      {
+        "id": "clive-phx-1-2-com-d-1-2",
+        "name": "PHX.1+2 com d+1+2",
+        "input": "PHX.1+2 > d+1+2",
+        "difficulty": 1,
+        "resource": "nenhum",
+        "damage": 47,
+        "situation": "confirmacao",
+        "when": "Confirmação curta: o PHX.1+2 acertou, siga com o d+1+2 e volte à pressão.",
+        "tip": "Se o primeiro golpe for bloqueado, não aperte o resto."
+      },
+      {
+        "id": "clive-counter-no-d-1-2",
+        "name": "Counter no d+1+2",
+        "input": "CH d+1+2 > ff b+2 > db+1+2,1 > GAR.2,2",
+        "difficulty": 2,
+        "resource": "nenhum",
+        "damage": 71,
+        "situation": "counter",
+        "when": "Quando o rival aperta botão contra o seu d+1+2 e leva counter (CH): emende na hora.",
+        "tip": "Treine com o rival do Training Mode apertando botão para sentir o counter."
+      },
+      {
+        "id": "clive-ss-1-2-com-heat",
+        "name": "SS.1+2 com Heat",
+        "input": "SS.1+2 > db+1+2,1 > GAR.3 > 2+3 > b+2 > H.U+1+2,2,F > PHX.2,1 T! > ff df+1,2,F > PHX.2,2,b",
+        "difficulty": 3,
+        "resource": "heat",
+        "damage": 76,
+        "situation": "confirmacao",
+        "when": "Com o Heat disponível: o SS.1+2 abre a rota e o resto do Heat vira dano.",
+        "tip": "Gasta o Heat: guarde para quando o dano fechar o round."
+      },
+      {
+        "id": "clive-counter-no-b-1",
+        "name": "Counter no b+1",
+        "input": "CH b+1 > d+1 > ws4 > db+1+2,1 > GAR.2,2 T! > ff b+2,F > PHX.2,2",
+        "difficulty": 3,
+        "resource": "nenhum",
+        "damage": 80,
+        "situation": "counter",
+        "when": "Contra quem ataca depois de bloquear: o b+1 entra de counter e vira combo.",
+        "tip": "Sem o counter, pare no primeiro golpe: o resto não sai."
       }
     ]
   },
@@ -1562,6 +1947,50 @@
         "situation": "confirmacao",
         "when": "Depois de lançar o rival com o U+4: a rota básica, com o Tornado (T!) no meio.",
         "tip": "Se a rota cair, pare no golpe com T!: o dano já é bom."
+      },
+      {
+        "id": "devil-jin-f-n-d-df-1-2-com-d-1",
+        "name": "f,n,d,df+1+2 com d+1",
+        "input": "f,n,d,df+1+2 > d+1",
+        "difficulty": 1,
+        "resource": "nenhum",
+        "damage": 45,
+        "situation": "confirmacao",
+        "when": "Quando o f,n,d,df+1+2 acerta de perto: o d+1 pega o rival antes que ele se recupere.",
+        "tip": "O segundo golpe sai logo depois do primeiro: treine o ritmo até ficar natural."
+      },
+      {
+        "id": "devil-jin-mcr-1-com-b-4",
+        "name": "MCR.1 com b+4",
+        "input": "MCR.1 > b+4",
+        "difficulty": 1,
+        "resource": "nenhum",
+        "damage": 36,
+        "situation": "confirmacao",
+        "when": "Confirmação curta: o MCR.1 acertou, siga com o b+4 e volte à pressão.",
+        "tip": "Se o primeiro golpe for bloqueado, não aperte o resto."
+      },
+      {
+        "id": "devil-jin-ewgf-com-mcr",
+        "name": "EWGF com MCR",
+        "input": "EWGF > u+1+2 > 3,1,2 T! > MCR.4,2,1,UF",
+        "difficulty": 3,
+        "resource": "nenhum",
+        "damage": 78,
+        "situation": "confirmacao",
+        "when": "Quando o EWGF acerta e o rival sobe: siga a rota inteira até o fim.",
+        "tip": "Rota mais longa: treine em partes, primeiro até o T!, depois o final."
+      },
+      {
+        "id": "devil-jin-ss2-com-dewgf",
+        "name": "ss2 com DEWGF",
+        "input": "ss2 > u+1+2 > DEWGF > b+2,1 T! > f+3~MCR.4,2,1,UF",
+        "difficulty": 3,
+        "resource": "nenhum",
+        "damage": 83,
+        "situation": "confirmacao",
+        "when": "Quando o ss2 lança o rival: rota com mais dano, para quando a básica já sai.",
+        "tip": "O tempo entre os golpes importa mais que a velocidade: não aperte rápido demais."
       }
     ]
   },
@@ -1726,6 +2155,50 @@
         "situation": "confirmacao",
         "when": "Com o Heat disponível, quando o golpe acerta: o f+3,1+2,H.F abre uma rota que gasta o Heat por mais dano.",
         "tip": "O Heat dura pouco; use logo que ativar ou ele acaba sozinho."
+      },
+      {
+        "id": "dragunov-b-1-2-com-d-1-3",
+        "name": "b+1+2 com d+1+3",
+        "input": "b+1+2 > d+1+3",
+        "difficulty": 1,
+        "resource": "nenhum",
+        "damage": 50,
+        "situation": "confirmacao",
+        "when": "Quando o b+1+2 acerta de perto: o d+1+3 pega o rival antes que ele se recupere.",
+        "tip": "O segundo golpe sai logo depois do primeiro: treine o ritmo até ficar natural."
+      },
+      {
+        "id": "dragunov-counter-no-4-3",
+        "name": "Counter no 4,3",
+        "input": "CH 4,3 > b+4,3",
+        "difficulty": 1,
+        "resource": "nenhum",
+        "damage": 51,
+        "situation": "counter",
+        "when": "Quando o rival aperta botão contra o seu 4,3 e leva counter (CH): emende na hora.",
+        "tip": "Treine com o rival do Training Mode apertando botão para sentir o counter."
+      },
+      {
+        "id": "dragunov-ws2-com-snk-2",
+        "name": "ws2 com SNK.2",
+        "input": "ws2 > 4,1 > 4,4 > FC.df+1:4 > SNK.2 T! > d+3+4,2 > qcf+3",
+        "difficulty": 2,
+        "resource": "nenhum",
+        "damage": 71,
+        "situation": "confirmacao",
+        "when": "Quando o ws2 acerta e o rival sobe: siga a rota inteira até o fim.",
+        "tip": "Rota mais longa: treine em partes, primeiro até o T!, depois o final."
+      },
+      {
+        "id": "dragunov-counter-no-f-f-f-2",
+        "name": "Counter no f,f,F+2",
+        "input": "CH f,f,F+2 > qcf+3+4 > 4,4 > FC.df+1:4~2 T! > df+3+4 > 4,1",
+        "difficulty": 3,
+        "resource": "nenhum",
+        "damage": 80,
+        "situation": "counter",
+        "when": "Contra quem ataca depois de bloquear: o f,f,F+2 entra de counter e vira combo.",
+        "tip": "Sem o counter, pare no primeiro golpe: o resto não sai."
       }
     ]
   },
@@ -1872,6 +2345,61 @@
         "situation": "parede",
         "when": "Perto da parede: o f,F+4 leva o rival até ela e o combo termina com ele grudado (W!).",
         "tip": "Perto da parede o dano sobe muito: leve o rival até lá antes de fechar o combo."
+      },
+      {
+        "id": "eddy-uf-2-com-f-f-4",
+        "name": "uf+2 com f,F+4",
+        "input": "uf+2 > f,F+4",
+        "difficulty": 1,
+        "resource": "nenhum",
+        "damage": 41,
+        "situation": "confirmacao",
+        "when": "Quando o uf+2 acerta de perto: o f,F+4 pega o rival antes que ele se recupere.",
+        "tip": "O segundo golpe sai logo depois do primeiro: treine o ritmo até ficar natural."
+      },
+      {
+        "id": "eddy-counter-no-1-2",
+        "name": "Counter no 1+2",
+        "input": "CH 1+2 > d+2+4",
+        "difficulty": 1,
+        "resource": "nenhum",
+        "damage": 44,
+        "situation": "counter",
+        "when": "Quando o rival aperta botão contra o seu 1+2 e leva counter (CH): emende na hora.",
+        "tip": "Treine com o rival do Training Mode apertando botão para sentir o counter."
+      },
+      {
+        "id": "eddy-u-4-3-com-rlx",
+        "name": "u+4~3 com RLX",
+        "input": "u+4~3 > RLX.3+4 T! > b+3,3 > RLX.2,4,4",
+        "difficulty": 2,
+        "resource": "nenhum",
+        "damage": 65,
+        "situation": "confirmacao",
+        "when": "Quando o u+4~3 acerta e o rival sobe: siga a rota inteira até o fim.",
+        "tip": "Rota mais longa: treine em partes, primeiro até o T!, depois o final."
+      },
+      {
+        "id": "eddy-lancamento-com-rlx-3-4",
+        "name": "Lançamento com RLX.3+4",
+        "input": "RLX.3+4 > f+2 > b+3,3 > RLX.2,4~D > RLX.2 > qcf+3 T! > uf+4 > RLX.1+2",
+        "difficulty": 3,
+        "resource": "nenhum",
+        "damage": 83,
+        "situation": "confirmacao",
+        "when": "Quando o RLX.3+4 lança o rival: rota com mais dano, para quando a básica já sai.",
+        "tip": "O tempo entre os golpes importa mais que a velocidade: não aperte rápido demais."
+      },
+      {
+        "id": "eddy-f-f-4-com-hsp-2",
+        "name": "f,F+4 com HSP.2",
+        "input": "f,F+4 > HSP.2 > b+3,3 > RLX.2,4~D > RLX.2 > ws3 T! > uf+4 > RLX.1+2",
+        "difficulty": 3,
+        "resource": "nenhum",
+        "damage": 80,
+        "situation": "confirmacao",
+        "when": "Quando o f,F+4 acerta e o rival sobe: siga a rota inteira até o fim.",
+        "tip": "Rota mais longa: treine em partes, primeiro até o T!, depois o final."
       }
     ]
   },
@@ -2028,6 +2556,50 @@
         "situation": "confirmacao",
         "when": "Depois de lançar o rival com o df+2,3: a rota básica, com o Tornado (T!) no meio.",
         "tip": "Depois do T! o rival fica girando no chão: só cabem golpes que acertam baixo."
+      },
+      {
+        "id": "fahkumram-b-3-4-com-f-f-1-2",
+        "name": "b+3+4 com f,F+1+2",
+        "input": "b+3+4 > f,F+1+2",
+        "difficulty": 1,
+        "resource": "nenhum",
+        "damage": 43,
+        "situation": "confirmacao",
+        "when": "Quando o b+3+4 acerta de perto: o f,F+1+2 pega o rival antes que ele se recupere.",
+        "tip": "O segundo golpe sai logo depois do primeiro: treine o ritmo até ficar natural."
+      },
+      {
+        "id": "fahkumram-counter-no-f-4-com-uf-3",
+        "name": "Counter no f+4 com uf+3",
+        "input": "CH f+4 > uf+3",
+        "difficulty": 1,
+        "resource": "nenhum",
+        "damage": 47,
+        "situation": "counter",
+        "when": "Quando o rival aperta botão contra o seu f+4 e leva counter (CH): emende na hora.",
+        "tip": "Treine com o rival do Training Mode apertando botão para sentir o counter."
+      },
+      {
+        "id": "fahkumram-b-f-4-com-ssr",
+        "name": "b,f+4 com SSR",
+        "input": "b,f+4 > SSR df+3:4 > b+1 > d+3,4,3~4 > uf+4 T! > dash db+4 > df+4,3",
+        "difficulty": 3,
+        "resource": "nenhum",
+        "damage": 88,
+        "situation": "confirmacao",
+        "when": "Quando o b,f+4 acerta e o rival sobe: siga a rota inteira até o fim.",
+        "tip": "Rota mais longa: treine em partes, primeiro até o T!, depois o final."
+      },
+      {
+        "id": "fahkumram-df-2-3-com-f-3-2-4-4",
+        "name": "df+2,3 com f+3,2,4:4",
+        "input": "df+2,3 > f+3,2,1 > f+3,2,4:4 > uf+4 T! > dash db+4 > df+4,3",
+        "difficulty": 3,
+        "resource": "nenhum",
+        "damage": 82,
+        "situation": "confirmacao",
+        "when": "Quando o df+2,3 lança o rival: rota com mais dano, para quando a básica já sai.",
+        "tip": "O tempo entre os golpes importa mais que a velocidade: não aperte rápido demais."
       }
     ]
   },
@@ -2183,6 +2755,60 @@
         "situation": "confirmacao",
         "when": "Depois de lançar o rival com o f+3,4: a rota básica, com o Tornado (T!) no meio.",
         "tip": "Treine a rota inteira devagar; o tempo de cada golpe importa mais do que a velocidade."
+      },
+      {
+        "id": "feng-counter-no-ub-1",
+        "name": "Counter no ub+1",
+        "input": "CH ub+1 > b+1+2",
+        "difficulty": 1,
+        "resource": "nenhum",
+        "damage": 48,
+        "situation": "counter",
+        "when": "Quando o rival aperta botão contra o seu ub+1 e leva counter (CH): emende na hora.",
+        "tip": "Treine com o rival do Training Mode apertando botão para sentir o counter."
+      },
+      {
+        "id": "feng-stc-1-2-com-df-3",
+        "name": "STC.1+2 com df+3",
+        "input": "STC.1+2 > df+3",
+        "difficulty": 1,
+        "resource": "nenhum",
+        "damage": 33,
+        "situation": "confirmacao",
+        "when": "Quando o STC.1+2 acerta de perto: o df+3 pega o rival antes que ele se recupere.",
+        "tip": "O segundo golpe sai logo depois do primeiro: treine o ritmo até ficar natural."
+      },
+      {
+        "id": "feng-uf-4-com-f-4-2",
+        "name": "uf+4 com f+4,2",
+        "input": "uf+4 > f+4,2 T! > uf+3 > db+1,2,4",
+        "difficulty": 2,
+        "resource": "nenhum",
+        "situation": "confirmacao",
+        "when": "Quando o uf+4 acerta e o rival sobe: siga a rota inteira até o fim.",
+        "tip": "Rota mais longa: treine em partes, primeiro até o T!, depois o final."
+      },
+      {
+        "id": "feng-f-f-4-com-cd",
+        "name": "f,F+4 com CD",
+        "input": "f,F+4 > df+1 > b+3~DF > CD.3 > b+4,2~DF > CD.2 T! > dash uf+3 > df+4,3",
+        "difficulty": 3,
+        "resource": "nenhum",
+        "damage": 66,
+        "situation": "confirmacao",
+        "when": "Quando o f,F+4 lança o rival: rota com mais dano, para quando a básica já sai.",
+        "tip": "O tempo entre os golpes importa mais que a velocidade: não aperte rápido demais."
+      },
+      {
+        "id": "feng-uf-4-com-f-f-4",
+        "name": "uf+4 com f,F+4",
+        "input": "uf+4 > df+1 > f,F+4 > 3 > 1 > b+3,DF~CD.2 T! > uf+3 > df+4,3",
+        "difficulty": 3,
+        "resource": "nenhum",
+        "damage": 64,
+        "situation": "confirmacao",
+        "when": "Quando o uf+4 acerta e o rival sobe: siga a rota inteira até o fim.",
+        "tip": "Rota mais longa: treine em partes, primeiro até o T!, depois o final."
       }
     ]
   },
@@ -2337,6 +2963,61 @@
         "situation": "confirmacao",
         "when": "Com o Heat disponível, quando o golpe acerta: o uf+2,1,H.F abre uma rota que gasta o Heat por mais dano.",
         "tip": "Gasta o Heat: guarde para quando o dano fechar o round."
+      },
+      {
+        "id": "heihachi-f-n-d-df-3-com-d-3",
+        "name": "f,n,d,DF+3 com d+3",
+        "input": "f,n,d,DF+3 > d+3",
+        "difficulty": 1,
+        "resource": "nenhum",
+        "damage": 44,
+        "situation": "confirmacao",
+        "when": "Quando o f,n,d,DF+3 acerta de perto: o d+3 pega o rival antes que ele se recupere.",
+        "tip": "O segundo golpe sai logo depois do primeiro: treine o ritmo até ficar natural."
+      },
+      {
+        "id": "heihachi-counter-no-ws2-com-qcf-2",
+        "name": "Counter no ws2 com qcf+2",
+        "input": "CH ws2 > qcf+2",
+        "difficulty": 1,
+        "resource": "nenhum",
+        "damage": 45,
+        "situation": "counter",
+        "when": "Quando o rival aperta botão contra o seu ws2 e leva counter (CH): emende na hora.",
+        "tip": "Treine com o rival do Training Mode apertando botão para sentir o counter."
+      },
+      {
+        "id": "heihachi-df-2-war-1-com-tornado",
+        "name": "df+2,WAR.1 com Tornado",
+        "input": "df+2,WAR.1 T! > uf+3,4 > f+3 > 1,b+2,4",
+        "difficulty": 2,
+        "resource": "nenhum",
+        "damage": 68,
+        "situation": "confirmacao",
+        "when": "Quando o df+2,WAR.1 acerta e o rival sobe: siga a rota inteira até o fim.",
+        "tip": "Rota mais longa: treine em partes, primeiro até o T!, depois o final."
+      },
+      {
+        "id": "heihachi-counter-no-4-com-dewgf",
+        "name": "Counter no 4 com DEWGF",
+        "input": "CH 4 > DEWGF > f+3,D > FUJ.DF+4,4,1 > f+3,D > FUJ.2 T! > SS.2,F > RAI.1",
+        "difficulty": 3,
+        "resource": "nenhum",
+        "damage": 87,
+        "situation": "counter",
+        "when": "Contra quem ataca depois de bloquear: o 4 entra de counter e vira combo.",
+        "tip": "Sem o counter, pare no primeiro golpe: o resto não sai."
+      },
+      {
+        "id": "heihachi-pewgf-com-ewgf",
+        "name": "PEWGF com EWGF",
+        "input": "PEWGF > EWGF > f+3,D > FUJ.DF+4,4,1 > f+3,D > FUJ.2 T! > SS.2,F > RAI.1",
+        "difficulty": 3,
+        "resource": "nenhum",
+        "damage": 85,
+        "situation": "confirmacao",
+        "when": "Quando o PEWGF lança o rival: rota com mais dano, para quando a básica já sai.",
+        "tip": "O tempo entre os golpes importa mais que a velocidade: não aperte rápido demais."
       }
     ]
   },
@@ -2490,6 +3171,49 @@
         "situation": "counter",
         "when": "Quando o b+4 entra de counter (CH), em geral quando o rival aperta botão junto com você.",
         "tip": "Só vira combo no counter. No acerto normal, pare depois do primeiro golpe."
+      },
+      {
+        "id": "hwoarang-u-3-4-com-lfs",
+        "name": "u+3+4 com LFS",
+        "input": "u+3+4 > f+2~RFF.f+3~LFS.2 > uf+3+4~F~LFS.uf+4 T! > f+3+4~RFF.3~4 > ub+3",
+        "difficulty": 2,
+        "resource": "nenhum",
+        "damage": 76,
+        "situation": "confirmacao",
+        "when": "Quando o u+3+4 acerta e o rival sobe: siga a rota inteira até o fim.",
+        "tip": "Rota mais longa: treine em partes, primeiro até o T!, depois o final."
+      },
+      {
+        "id": "hwoarang-df-2-com-lfs-uf-4",
+        "name": "df+2 com LFS.uf+4",
+        "input": "df+2 > f+4~RFS.3~4 > uf+3+4~F~LFS.uf+4 T! > f+3+4~RFF.3~4 > ub+3",
+        "difficulty": 2,
+        "resource": "nenhum",
+        "situation": "confirmacao",
+        "when": "Quando o df+2 lança o rival: rota com mais dano, para quando a básica já sai.",
+        "tip": "O tempo entre os golpes importa mais que a velocidade: não aperte rápido demais."
+      },
+      {
+        "id": "hwoarang-u-3-com-rfs",
+        "name": "u+3 com RFS",
+        "input": "u+3 > 3+4~RFS.b+3 > f+2~RFF.3,4~RFS.u+4,4 T! > 3+4~RFF.f+3~LFS.4~3",
+        "difficulty": 3,
+        "resource": "nenhum",
+        "damage": 84,
+        "situation": "confirmacao",
+        "when": "Quando o u+3 acerta e o rival sobe: siga a rota inteira até o fim.",
+        "tip": "Rota mais longa: treine em partes, primeiro até o T!, depois o final."
+      },
+      {
+        "id": "hwoarang-lancamento-com-rfs-uf-4",
+        "name": "Lançamento com RFS.uf+4",
+        "input": "RFS.uf+4 > f+3~LFS.2 > RFF.f+3~LFS.2 > uf+3+4~F~LFS.uf+4 T! > 3+4~RFF.f+3~LFS.4~3",
+        "difficulty": 3,
+        "resource": "nenhum",
+        "damage": 82,
+        "situation": "confirmacao",
+        "when": "Quando o RFS.uf+4 lança o rival: rota com mais dano, para quando a básica já sai.",
+        "tip": "O tempo entre os golpes importa mais que a velocidade: não aperte rápido demais."
       }
     ]
   },
@@ -2645,6 +3369,60 @@
         "situation": "counter",
         "when": "Quando o f,F+3 entra de counter (CH), em geral quando o rival aperta botão junto com você.",
         "tip": "Use quando o rival costuma apertar botão depois de bloquear: o counter vem sozinho."
+      },
+      {
+        "id": "jack-8-gmh-1-com-db-2",
+        "name": "GMH.1 com db+2",
+        "input": "GMH.1 > db+2",
+        "difficulty": 1,
+        "resource": "nenhum",
+        "damage": 39,
+        "situation": "confirmacao",
+        "when": "Quando o GMH.1 acerta de perto: o db+2 pega o rival antes que ele se recupere.",
+        "tip": "O segundo golpe sai logo depois do primeiro: treine o ritmo até ficar natural."
+      },
+      {
+        "id": "jack-8-counter-no-df-4",
+        "name": "Counter no df+4",
+        "input": "CH df+4 > d+1+3",
+        "difficulty": 1,
+        "resource": "nenhum",
+        "damage": 50,
+        "situation": "counter",
+        "when": "Quando o rival aperta botão contra o seu df+4 e leva counter (CH): emende na hora.",
+        "tip": "Treine com o rival do Training Mode apertando botão para sentir o counter."
+      },
+      {
+        "id": "jack-8-lancamento-com-df-2",
+        "name": "Lançamento com df+2",
+        "input": "df+2 > f+4 > b+3,2 > b+3,2~D > GMH.f+1 T! > 3,2",
+        "difficulty": 2,
+        "resource": "nenhum",
+        "situation": "confirmacao",
+        "when": "Quando o df+2 acerta e o rival sobe: siga a rota inteira até o fim.",
+        "tip": "Rota mais longa: treine em partes, primeiro até o T!, depois o final."
+      },
+      {
+        "id": "jack-8-df-2-com-gmc-1",
+        "name": "df+2 com GMC.1",
+        "input": "df+2 > b+3,2 > 2,1,UF+1+2 > GMC.1 > dash 3~D > GMH.f+1 T! > 3,2",
+        "difficulty": 3,
+        "resource": "nenhum",
+        "damage": 70,
+        "situation": "confirmacao",
+        "when": "Quando o df+2 lança o rival: rota com mais dano, para quando a básica já sai.",
+        "tip": "O tempo entre os golpes importa mais que a velocidade: não aperte rápido demais."
+      },
+      {
+        "id": "jack-8-f-f-1-2-com-2-1-uf-1-2",
+        "name": "f,F+1+2 com 2,1,UF+1+2",
+        "input": "f,F+1+2 > b+3,2 > 2,1,UF+1+2 > GMH.f+1 T! > 3,2",
+        "difficulty": 3,
+        "resource": "nenhum",
+        "damage": 66,
+        "situation": "confirmacao",
+        "when": "Quando o f,F+1+2 acerta e o rival sobe: siga a rota inteira até o fim.",
+        "tip": "Rota mais longa: treine em partes, primeiro até o T!, depois o final."
       }
     ]
   },
@@ -2804,6 +3582,60 @@
         "situation": "counter",
         "when": "Quando o f+4 entra de counter (CH), em geral quando o rival aperta botão junto com você.",
         "tip": "Use quando o rival costuma apertar botão depois de bloquear: o counter vem sozinho."
+      },
+      {
+        "id": "jin-db-3-com-d-2",
+        "name": "db+3 com d+2",
+        "input": "db+3 > d+2",
+        "difficulty": 1,
+        "resource": "nenhum",
+        "damage": 45,
+        "situation": "confirmacao",
+        "when": "Quando o db+3 acerta de perto: o d+2 pega o rival antes que ele se recupere.",
+        "tip": "O segundo golpe sai logo depois do primeiro: treine o ritmo até ficar natural."
+      },
+      {
+        "id": "jin-zen-4-com-d-2",
+        "name": "ZEN.4 com d+2",
+        "input": "ZEN.4 > d+2",
+        "difficulty": 1,
+        "resource": "nenhum",
+        "damage": 42,
+        "situation": "confirmacao",
+        "when": "Confirmação curta: o ZEN.4 acertou, siga com o d+2 e volte à pressão.",
+        "tip": "Se o primeiro golpe for bloqueado, não aperte o resto."
+      },
+      {
+        "id": "jin-uf-4-com-ewhf",
+        "name": "uf+4 com EWHF",
+        "input": "uf+4 > EWHF > b+3~F > ZEN.1 > b,f+2,3~F > ZEN.u+1 T! > b+3,2",
+        "difficulty": 2,
+        "resource": "nenhum",
+        "damage": 69,
+        "situation": "confirmacao",
+        "when": "Quando o uf+4 acerta e o rival sobe: siga a rota inteira até o fim.",
+        "tip": "Rota mais longa: treine em partes, primeiro até o T!, depois o final."
+      },
+      {
+        "id": "jin-zen-u-1-com-ewhf",
+        "name": "ZEN.u+1 com EWHF",
+        "input": "ZEN.u+1 > EWHF > b+3~F > ZEN.1 > b,f+2,3~F > ZEN.u+1 T! > b+3,2",
+        "difficulty": 3,
+        "resource": "nenhum",
+        "damage": 76,
+        "situation": "confirmacao",
+        "when": "Quando o ZEN.u+1 lança o rival: rota com mais dano, para quando a básica já sai.",
+        "tip": "O tempo entre os golpes importa mais que a velocidade: não aperte rápido demais."
+      },
+      {
+        "id": "jin-d-3-4-com-final-zen-1-3",
+        "name": "d+3+4 com final ZEN.1,3",
+        "input": "d+3+4 > b+3~F > ZEN.1 > b,f+2,3~F > ZEN.u+1 T! > b+3~F > ZEN.1,3",
+        "difficulty": 3,
+        "resource": "nenhum",
+        "situation": "confirmacao",
+        "when": "Quando o d+3+4 acerta e o rival sobe: siga a rota inteira até o fim.",
+        "tip": "Rota mais longa: treine em partes, primeiro até o T!, depois o final."
       }
     ]
   },
@@ -2953,6 +3785,61 @@
         "situation": "confirmacao",
         "when": "Depois de lançar o rival com o f+2: a rota básica, com o Tornado (T!) no meio.",
         "tip": "Depois do T! o rival fica girando no chão: só cabem golpes que acertam baixo."
+      },
+      {
+        "id": "jun-f-4-com-b-4-2",
+        "name": "f+4 com b+4,2",
+        "input": "f+4 > b+4,2",
+        "difficulty": 1,
+        "resource": "nenhum",
+        "damage": 41,
+        "situation": "confirmacao",
+        "when": "Quando o f+4 acerta de perto: o b+4,2 pega o rival antes que ele se recupere.",
+        "tip": "O segundo golpe sai logo depois do primeiro: treine o ritmo até ficar natural."
+      },
+      {
+        "id": "jun-counter-no-ss-2-com-d-1-2",
+        "name": "Counter no SS.2 com d+1+2",
+        "input": "CH SS.2 > d+1+2",
+        "difficulty": 1,
+        "resource": "nenhum",
+        "damage": 54,
+        "situation": "counter",
+        "when": "Quando o rival aperta botão contra o seu SS.2 e leva counter (CH): emende na hora.",
+        "tip": "Treine com o rival do Training Mode apertando botão para sentir o counter."
+      },
+      {
+        "id": "jun-df-2-com-gen-2",
+        "name": "df+2 com GEN.2",
+        "input": "df+2 > b+4,2 > df+1 > f+3,2~IZU.1,1 T! > f,F+2~F > GEN.2",
+        "difficulty": 2,
+        "resource": "nenhum",
+        "damage": 69,
+        "situation": "confirmacao",
+        "when": "Quando o df+2 acerta e o rival sobe: siga a rota inteira até o fim.",
+        "tip": "Rota mais longa: treine em partes, primeiro até o T!, depois o final."
+      },
+      {
+        "id": "jun-ws3-com-mia-1",
+        "name": "ws3 com MIA.1",
+        "input": "ws3 > b+4,2 > f,F+2~B > MIA.1 T! > f+3,2~IZU.1+2 > MIA.1",
+        "difficulty": 3,
+        "resource": "nenhum",
+        "damage": 87,
+        "situation": "punicao",
+        "when": "Depois de bloquear um golpe baixo, levantando com ws3: lança e segue o combo.",
+        "tip": "Solte o baixo e aperte o botão junto: o golpe sai ao se levantar."
+      },
+      {
+        "id": "jun-counter-no-d-3-4",
+        "name": "Counter no d+3+4",
+        "input": "CH d+3+4 > b+4,2 > df+1 > f+3,2~IZU.1,1 T! > f+3+4~GEN.3 > 2",
+        "difficulty": 3,
+        "resource": "nenhum",
+        "damage": 80,
+        "situation": "counter",
+        "when": "Contra quem ataca depois de bloquear: o d+3+4 entra de counter e vira combo.",
+        "tip": "Sem o counter, pare no primeiro golpe: o resto não sai."
       }
     ]
   },
@@ -3107,6 +3994,50 @@
         "situation": "confirmacao",
         "when": "Depois de lançar o rival com o EWGF: a rota básica, com o Tornado (T!) no meio.",
         "tip": "Treine a rota inteira devagar; o tempo de cada golpe importa mais do que a velocidade."
+      },
+      {
+        "id": "kazuya-counter-no-ss-3",
+        "name": "Counter no SS.3",
+        "input": "CH SS.3 > CD.1 T! > ws1+2 > b+2,2,1+2",
+        "difficulty": 2,
+        "resource": "nenhum",
+        "damage": 69,
+        "situation": "counter",
+        "when": "Quando o rival aperta botão contra o seu SS.3 e leva counter (CH): emende na hora.",
+        "tip": "Treine com o rival do Training Mode apertando botão para sentir o counter."
+      },
+      {
+        "id": "kazuya-ewgf-com-b-4",
+        "name": "EWGF com b+4",
+        "input": "EWGF > b+4 > df+1,df+2 T! > 3,1,df > CD.3",
+        "difficulty": 2,
+        "resource": "nenhum",
+        "damage": 65,
+        "situation": "confirmacao",
+        "when": "Quando o EWGF acerta e o rival sobe: siga a rota inteira até o fim.",
+        "tip": "Rota mais longa: treine em partes, primeiro até o T!, depois o final."
+      },
+      {
+        "id": "kazuya-counter-no-d-1-2",
+        "name": "Counter no d+1+2",
+        "input": "CH d+1+2 > ws1+2 > b+2,2 > df+1,df+2 T! > 3,1,df > CD.3",
+        "difficulty": 3,
+        "resource": "nenhum",
+        "damage": 76,
+        "situation": "counter",
+        "when": "Contra quem ataca depois de bloquear: o d+1+2 entra de counter e vira combo.",
+        "tip": "Sem o counter, pare no primeiro golpe: o resto não sai."
+      },
+      {
+        "id": "kazuya-counter-no-df-2-com-ewgf",
+        "name": "Counter no df+2 com EWGF",
+        "input": "CH df+2 > EWGF > b+2,2 > df+1,df+2 T! > 3,1,df > CD.3",
+        "difficulty": 3,
+        "resource": "nenhum",
+        "damage": 77,
+        "situation": "counter",
+        "when": "Quando o rival aperta botão contra o seu df+2 e leva counter (CH): emende na hora.",
+        "tip": "Treine com o rival do Training Mode apertando botão para sentir o counter."
       }
     ]
   },
@@ -3268,6 +4199,48 @@
         "situation": "confirmacao",
         "when": "Com o Heat disponível, quando o golpe acerta: o f+2,1,H.F abre uma rota que gasta o Heat por mais dano.",
         "tip": "Gasta o Heat: guarde para quando o dano fechar o round."
+      },
+      {
+        "id": "king-u-1-com-f-2-3",
+        "name": "u+1 com f+2+3",
+        "input": "u+1 > f+2+3",
+        "difficulty": 1,
+        "resource": "nenhum",
+        "damage": 42,
+        "situation": "confirmacao",
+        "when": "Quando o u+1 acerta de perto: o f+2+3 pega o rival antes que ele se recupere.",
+        "tip": "O segundo golpe sai logo depois do primeiro: treine o ritmo até ficar natural."
+      },
+      {
+        "id": "king-counter-no-f-f-1-com-uf-2",
+        "name": "Counter no f,F+1 com uf+2",
+        "input": "CH f,F+1 > uf+2",
+        "difficulty": 1,
+        "resource": "nenhum",
+        "damage": 53,
+        "situation": "counter",
+        "when": "Quando o rival aperta botão contra o seu f,F+1 e leva counter (CH): emende na hora.",
+        "tip": "Treine com o rival do Training Mode apertando botão para sentir o counter."
+      },
+      {
+        "id": "king-fc-df-1-com-tornado",
+        "name": "FC.df+1 com Tornado",
+        "input": "FC.df+1 T! > f,f,F+2+4",
+        "difficulty": 2,
+        "resource": "nenhum",
+        "situation": "confirmacao",
+        "when": "Quando o FC.df+1 acerta e o rival sobe: siga a rota inteira até o fim.",
+        "tip": "Rota mais longa: treine em partes, primeiro até o T!, depois o final."
+      },
+      {
+        "id": "king-db-2-com-jgr-2-4",
+        "name": "db+2 com JGR.2+4",
+        "input": "db+2 > df+4,3 > 1,2 > uf+3+4 T! > JGR.2+4",
+        "difficulty": 3,
+        "resource": "nenhum",
+        "situation": "confirmacao",
+        "when": "Quando o db+2 lança o rival: rota com mais dano, para quando a básica já sai.",
+        "tip": "O tempo entre os golpes importa mais que a velocidade: não aperte rápido demais."
       }
     ]
   },
@@ -3530,6 +4503,36 @@
         "situation": "confirmacao",
         "when": "Depois de lançar o rival com o df+2: a rota básica, com o Tornado (T!) no meio.",
         "tip": "Depois do T! o rival fica girando no chão: só cabem golpes que acertam baixo."
+      },
+      {
+        "id": "kunimitsu-set-4-3-com-qcf-2",
+        "name": "SET.4,3 com qcf+2",
+        "input": "SET.4,3 > qcf+2",
+        "difficulty": 1,
+        "resource": "nenhum",
+        "situation": "confirmacao",
+        "when": "Quando o SET.4,3 acerta de perto: o qcf+2 pega o rival antes que ele se recupere.",
+        "tip": "O segundo golpe sai logo depois do primeiro: treine o ritmo até ficar natural."
+      },
+      {
+        "id": "kunimitsu-bt-3-com-bt-d-2",
+        "name": "BT.3 com BT.d+2",
+        "input": "BT.3 > BT.d+2",
+        "difficulty": 1,
+        "resource": "nenhum",
+        "situation": "confirmacao",
+        "when": "Confirmação curta: o BT.3 acertou, siga com o BT.d+2 e volte à pressão.",
+        "tip": "Se o primeiro golpe for bloqueado, não aperte o resto."
+      },
+      {
+        "id": "kunimitsu-uf-3-4-2-com-qcf-2",
+        "name": "uf+3+4,2 com qcf+2",
+        "input": "uf+3+4,2 > qcf+2",
+        "difficulty": 1,
+        "resource": "nenhum",
+        "situation": "confirmacao",
+        "when": "Quando o uf+3+4,2 acerta de perto: o qcf+2 pega o rival antes que ele se recupere.",
+        "tip": "O segundo golpe sai logo depois do primeiro: treine o ritmo até ficar natural."
       }
     ]
   },
@@ -3696,6 +4699,50 @@
         "situation": "counter",
         "when": "Quando o db+4 entra de counter (CH), em geral quando o rival aperta botão junto com você.",
         "tip": "Ouça o som e veja o brilho do counter antes de continuar."
+      },
+      {
+        "id": "lars-ss-2-com-d-1-2",
+        "name": "SS.2 com d+1+2",
+        "input": "SS.2 > d+1+2",
+        "difficulty": 1,
+        "resource": "nenhum",
+        "damage": 40,
+        "situation": "confirmacao",
+        "when": "Quando o SS.2 acerta de perto: o d+1+2 pega o rival antes que ele se recupere.",
+        "tip": "O segundo golpe sai logo depois do primeiro: treine o ritmo até ficar natural."
+      },
+      {
+        "id": "lars-counter-no-den-3-4",
+        "name": "Counter no DEN.3+4",
+        "input": "CH DEN.3+4~F > SEN.1",
+        "difficulty": 1,
+        "resource": "nenhum",
+        "damage": 43,
+        "situation": "counter",
+        "when": "Quando o rival aperta botão contra o seu DEN.3+4~F e leva counter (CH): emende na hora.",
+        "tip": "Treine com o rival do Training Mode apertando botão para sentir o counter."
+      },
+      {
+        "id": "lars-uf-4-com-den-2",
+        "name": "uf+4 com DEN.2",
+        "input": "uf+4 > df+3~d > DEN.2 > 2 > f,F+4,2 > DEN.1 > b+3~f > SEN.1+2 T! > f+2,1 > SEN.1",
+        "difficulty": 3,
+        "resource": "nenhum",
+        "damage": 78,
+        "situation": "confirmacao",
+        "when": "Quando o uf+4 acerta e o rival sobe: siga a rota inteira até o fim.",
+        "tip": "Rota mais longa: treine em partes, primeiro até o T!, depois o final."
+      },
+      {
+        "id": "lars-counter-no-f-f-1-2",
+        "name": "Counter no f,F+1+2",
+        "input": "CH f,F+1+2 > f+3,DEN.2 > df+3~d,DEN.2 > df+1 > b+3~f,SEN.1+2 T! > f+3,DEN.1 > b+3~f > SEN.3+4",
+        "difficulty": 3,
+        "resource": "nenhum",
+        "damage": 80,
+        "situation": "counter",
+        "when": "Contra quem ataca depois de bloquear: o f,F+1+2 entra de counter e vira combo.",
+        "tip": "Sem o counter, pare no primeiro golpe: o resto não sai."
       }
     ]
   },
@@ -3866,6 +4913,39 @@
         "situation": "confirmacao",
         "when": "Com o Heat disponível, quando o golpe acerta: o H.1+2 abre uma rota que gasta o Heat por mais dano.",
         "tip": "Gasta o Heat: guarde para quando o dano fechar o round."
+      },
+      {
+        "id": "law-dss-3-com-f-f-3",
+        "name": "DSS.3 com f,F+3",
+        "input": "DSS.3 > f,F+3",
+        "difficulty": 1,
+        "resource": "nenhum",
+        "damage": 49,
+        "situation": "confirmacao",
+        "when": "Quando o DSS.3 acerta de perto: o f,F+3 pega o rival antes que ele se recupere.",
+        "tip": "O segundo golpe sai logo depois do primeiro: treine o ritmo até ficar natural."
+      },
+      {
+        "id": "law-ws3-com-dss-3-4-4",
+        "name": "ws3 com DSS.3+4,4",
+        "input": "ws3 > DSS.3+4,4",
+        "difficulty": 1,
+        "resource": "nenhum",
+        "damage": 43,
+        "situation": "punicao",
+        "when": "Depois de bloquear um golpe baixo, levantando com ws3: lança e segue o combo.",
+        "tip": "Solte o baixo e aperte o botão junto: o golpe sai ao se levantar."
+      },
+      {
+        "id": "law-ws2-com-f-f-2-3",
+        "name": "ws2 com f,F+2,3",
+        "input": "ws2 > 4,u+3 > f,F+4 > 2 > f,F+2,3 T! > dash 4,3~F > DSS.f:4",
+        "difficulty": 3,
+        "resource": "nenhum",
+        "damage": 77,
+        "situation": "punicao",
+        "when": "Punição ao se levantar: o ws2 pune golpes baixos e abre uma rota longa.",
+        "tip": "Solte o baixo e aperte o botão junto: o golpe sai ao se levantar."
       }
     ]
   },
@@ -4023,6 +5103,48 @@
         "situation": "confirmacao",
         "when": "Depois de lançar o rival com o HMS.2: a rota básica, com o Tornado (T!) no meio.",
         "tip": "Se a rota cair, pare no golpe com T!: o dano já é bom."
+      },
+      {
+        "id": "lee-uf-1-2-com-qcf-4",
+        "name": "uf+1+2 com qcf+4",
+        "input": "uf+1+2 > qcf+4",
+        "difficulty": 1,
+        "resource": "nenhum",
+        "situation": "confirmacao",
+        "when": "Quando o uf+1+2 acerta de perto: o qcf+4 pega o rival antes que ele se recupere.",
+        "tip": "O segundo golpe sai logo depois do primeiro: treine o ritmo até ficar natural."
+      },
+      {
+        "id": "lee-counter-no-d-2",
+        "name": "Counter no d+2",
+        "input": "CH d+2 > df+4,4",
+        "difficulty": 1,
+        "resource": "nenhum",
+        "situation": "counter",
+        "when": "Quando o rival aperta botão contra o seu d+2 e leva counter (CH): emende na hora.",
+        "tip": "Treine com o rival do Training Mode apertando botão para sentir o counter."
+      },
+      {
+        "id": "lee-uf-4-com-ws2-3",
+        "name": "uf+4 com ws2,3",
+        "input": "uf+4 > 4,u+3 > b+2,f > b+2,f > ws1,2,f > ws2,3 T! > dash b,B+4 > f,F+3",
+        "difficulty": 3,
+        "resource": "nenhum",
+        "damage": 70,
+        "situation": "confirmacao",
+        "when": "Quando o uf+4 acerta e o rival sobe: siga a rota inteira até o fim.",
+        "tip": "Rota mais longa: treine em partes, primeiro até o T!, depois o final."
+      },
+      {
+        "id": "lee-counter-no-b-4",
+        "name": "Counter no b+4",
+        "input": "CH b+4 > 4,u+3 > b+2,f > b+2,f > ws1,2,f > ws2,3 T! > dash b,B+4 > f,F+3",
+        "difficulty": 3,
+        "resource": "nenhum",
+        "damage": 80,
+        "situation": "counter",
+        "when": "Contra quem ataca depois de bloquear: o b+4 entra de counter e vira combo.",
+        "tip": "Sem o counter, pare no primeiro golpe: o resto não sai."
       }
     ]
   },
@@ -4180,6 +5302,49 @@
         "situation": "counter",
         "when": "Quando o df+2+3 entra de counter (CH), em geral quando o rival aperta botão junto com você.",
         "tip": "Só vira combo no counter. No acerto normal, pare depois do primeiro golpe."
+      },
+      {
+        "id": "leo-counter-no-f-3",
+        "name": "Counter no f+3",
+        "input": "CH f+3 > d+4,2",
+        "difficulty": 1,
+        "resource": "nenhum",
+        "damage": 47,
+        "situation": "counter",
+        "when": "Quando o rival aperta botão contra o seu f+3 e leva counter (CH): emende na hora.",
+        "tip": "Treine com o rival do Training Mode apertando botão para sentir o counter."
+      },
+      {
+        "id": "leo-counter-no-knk-4",
+        "name": "Counter no KNK.4",
+        "input": "CH KNK.4 > d+4,2",
+        "difficulty": 1,
+        "resource": "nenhum",
+        "damage": 41,
+        "situation": "counter",
+        "when": "Contra quem ataca depois de bloquear: o KNK.4 entra de counter e vira combo.",
+        "tip": "Sem o counter, pare no primeiro golpe: o resto não sai."
+      },
+      {
+        "id": "leo-ws2-com-bok-1-2",
+        "name": "ws2 com BOK.1,2",
+        "input": "ws2 > 4 > b+1,1+2,d > BOK.1,2 T!",
+        "difficulty": 2,
+        "resource": "nenhum",
+        "situation": "punicao",
+        "when": "Depois de bloquear um golpe baixo, levantando com ws2: lança e segue o combo.",
+        "tip": "Solte o baixo e aperte o botão junto: o golpe sai ao se levantar."
+      },
+      {
+        "id": "leo-counter-no-f-3-4-com-tornado",
+        "name": "Counter no f+3+4 com Tornado",
+        "input": "CH f+3+4 T! > df+2+3 > ws3 > b+1,4~df > ws3 > f+4~df > CD.2,4",
+        "difficulty": 3,
+        "resource": "nenhum",
+        "damage": 73,
+        "situation": "counter",
+        "when": "Quando o rival aperta botão contra o seu f+3+4 e leva counter (CH): emende na hora.",
+        "tip": "Treine com o rival do Training Mode apertando botão para sentir o counter."
       }
     ]
   },
@@ -4326,6 +5491,57 @@
         "situation": "counter",
         "when": "Quando o HRM.b+4 entra de counter (CH), em geral quando o rival aperta botão junto com você.",
         "tip": "Só vira combo no counter. No acerto normal, pare depois do primeiro golpe."
+      },
+      {
+        "id": "leroy-b-3-com-hrm-4-1-2",
+        "name": "b+3 com HRM.4,1+2",
+        "input": "b+3 > HRM.4,1+2",
+        "difficulty": 1,
+        "resource": "nenhum",
+        "situation": "confirmacao",
+        "when": "Quando o b+3 acerta de perto: o HRM.4,1+2 pega o rival antes que ele se recupere.",
+        "tip": "O segundo golpe sai logo depois do primeiro: treine o ritmo até ficar natural."
+      },
+      {
+        "id": "leroy-f-f-3-com-b-3-4",
+        "name": "f,f+3 com b+3+4",
+        "input": "f,f+3 > b+3+4",
+        "difficulty": 1,
+        "resource": "nenhum",
+        "situation": "confirmacao",
+        "when": "Confirmação curta: o f,f+3 acertou, siga com o b+3+4 e volte à pressão.",
+        "tip": "Se o primeiro golpe for bloqueado, não aperte o resto."
+      },
+      {
+        "id": "leroy-counter-no-db-4-com-corrida",
+        "name": "Counter no db+4 com corrida",
+        "input": "CH db+4 > dash db+2,1+2 > d+2",
+        "difficulty": 2,
+        "resource": "nenhum",
+        "damage": 42,
+        "situation": "counter",
+        "when": "Quando o rival aperta botão contra o seu db+4 e leva counter (CH): emende na hora.",
+        "tip": "Treine com o rival do Training Mode apertando botão para sentir o counter."
+      },
+      {
+        "id": "leroy-counter-no-hrm-b-1",
+        "name": "Counter no HRM.b+1",
+        "input": "CH HRM.b+1 > qcf+2 > 2,2 > f+3,1+2,4 T! > b+3 > HRM.2,3",
+        "difficulty": 3,
+        "resource": "nenhum",
+        "situation": "counter",
+        "when": "Contra quem ataca depois de bloquear: o HRM.b+1 entra de counter e vira combo.",
+        "tip": "Sem o counter, pare no primeiro golpe: o resto não sai."
+      },
+      {
+        "id": "leroy-qcf-2-com-hrm-2-3",
+        "name": "qcf+2 com HRM.2,3",
+        "input": "qcf+2 > df+4,3 > d+3,2 > HRM.2,3 T! > b+3+4",
+        "difficulty": 3,
+        "resource": "nenhum",
+        "situation": "confirmacao",
+        "when": "Quando o qcf+2 acerta e o rival sobe: siga a rota inteira até o fim.",
+        "tip": "Rota mais longa: treine em partes, primeiro até o T!, depois o final."
       }
     ]
   },
@@ -4468,6 +5684,50 @@
         "situation": "confirmacao",
         "when": "Versão curta do lançamento com 3,2: pare no Tornado (T!) enquanto o resto não sai.",
         "tip": "Comece por aqui: depois que esta parte sair sempre, acrescente o resto da rota."
+      },
+      {
+        "id": "lidia-qcf-4-com-hrs-2",
+        "name": "qcf+4 com HRS.2",
+        "input": "qcf+4 > HRS.2",
+        "difficulty": 1,
+        "resource": "nenhum",
+        "damage": 46,
+        "situation": "confirmacao",
+        "when": "Quando o qcf+4 acerta de perto: o HRS.2 pega o rival antes que ele se recupere.",
+        "tip": "O segundo golpe sai logo depois do primeiro: treine o ritmo até ficar natural."
+      },
+      {
+        "id": "lidia-df-4-2-com-f-f-3",
+        "name": "df+4,2 com f,F+3",
+        "input": "df+4,2 > f,F+3",
+        "difficulty": 1,
+        "resource": "nenhum",
+        "damage": 48,
+        "situation": "confirmacao",
+        "when": "Confirmação curta: o df+4,2 acertou, siga com o f,F+3 e volte à pressão.",
+        "tip": "Se o primeiro golpe for bloqueado, não aperte o resto."
+      },
+      {
+        "id": "lidia-heat-no-f-f-2",
+        "name": "Heat no f,F+2",
+        "input": "H.f,F+2 > HRS.2",
+        "difficulty": 2,
+        "resource": "heat",
+        "damage": 41,
+        "situation": "confirmacao",
+        "when": "Com o Heat disponível: o f,F+2 abre a rota e o resto do Heat vira dano.",
+        "tip": "Gasta o Heat: guarde para quando o dano fechar o round."
+      },
+      {
+        "id": "lidia-heat-no-f-1-2-3-1-2",
+        "name": "Heat no f+1+2,3,1+2",
+        "input": "H.f+1+2,3,1+2,F > f,F+1+2",
+        "difficulty": 3,
+        "resource": "heat",
+        "damage": 58,
+        "situation": "confirmacao",
+        "when": "Com o Heat ativo, quando o f+1+2,3,1+2,F acerta: gaste o Heat aqui para fechar o round.",
+        "tip": "Ative o Heat no começo do combo; ele acaba sozinho se você esperar."
       }
     ]
   },
@@ -4607,6 +5867,71 @@
         "situation": "counter",
         "when": "Quando o RAB.3 entra de counter (CH), em geral quando o rival aperta botão junto com você.",
         "tip": "Use quando o rival costuma apertar botão depois de bloquear: o counter vem sozinho."
+      },
+      {
+        "id": "lili-bt-3-4-com-dew-3",
+        "name": "BT.3,4 com DEW.3",
+        "input": "BT.3,4 > DEW.3",
+        "difficulty": 1,
+        "resource": "nenhum",
+        "damage": 54,
+        "situation": "confirmacao",
+        "when": "Quando o BT.3,4 acerta de perto: o DEW.3 pega o rival antes que ele se recupere.",
+        "tip": "O segundo golpe sai logo depois do primeiro: treine o ritmo até ficar natural."
+      },
+      {
+        "id": "lili-db-3-com-dew-3",
+        "name": "db+3 com DEW.3",
+        "input": "db+3 > DEW.3",
+        "difficulty": 1,
+        "resource": "nenhum",
+        "damage": 44,
+        "situation": "confirmacao",
+        "when": "Confirmação curta: o db+3 acertou, siga com o DEW.3 e volte à pressão.",
+        "tip": "Se o primeiro golpe for bloqueado, não aperte o resto."
+      },
+      {
+        "id": "lili-df-2-com-bt-1-2",
+        "name": "df+2 com BT.1,2",
+        "input": "df+2 > 4 > f+2,3 > df+3+4 > BT.1,2 T! > SSR f,F+3,F~DEW.1,4",
+        "difficulty": 2,
+        "resource": "nenhum",
+        "situation": "confirmacao",
+        "when": "Quando o df+2 acerta e o rival sobe: siga a rota inteira até o fim.",
+        "tip": "Rota mais longa: treine em partes, primeiro até o T!, depois o final."
+      },
+      {
+        "id": "lili-counter-no-f-f-4",
+        "name": "Counter no f,F+4",
+        "input": "CH f,F+4,B > BT.1,4",
+        "difficulty": 2,
+        "resource": "nenhum",
+        "damage": 41,
+        "situation": "counter",
+        "when": "Quando o rival aperta botão contra o seu f,F+4,B e leva counter (CH): emende na hora.",
+        "tip": "Treine com o rival do Training Mode apertando botão para sentir o counter."
+      },
+      {
+        "id": "lili-counter-no-f-4-com-dew",
+        "name": "Counter no f+4 com DEW",
+        "input": "CH f+4 > DEW.3 T! > u+3,3,F~DEW.3+4 > wr1+2 > DEW.1,4",
+        "difficulty": 3,
+        "resource": "nenhum",
+        "damage": 84,
+        "situation": "counter",
+        "when": "Contra quem ataca depois de bloquear: o f+4 entra de counter e vira combo.",
+        "tip": "Sem o counter, pare no primeiro golpe: o resto não sai."
+      },
+      {
+        "id": "lili-counter-no-df-3",
+        "name": "Counter no df+3",
+        "input": "CH df+3 > d+1,D > ws1,2 > b+1,F~DEW.3 T! > f,F+3,F~DEW.1,4",
+        "difficulty": 3,
+        "resource": "nenhum",
+        "damage": 68,
+        "situation": "counter",
+        "when": "Quando o rival aperta botão contra o seu df+3 e leva counter (CH): emende na hora.",
+        "tip": "Treine com o rival do Training Mode apertando botão para sentir o counter."
       }
     ]
   },
@@ -4749,6 +6074,59 @@
         "situation": "confirmacao",
         "when": "Depois de lançar o rival com o uf+4,4: a rota básica, com o Tornado (T!) no meio.",
         "tip": "Se a rota cair, pare no golpe com T!: o dano já é bom."
+      },
+      {
+        "id": "miary-zo-mor-1-2-com-bao-2",
+        "name": "MOR.1+2 com BAO.2",
+        "input": "MOR.1+2 > BAO.2",
+        "difficulty": 1,
+        "resource": "nenhum",
+        "situation": "confirmacao",
+        "when": "Quando o MOR.1+2 acerta de perto: o BAO.2 pega o rival antes que ele se recupere.",
+        "tip": "O segundo golpe sai logo depois do primeiro: treine o ritmo até ficar natural."
+      },
+      {
+        "id": "miary-zo-counter-no-b-4",
+        "name": "Counter no b+4",
+        "input": "CH b+4 > d+1+2",
+        "difficulty": 1,
+        "resource": "nenhum",
+        "situation": "counter",
+        "when": "Quando o rival aperta botão contra o seu b+4 e leva counter (CH): emende na hora.",
+        "tip": "Treine com o rival do Training Mode apertando botão para sentir o counter."
+      },
+      {
+        "id": "miary-zo-ws2-com-mor-u-1-2",
+        "name": "ws2 com MOR.u+1+2",
+        "input": "ws2 > u+3 > df+4,F > MOR.u+1+2 > db+2,4 > BAO.2 T! > wr4,4,4",
+        "difficulty": 2,
+        "resource": "nenhum",
+        "damage": 71,
+        "situation": "punicao",
+        "when": "Depois de bloquear um golpe baixo, levantando com ws2: lança e segue o combo.",
+        "tip": "Solte o baixo e aperte o botão junto: o golpe sai ao se levantar."
+      },
+      {
+        "id": "miary-zo-heat-no-u-3-2",
+        "name": "Heat no u+3,2",
+        "input": "H.u+3,2 T! > ssr f,F+3 > df+4,F > MOR.u+1+2 > b+3,4,2,F > MOR.1,2",
+        "difficulty": 3,
+        "resource": "heat",
+        "damage": 91,
+        "situation": "confirmacao",
+        "when": "Com o Heat disponível: o u+3,2 abre a rota e o resto do Heat vira dano.",
+        "tip": "Gasta o Heat: guarde para quando o dano fechar o round."
+      },
+      {
+        "id": "miary-zo-counter-no-mor-2",
+        "name": "Counter no MOR.2",
+        "input": "CH MOR.2 T! > f,F+3 > b+3,4,2,F > MOR.1,4,F > BAO.2",
+        "difficulty": 3,
+        "resource": "nenhum",
+        "damage": 70,
+        "situation": "counter",
+        "when": "Contra quem ataca depois de bloquear: o MOR.2 entra de counter e vira combo.",
+        "tip": "Sem o counter, pare no primeiro golpe: o resto não sai."
       }
     ]
   },
@@ -4899,6 +6277,61 @@
         "situation": "confirmacao",
         "when": "Depois de lançar o rival com o uf+2,1: a rota básica, com o Tornado (T!) no meio.",
         "tip": "Depois do T! o rival fica girando no chão: só cabem golpes que acertam baixo."
+      },
+      {
+        "id": "nina-d-df-4-com-cd-2",
+        "name": "d,DF+4 com CD.2",
+        "input": "d,DF+4 > CD.2",
+        "difficulty": 1,
+        "resource": "nenhum",
+        "damage": 40,
+        "situation": "confirmacao",
+        "when": "Quando o d,DF+4 acerta de perto: o CD.2 pega o rival antes que ele se recupere.",
+        "tip": "O segundo golpe sai logo depois do primeiro: treine o ritmo até ficar natural."
+      },
+      {
+        "id": "nina-counter-no-f-f-4",
+        "name": "Counter no f,F+4",
+        "input": "CH f,F+4 > f,F+1+2",
+        "difficulty": 1,
+        "resource": "nenhum",
+        "damage": 56,
+        "situation": "counter",
+        "when": "Quando o rival aperta botão contra o seu f,F+4 e leva counter (CH): emende na hora.",
+        "tip": "Treine com o rival do Training Mode apertando botão para sentir o counter."
+      },
+      {
+        "id": "nina-df-2-com-f-2-1-3",
+        "name": "df+2 com f+2,1,3",
+        "input": "df+2 > uf+4 > uf+3 > df+3,2,B > db+2 > f+2,1,3 T! > uf+4 > f+1+2",
+        "difficulty": 2,
+        "resource": "nenhum",
+        "damage": 77,
+        "situation": "confirmacao",
+        "when": "Quando o df+2 acerta e o rival sobe: siga a rota inteira até o fim.",
+        "tip": "Rota mais longa: treine em partes, primeiro até o T!, depois o final."
+      },
+      {
+        "id": "nina-b-1-4-com-iws1",
+        "name": "b+1+4 com iws1",
+        "input": "b+1+4 > uf+4 > iws1 > iws1 > iws1 > iws1 > df+3,2,B > SWA.4 T! > uf+4 > f+1+2",
+        "difficulty": 3,
+        "resource": "nenhum",
+        "damage": 83,
+        "situation": "confirmacao",
+        "when": "Quando o b+1+4 lança o rival: rota com mais dano, para quando a básica já sai.",
+        "tip": "O tempo entre os golpes importa mais que a velocidade: não aperte rápido demais."
+      },
+      {
+        "id": "nina-uf-1-com-swa-4",
+        "name": "uf+1 com SWA.4",
+        "input": "uf+1 > ws1 > uf+3 > df+3,2,B > db+2 > dash df+3,2,B > SWA.4 T! > uf+4 > f+1+2",
+        "difficulty": 3,
+        "resource": "nenhum",
+        "damage": 80,
+        "situation": "confirmacao",
+        "when": "Quando o uf+1 acerta e o rival sobe: siga a rota inteira até o fim.",
+        "tip": "Rota mais longa: treine em partes, primeiro até o T!, depois o final."
       }
     ]
   },
@@ -5169,6 +6602,46 @@
         "situation": "confirmacao",
         "when": "Com o Heat disponível, quando o golpe acerta: o 2+3 abre uma rota que gasta o Heat por mais dano.",
         "tip": "Gasta o Heat: guarde para quando o dano fechar o round."
+      },
+      {
+        "id": "paul-db-1-2-com-qcf-2",
+        "name": "db+1+2 com qcf+2",
+        "input": "db+1+2 > qcf+2",
+        "difficulty": 1,
+        "resource": "nenhum",
+        "situation": "confirmacao",
+        "when": "Quando o db+1+2 acerta de perto: o qcf+2 pega o rival antes que ele se recupere.",
+        "tip": "O segundo golpe sai logo depois do primeiro: treine o ritmo até ficar natural."
+      },
+      {
+        "id": "paul-counter-no-df-4",
+        "name": "Counter no df+4",
+        "input": "CH df+4 > d+1+2",
+        "difficulty": 1,
+        "resource": "nenhum",
+        "situation": "counter",
+        "when": "Quando o rival aperta botão contra o seu df+4 e leva counter (CH): emende na hora.",
+        "tip": "Treine com o rival do Training Mode apertando botão para sentir o counter."
+      },
+      {
+        "id": "paul-counter-no-qcf-3-com-tornado",
+        "name": "Counter no qcf+3 com Tornado",
+        "input": "CH qcf+3 > db+2 T! > qcf+2",
+        "difficulty": 2,
+        "resource": "nenhum",
+        "situation": "counter",
+        "when": "Contra quem ataca depois de bloquear: o qcf+3 entra de counter e vira combo.",
+        "tip": "Sem o counter, pare no primeiro golpe: o resto não sai."
+      },
+      {
+        "id": "paul-b-3-com-swa-1-2",
+        "name": "b+3 com SWA.1+2",
+        "input": "b+3 > ws4 > df+4 > 2 > dash 3,2~b > SWA.1+2 T! > DPD.1 > wr2",
+        "difficulty": 3,
+        "resource": "nenhum",
+        "situation": "confirmacao",
+        "when": "Quando o b+3 acerta e o rival sobe: siga a rota inteira até o fim.",
+        "tip": "Rota mais longa: treine em partes, primeiro até o T!, depois o final."
       }
     ]
   },
@@ -5324,6 +6797,61 @@
         "situation": "counter",
         "when": "Quando o df+3 entra de counter (CH), em geral quando o rival aperta botão junto com você.",
         "tip": "Só vira combo no counter. No acerto normal, pare depois do primeiro golpe."
+      },
+      {
+        "id": "raven-b-3-com-db-4",
+        "name": "b+3 com db+4",
+        "input": "b+3 > db+4",
+        "difficulty": 1,
+        "resource": "nenhum",
+        "damage": 39,
+        "situation": "confirmacao",
+        "when": "Quando o b+3 acerta de perto: o db+4 pega o rival antes que ele se recupere.",
+        "tip": "O segundo golpe sai logo depois do primeiro: treine o ritmo até ficar natural."
+      },
+      {
+        "id": "raven-counter-no-db-4",
+        "name": "Counter no db+4",
+        "input": "CH db+4 > uf+3",
+        "difficulty": 1,
+        "resource": "nenhum",
+        "damage": 44,
+        "situation": "counter",
+        "when": "Quando o rival aperta botão contra o seu db+4 e leva counter (CH): emende na hora.",
+        "tip": "Treine com o rival do Training Mode apertando botão para sentir o counter."
+      },
+      {
+        "id": "raven-ws1-com-bt-3-4",
+        "name": "ws1 com BT.3+4",
+        "input": "ws1 > f,F+3 > f,F+4 > db+2 > BT.3+4 > dash b+2,4,2 T! > qcf+1,2",
+        "difficulty": 2,
+        "resource": "nenhum",
+        "damage": 70,
+        "situation": "punicao",
+        "when": "Depois de bloquear um golpe baixo, levantando com ws1: lança e segue o combo.",
+        "tip": "Solte o baixo e aperte o botão junto: o golpe sai ao se levantar."
+      },
+      {
+        "id": "raven-f-f-3-com-bt-3-4",
+        "name": "f,F+3 com BT.3+4",
+        "input": "f,F+3 > f,F+3 > f,F+4 > db+2 > BT.3+4 > f,F+3 > qcf+1,2 T! > qcf+1,2",
+        "difficulty": 3,
+        "resource": "nenhum",
+        "damage": 80,
+        "situation": "confirmacao",
+        "when": "Quando o f,F+3 acerta e o rival sobe: siga a rota inteira até o fim.",
+        "tip": "Rota mais longa: treine em partes, primeiro até o T!, depois o final."
+      },
+      {
+        "id": "raven-ws1-com-1-e-f-f-3",
+        "name": "ws1 com 1 e f,F+3",
+        "input": "ws1 > f,F+3 > f,F+4 > 1 > f,F+3 > 1 > b+2,4,2 T! > qcf+1,2",
+        "difficulty": 3,
+        "resource": "nenhum",
+        "damage": 71,
+        "situation": "punicao",
+        "when": "Punição ao se levantar: o ws1 pune golpes baixos e abre uma rota longa.",
+        "tip": "Solte o baixo e aperte o botão junto: o golpe sai ao se levantar."
       }
     ]
   },
@@ -5485,6 +7013,50 @@
         "situation": "counter",
         "when": "Quando o f+3+4 entra de counter (CH), em geral quando o rival aperta botão junto com você.",
         "tip": "Só vira combo no counter. No acerto normal, pare depois do primeiro golpe."
+      },
+      {
+        "id": "reina-b-4-com-otg-d-4-1",
+        "name": "b+4 com OTG.d+4:1",
+        "input": "b+4 > dash OTG.d+4:1",
+        "difficulty": 1,
+        "resource": "nenhum",
+        "damage": 47,
+        "situation": "confirmacao",
+        "when": "Quando o b+4 acerta de perto: o dash pega o rival antes que ele se recupere.",
+        "tip": "O segundo golpe sai logo depois do primeiro: treine o ritmo até ficar natural."
+      },
+      {
+        "id": "reina-sen-1-2-com-wra-2",
+        "name": "SEN.1+2 com WRA.2",
+        "input": "SEN.1+2 > WRA.2",
+        "difficulty": 1,
+        "resource": "nenhum",
+        "damage": 51,
+        "situation": "confirmacao",
+        "when": "Confirmação curta: o SEN.1+2 acertou, siga com o WRA.2 e volte à pressão.",
+        "tip": "Se o primeiro golpe for bloqueado, não aperte o resto."
+      },
+      {
+        "id": "reina-counter-no-wra-1",
+        "name": "Counter no WRA.1",
+        "input": "CH WRA.1,F > SEN.1+2 > WRA.2",
+        "difficulty": 2,
+        "resource": "nenhum",
+        "damage": 65,
+        "situation": "counter",
+        "when": "Quando o rival aperta botão contra o seu WRA.1,F e leva counter (CH): emende na hora.",
+        "tip": "Treine com o rival do Training Mode apertando botão para sentir o counter."
+      },
+      {
+        "id": "reina-df-2-com-ewgf",
+        "name": "df+2 com EWGF",
+        "input": "df+2 > EWGF > ws3 > df+1,1 > f+2,3,F > df+1,F~1+2 T! > WRA.3,4",
+        "difficulty": 3,
+        "resource": "nenhum",
+        "damage": 69,
+        "situation": "confirmacao",
+        "when": "Quando o df+2 acerta e o rival sobe: siga a rota inteira até o fim.",
+        "tip": "Rota mais longa: treine em partes, primeiro até o T!, depois o final."
       }
     ]
   },
@@ -5781,6 +7353,50 @@
         "situation": "confirmacao",
         "when": "Depois de lançar o rival com o uf+3: a rota básica, com o Tornado (T!) no meio.",
         "tip": "Treine a rota inteira devagar; o tempo de cada golpe importa mais do que a velocidade."
+      },
+      {
+        "id": "shaheen-counter-no-snk-1",
+        "name": "Counter no SNK.1",
+        "input": "CH SNK.1 > f:b+2",
+        "difficulty": 1,
+        "resource": "nenhum",
+        "damage": 40,
+        "situation": "counter",
+        "when": "Quando o rival aperta botão contra o seu SNK.1 e leva counter (CH): emende na hora.",
+        "tip": "Treine com o rival do Training Mode apertando botão para sentir o counter."
+      },
+      {
+        "id": "shaheen-snk-3-com-tornado",
+        "name": "SNK.3 com Tornado",
+        "input": "SNK.3 T! > d+2 > 4,1 > df+4,1,DF > SNK.3",
+        "difficulty": 2,
+        "resource": "nenhum",
+        "damage": 64,
+        "situation": "confirmacao",
+        "when": "Quando o SNK.3 acerta e o rival sobe: siga a rota inteira até o fim.",
+        "tip": "Rota mais longa: treine em partes, primeiro até o T!, depois o final."
+      },
+      {
+        "id": "shaheen-df-2-com-snk-2",
+        "name": "df+2 com SNK.2",
+        "input": "df+2 > 3,DF > SNK.2 > f+2,4,4 > f,F+3 T! > FC.df+2 > f,F+3",
+        "difficulty": 3,
+        "resource": "nenhum",
+        "damage": 83,
+        "situation": "confirmacao",
+        "when": "Quando o df+2 lança o rival: rota com mais dano, para quando a básica já sai.",
+        "tip": "O tempo entre os golpes importa mais que a velocidade: não aperte rápido demais."
+      },
+      {
+        "id": "shaheen-uf-n-4-com-snk-2",
+        "name": "uf,n,4 com SNK.2",
+        "input": "uf,n,4 > 3,DF > SNK.2 > f+2,4,4 > f,F+3 T! > FC.df+2 > f,F+3",
+        "difficulty": 3,
+        "resource": "nenhum",
+        "damage": 90,
+        "situation": "confirmacao",
+        "when": "Quando o uf,n,4 acerta e o rival sobe: siga a rota inteira até o fim.",
+        "tip": "Rota mais longa: treine em partes, primeiro até o T!, depois o final."
       }
     ]
   },
@@ -5936,6 +7552,61 @@
         "situation": "confirmacao",
         "when": "Depois de lançar o rival com o EXD.f+2: a rota básica, com o Tornado (T!) no meio.",
         "tip": "Depois do T! o rival fica girando no chão: só cabem golpes que acertam baixo."
+      },
+      {
+        "id": "steve-exd-1-com-f-f-2",
+        "name": "EXD.1 com f,F+2",
+        "input": "EXD.1 > f,F+2",
+        "difficulty": 1,
+        "resource": "nenhum",
+        "damage": 40,
+        "situation": "confirmacao",
+        "when": "Quando o EXD.1 acerta de perto: o f,F+2 pega o rival antes que ele se recupere.",
+        "tip": "O segundo golpe sai logo depois do primeiro: treine o ritmo até ficar natural."
+      },
+      {
+        "id": "steve-flk-2-com-alb-2",
+        "name": "FLK.2 com ALB.2",
+        "input": "FLK.2 > ALB.2",
+        "difficulty": 1,
+        "resource": "nenhum",
+        "damage": 38,
+        "situation": "confirmacao",
+        "when": "Confirmação curta: o FLK.2 acertou, siga com o ALB.2 e volte à pressão.",
+        "tip": "Se o primeiro golpe for bloqueado, não aperte o resto."
+      },
+      {
+        "id": "steve-pab-uf-2-com-lnh-2",
+        "name": "PAB.uf+2 com LNH.2",
+        "input": "PAB.uf+2 > df+1,2~1 > f+2,1 > f+2,2 > LNH.2 T! > dash 1+2",
+        "difficulty": 2,
+        "resource": "nenhum",
+        "damage": 69,
+        "situation": "confirmacao",
+        "when": "Quando o PAB.uf+2 acerta e o rival sobe: siga a rota inteira até o fim.",
+        "tip": "Rota mais longa: treine em partes, primeiro até o T!, depois o final."
+      },
+      {
+        "id": "steve-exd-2-com-dck-1",
+        "name": "EXD.2 com DCK.1",
+        "input": "EXD.2 > EXD.f+2~DCK.1 > df+2~DCK~db > f+2,2 > LNH.2 T! > dash LWV.1,2 > LNH.2",
+        "difficulty": 3,
+        "resource": "nenhum",
+        "damage": 83,
+        "situation": "confirmacao",
+        "when": "Quando o EXD.2 lança o rival: rota com mais dano, para quando a básica já sai.",
+        "tip": "O tempo entre os golpes importa mais que a velocidade: não aperte rápido demais."
+      },
+      {
+        "id": "steve-counter-no-dck-f-2",
+        "name": "Counter no DCK.f+2",
+        "input": "CH DCK.f+2 > LWV.1,1 > dash df+1,2~1 > f+2,2 > LNH.2 T! > dash LWV.1,2 > LNH.2",
+        "difficulty": 3,
+        "resource": "nenhum",
+        "damage": 83,
+        "situation": "counter",
+        "when": "Quando o rival aperta botão contra o seu DCK.f+2 e leva counter (CH): emende na hora.",
+        "tip": "Treine com o rival do Training Mode apertando botão para sentir o counter."
       }
     ]
   },
@@ -6086,6 +7757,61 @@
         "situation": "confirmacao",
         "when": "Com o Heat disponível, quando o golpe acerta: o df+2 abre uma rota que gasta o Heat por mais dano.",
         "tip": "Gasta o Heat: guarde para quando o dano fechar o round."
+      },
+      {
+        "id": "victor-counter-no-b-2-com-df-4-2",
+        "name": "Counter no b+2 com df+4,2",
+        "input": "CH b+2 > df+4,2",
+        "difficulty": 1,
+        "resource": "nenhum",
+        "damage": 21,
+        "situation": "counter",
+        "when": "Quando o rival aperta botão contra o seu b+2 e leva counter (CH): emende na hora.",
+        "tip": "Treine com o rival do Training Mode apertando botão para sentir o counter."
+      },
+      {
+        "id": "victor-heat-no-f-4-1",
+        "name": "Heat no f+4,1",
+        "input": "H.f+4,1~F > f+1+2",
+        "difficulty": 2,
+        "resource": "heat",
+        "damage": 58,
+        "situation": "confirmacao",
+        "when": "Com o Heat disponível: o f+4,1~F abre a rota e o resto do Heat vira dano.",
+        "tip": "Gasta o Heat: guarde para quando o dano fechar o round."
+      },
+      {
+        "id": "victor-counter-no-db-3-com-tornado",
+        "name": "Counter no db+3 com Tornado",
+        "input": "CH db+3 T! > df+4,2 > IAI.4,2 > db+1,1~F > PRF.2,2 > IAI.2",
+        "difficulty": 2,
+        "resource": "nenhum",
+        "damage": 69,
+        "situation": "counter",
+        "when": "Contra quem ataca depois de bloquear: o db+3 entra de counter e vira combo.",
+        "tip": "Sem o counter, pare no primeiro golpe: o resto não sai."
+      },
+      {
+        "id": "victor-f-f-2-com-df-3",
+        "name": "f,F+2 com df+3",
+        "input": "f,F+2 > df+4,2 > IAI.4,2 > df+3 > db+1,1~F > PRF.2,2 > IAI.2 T! > b+3,1",
+        "difficulty": 3,
+        "resource": "nenhum",
+        "damage": 83,
+        "situation": "confirmacao",
+        "when": "Quando o f,F+2 acerta e o rival sobe: siga a rota inteira até o fim.",
+        "tip": "Rota mais longa: treine em partes, primeiro até o T!, depois o final."
+      },
+      {
+        "id": "victor-counter-no-1-2",
+        "name": "Counter no 1+2",
+        "input": "CH 1+2 > df+4,2 > IAI.2 T! > df+4,2 > IAI.4,2 > db+1,1~F > PRF.3",
+        "difficulty": 3,
+        "resource": "nenhum",
+        "damage": 76,
+        "situation": "counter",
+        "when": "Quando o rival aperta botão contra o seu 1+2 e leva counter (CH): emende na hora.",
+        "tip": "Treine com o rival do Training Mode apertando botão para sentir o counter."
       }
     ]
   },
@@ -6234,6 +7960,48 @@
         "situation": "counter",
         "when": "Quando o 3+4 entra de counter (CH), em geral quando o rival aperta botão junto com você.",
         "tip": "Só vira combo no counter. No acerto normal, pare depois do primeiro golpe."
+      },
+      {
+        "id": "xiaoyu-f-4-com-b-4-1",
+        "name": "f+4 com b+4,1",
+        "input": "f+4 > b+4,1",
+        "difficulty": 1,
+        "resource": "nenhum",
+        "situation": "confirmacao",
+        "when": "Quando o f+4 acerta de perto: o b+4,1 pega o rival antes que ele se recupere.",
+        "tip": "O segundo golpe sai logo depois do primeiro: treine o ritmo até ficar natural."
+      },
+      {
+        "id": "xiaoyu-counter-no-db-3",
+        "name": "Counter no db+3",
+        "input": "CH db+3 > df+2,1+2",
+        "difficulty": 1,
+        "resource": "nenhum",
+        "situation": "counter",
+        "when": "Quando o rival aperta botão contra o seu db+3 e leva counter (CH): emende na hora.",
+        "tip": "Treine com o rival do Training Mode apertando botão para sentir o counter."
+      },
+      {
+        "id": "xiaoyu-1-2-com-bt-1-2",
+        "name": "1+2 com BT.1,2",
+        "input": "1+2 > f,F+3 > BT.db+4 > f+3,1 > BT.1,2 T! > ub+1+2~HYP.3+4 > f,F+4 > HYP.2",
+        "difficulty": 2,
+        "resource": "nenhum",
+        "damage": 69,
+        "situation": "confirmacao",
+        "when": "Quando o 1+2 acerta e o rival sobe: siga a rota inteira até o fim.",
+        "tip": "Rota mais longa: treine em partes, primeiro até o T!, depois o final."
+      },
+      {
+        "id": "xiaoyu-aop-d-1-2-de-costas",
+        "name": "AOP.d+1+2 de costas",
+        "input": "AOP.d+1+2 > b+3 > BT.2 > BT.f+3+4,3+4 > BT.2 > BT.1,2 T! > ub+1+2~HYP.3+4 > f,F+4 > HYP.2",
+        "difficulty": 3,
+        "resource": "nenhum",
+        "damage": 81,
+        "situation": "confirmacao",
+        "when": "Quando o AOP.d+1+2 lança o rival: rota com mais dano, para quando a básica já sai.",
+        "tip": "O tempo entre os golpes importa mais que a velocidade: não aperte rápido demais."
       }
     ]
   },
@@ -6389,6 +8157,50 @@
         "situation": "confirmacao",
         "when": "Depois de lançar o rival com o df+2: a rota básica, com o Tornado (T!) no meio.",
         "tip": "Treine a rota inteira devagar; o tempo de cada golpe importa mais do que a velocidade."
+      },
+      {
+        "id": "yoshimitsu-uf-4-com-nss-f-1-2",
+        "name": "uf+4 com NSS.f+1+2",
+        "input": "uf+4 > NSS.f+1+2",
+        "difficulty": 1,
+        "resource": "nenhum",
+        "damage": 44,
+        "situation": "confirmacao",
+        "when": "Quando o uf+4 acerta de perto: o NSS.f+1+2 pega o rival antes que ele se recupere.",
+        "tip": "O segundo golpe sai logo depois do primeiro: treine o ritmo até ficar natural."
+      },
+      {
+        "id": "yoshimitsu-counter-no-f-2",
+        "name": "Counter no f+2",
+        "input": "CH f+2 > NSS.ub+1+2",
+        "difficulty": 1,
+        "resource": "nenhum",
+        "damage": 52,
+        "situation": "counter",
+        "when": "Quando o rival aperta botão contra o seu f+2 e leva counter (CH): emende na hora.",
+        "tip": "Treine com o rival do Training Mode apertando botão para sentir o counter."
+      },
+      {
+        "id": "yoshimitsu-4-3-com-tornado",
+        "name": "4~3 com Tornado",
+        "input": "4~3 > 4~3 T! > db+1+2,1 > f+3+4 > 1 > d+2,2 > f+1+2",
+        "difficulty": 2,
+        "resource": "nenhum",
+        "damage": 80,
+        "situation": "confirmacao",
+        "when": "Quando o 4~3 acerta e o rival sobe: siga a rota inteira até o fim.",
+        "tip": "Rota mais longa: treine em partes, primeiro até o T!, depois o final."
+      },
+      {
+        "id": "yoshimitsu-df-2-com-nss-f-3-4",
+        "name": "df+2 com NSS.f+3+4",
+        "input": "df+2 > 1+4 > d+2,2,B > 1 > NSS.f+3+4 > 2,2 T! > NSS.f+3+4 > NSS.f+1+2",
+        "difficulty": 3,
+        "resource": "nenhum",
+        "damage": 69,
+        "situation": "confirmacao",
+        "when": "Quando o df+2 lança o rival: rota com mais dano, para quando a básica já sai.",
+        "tip": "O tempo entre os golpes importa mais que a velocidade: não aperte rápido demais."
       }
     ]
   },
@@ -6555,6 +8367,50 @@
         "situation": "counter",
         "when": "Quando o MNT.d+4 entra de counter (CH), em geral quando o rival aperta botão junto com você.",
         "tip": "Só vira combo no counter. No acerto normal, pare depois do primeiro golpe."
+      },
+      {
+        "id": "zafina-df-3-4-com-db-4-2",
+        "name": "df+3,4 com db+4,2",
+        "input": "df+3,4 > db+4,2",
+        "difficulty": 1,
+        "resource": "nenhum",
+        "damage": 49,
+        "situation": "confirmacao",
+        "when": "Quando o df+3,4 acerta de perto: o db+4,2 pega o rival antes que ele se recupere.",
+        "tip": "O segundo golpe sai logo depois do primeiro: treine o ritmo até ficar natural."
+      },
+      {
+        "id": "zafina-trt-1-2-com-b-3",
+        "name": "TRT.1+2 com b+3",
+        "input": "TRT.1+2 > b+3",
+        "difficulty": 1,
+        "resource": "nenhum",
+        "damage": 45,
+        "situation": "confirmacao",
+        "when": "Confirmação curta: o TRT.1+2 acertou, siga com o b+3 e volte à pressão.",
+        "tip": "Se o primeiro golpe for bloqueado, não aperte o resto."
+      },
+      {
+        "id": "zafina-ws2-com-dash-df-1",
+        "name": "ws2 com dash df+1",
+        "input": "ws2 > df+2 > df+1 > dash df+1 > f+2,3 > SCR.df+1 T! > wr1+2 > TRT.df+1",
+        "difficulty": 3,
+        "resource": "nenhum",
+        "damage": 70,
+        "situation": "punicao",
+        "when": "Depois de bloquear um golpe baixo, levantando com ws2: lança e segue o combo.",
+        "tip": "Solte o baixo e aperte o botão junto: o golpe sai ao se levantar."
+      },
+      {
+        "id": "zafina-counter-no-scr-df-4",
+        "name": "Counter no SCR.df+4",
+        "input": "CH SCR.df+4 > MNT.df+2 > 3 > SCR.df+1 T! > wr1+2 > TRT.df+1",
+        "difficulty": 3,
+        "resource": "nenhum",
+        "damage": 60,
+        "situation": "counter",
+        "when": "Quando o rival aperta botão contra o seu SCR.df+4 e leva counter (CH): emende na hora.",
+        "tip": "Treine com o rival do Training Mode apertando botão para sentir o counter."
       }
     ]
   }

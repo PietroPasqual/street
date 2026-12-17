@@ -137,6 +137,11 @@ pub fn set_binding(b: &Bindings, control: Control, binding: Binding) -> Bindings
     next
 }
 
+/// Controles (fora `except`) que já usam esta tecla ou botão: [`set_binding`] tira dela deles.
+pub fn binding_owners(b: &Bindings, binding: &Binding, except: Control) -> Vec<Control> {
+    CONTROLS.into_iter().filter(|&c| c != except && b.get(c).contains(binding)).collect()
+}
+
 pub fn controls_for_key(code: &str, b: &Bindings) -> Vec<Control> {
     CONTROLS
         .into_iter()
@@ -295,6 +300,28 @@ pub fn pad_capture(prev: Option<&PadSnapshot>, next: Option<&PadSnapshot>) -> Op
         let before = prev.and_then(|p| p.axes.get(a).copied()).unwrap_or(0.0);
         if v.abs() > AXIS_DEADZONE && before.abs() <= AXIS_DEADZONE {
             return Some(Binding::Axis { axis: a as u32, sign: if *v < 0.0 { -1 } else { 1 } });
+        }
+    }
+    None
+}
+
+/// Para o monitor da calibração: o que mudou no controle, em palavras. Diz se veio do D-pad ou do
+/// analógico, que é o que separa um hitbox em modo analógico de um em modo D-pad.
+pub fn describe_pad_change(prev: Option<&PadSnapshot>, next: &PadSnapshot) -> Option<String> {
+    for (i, pressed) in next.buttons.iter().enumerate() {
+        let before = prev.and_then(|p| p.buttons.get(i).copied()).unwrap_or(false);
+        if *pressed && !before {
+            return Some(match pad_name(i as u32) {
+                Some(name) => format!("botão {i} ({name})"),
+                None => format!("botão {i}"),
+            });
+        }
+    }
+    for (a, v) in next.axes.iter().enumerate() {
+        let before = prev.and_then(|p| p.axes.get(a).copied()).unwrap_or(0.0);
+        if v.abs() > AXIS_DEADZONE && before.abs() <= AXIS_DEADZONE {
+            let kind = if a <= 3 { " (analógico)" } else { "" };
+            return Some(format!("eixo {a}: {v:+.2}{kind}"));
         }
     }
     None

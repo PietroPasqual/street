@@ -14,7 +14,8 @@ use leptos::prelude::*;
 use send_wrapper::SendWrapper;
 use serde::Deserialize;
 use sf6_core::input::bindings::{
-    Binding, Bindings, PadSnapshot, controls_for_key, diff_controls, key_codes, merge_pads, pad_capture, pad_controls,
+    Binding, Bindings, PadSnapshot, binding_label, controls_for_key, describe_pad_change, diff_controls, key_codes,
+    merge_pads, pad_capture, pad_controls,
 };
 use sf6_core::input::types::{Control, InputEvent};
 use wasm_bindgen::JsCast;
@@ -115,6 +116,7 @@ struct Inner {
     on_capture: Rc<dyn Fn(Option<Binding>)>,
     global: RwSignal<bool>,
     pad_name: RwSignal<Option<String>>,
+    raw: RwSignal<Option<String>>,
     /// Teclas seguradas, venham da janela ou do leitor global: evita evento duplicado e tecla presa.
     held: RefCell<HashSet<String>>,
     /// Foco trazido pelo Tab (e não por clique)? O `:focus-visible` não serve: o Chromium o liga em qualquer tecla.
@@ -162,6 +164,9 @@ impl Inner {
             self.tabbed.set(true);
         }
         let code = e.code();
+        if !e.repeat() {
+            self.raw.set(Some(format!("Teclado — {}", binding_label(&Binding::Key { code: code.clone() }))));
+        }
         if self.capturing() {
             e.prevent_default();
             e.stop_propagation();
@@ -206,6 +211,12 @@ impl Inner {
         let down = Reflect::get(payload, &"down".into()).ok().and_then(|v| v.as_bool()).unwrap_or(false);
         // `at` é a hora do sistema (ms desde 1970) em que a casca viu a tecla; sem ele, a hora de chegada
         let t = num(payload, "at").filter(|a| a.is_finite()).map(|a| a - time_origin()).unwrap_or_else(now);
+        if down {
+            self.raw.set(Some(format!(
+                "Teclado, com o jogo em foco — {}",
+                binding_label(&Binding::Key { code: code.clone() })
+            )));
+        }
         if !down {
             self.key_up(&code, t);
         } else if !self.capturing() {
@@ -255,7 +266,7 @@ impl Inner {
         let browser = browser_pads();
         let browser_empty = browser.is_empty();
         let capturing = self.capturing();
-        let (name_changed, events, captured) = {
+        let (name_changed, events, captured, seen) = {
             let mut st = self.pads.borrow_mut();
             let all: Vec<&(String, PadSnapshot)> = browser.iter().chain(st.bridge.iter()).collect();
             let mut names: Vec<&str> = Vec::new();
@@ -267,6 +278,11 @@ impl Inner {
             let name = (!names.is_empty()).then(|| names.join(" + "));
             let snaps: Vec<PadSnapshot> = all.iter().map(|(_, s)| s.clone()).collect();
             let snap = merge_pads(&snaps);
+            // para o monitor da calibração: o que acabou de mudar, e em qual aparelho
+            let seen = snap
+                .as_ref()
+                .and_then(|s| describe_pad_change(st.prev_snap.as_ref(), s))
+                .map(|what| format!("{} — {what}", name.as_deref().unwrap_or("Controle")));
             let next = self.bindings.with_untracked(|b| pad_controls(snap.as_ref(), b));
             let events = diff_controls(&st.prev_controls, &next, now());
             let name_changed = if name != st.prev_name {
@@ -280,13 +296,16 @@ impl Inner {
                 let b = pad_capture(st.prev_snap.as_ref(), snap.as_ref());
                 st.prev_snap = snap;
                 st.prev_controls = st.prev_controls.intersection(&next).copied().collect();
-                (name_changed, events.into_iter().filter(|e| !e.down).collect::<Vec<_>>(), b)
+                (name_changed, events.into_iter().filter(|e| !e.down).collect::<Vec<_>>(), b, seen)
             } else {
                 st.prev_snap = snap;
                 st.prev_controls = next;
-                (name_changed, events, None)
+                (name_changed, events, None, seen)
             }
         };
+        if seen.is_some() {
+            self.raw.set(seen);
+        }
         if let Some(n) = name_changed {
             self.pad_name.set(n);
         }
@@ -317,6 +336,8 @@ pub struct Inputs {
     pub global: RwSignal<bool>,
     /// Nome dos controles conectados, se houver.
     pub pad: RwSignal<Option<String>>,
+    /// A última tecla ou botão recebido, em palavras (monitor da calibração), mesmo os sem uso no Treino.
+    pub raw: RwSignal<Option<String>>,
 }
 
 type Handler = Box<dyn Fn(&Inner, web_sys::Event)>;
@@ -329,7 +350,7 @@ pub fn use_inputs(
     on_event: Rc<dyn Fn(InputEvent)>,
     on_capture: Rc<dyn Fn(Option<Binding>)>,
 ) -> Inputs {
-    let out = Inputs { global: RwSignal::new(false), pad: RwSignal::new(None) };
+    let out = Inputs { global: RwSignal::new(false), pad: RwSignal::new(None), raw: RwSignal::new(None) };
     let inner = Rc::new(Inner {
         bindings,
         calibrating,
@@ -337,6 +358,7 @@ pub fn use_inputs(
         on_capture,
         global: out.global,
         pad_name: out.pad,
+        raw: out.raw,
         held: RefCell::default(),
         tabbed: Cell::new(false),
         pads: RefCell::default(),

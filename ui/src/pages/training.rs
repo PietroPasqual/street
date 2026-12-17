@@ -5,8 +5,8 @@ use leptos::prelude::*;
 use sf6_core::data::{Character, Combo, characters};
 use sf6_core::filters::{by_difficulty, ladder_neighbors};
 use sf6_core::input::bindings::{
-    BINDINGS_KEY, Binding, Bindings, CONTROLS, binding_label, default_bindings, load_bindings, save_bindings,
-    set_binding,
+    BINDINGS_KEY, Binding, Bindings, CONTROLS, binding_label, binding_owners, default_bindings, load_bindings,
+    save_bindings, set_binding,
 };
 use sf6_core::input::combo::parse_combo;
 use sf6_core::input::judge::{StepStatus, judge};
@@ -24,6 +24,21 @@ use crate::storage;
 
 const GOAL: u32 = 10;
 const TICK_MS: u64 = 150;
+/// Quanto tempo o aviso da calibração (com o "Desfazer") fica na tela.
+const NOTICE_MS: u64 = 10_000;
+
+/// Aviso da calibração, com as ligações de antes para o "Desfazer".
+#[derive(Clone)]
+struct Notice {
+    id: u32,
+    text: String,
+    undo: Bindings,
+}
+
+/// "Baixo e Cima": nomes dos controles numa frase.
+fn names(list: &[Control]) -> String {
+    list.iter().map(|c| control_label(*c)).collect::<Vec<_>>().join(" e ")
+}
 
 fn with_combos() -> impl Iterator<Item = &'static Character> {
     characters().iter().filter(|c| !c.combos.is_empty())
@@ -144,10 +159,53 @@ pub fn Training(initial_combo: Option<String>) -> impl IntoView {
         entries.set(recorder.with_value(|r| r.entries().to_vec()));
         clock.set(now());
     });
+    let notice = RwSignal::new(None::<Notice>);
+    let notice_seq = StoredValue::new(0u32);
+    let notify = move |text: String, undo: Bindings| {
+        let id = notice_seq.get_value() + 1;
+        notice_seq.set_value(id);
+        notice.set(Some(Notice { id, text, undo }));
+        set_timeout(
+            move || {
+                if notice.with_untracked(|n| n.as_ref().map(|n| n.id)) == Some(id) {
+                    notice.set(None);
+                }
+            },
+            Duration::from_millis(NOTICE_MS),
+        );
+    };
+    let undo = move |_| {
+        if let Some(n) = notice.get_untracked() {
+            save(&n.undo);
+            bindings.set(n.undo);
+            notice.set(None);
+        }
+    };
+
     let on_capture = Rc::new(move |b: Option<Binding>| {
         if let (Some(b), Some(c)) = (b, calibrating.get_untracked()) {
-            bindings.update(|prev| *prev = set_binding(prev, c, b));
+            let prev = bindings.get_untracked();
+            // a tecla (ou o botão) sai de quem a usava: avisa em vez de trocar calado
+            let owners = binding_owners(&prev, &b, c);
+            bindings.update(|p| *p = set_binding(p, c, b.clone()));
             bindings.with_untracked(save);
+            if !owners.is_empty() {
+                let key = matches!(b, Binding::Key { .. });
+                let empty: Vec<Control> = bindings.with_untracked(|now| {
+                    owners
+                        .iter()
+                        .copied()
+                        .filter(|&o| !now.get(o).iter().any(|x| matches!(x, Binding::Key { .. }) == key))
+                        .collect()
+                });
+                let mut text =
+                    format!("{} era de {}; agora é de {}.", binding_label(&b), names(&owners), control_label(c));
+                if !empty.is_empty() {
+                    let what = if key { "tecla" } else { "botão de controle" };
+                    text.push_str(&format!(" {} ficou sem {what}.", names(&empty)));
+                }
+                notify(text, prev);
+            }
         }
         calibrating.set(None);
     });
@@ -182,8 +240,12 @@ pub fn Training(initial_combo: Option<String>) -> impl IntoView {
 
     let restore_defaults = move |_| {
         let d = default_bindings();
+        let prev = bindings.get_untracked();
         save(&d);
-        bindings.set(d);
+        bindings.set(d.clone());
+        if prev != d {
+            notify("Teclas e botões voltaram ao padrão.".to_owned(), prev);
+        }
     };
 
     // o golpe que o jogador deve fazer agora: o primeiro passo ainda em aberto de uma tentativa viva
@@ -442,6 +504,27 @@ pub fn Training(initial_combo: Option<String>) -> impl IntoView {
                 <p class="calibrate__intro">
                     "Use as mesmas teclas que você configurou no jogo. Clique em Trocar e aperte a tecla ou o botão. Cada controle guarda uma tecla e um botão de controle."
                 </p>
+                // monitor ao vivo: mostra o que chega, até o que não está ligado a nada
+                <p class="calibrate__live" data-testid="monitor">
+                    <span class="calibrate__live-label">"Detectado: "</span>
+                    {move || {
+                        inputs.raw.get().unwrap_or_else(|| "nada ainda. Aperte uma tecla ou um botão do controle.".to_owned())
+                    }}
+                </p>
+                <div class="calibrate__notices" aria-live="polite">
+                    {move || {
+                        notice
+                            .get()
+                            .map(|n| {
+                                view! {
+                                    <p class="calibrate__notice">
+                                        <span>{n.text}</span>
+                                        <button type="button" class="link" on:click=undo>"Desfazer"</button>
+                                    </p>
+                                }
+                            })
+                    }}
+                </div>
                 {move || {
                     calibrating
                         .get()

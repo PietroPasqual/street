@@ -932,6 +932,9 @@ input[type='search']:focus-visible, select:focus-visible { outline: none; border
 .calibrate__intro { color: var(--muted); max-width: 46rem; }
 .calibrate__wait { padding: 0.6rem 0.9rem; border-left: 3px solid var(--signal); border-radius: 0 6px 6px 0; background: var(--surface); font-weight: 600; }
 .calibrate__table { margin-bottom: 1rem; }
+.calibrate__live { margin: 0 0 0.75rem; padding: 0.5rem 0.75rem; border-left: 3px solid var(--signal); background: var(--surface); font-size: 0.9rem; font-variant-numeric: tabular-nums; }
+.calibrate__live-label { color: var(--muted); }
+.calibrate__notice { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.25rem 0.75rem; margin: 0 0 0.75rem; padding: 0.5rem 0.75rem; border-left: 3px solid var(--warn); background: var(--surface); font-size: 0.9rem; }
 .calibrate__table th { width: 10rem; }
 
 /* janela compacta: só o essencial, por cima do jogo */

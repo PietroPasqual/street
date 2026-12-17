@@ -182,12 +182,16 @@ fn guia_do_strive() {
 }
 
 #[test]
-fn elenco_do_strive_parcial() {
+fn elenco_completo_do_strive() {
     let ggst = content_for("ggst");
-    for id in "aba anji asuka axl baiken bedman bridget chipp elphelt faust giovanna goldlewis happy-chaos ino sol \
-         jacko jam johnny ky leo lucy may millia nagoriyuki potemkin dizzy ragna ramlethal robo-ky"
+    let mut ids: Vec<&str> = ggst.characters().iter().map(|c| c.id.as_str()).collect();
+    ids.sort_unstable();
+    let mut expected: Vec<&str> = "sol ky may axl chipp potemkin faust millia zato ramlethal leo nagoriyuki giovanna \
+         anji ino goldlewis jacko happy-chaos baiken testament bridget sin bedman asuka johnny elphelt aba slayer \
+         dizzy venom unika lucy jam robo-ky ragna"
         .split_whitespace()
-    {
-        assert!(ggst.get_character(id).is_some(), "falta {id}");
-    }
+        .collect();
+    expected.sort_unstable();
+    assert_eq!(ids, expected);
+    assert!(ggst.all_combos().len() >= 70);
 }

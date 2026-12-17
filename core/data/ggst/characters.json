@@ -1056,6 +1056,111 @@
   ]
  },
  {
+  "id": "zato",
+  "name": "Zato-1",
+  "archetype": "Marionetista",
+  "difficulty": 3,
+  "color": "#4b4a7a",
+  "patch": "1.48",
+  "release": "Lançamento",
+  "summary": "Controla Eddie, sua sombra viva. Os dois atacam de forma independente e coordenada, criando pressão e misturas que poucos conseguem acompanhar.",
+  "strengths": [
+   "Eddie e Zato atacam ao mesmo tempo",
+   "Pressão e misturas muito fortes",
+   "Ótimo controle de espaço com Eddie"
+  ],
+  "weaknesses": [
+   "Controlar dois personagens exige muita prática",
+   "Sem a barra do Eddie, perde muito"
+  ],
+  "specials": [
+   {
+    "name": "Summon Eddie",
+    "input": "214H",
+    "note": "Invoca o Eddie; termina combos com knockdown."
+   },
+   {
+    "name": "Invite Hell",
+    "input": "22H"
+   },
+   {
+    "name": "Break The Law",
+    "input": "214K"
+   }
+  ],
+  "supers": [
+   {
+    "name": "Amorphous",
+    "input": "632146H"
+   },
+   {
+    "name": "Sun Void",
+    "input": "632146S"
+   }
+  ],
+  "keyMoves": [
+   {
+    "name": "Slash baixo",
+    "input": "2S",
+    "note": "Poke rápido e de bom alcance."
+   },
+   {
+    "name": "Soco para frente",
+    "input": "6P",
+    "note": "Anti-aéreo e contra-golpe."
+   },
+   {
+    "name": "Rasteira",
+    "input": "2D",
+    "note": "Leva à melhor pressão com o Eddie."
+   }
+  ],
+  "gamePlan": [
+   "Use 2S e o Eddie para controlar a média distância.",
+   "Termine combos com 214H para derrubar com o Eddie pronto.",
+   "Ataque junto com o Eddie para confundir o rival.",
+   "Cuide da barra do Eddie: ela recarrega quando ele descansa."
+  ],
+  "combos": [
+   {
+    "id": "zato-socos-com-eddie",
+    "name": "Socos com Eddie",
+    "input": "5P > 6P > 214H",
+    "difficulty": 1,
+    "damage": 37,
+    "tip": "Derruba e já invoca o Eddie.",
+    "resource": "nenhum"
+   },
+   {
+    "id": "zato-rasteira-com-eddie",
+    "name": "Rasteira com Eddie",
+    "input": "2K > 2D > 214H",
+    "difficulty": 1,
+    "damage": 42,
+    "tip": "Prepara a pressão mais forte do Zato. De longe, precisa do dash.",
+    "resource": "nenhum"
+   },
+   {
+    "id": "zato-counter-hit-com-eddie",
+    "name": "Counter Hit com Eddie",
+    "input": "CH 5P, 2K > 2D > 214H",
+    "difficulty": 1,
+    "damage": 49,
+    "tip": "Colado; exige reação rápida ao Counter Hit.",
+    "resource": "nenhum"
+   },
+   {
+    "id": "zato-counter-hit-com-dano",
+    "name": "Counter Hit com dano",
+    "input": "CH 5P, c.S > 5H > 22H",
+    "difficulty": 1,
+    "damage": 82,
+    "tip": "Mais dano, mas o rival precisa estar agachado.",
+    "resource": "nenhum"
+   }
+  ]
+ },
+ {
   "id": "ramlethal",
   "name": "Ramlethal Valentine",
   "archetype": "Espadas de longo alcance",
@@ -2305,6 +2410,116 @@
   ]
  },
  {
+  "id": "testament",
+  "name": "Testament",
+  "archetype": "Zoneador de foice",
+  "difficulty": 2,
+  "color": "#b8233f",
+  "patch": "2.00",
+  "release": "DLC",
+  "summary": "O Gear desperto volta com uma foice carmesim. Alcance longo, truques e elegância: controla a tela e marca o rival com o Stain para pressioná-lo de longe.",
+  "strengths": [
+   "Golpes de alcance enorme na média distância",
+   "Stain abre pressão e combos de longe",
+   "Combos simples com bom dano"
+  ],
+  "weaknesses": [
+   "Sofre quando o rival chega colado",
+   "Precisa aplicar o Stain para render tudo"
+  ],
+  "specials": [
+   {
+    "name": "Grave Reaper",
+    "input": "236S",
+    "note": "Também com H; termina combos e alimenta o zoning."
+   },
+   {
+    "name": "Unholy Diver",
+    "input": "214P"
+   },
+   {
+    "name": "Possession",
+    "input": "214K"
+   },
+   {
+    "name": "Arbiter Sign",
+    "input": "214S"
+   }
+  ],
+  "supers": [
+   {
+    "name": "Nostrovia",
+    "input": "236236P"
+   },
+   {
+    "name": "Calamity One",
+    "input": "236236K"
+   }
+  ],
+  "keyMoves": [
+   {
+    "name": "Slash de longe",
+    "input": "f.S",
+    "note": "Alcance enorme para controlar o chão."
+   },
+   {
+    "name": "Heavy Slash",
+    "input": "5H",
+    "note": "Joga o rival rolando e estende combos."
+   },
+   {
+    "name": "Rasteira",
+    "input": "2D",
+    "note": "Liga no 236S."
+   }
+  ],
+  "gamePlan": [
+   "Segure a média distância com f.S e 5H.",
+   "Termine combos em 236S para voltar ao zoning.",
+   "Aplique o Stain para pressionar o rival de longe.",
+   "Se ele chegar perto, derrube e recupere a distância."
+  ],
+  "combos": [
+   {
+    "id": "testament-rasteira-no-grave-reaper",
+    "name": "Rasteira no Grave Reaper",
+    "input": "2K > 2D > 236S",
+    "difficulty": 1,
+    "damage": 77,
+    "tip": "Prepara o seu jogo de distância.",
+    "resource": "nenhum"
+   },
+   {
+    "id": "testament-soco-no-grave-reaper",
+    "name": "Soco no Grave Reaper",
+    "input": "6P > 236S",
+    "difficulty": 1,
+    "damage": 81,
+    "tip": "Só liga colado ou com impulso do dash.",
+    "resource": "nenhum"
+   },
+   {
+    "id": "testament-sequencia-basica",
+    "name": "Sequência básica",
+    "input": "c.S > f.S > 5H > 214S",
+    "difficulty": 1,
+    "damage": 139,
+    "tip": "Mostra como o 5H joga o rival rolando para estender o combo.",
+    "resource": "nenhum"
+   },
+   {
+    "id": "testament-counter-hit-com-barra",
+    "name": "Counter Hit com barra",
+    "input": "CH c.S > 6H > 236236P, 66 5K, 66 c.S > 6H",
+    "difficulty": 1,
+    "resource": "tension",
+    "damage": 264,
+    "position": "meio da tela",
+    "tip": "Gasta 50% de Tensão. O combo principal de Counter Hit no c.S."
+   }
+  ]
+ },
+ {
   "id": "bridget",
   "name": "Bridget",
   "archetype": "Ioiô e pressão",
@@ -2425,6 +2640,127 @@
     "position": "meio da tela",
     "tip": "Segure o 6 durante a corrida. No alcance máximo, pule o H.",
     "resource": "nenhum"
+   }
+  ]
+ },
+ {
+  "id": "sin",
+  "name": "Sin Kiske",
+  "archetype": "Rushdown com estamina",
+  "difficulty": 2,
+  "color": "#4fa0d8",
+  "patch": "1.40",
+  "release": "DLC",
+  "summary": "Filho de Ky e Dizzy, ataca com uma bandeira enorme. A estamina libera continuações em todos os especiais, para misturas, pressão e combos que levam longe.",
+  "strengths": [
+   "Continuações em todos os especiais",
+   "Combos que levam o rival até o canto",
+   "Muito dano gastando Tensão"
+  ],
+  "weaknesses": [
+   "Sem estamina, precisa comer para recuperar e fica vulnerável",
+   "Gerenciar a estamina pede atenção"
+  ],
+  "specials": [
+   {
+    "name": "Beak Driver",
+    "input": "236H",
+    "note": "Aperte H de novo para a continuação."
+   },
+   {
+    "name": "Hawk Baker",
+    "input": "623S"
+   },
+   {
+    "name": "Elk Hunt",
+    "input": "236K",
+    "note": "Fim de combo que prepara a pressão."
+   },
+   {
+    "name": "Hoof Stomp",
+    "input": "214S"
+   },
+   {
+    "name": "Gazelle Step",
+    "input": "214K"
+   },
+   {
+    "name": "Still Growing",
+    "input": "63214P",
+    "note": "Come para recuperar estamina."
+   }
+  ],
+  "supers": [
+   {
+    "name": "R.T.L",
+    "input": "632146H"
+   },
+   {
+    "name": "Tyrant Barrel",
+    "input": "236236P"
+   }
+  ],
+  "keyMoves": [
+   {
+    "name": "Slash de longe",
+    "input": "f.S",
+    "note": "Alcance longo da bandeira."
+   },
+   {
+    "name": "Heavy Slash baixo",
+    "input": "2H",
+    "note": "Liga nos especiais de fim de combo."
+   },
+   {
+    "name": "Soco para frente",
+    "input": "6P",
+    "note": "Anti-aéreo e contra-golpe."
+   }
+  ],
+  "gamePlan": [
+   "Use o alcance da bandeira para cutucar de média distância.",
+   "Confirme em 236H~H para dano ou 236K para pressão.",
+   "Gaste a estamina em continuações que confundem o rival.",
+   "Quando a estamina acabar, crie espaço e coma (63214P)."
+  ],
+  "combos": [
+   {
+    "id": "sin-socos-no-beak-driver",
+    "name": "Socos no Beak Driver",
+    "input": "5P > 6P > 236H~H",
+    "difficulty": 1,
+    "damage": 87,
+    "position": "meio da tela",
+    "tip": "Combo de soco simples e confiável.",
+    "resource": "nenhum"
+   },
+   {
+    "id": "sin-counter-hit-e-rasteira",
+    "name": "Counter Hit e rasteira",
+    "input": "CH 2P, 2K > 2D",
+    "difficulty": 1,
+    "damage": 57,
+    "tip": "Derruba depois de um Counter Hit no soco.",
+    "resource": "nenhum"
+   },
+   {
+    "id": "sin-slash-basico",
+    "name": "Slash básico",
+    "input": "c.S > f.S > 2H > 236H",
+    "difficulty": 1,
+    "damage": 121,
+    "tip": "236H afasta o rival; troque por 236K para pressionar.",
+    "resource": "nenhum"
+   },
+   {
+    "id": "sin-canto-com-overdrive",
+    "name": "Canto com Overdrive",
+    "input": "c.S > f.S > 5H > 236236P",
+    "difficulty": 1,
+    "resource": "tension",
+    "damage": 242,
+    "position": "canto",
+    "tip": "Gasta 50% de Tensão. O combo básico com barra no canto."
    }
   ]
  },
@@ -3020,6 +3356,122 @@
   ]
  },
  {
+  "id": "slayer",
+  "name": "Slayer",
+  "archetype": "Brigão de perto",
+  "difficulty": 2,
+  "color": "#a83a3a",
+  "patch": "2.03",
+  "release": "DLC",
+  "summary": "Vampiro cavalheiro que desliza por baixo dos golpes e destrói a vida do rival com dano explosivo. Tudo gira em torno do Dandy Step e do Pilebunker.",
+  "strengths": [
+   "Dano explosivo",
+   "Dandy Step passa por golpes e leva a combos",
+   "Converte acertos em muito dano"
+  ],
+  "weaknesses": [
+   "Precisa estar perto para brilhar",
+   "Muitos combos só ligam com o rival agachado"
+  ],
+  "specials": [
+   {
+    "name": "Mappa Hunch",
+    "input": "236P",
+    "note": "A versão de K (236K) termina combos simples."
+   },
+   {
+    "name": "Mappa Hunch (K)",
+    "input": "236K"
+   },
+   {
+    "name": "Dandy Step",
+    "input": "214P",
+    "note": "Também com K; continue com P, K, S ou H."
+   },
+   {
+    "name": "Pilebunker",
+    "input": "214K~P",
+    "note": "O golpe que mais tira vida depois do Dandy Step."
+   },
+   {
+    "name": "Bloodsucking Universe",
+    "input": "63214H",
+    "note": "Mordida que recupera vida."
+   }
+  ],
+  "supers": [
+   {
+    "name": "Super Mappa Hunch",
+    "input": "632146S"
+   },
+   {
+    "name": "Last Horizon",
+    "input": "236236H"
+   }
+  ],
+  "keyMoves": [
+   {
+    "name": "Soco para frente",
+    "input": "6P",
+    "note": "Anti-aéreo que confirma no 236K."
+   },
+   {
+    "name": "Heavy Slash baixo",
+    "input": "2H",
+    "note": "Liga no Dandy Step e no Pilebunker."
+   },
+   {
+    "name": "Rasteira",
+    "input": "2D",
+    "note": "Knockdown para pressionar."
+   }
+  ],
+  "gamePlan": [
+   "Chegue perto com Dandy Step e golpes rápidos.",
+   "Confirme acertos em 214K~P para dano alto.",
+   "Com o rival bloqueando, misture Dandy Step e agarrão.",
+   "Use a mordida (63214H) para recuperar vida quando puder."
+  ],
+  "combos": [
+   {
+    "id": "slayer-soco-no-mappa",
+    "name": "Soco no Mappa",
+    "input": "6P > 236K",
+    "difficulty": 1,
+    "damage": 66,
+    "tip": "Confirmação simples do 6P.",
+    "resource": "nenhum"
+   },
+   {
+    "id": "slayer-rasteira-no-mappa",
+    "name": "Rasteira no Mappa",
+    "input": "5K > 2D > 236K",
+    "difficulty": 1,
+    "damage": 79,
+    "tip": "Mantém a pressão depois. No bloqueio, use 236P.",
+    "resource": "nenhum"
+   },
+   {
+    "id": "slayer-heavy-no-mappa",
+    "name": "Heavy no Mappa",
+    "input": "5H > 236K",
+    "difficulty": 1,
+    "damage": 83,
+    "tip": "Um 5H normal em pé não liga no Pilebunker; use o Mappa.",
+    "resource": "nenhum"
+   },
+   {
+    "id": "slayer-pilebunker",
+    "name": "Pilebunker",
+    "input": "2H > 214K~P",
+    "difficulty": 1,
+    "damage": 108,
+    "tip": "O combo de acerto normal com mais dano.",
+    "resource": "nenhum"
+   }
+  ]
+ },
+ {
   "id": "dizzy",
   "name": "Queen Dizzy",
   "archetype": "Zoneadora com familiares",
@@ -3129,6 +3581,242 @@
     "difficulty": 1,
     "damage": 103,
     "tip": "Congela o rival depois do anti-aéreo.",
+    "resource": "nenhum"
+   }
+  ]
+ },
+ {
+  "id": "venom",
+  "name": "Venom",
+  "archetype": "Zoneador de armadilhas",
+  "difficulty": 3,
+  "color": "#5b7a4a",
+  "patch": "4.09",
+  "release": "DLC",
+  "summary": "Transforma a tela numa mesa de sinuca: posiciona bolas e as acerta com o taco em tacadas sufocantes e cheias de estilo.",
+  "strengths": [
+   "Controle de tela com bolas posicionadas",
+   "Pressão sufocante com tacadas",
+   "Golpes de carga fortes"
+  ],
+  "weaknesses": [
+   "Precisa montar as bolas antes de render",
+   "Execução exigente"
+  ],
+  "specials": [
+   {
+    "name": "Ball Set",
+    "input": "214P",
+    "note": "Posiciona uma bola; também com K, S ou H."
+   },
+   {
+    "name": "Ball Set (várias)",
+    "input": "41236K"
+   },
+   {
+    "name": "QV",
+    "input": "623P"
+   },
+   {
+    "name": "Stinger Aim",
+    "input": "[4]6S",
+    "note": "Tacada de carga; o de H termina combos."
+   },
+   {
+    "name": "Carcass Raid",
+    "input": "[2]8S"
+   },
+   {
+    "name": "Carcass Raid (no ar)",
+    "input": "j.236S"
+   }
+  ],
+  "supers": [
+   {
+    "name": "Dark Angel",
+    "input": "632146S"
+   },
+   {
+    "name": "Navaratna Runout",
+    "input": "632146H"
+   }
+  ],
+  "keyMoves": [
+   {
+    "name": "Chute",
+    "input": "5K",
+    "note": "Anti-aéreo que abre combos."
+   },
+   {
+    "name": "Slash de longe",
+    "input": "f.S",
+    "note": "Poke que confirma no Stinger."
+   },
+   {
+    "name": "Heavy Slash baixo",
+    "input": "2H",
+    "note": "Pega quem aperta botão na pressão."
+   }
+  ],
+  "gamePlan": [
+   "Segure trás para deixar o Stinger pronto.",
+   "Posicione bolas sempre que tiver espaço.",
+   "Acerte as bolas para pressionar de vários ângulos.",
+   "Confirme pokes no [4]6H."
+  ],
+  "combos": [
+   {
+    "id": "venom-socos-no-stinger",
+    "name": "Socos no Stinger",
+    "input": "5P > [4]6H",
+    "difficulty": 1,
+    "damage": 38,
+    "tip": "Segure trás antes de apertar os socos.",
+    "resource": "nenhum"
+   },
+   {
+    "id": "venom-poke-no-stinger",
+    "name": "Poke no Stinger",
+    "input": "f.S > [4]6H",
+    "difficulty": 1,
+    "damage": 55,
+    "tip": "No alcance máximo do f.S o Stinger não liga.",
+    "resource": "nenhum"
+   },
+   {
+    "id": "venom-counter-hit-e-rasteira",
+    "name": "Counter Hit e rasteira",
+    "input": "CH 2P > 2K > 2D",
+    "difficulty": 1,
+    "damage": 60,
+    "tip": "Uma das melhores situações para pressionar depois.",
+    "resource": "nenhum"
+   },
+   {
+    "id": "venom-anti-aereo-com-chute",
+    "name": "Anti-aéreo com chute",
+    "input": "AA 5K > 66 > c.S > 5K > 6H",
+    "difficulty": 1,
+    "damage": 115,
+    "tip": "Termina em 6H, com várias opções de armadilha depois.",
+    "resource": "nenhum"
+   }
+  ]
+ },
+ {
+  "id": "unika",
+  "name": "Unika",
+  "archetype": "Arsenal pesado",
+  "difficulty": 2,
+  "color": "#6f8fa8",
+  "patch": "2.0",
+  "release": "DLC",
+  "summary": "Equilibrada e armada até os dentes: armas pesadas e golpes normais com continuações dominam o rival, compensando a mobilidade fraca.",
+  "strengths": [
+   "Golpes normais únicos com continuações",
+   "Dano altíssimo no canto",
+   "Ferramentas para qualquer distância"
+  ],
+  "weaknesses": [
+   "Mobilidade fraca",
+   "Rotas de dano máximo pedem espaçamento preciso"
+  ],
+  "specials": [
+   {
+    "name": "A.M.T.G. Streak",
+    "input": "236H"
+   },
+   {
+    "name": "A.A.T.G. Blitz",
+    "input": "j.236H"
+   },
+   {
+    "name": "A.T.T.G. Penetrate",
+    "input": "236K",
+    "note": "Fim de combo simples."
+   },
+   {
+    "name": "A.T.T.G. Top-Attack",
+    "input": "214K"
+   },
+   {
+    "name": "A.C.T.G. Blast-Off",
+    "input": "623S"
+   },
+   {
+    "name": "Blaze a Trail",
+    "input": "214S",
+    "note": "Joga o rival para longe."
+   }
+  ],
+  "supers": [
+   {
+    "name": "Megadeath Buster",
+    "input": "632146S"
+   },
+   {
+    "name": "Weapons Free",
+    "input": "214214H"
+   }
+  ],
+  "keyMoves": [
+   {
+    "name": "Soco para frente",
+    "input": "6P",
+    "note": "Anti-aéreo que confirma no 236K."
+   },
+   {
+    "name": "Heavy Slash para frente",
+    "input": "6H",
+    "note": "Continue com 6K ou 6S."
+   },
+   {
+    "name": "Rasteira",
+    "input": "2D",
+    "note": "Liga no 236K."
+   }
+  ],
+  "gamePlan": [
+   "Controle o espaço com os golpes pesados; não tente correr.",
+   "Confirme chutes e socos no 236K.",
+   "Use as continuações dos golpes normais para dano alto.",
+   "No canto, gaste tudo: os combos ali tiram muita vida."
+  ],
+  "combos": [
+   {
+    "id": "unika-socos-no-penetrate",
+    "name": "Socos no Penetrate",
+    "input": "5P > 6P > 236K",
+    "difficulty": 1,
+    "damage": 52,
+    "tip": "Até dois socos antes, colado. De longe pode errar.",
+    "resource": "nenhum"
+   },
+   {
+    "id": "unika-soco-para-frente",
+    "name": "Soco para frente",
+    "input": "6P > 236K",
+    "difficulty": 1,
+    "damage": 66,
+    "tip": "Atrase um pouco o 236K se o rival estiver no alto.",
+    "resource": "nenhum"
+   },
+   {
+    "id": "unika-rasteira-no-penetrate",
+    "name": "Rasteira no Penetrate",
+    "input": "5K > 2D > 236K",
+    "difficulty": 1,
+    "damage": 80,
+    "tip": "Mais dano, mas menos pressão depois.",
+    "resource": "nenhum"
+   },
+   {
+    "id": "unika-counter-hit-longe",
+    "name": "Counter Hit longe",
+    "input": "CH 6P > 214S",
+    "difficulty": 1,
+    "damage": 88,
+    "tip": "Joga o rival para o outro lado da tela.",
     "resource": "nenhum"
    }
   ]

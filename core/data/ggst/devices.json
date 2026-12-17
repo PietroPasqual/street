@@ -96,6 +96,7 @@
     { "term": "FD", "meaning": "Faultless Defense: defender apertando dois botões; empurra mais o rival e gasta Tensão." },
     { "term": "Burst", "meaning": "D + outro botão com a barra de Burst cheia: afasta o rival e quebra combos." },
     { "term": "CH / CL", "meaning": "CH = Counter Hit (acertar o rival no meio de um golpe dele). CL = Clean Hit, versão mais forte de alguns golpes." },
-    { "term": "Wall break", "meaning": "Levar o rival contra a parede até ela quebrar: troca de tela e dá vantagem (Positive Bonus) a quem quebrou." }
+    { "term": "Wall break", "meaning": "Levar o rival contra a parede até ela quebrar: troca de tela e dá vantagem (Positive Bonus) a quem quebrou." },
+    { "term": "WS", "meaning": "Wall Stick: o golpe gruda o rival na parede. Marca o ponto da rota em que a parede começa a quebrar." }
   ]
 }

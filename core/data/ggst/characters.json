@@ -169,6 +169,28 @@
     "tip": "Aterrisse e emende o 6S logo em seguida."
    },
    {
+    "id": "sol-counter-hit-no-6h",
+    "name": "Counter Hit no 6H",
+    "input": "CH 6H, 6S > 214S, 5K > 6S > 214[S]",
+    "difficulty": 2,
+    "resource": "nenhum",
+    "damage": 168,
+    "situation": "counter",
+    "when": "Quando o 6H pega o rival apertando botão de perto (Counter Hit).",
+    "tip": "Carregue o último 214S só um pouco, para o 5K ainda alcançar."
+   },
+   {
+    "id": "sol-5h-com-fafnir-e-roman-cancel",
+    "name": "5H com Fafnir e Roman Cancel",
+    "input": "5H > 41236H > RRC, 665[D], c.S > 2H > 214K",
+    "difficulty": 2,
+    "resource": "tension",
+    "damage": 202,
+    "situation": "confirmacao",
+    "when": "Quando o 5H acerta e há 50% de Tensão: o RRC transforma o Fafnir em combo.",
+    "tip": "Dê um micro-dash antes de carregar o 5[D], senão o c.S não alcança."
+   },
+   {
     "id": "sol-soco-em-roman-cancel-para-baixo",
     "name": "Soco em Roman Cancel para baixo",
     "input": "5P > CL 623HH > 22RRC, 665[D], c.S > CL 623HH",
@@ -189,6 +211,28 @@
     "situation": "counter",
     "when": "Colado no rival, quando o c.S pega um botão dele (Counter Hit): muito dano sem Tensão.",
     "tip": "Carregue o 5[D] por completo logo depois do c.S."
+   },
+   {
+    "id": "sol-volcanic-viper-duplo",
+    "name": "Volcanic Viper duplo",
+    "input": "c.S > CL 623HH > 22RRC, 665[D], c.S > CL 623HH",
+    "difficulty": 3,
+    "resource": "tension",
+    "damage": 293,
+    "situation": "confirmacao",
+    "when": "Colado no rival, quando o c.S acerta e há 50% de Tensão: um dos maiores danos do Sol.",
+    "tip": "O Volcanic Viper precisa do Clean Hit (CL). Espere o Sol pousar depois do RRC."
+   },
+   {
+    "id": "sol-anti-aereo-no-canto-com-fafnir",
+    "name": "Anti-aéreo no canto com Fafnir",
+    "input": "AA CH 6P > 214P, c.S > 6S > dl. CL 41236H, 2K > 6S > 41236H, WS 41236H",
+    "difficulty": 3,
+    "resource": "nenhum",
+    "damage": 234,
+    "situation": "canto",
+    "when": "Rival no canto, quando o 6P pega um pulo dele de Counter Hit.",
+    "tip": "Atrase o primeiro Fafnir para pegar o Clean Hit; o último quebra a parede."
    }
   ]
  },
@@ -353,6 +397,28 @@
     "tip": "Na distância máxima do 6H, o 5H ou o primeiro 214K podem errar."
    },
    {
+    "id": "ky-2h-no-canto",
+    "name": "2H no canto",
+    "input": "2H > 214S, 6H > 623H, c.S > 6H WS > 214S",
+    "difficulty": 2,
+    "resource": "nenhum",
+    "damage": 236,
+    "situation": "canto",
+    "when": "Rival no canto, quando o 2H acerta: o Stun Edge segura ele para o resto.",
+    "tip": "O WS marca o rival grudado na parede; o 214S final quebra a parede."
+   },
+   {
+    "id": "ky-5k-de-counter-hit",
+    "name": "5K de Counter Hit",
+    "input": "5K, c.S > 5H > 236K",
+    "difficulty": 2,
+    "resource": "nenhum",
+    "damage": 95,
+    "situation": "counter",
+    "when": "Quando o 5K entra de Counter Hit ou acerta bem no fim dele (meaty).",
+    "tip": "O c.S só liga depois de um 5K de counter ou meaty; no acerto normal, pare."
+   },
+   {
     "id": "ky-6h-no-canto",
     "name": "6H no canto",
     "input": "6H > dl.214S, 6H > 623H, c.S > 6H > 214S",
@@ -374,6 +440,17 @@
     "situation": "anti_aereo",
     "when": "Quando o 2H pega o rival pulando com Counter Hit.",
     "tip": "Dê um dash curto antes do 5H."
+   },
+   {
+    "id": "ky-anti-aereo-2h-no-canto",
+    "name": "Anti-aéreo 2H no canto",
+    "input": "AA 2H dl.214S, 6H > 623H, c.S > 6H > dl.623H, WS 214S",
+    "difficulty": 3,
+    "resource": "nenhum",
+    "damage": 244,
+    "situation": "canto",
+    "when": "Rival no canto, quando o 2H pega um pulo dele.",
+    "tip": "Atrase o 214S e o segundo 623H; o Stun Edge final quebra a parede."
    }
   ]
  },
@@ -519,6 +596,28 @@
     "tip": "Funciona de quase qualquer distância, menos na ponta da rasteira."
    },
    {
+    "id": "may-golfinho-no-meio-do-combo",
+    "name": "Golfinho no meio do combo",
+    "input": "c.S 2H > [4]6S~P > c.S > 2H > [2]8H",
+    "difficulty": 2,
+    "resource": "nenhum",
+    "damage": 182,
+    "situation": "confirmacao",
+    "when": "Quando o c.S acerta: o golfinho com P leva o rival e o combo recomeça.",
+    "tip": "Pare no [2]8H para derrubar; só siga com o j.D se já estiver no canto."
+   },
+   {
+    "id": "may-anti-aereo-com-5p",
+    "name": "Anti-aéreo com 5P",
+    "input": "AA 5P > 6H > [4]6S~P > 2K > 6H > [2]8H",
+    "difficulty": 2,
+    "resource": "nenhum",
+    "damage": 93,
+    "situation": "anti_aereo",
+    "when": "Quando o 5P pega o rival no pulo, de Counter Hit ou não.",
+    "tip": "Comece a segurar trás logo depois do 6H para o golfinho sair."
+   },
+   {
     "id": "may-socos-no-canto-com-golfinho",
     "name": "Socos no canto com golfinho",
     "input": "5P > 6P > [4]6S > 2K > 6H > [2]8H > j.D > 2H",
@@ -541,6 +640,28 @@
     "situation": "canto",
     "when": "No canto, quando o j.P pega o rival no ar (inclusive depois de um dash aéreo dele).",
     "tip": "Faça o j.P baixo para ter tempo de aterrissar."
+   },
+   {
+    "id": "may-dois-golfinhos",
+    "name": "Dois golfinhos",
+    "input": "c.S 2H > [4]6S~P > c.S > 6H > [4]6S~P > 2K > 6H > [2]8H > 2H WS 2H",
+    "difficulty": 3,
+    "resource": "nenhum",
+    "damage": 250,
+    "situation": "confirmacao",
+    "when": "Quando o c.S acerta de perto: rota longa, sem Tensão, que quebra a parede.",
+    "tip": "O 2K cai se o c.S acertou longe; o primeiro golfinho precisa sair rápido."
+   },
+   {
+    "id": "may-6p-no-canto-com-roman-cancel",
+    "name": "6P no canto com Roman Cancel",
+    "input": "6P 66RRC > 6[H] > [4]6S~P > microdash c.S > 2H > [4]6S > c.S > 2H > WS 2H",
+    "difficulty": 3,
+    "resource": "tension",
+    "damage": 250,
+    "situation": "canto",
+    "when": "Rival no canto, quando o 6P entra de Counter Hit e há 50% de Tensão.",
+    "tip": "A emenda entre o golfinho e o c.S é bem apertada: treine só essa parte."
    }
   ]
  },
@@ -703,6 +824,26 @@
     "situation": "anti_aereo",
     "when": "Quando o 2S pega o rival alto no ar.",
     "tip": "Em altura média o Snail precisa acertar para o resto ligar."
+   },
+   {
+    "id": "axl-counter-hit-no-2h",
+    "name": "Counter Hit no 2H",
+    "input": "CH 2H > 236S~S 41236H > 2H",
+    "difficulty": 2,
+    "resource": "nenhum",
+    "situation": "counter",
+    "when": "Quando o 2H de longe pega o rival apertando botão (Counter Hit).",
+    "tip": "O 236S~S puxa o rival para perto; siga logo com o 41236H."
+   },
+   {
+    "id": "axl-corrente-com-236s-s",
+    "name": "Corrente com 236S~S",
+    "input": "236S~S 41236H > 2P > 6K > 236S~S",
+    "difficulty": 2,
+    "resource": "nenhum",
+    "situation": "confirmacao",
+    "when": "Quando o 236S~S acerta atrasado e o rival sobe alto: dá tempo de emendar.",
+    "tip": "Espere o rival cair um pouco antes do 2P."
    },
    {
     "id": "axl-counter-hit-no-f-s",
@@ -1060,6 +1201,17 @@
     "tip": "Segure trás desde o c.S para o Hammer Fall sair."
    },
    {
+    "id": "potemkin-counter-hit-no-6k-com-buster",
+    "name": "Counter Hit no 6K com Buster",
+    "input": "CH 6K > 214H > 632146P",
+    "difficulty": 1,
+    "resource": "tension",
+    "damage": 181,
+    "situation": "counter",
+    "when": "Quando o 6K entra de Counter Hit e há 50% de Tensão: termina no Overdrive de agarrão.",
+    "tip": "Se o rival estiver longe, avance com o 214H antes do Overdrive."
+   },
+   {
     "id": "potemkin-counter-hit-no-2s-em-buster",
     "name": "Counter Hit no 2S em Buster",
     "input": "CH 2S > [4]6H~P > 632146P",
@@ -1233,6 +1385,17 @@
     "tip": "Bom dano, um item e o rival derrubado longe."
    },
    {
+    "id": "faust-6p-com-derrubada",
+    "name": "6P com derrubada",
+    "input": "6P > 236S",
+    "difficulty": 1,
+    "resource": "nenhum",
+    "damage": 71,
+    "situation": "confirmacao",
+    "when": "Quando o 6P acerta, também como anti-aéreo ou Counter Hit: derruba direto.",
+    "tip": "O 236S sai logo depois do 6P; não precisa de pausa."
+   },
+   {
     "id": "faust-roman-cancel-no-heavy",
     "name": "Roman Cancel no Heavy",
     "input": "c.S > f.S > 5HH > RRC > microdash > c.S > 6H > 41236K",
@@ -1266,6 +1429,17 @@
     "tip": "O melhor dano sem gastar Tensão nessa situação."
    },
    {
+    "id": "faust-5hh-no-canto",
+    "name": "5HH no canto",
+    "input": "5H~H > 66 c.S > 6H > 236[P] > 5K > 6H > 236[P] WS 6H",
+    "difficulty": 2,
+    "resource": "nenhum",
+    "damage": 210,
+    "situation": "canto",
+    "when": "Rival no canto, quando o 5HH acerta: muito dano sem gastar Tensão.",
+    "tip": "Segure o P nos 236[P]; o 6H final quebra a parede."
+   },
+   {
     "id": "faust-link-depois-do-counter-hit",
     "name": "Link depois do Counter Hit",
     "input": "CH 2P, 5P > 6P",
@@ -1286,6 +1460,28 @@
     "situation": "confirmacao",
     "when": "Quando o c.S acerta um rival em pé e há 50% de Tensão.",
     "tip": "Só funciona com o rival em pé; pule logo depois do c.S."
+   },
+   {
+    "id": "faust-anti-aereo-de-counter-hit",
+    "name": "Anti-aéreo de Counter Hit",
+    "input": "CH AA c.S > 6H > 214K, c.S > 6H > 236[P], 5K > 6H > 236[P] WS 6H",
+    "difficulty": 3,
+    "resource": "nenhum",
+    "damage": 262,
+    "situation": "anti_aereo",
+    "when": "Quando o c.S pega o rival no pulo de Counter Hit: o maior dano do Faust sem Tensão.",
+    "tip": "Segure o P nos 236[P]; o 6H final quebra a parede."
+   },
+   {
+    "id": "faust-5hh-no-canto-com-41236k",
+    "name": "5HH no canto com 41236K",
+    "input": "5H~H > 214P > c.S > 6H > 41236[K] WS 6H",
+    "difficulty": 3,
+    "resource": "nenhum",
+    "damage": 219,
+    "situation": "canto",
+    "when": "Rival no canto, com o 5HH acertando a pelo menos meia distância.",
+    "tip": "Precisa de espaço: colado no rival a rota cai. Segure o K no 41236[K]."
    }
   ]
  },
@@ -1442,6 +1638,17 @@
     "situation": "confirmacao",
     "when": "Quando o 2K e o 6H acertam e há 50% de Tensão.",
     "tip": "O Mirazh também cancela em Overdrive."
+   },
+   {
+    "id": "millia-dust-com-pulo-atras",
+    "name": "Dust com pulo atrás",
+    "input": "5[D]8 > j.H > j.D > j.H > j.D, j.D, j.DD",
+    "difficulty": 2,
+    "resource": "nenhum",
+    "damage": 218,
+    "situation": "confirmacao",
+    "when": "Quando o Dust carregado acerta: a rota no ar com mais dano.",
+    "tip": "Aperte 8 logo depois do Dust para pular atrás do rival."
    },
    {
     "id": "millia-dois-2k-perto-do-canto",
@@ -1604,6 +1811,28 @@
     "tip": "Use 41236S no lugar do 214H se não quiser ficar sem o Eddie."
    },
    {
+    "id": "zato-counter-hit-no-2h-no-canto",
+    "name": "Counter Hit no 2H no canto",
+    "input": "CH 2H > 236S > dl. 2H > 236S > 214H > microdash > 5H > 214S WS > 6H",
+    "difficulty": 2,
+    "resource": "nenhum",
+    "damage": 240,
+    "situation": "canto",
+    "when": "Rival no canto, quando o 2H entra de Counter Hit.",
+    "tip": "Atrase o segundo 2H; se o micro-dash for difícil, troque o 5H por 2S."
+   },
+   {
+    "id": "zato-anti-aereo-com-2h",
+    "name": "Anti-aéreo com 2H",
+    "input": "AA 2H > 214K, 5K > jc, j.D > dl. j.66 > j.D",
+    "difficulty": 2,
+    "resource": "nenhum",
+    "damage": 106,
+    "situation": "anti_aereo",
+    "when": "Quando o 2H pega um pulo alto do rival: carrega o rival e deixa a Eddie em jogo.",
+    "tip": "Só funciona contra pulo alto; atrase o dash no ar."
+   },
+   {
     "id": "zato-anti-aereo-com-palmas",
     "name": "Anti-aéreo com palmas",
     "input": "AA 5P > dl.236P > dl.236P > dl.236S, 214H",
@@ -1624,6 +1853,17 @@
     "situation": "confirmacao",
     "when": "Quando o Dust carregado acerta de perto.",
     "tip": "De longe o microdash não alcança o c.S."
+   },
+   {
+    "id": "zato-counter-hit-no-214s-no-canto",
+    "name": "Counter Hit no 214S no canto",
+    "input": "CH 214S, microdash c.S > 236S, 66 > 2[H] > 236S WS > 214H, 6H",
+    "difficulty": 3,
+    "resource": "nenhum",
+    "damage": 229,
+    "situation": "canto",
+    "when": "Rival no canto e colado, quando o 214S entra de Counter Hit.",
+    "tip": "O micro-dash antes do c.S é curto; segure o H no 2[H]."
    }
   ]
  },
@@ -1780,6 +2020,28 @@
     "tip": "Só o Counter Hit deixa o 5K ligar no 623P."
    },
    {
+    "id": "ramlethal-dust-com-roman-cancel-no-canto",
+    "name": "Dust com Roman Cancel no canto",
+    "input": "5D > 66RRC > 5[D], microdash c.S, microdash c.S > 6H > 214H WS",
+    "difficulty": 2,
+    "resource": "tension",
+    "damage": 131,
+    "situation": "canto",
+    "when": "Rival no canto, sem as espadas, quando o 5D acerta e há 50% de Tensão.",
+    "tip": "Rota sem as espadas. Os dois micro-dashes são mais fáceis do que parecem."
+   },
+   {
+    "id": "ramlethal-counter-hit-no-2h-sem-espadas",
+    "name": "Counter Hit no 2H sem espadas",
+    "input": "CH 2H > 623P, microdash c.S > 2H > 214P, 5K > 6H > dl. 214H WS, 6H",
+    "difficulty": 2,
+    "resource": "nenhum",
+    "damage": 200,
+    "situation": "counter",
+    "when": "Quando o 2H entra de Counter Hit e a Ramlethal está sem as espadas.",
+    "tip": "Mantenha o rival alto, senão o 214H erra; atrase o 214H."
+   },
+   {
     "id": "ramlethal-f-s-com-dois-dauro",
     "name": "f.S com dois Dauro",
     "input": "f.S > 623P, 2K > 623P",
@@ -1800,6 +2062,17 @@
     "situation": "counter",
     "when": "Quando o 2S pega o rival com Counter Hit no meio da tela, sem as espadas.",
     "tip": "Cancele o 214P em dash e faça o 623P logo."
+   },
+   {
+    "id": "ramlethal-dust-que-quebra-a-parede",
+    "name": "Dust que quebra a parede",
+    "input": "5D > 66RRC, 66 5[D], microdash c.S > 2H > 214P, 5K > 6H > 214H WS",
+    "difficulty": 3,
+    "resource": "tension",
+    "damage": 134,
+    "situation": "confirmacao",
+    "when": "No meio da tela, sem as espadas, quando o 5D acerta e há 50% de Tensão.",
+    "tip": "Quebra a parede do meio da tela. Dê o dash logo depois do RRC."
    }
   ]
  },
@@ -1946,6 +2219,39 @@
     "situation": "pulo",
     "when": "Depois de um j.D que acerta um rival agachado ou bem de perto.",
     "tip": "Guarde a carga para baixo enquanto cai."
+   },
+   {
+    "id": "leo-counter-hit-no-2d-de-longe",
+    "name": "Counter Hit no 2D de longe",
+    "input": "CH 2D > 66 > 2K > 214[S]",
+    "difficulty": 2,
+    "resource": "nenhum",
+    "damage": 100,
+    "situation": "counter",
+    "when": "Quando o 2D pega o rival apertando botão de longe (Counter Hit).",
+    "tip": "O dash depois do 2D tem que sair na hora; segure o S no fim."
+   },
+   {
+    "id": "leo-dust-com-roman-cancel-no-canto",
+    "name": "Dust com Roman Cancel no canto",
+    "input": "5D > 66RRC > [4]6H > 66 c.S > 5H > dl. 2S > 5H > dl. 2S > 214[S] > WS > 214H",
+    "difficulty": 2,
+    "resource": "tension",
+    "damage": 168,
+    "situation": "canto",
+    "when": "Rival no canto e com pouca vida, quando o 5D acerta e há 50% de Tensão.",
+    "tip": "Atrase os 2S para o 5H seguinte ligar."
+   },
+   {
+    "id": "leo-super-com-roman-cancel",
+    "name": "Super com Roman Cancel",
+    "input": "632146H 66RRC > dl. 66 > c.S > 5H > dl. f.S > 5H > dl. 2S > 5H > 214[S] > WS > 214H",
+    "difficulty": 2,
+    "resource": "tension",
+    "damage": 286,
+    "situation": "punicao",
+    "when": "Quando o Overdrive de reversão acerta e sobram 50% de Tensão: dano enorme.",
+    "tip": "Faça o RRC no último golpe do Overdrive e atrase o dash."
    },
    {
     "id": "leo-6k-direto-no-flash-kick",
@@ -2120,6 +2426,28 @@
     "tip": "Funciona mesmo atrasando o cancelamento no 236S."
    },
    {
+    "id": "nagoriyuki-anti-aereo-2h-de-counter-hit",
+    "name": "Anti-aéreo 2H de Counter Hit",
+    "input": "CH AA 2H > 236K > 5K > 6H",
+    "difficulty": 2,
+    "resource": "nenhum",
+    "damage": 197,
+    "situation": "anti_aereo",
+    "when": "Quando o 2H pega um pulo do rival de Counter Hit.",
+    "tip": "Funciona com o rival na altura de um pulo rápido para frente ou mais alto."
+   },
+   {
+    "id": "nagoriyuki-anti-aereo-6p",
+    "name": "Anti-aéreo 6P",
+    "input": "AA 6P > 623H > 236K > c.S > f.SSS WS > 6H",
+    "difficulty": 2,
+    "resource": "nenhum",
+    "damage": 178,
+    "situation": "anti_aereo",
+    "when": "Quando o 6P pega o rival no pulo ou de Counter Hit.",
+    "tip": "Perto do canto o rival gruda na parede depois do f.SSS."
+   },
+   {
     "id": "nagoriyuki-overdrive-cancelado-no-counter-hit",
     "name": "Overdrive cancelado no Counter Hit",
     "input": "CH 2S > 214H > 632146K~S",
@@ -2140,6 +2468,28 @@
     "situation": "confirmacao",
     "when": "Quando os socos acertam de perto e há 50% de Tensão.",
     "tip": "Gasta 50% de Tensão. Sem o 214H, direto no 632146S, fica mais fácil e tira menos."
+   },
+   {
+    "id": "nagoriyuki-counter-hit-no-6h",
+    "name": "Counter Hit no 6H",
+    "input": "CH 6H > 5K > 236S > 236K > 6K > 623H > c.S > dl.6H WS > 6H",
+    "difficulty": 3,
+    "resource": "nenhum",
+    "damage": 250,
+    "situation": "counter",
+    "when": "No meio da tela, quando o 6H entra de Counter Hit: o maior dano sem Tensão.",
+    "tip": "Sobe bastante o Blood: cuidado para não entrar em Blood Rage."
+   },
+   {
+    "id": "nagoriyuki-counter-hit-no-c-s-no-canto",
+    "name": "Counter Hit no c.S no canto",
+    "input": "CH c.S > 5[D] > 5K > 623H > 236K > c.S > 5[D] > c.S > 6H WS > 6H",
+    "difficulty": 3,
+    "resource": "nenhum",
+    "damage": 265,
+    "situation": "canto",
+    "when": "Rival no canto, quando o c.S entra de Counter Hit.",
+    "tip": "Não funciona contra todo o elenco; treine o ritmo dos dois Dust."
    }
   ]
  },
@@ -2254,6 +2604,17 @@
     "tip": "Normalmente feito direto, sem esperar para confirmar."
    },
    {
+    "id": "giovanna-5h-com-derrubada",
+    "name": "5H com derrubada",
+    "input": "5H > 214H~4K",
+    "difficulty": 1,
+    "resource": "nenhum",
+    "damage": 75,
+    "situation": "confirmacao",
+    "when": "Quando o 5H acerta: derruba e deixa um pulo seguro em seguida.",
+    "tip": "Emende o 4K logo depois do 214H."
+   },
+   {
     "id": "giovanna-counter-hit-no-6p",
     "name": "Counter Hit no 6P",
     "input": "CH 6P > 214K, 66 5K > 214K",
@@ -2274,6 +2635,39 @@
     "situation": "counter",
     "when": "Quando o 5H pega o rival apertando botão e há 50% de Tensão.",
     "tip": "Gasta 50% de Tensão. Muito dano, mas leva pouco para o canto."
+   },
+   {
+    "id": "giovanna-anti-aereo-6p-de-counter-hit",
+    "name": "Anti-aéreo 6P de Counter Hit",
+    "input": "AA CH 6P > 214H~6S, 66 f.S > 5H > 214K",
+    "difficulty": 2,
+    "resource": "nenhum",
+    "damage": 123,
+    "situation": "anti_aereo",
+    "when": "Quando o 6P pega um pulo do rival de Counter Hit.",
+    "tip": "Dê o dash logo depois do 214H~6S para o f.S alcançar."
+   },
+   {
+    "id": "giovanna-counter-hit-no-214k",
+    "name": "Counter Hit no 214K",
+    "input": "CH 214K, 66 f.S 2H > 214H~4S, c.S > 2H > 214S",
+    "difficulty": 2,
+    "resource": "nenhum",
+    "damage": 114,
+    "situation": "counter",
+    "when": "Quando o 214K entra de Counter Hit: rota com derrubada forte no fim.",
+    "tip": "O dash depois do 214K precisa ser imediato."
+   },
+   {
+    "id": "giovanna-counter-hit-no-2s",
+    "name": "Counter Hit no 2S",
+    "input": "CH 2S 214H~6S, c.S > 2H > 214H~4S, c.S > 2H > 214S",
+    "difficulty": 2,
+    "resource": "nenhum",
+    "damage": 150,
+    "situation": "counter",
+    "when": "Quando o 2S entra de Counter Hit: o 214H lança direto o rival.",
+    "tip": "Cancele o 2S no 214H logo no acerto."
    },
    {
     "id": "giovanna-counter-hit-no-5h-de-longe",
@@ -2428,6 +2822,17 @@
     "tip": "Combo sem barra depois de um anti-aéreo com Counter Hit."
    },
    {
+    "id": "anji-soco-leve-com-236h",
+    "name": "Soco leve com 236H",
+    "input": "5P > 6P > 236H",
+    "difficulty": 1,
+    "resource": "nenhum",
+    "damage": 66,
+    "situation": "confirmacao",
+    "when": "Quando o 5P acerta colado no rival.",
+    "tip": "O 236H só liga bem de perto."
+   },
+   {
     "id": "anji-slash-no-canto",
     "name": "Slash no canto",
     "input": "c.S > 5H > 236[S] > j.D jc > j.H > j.D > j.S > c.S > 5H > 236H~H",
@@ -2449,6 +2854,28 @@
     "situation": "confirmacao",
     "when": "Quando o 2H acerta, em qualquer lugar da tela.",
     "tip": "Segure o 236S para o rival subir alto o bastante e o c.S ligar."
+   },
+   {
+    "id": "anji-counter-hit-no-2h-no-canto",
+    "name": "Counter Hit no 2H no canto",
+    "input": "CH 2H > 236[S], c.S > 236S, c.S > 236S, j.D",
+    "difficulty": 2,
+    "resource": "nenhum",
+    "damage": 254,
+    "situation": "canto",
+    "when": "Rival no canto, quando o 2H entra de Counter Hit.",
+    "tip": "Segure o S no primeiro 236S; os seguintes saem soltos."
+   },
+   {
+    "id": "anji-c-s-com-dois-j-d",
+    "name": "c.S com dois j.D",
+    "input": "c.S > 5H > 236[S], j.D > 66 j.D > c.S > 5H > 236H~K > 236H~H",
+    "difficulty": 2,
+    "resource": "nenhum",
+    "damage": 245,
+    "situation": "confirmacao",
+    "when": "Quando o c.S acerta de perto: rota longa, sem Tensão.",
+    "tip": "O dash no ar entre os dois j.D tem que ser rápido."
    },
    {
     "id": "anji-counter-hit-no-6h",
@@ -2627,6 +3054,28 @@
     "tip": "Pouco dano, mas depois dá para pular em cima com segurança (dash e j.H)."
    },
    {
+    "id": "ino-chegada-pelo-alto-com-j-236k",
+    "name": "Chegada pelo alto com j.236K",
+    "input": "j.236[K] > c.S > dl. 5H > 236H",
+    "difficulty": 2,
+    "resource": "nenhum",
+    "damage": 171,
+    "situation": "pulo",
+    "when": "Quando o j.236K acerta chegando pelo alto.",
+    "tip": "Atrase o 5H para ele ligar depois do c.S."
+   },
+   {
+    "id": "ino-counter-hit-no-6h",
+    "name": "Counter Hit no 6H",
+    "input": "CH 6H 214S > j.236H~H > j.H > jc j.H > j.236S > WS > 214S",
+    "difficulty": 2,
+    "resource": "nenhum",
+    "damage": 207,
+    "situation": "counter",
+    "when": "Do meio da tela até o canto, quando o 6H entra de Counter Hit.",
+    "tip": "Muito dano e leva o rival até a parede."
+   },
+   {
     "id": "ino-descendo-do-ar",
     "name": "Descendo do ar",
     "input": "j.D > dl. j.236H~H > j.K > c.S > 5H > 214S > j.236[S]",
@@ -2647,6 +3096,27 @@
     "situation": "counter",
     "when": "Quando o 5H dá Counter Hit: muito dano e leva o rival para a parede.",
     "tip": "Atrase o dash depois do 5H para o j.S pegar o rival no ar."
+   },
+   {
+    "id": "ino-counter-hit-no-5h-com-214s",
+    "name": "Counter Hit no 5H com 214S",
+    "input": "CH 5H > 214S > jc j.S > j.236H~H > j.S > j.H > j.236S > WS 214S",
+    "difficulty": 3,
+    "resource": "nenhum",
+    "damage": 185,
+    "situation": "counter",
+    "when": "No meio da tela, quando o 5H entra de Counter Hit.",
+    "tip": "O pulo depois do 214S demora mais do que parece: espere."
+   },
+   {
+    "id": "ino-j-236h-ate-a-parede",
+    "name": "j.236H até a parede",
+    "input": "j.236H~H > j.K > c.S > dl. 5H > 214S > j.236S > WS > 214S",
+    "difficulty": 3,
+    "resource": "nenhum",
+    "situation": "pulo",
+    "when": "Quando o j.236H acerta: rota que leva o rival até a parede.",
+    "tip": "Atrase o 5H depois do c.S."
    }
   ]
  },
@@ -2817,6 +3287,28 @@
     "tip": "Mais perto, troque o 2S por 5K para mais dano."
    },
    {
+    "id": "goldlewis-counter-hit-no-5k",
+    "name": "Counter Hit no 5K",
+    "input": "CH 5K > 268H, 684H",
+    "difficulty": 2,
+    "resource": "nenhum",
+    "damage": 105,
+    "situation": "counter",
+    "when": "Quando o 5K entra de Counter Hit, de perto.",
+    "tip": "Se o 5K acertar longe, o 684H não alcança."
+   },
+   {
+    "id": "goldlewis-behemoth-typhoon-486h",
+    "name": "Behemoth Typhoon 486H",
+    "input": "486H, 66 5K > 684H",
+    "difficulty": 2,
+    "resource": "nenhum",
+    "damage": 150,
+    "situation": "confirmacao",
+    "when": "Quando o 486H acerta: corra e emende o 5K.",
+    "tip": "O dash tem que sair logo depois do giro."
+   },
+   {
     "id": "goldlewis-anti-aereo-no-canto",
     "name": "Anti-aéreo no canto",
     "input": "AA 248H, 66 c.S > 268H, 66 c.S > 842H, 684H",
@@ -2838,6 +3330,28 @@
     "situation": "pulo",
     "when": "Quando o j.K acerta no pulo.",
     "tip": "Ao aterrissar, dê um dash curto antes do c.S. Leva mais para o canto."
+   },
+   {
+    "id": "goldlewis-roman-cancel-no-canto",
+    "name": "Roman Cancel no canto",
+    "input": "684H > RRC~426H, 248H, 66, c.S > 248H, 5K > 684H WS 684H",
+    "difficulty": 3,
+    "resource": "tension",
+    "damage": 308,
+    "situation": "canto",
+    "when": "Rival no canto, quando o 684H acerta e há 50% de Tensão.",
+    "tip": "O RRC rápido economiza Tensão; o 426H faz o rival quicar na parede cedo."
+   },
+   {
+    "id": "goldlewis-anti-aereo-248h",
+    "name": "Anti-aéreo 248H",
+    "input": "AA 248H, 66 c.S > 268H, 66 c.S > 2H > 486H, 684H",
+    "difficulty": 3,
+    "resource": "nenhum",
+    "damage": 243,
+    "situation": "anti_aereo",
+    "when": "Quando o 248H pega o rival no pulo.",
+    "tip": "Dê o dash bem fundo para caber o c.S > 268H no meio."
    }
   ]
  },
@@ -3005,6 +3519,17 @@
     "situation": "counter",
     "when": "Com você de costas para o canto, quando o 2D dá Counter Hit de perto.",
     "tip": "O primeiro c.S depois do 214K erra de propósito: cancele no dash."
+   },
+   {
+    "id": "jacko-5h-em-lutador-grande",
+    "name": "5H em lutador grande",
+    "input": "5H, 66 c.S > 2H > 214P, 66 2K > 2D > 236K~236[P]",
+    "difficulty": 2,
+    "resource": "nenhum",
+    "damage": 146,
+    "situation": "confirmacao",
+    "when": "Quando o 5H acerta, de preferência num lutador grande.",
+    "tip": "Rota feita para lutadores grandes: nos menores o c.S pode errar."
    },
    {
     "id": "jacko-roman-cancel-ate-o-canto",
@@ -3189,6 +3714,27 @@
     "tip": "Segure D e aperte para cima (8) para pular atrás do rival."
    },
    {
+    "id": "happy-chaos-6k-com-dois-tiros",
+    "name": "6K com dois tiros",
+    "input": "6K > H, 5K dc > H, c.S > 6K, 2K > 6S > 214S~H WS",
+    "difficulty": 2,
+    "resource": "nenhum",
+    "damage": 133,
+    "situation": "confirmacao",
+    "when": "No meio da tela, quando o 6K acerta: leva o rival até a parede.",
+    "tip": "Dá para guardar a arma depois do segundo H para poupar Concentração."
+   },
+   {
+    "id": "happy-chaos-counter-hit-no-c-s-sem-tiros",
+    "name": "Counter Hit no c.S sem tiros",
+    "input": "CH c.S > 6K > c.S > 6K > 5K > 6K > 5K > 6S WS > 632146S",
+    "difficulty": 2,
+    "resource": "tension",
+    "situation": "counter",
+    "when": "Quando o c.S entra de Counter Hit: rota sem munição que termina no Overdrive.",
+    "tip": "A lentidão do Counter Hit dá tempo para o 6K ligar."
+   },
+   {
     "id": "happy-chaos-counter-hit-no-6k-no-canto",
     "name": "Counter Hit no 6K no canto",
     "input": "CH 6K, 66 c.S > 9 j.3H, dl. j.3H, j.K, c.S > 6S > 214S~H",
@@ -3360,6 +3906,28 @@
     "tip": "Cancele no segundo acerto do 2D."
    },
    {
+    "id": "baiken-c-s-colado",
+    "name": "c.S colado",
+    "input": "c.S > 2H > 236K, 66 c.S > 6H > 41236H~H",
+    "difficulty": 2,
+    "resource": "nenhum",
+    "damage": 169,
+    "situation": "confirmacao",
+    "when": "Colado no rival, quando o c.S acerta: a melhor rota do meio da tela sem Tensão.",
+    "tip": "Precisa estar na cara do rival; o dash depois do 236K é curto."
+   },
+   {
+    "id": "baiken-corrente-com-41236s",
+    "name": "Corrente com 41236S",
+    "input": "41236S > c.S > 5H > 236K > 5K > 6H > 41236H~H",
+    "difficulty": 2,
+    "resource": "nenhum",
+    "damage": 137,
+    "situation": "confirmacao",
+    "when": "Quando o 41236S acerta: puxe o rival e siga o combo.",
+    "tip": "Dá para trocar o 5K por micro-dash e c.S para um pouco mais de dano."
+   },
+   {
     "id": "baiken-counter-hit-no-c-s-com-overdrive",
     "name": "Counter Hit no c.S com Overdrive",
     "input": "CH c.S > 2H > 236K, 5K > 41236H~H, 2K > 41236H > 236236S~H",
@@ -3381,6 +3949,28 @@
     "situation": "canto",
     "when": "Com o rival no canto, quando o 2D dá Counter Hit: quebra a parede sem Tensão.",
     "tip": "Pule para frente no cancelamento do 5K; adc é o dash no ar."
+   },
+   {
+    "id": "baiken-dois-overdrives",
+    "name": "Dois Overdrives",
+    "input": "c.S > 5H > 41236H~236236H~S, 2K > 6H > 236K, 5K > 41236H~236236H~S",
+    "difficulty": 3,
+    "resource": "tension",
+    "damage": 271,
+    "situation": "confirmacao",
+    "when": "Quando o c.S acerta e há 100% de Tensão: dois Overdrives no mesmo combo.",
+    "tip": "Faça o Overdrive direto do 41236H; não espere o golpe terminar."
+   },
+   {
+    "id": "baiken-counter-hit-no-6h",
+    "name": "Counter Hit no 6H",
+    "input": "CH 6H > 41236S, c.S > 5[D], c.S > 6H > 236K, 5K > 6H > 41236H~H",
+    "difficulty": 3,
+    "resource": "nenhum",
+    "damage": 184,
+    "situation": "counter",
+    "when": "Quando o 6H entra de Counter Hit: puxe com o 41236S e siga.",
+    "tip": "O Dust carregado liga depois do c.S só no Counter Hit."
    }
   ]
  },
@@ -3524,6 +4114,28 @@
     "tip": "Depende da distância: perto demais da parede o combo muda."
    },
    {
+    "id": "testament-2h-que-carrega-o-rival",
+    "name": "2H que carrega o rival",
+    "input": "2H > 236H, 66 5K dc, 2K > 236S",
+    "difficulty": 2,
+    "resource": "nenhum",
+    "damage": 138,
+    "situation": "confirmacao",
+    "when": "Quando o 2H acerta e você quer levar o rival para o canto.",
+    "tip": "Troca um pouco de dano por distância."
+   },
+   {
+    "id": "testament-counter-hit-no-5h-rota-curta-no-canto",
+    "name": "Counter Hit no 5H, rota curta no canto",
+    "input": "CH 5H > 6H > 214[P] > 66 f.S > 66 6H WS > 214[P]",
+    "difficulty": 2,
+    "resource": "nenhum",
+    "damage": 202,
+    "situation": "canto",
+    "when": "Rival no canto, quando o 5H entra de Counter Hit.",
+    "tip": "Use esta rota quando o Grave Reaper erraria."
+   },
+   {
     "id": "testament-slash-com-duas-marcas",
     "name": "Slash com duas Marcas",
     "input": "c.S > 2S > 2H > 214[P], 5K > 66 c.S > 6H > 214[P]",
@@ -3545,6 +4157,28 @@
     "situation": "confirmacao",
     "when": "Quando o 5H acerta de perto no meio da tela: quebra a parede sem Tensão.",
     "tip": "Cancele cada 5K e 2K no dash para o próximo golpe ligar."
+   },
+   {
+    "id": "testament-counter-hit-no-c-s-com-overdrive",
+    "name": "Counter Hit no c.S com Overdrive",
+    "input": "CH c.S > 6H > 236236P, 66 214S, 6H > 214S WS, 214S",
+    "difficulty": 3,
+    "resource": "tension",
+    "damage": 295,
+    "situation": "counter",
+    "when": "No meio da tela, quando o c.S entra de Counter Hit e há 50% de Tensão.",
+    "tip": "Acerte o 214S com o rival ainda alto."
+   },
+   {
+    "id": "testament-counter-hit-no-2h-ate-a-parede",
+    "name": "Counter Hit no 2H até a parede",
+    "input": "CH 2H, 6H > 214[P], 66 5K dc, c.S, 66 5K > 6H > 214S WS, 214[P]",
+    "difficulty": 3,
+    "resource": "nenhum",
+    "damage": 219,
+    "situation": "counter",
+    "when": "Desde o início do round, quando o 2H entra de Counter Hit: quebra a parede.",
+    "tip": "Quanto mais longe da parede, mais difícil; o 6H tem que ligar direto."
    }
   ]
  },
@@ -3702,6 +4336,28 @@
     "tip": "Segure D e pule para frente (9); não atrase o j.HH no fim."
    },
    {
+    "id": "bridget-5h-com-ioio",
+    "name": "5H com ioiô",
+    "input": "5H > 236K[6] > K",
+    "difficulty": 2,
+    "resource": "nenhum",
+    "damage": 84,
+    "situation": "confirmacao",
+    "when": "Quando o 5H acerta perto do rival.",
+    "tip": "O 236K não liga se o rival estiver mais longe que o início do round."
+   },
+   {
+    "id": "bridget-counter-hit-no-6p-no-canto",
+    "name": "Counter Hit no 6P no canto",
+    "input": "CH 6P > 214K, c.S > 2H > 236S, 66 c.S > 5D WS > 5[D]",
+    "difficulty": 2,
+    "resource": "nenhum",
+    "damage": 190,
+    "situation": "canto",
+    "when": "Rival no canto, quando o 6P entra de Counter Hit.",
+    "tip": "Bem mais fácil que a versão sem Counter Hit."
+   },
+   {
     "id": "bridget-ping-pong-no-canto",
     "name": "Ping-pong no canto",
     "input": "c.S > 6H, c.S > 6H > 6246H, 66 2H > 236S > 6H",
@@ -3723,6 +4379,28 @@
     "situation": "canto",
     "when": "Com o rival no canto, quando o 2K acerta e a parede já está perto de quebrar.",
     "tip": "Use quando a parede já levou muito dano e quebraria cedo demais."
+   },
+   {
+    "id": "bridget-pingue-pongue-com-2k",
+    "name": "Pingue-pongue com 2K",
+    "input": "2K > 6H > c.S > 2H > 236K~P > 2K > 236K > K WS > 6H",
+    "difficulty": 3,
+    "resource": "nenhum",
+    "damage": 126,
+    "situation": "canto",
+    "when": "Rival no canto e com a parede já desgastada, quando o 2K acerta.",
+    "tip": "Faça o 236K~P assim que puder."
+   },
+   {
+    "id": "bridget-counter-hit-no-236k",
+    "name": "Counter Hit no 236K",
+    "input": "CH 236K, 2K > 2D > 214S",
+    "difficulty": 3,
+    "resource": "nenhum",
+    "damage": 60,
+    "situation": "counter",
+    "when": "Quando o 236K entra de Counter Hit nos últimos frames.",
+    "tip": "Muito difícil de espaçar: o ioiô precisa acertar no fim."
    }
   ]
  },
@@ -3876,6 +4554,28 @@
     "tip": "Emende o 5K direto, sem gastar Stamina."
    },
    {
+    "id": "sin-counter-hit-no-2p",
+    "name": "Counter Hit no 2P",
+    "input": "CH 2P, c.S > 2H > 236K",
+    "difficulty": 2,
+    "resource": "nenhum",
+    "damage": 85,
+    "situation": "counter",
+    "when": "Bem de perto, quando o 2P entra de Counter Hit.",
+    "tip": "O c.S só liga colado no rival."
+   },
+   {
+    "id": "sin-2d-no-canto",
+    "name": "2D no canto",
+    "input": "2D > 623S~S~66 > c.S > 2H > 236H~H",
+    "difficulty": 2,
+    "resource": "nenhum",
+    "damage": 187,
+    "situation": "canto",
+    "when": "Rival no canto, quando o 2D acerta.",
+    "tip": "O tempo do c.S muda conforme o peso do rival."
+   },
+   {
     "id": "sin-anti-aereo-com-gazelle-step",
     "name": "Anti-aéreo com Gazelle Step",
     "input": "AA 5P > 214S~66, c.S > 6H > 236K",
@@ -3897,6 +4597,28 @@
     "situation": "canto",
     "when": "Com o rival no canto, contra quem foge pulando para trás.",
     "tip": "O 6H é difícil de confirmar: aposte quando já esperar o acerto."
+   },
+   {
+    "id": "sin-c-s-com-overdrive",
+    "name": "c.S com Overdrive",
+    "input": "c.S > f.S > 5H > 236H~66~CL 236236P",
+    "difficulty": 3,
+    "resource": "tension",
+    "damage": 245,
+    "situation": "confirmacao",
+    "when": "Quando o c.S acerta e há 50% de Tensão: quebra a parede de perto do início do round.",
+    "tip": "O Overdrive precisa do Clean Hit (CL)."
+   },
+   {
+    "id": "sin-c-s-no-canto-sem-tensao",
+    "name": "c.S no canto sem Tensão",
+    "input": "c.S > 2H > 214S > 66 c.S > 6H > 214S~S, 5[D]",
+    "difficulty": 3,
+    "resource": "nenhum",
+    "damage": 220,
+    "situation": "canto",
+    "when": "Rival no canto, quando o c.S acerta: muito dano sem gastar Tensão.",
+    "tip": "O micro-dash antes do segundo c.S é de 1 frame."
    }
   ]
  },
@@ -4045,6 +4767,39 @@
     "tip": "Na ponta do golpe o combo rende bem menos."
    },
    {
+    "id": "bedman-f-s-com-overdrive",
+    "name": "f.S com Overdrive",
+    "input": "f.S > 2H > 632146S, 5K > 236H",
+    "difficulty": 2,
+    "resource": "tension",
+    "damage": 121,
+    "situation": "confirmacao",
+    "when": "Quando o f.S acerta e há 50% de Tensão: ativa o Overdrive e segue o combo.",
+    "tip": "A emenda do 5K é apertada."
+   },
+   {
+    "id": "bedman-counter-hit-no-236h-no-canto",
+    "name": "Counter Hit no 236H no canto",
+    "input": "CH 236H 66 2S > 5H > 236H",
+    "difficulty": 2,
+    "resource": "nenhum",
+    "damage": 148,
+    "situation": "canto",
+    "when": "Rival no canto, quando o 236H entra de Counter Hit na ponta.",
+    "tip": "Na ponta do golpe o combo rende menos; perto rende mais."
+   },
+   {
+    "id": "bedman-6h-no-canto-com-roman-cancel",
+    "name": "6H no canto com Roman Cancel",
+    "input": "6H > 236H > 5H > 236S > 66RRC > c.S > 6H > 236H WS > 5H",
+    "difficulty": 2,
+    "resource": "tension",
+    "damage": 212,
+    "situation": "canto",
+    "when": "Perto do canto, quando o 6H acerta e há 50% de Tensão.",
+    "tip": "Longe do canto, o primeiro 5H precisa fazer o rival quicar na parede."
+   },
+   {
     "id": "bedman-dust-no-canto",
     "name": "Dust no canto",
     "input": "5[D]8 > j.D > j.P > 99 > j.S > j.P > j.S > 88 > j.SS",
@@ -4067,6 +4822,17 @@
     "situation": "confirmacao",
     "when": "Quando o f.S acerta no meio da tela e há 50% de Tensão.",
     "tip": "Gasta 50% de Tensão. No 5K, cancele num super pulo (2 e depois 9); depois do j.K, dê o dash no ar."
+   },
+   {
+    "id": "bedman-5h-no-canto-sem-tensao",
+    "name": "5H no canto sem Tensão",
+    "input": "5H > 214K, c.S > 5H > 236H, 5H > 236H > WS > 66 > 5H",
+    "difficulty": 3,
+    "resource": "nenhum",
+    "damage": 222,
+    "situation": "canto",
+    "when": "Rival no canto, quando o 5H acerta.",
+    "tip": "Bom dano sem gastar Tensão."
    }
   ]
  },
@@ -4216,6 +4982,17 @@
     "situation": "confirmacao",
     "when": "Quando o Dust carregado acerta e joga o rival para cima.",
     "tip": "Segure D e aperte para cima (8) para pular atrás do rival."
+   },
+   {
+    "id": "asuka-counter-hit-no-2h-sem-mana",
+    "name": "Counter Hit no 2H sem mana",
+    "input": "CH 2H > c.S > jc j.K > adc j.K > c.S > 2H > 5K 6H",
+    "difficulty": 2,
+    "resource": "nenhum",
+    "damage": 179,
+    "situation": "canto",
+    "when": "Perto do canto, quando o 2H entra de Counter Hit: quebra a parede sem gastar mana.",
+    "tip": "Pule cancelando o c.S e dê o dash no ar logo depois do primeiro j.K."
    }
   ]
  },
@@ -4687,6 +5464,17 @@
     "tip": "Dano máximo sem Tensão longe da parede. Atrase um pouco o último 214H."
    },
    {
+    "id": "aba-f-s-com-236s",
+    "name": "f.S com 236S",
+    "input": "f.S > 5H > 236S~6S",
+    "difficulty": 1,
+    "resource": "nenhum",
+    "damage": 125,
+    "situation": "confirmacao",
+    "when": "Quando o f.S acerta, melhor ainda durante o Jealous Rage.",
+    "tip": "Na ponta do f.S o 236S pode errar."
+   },
+   {
     "id": "aba-chute-ate-a-rasteira",
     "name": "Chute até a rasteira",
     "input": "2K > 2D > 623H, 66 > c.S > 2S > 2H > 236S~6S",
@@ -4720,6 +5508,28 @@
     "tip": "No primeiro cancelamento, pule para frente."
    },
    {
+    "id": "aba-counter-hit-no-2d",
+    "name": "Counter Hit no 2D",
+    "input": "CH 2D > 214K, c.S > dc, c.S > 6H > dl. 214H",
+    "difficulty": 2,
+    "resource": "nenhum",
+    "damage": 136,
+    "situation": "counter",
+    "when": "No meio da tela, quando o 2D entra de Counter Hit.",
+    "tip": "Funciona de qualquer distância."
+   },
+   {
+    "id": "aba-counter-hit-no-5h-ate-a-parede",
+    "name": "Counter Hit no 5H até a parede",
+    "input": "CH 5H > 236S, 2D > 623H, 66 5K > 6H > 214H WS",
+    "difficulty": 2,
+    "resource": "nenhum",
+    "damage": 193,
+    "situation": "counter",
+    "when": "Longe do canto, quando o 5H entra de Counter Hit: muito dano e leva o rival à parede.",
+    "tip": "Atrase o 214H final para o rival grudar na parede."
+   },
+   {
     "id": "aba-danzai-duplo",
     "name": "Danzai duplo",
     "input": "j.H > 66 > c.S > 6H > 623H, 66 5K > 66~623H, 66 > 2K > 214H, 66 214H",
@@ -4740,6 +5550,17 @@
     "situation": "confirmacao",
     "when": "Quando o f.S acerta com você de costas para um canto: leva o rival até o outro.",
     "tip": "Rota longa: dê o dash logo depois de cada knockdown para pegar o rival."
+   },
+   {
+    "id": "aba-pulo-com-j-h",
+    "name": "Pulo com j.H",
+    "input": "j.H > 66 > c.S > 6H > 623H, 66 5K > 66~623H, 66 > 2K > 214H WS, 66 214H",
+    "difficulty": 3,
+    "resource": "nenhum",
+    "damage": 238,
+    "situation": "pulo",
+    "when": "Quando o j.H acerta chegando pelo alto.",
+    "tip": "Rota exigente: cada dash precisa sair logo."
    }
   ]
  },
@@ -4889,6 +5710,28 @@
     "tip": "Gasta 50% de Tensão. A forma mais fácil de confirmar o Overdrive."
    },
    {
+    "id": "slayer-counter-hit-no-5h",
+    "name": "Counter Hit no 5H",
+    "input": "CH 5H > 214P, 2H > 214P~P",
+    "difficulty": 2,
+    "resource": "nenhum",
+    "damage": 124,
+    "situation": "counter",
+    "when": "Quando o 5H entra de Counter Hit, de qualquer distância.",
+    "tip": "Não precisa atrasar nada."
+   },
+   {
+    "id": "slayer-dust-com-roman-cancel",
+    "name": "Dust com Roman Cancel",
+    "input": "5D > 66RRC, 2S > 214K~P",
+    "difficulty": 2,
+    "resource": "tension",
+    "damage": 94,
+    "situation": "confirmacao",
+    "when": "No meio da tela, quando o 5D acerta e há 50% de Tensão.",
+    "tip": "Abre os loops de Pilebunker."
+   },
+   {
     "id": "slayer-dust-carregado",
     "name": "Dust carregado",
     "input": "5[D]8, j.H > jc j.D, j.H, j.K > j.H > jc j.PP",
@@ -4909,6 +5752,28 @@
     "situation": "confirmacao",
     "when": "Quando o c.S acerta o rival agachado: só funciona assim.",
     "tip": "Confirmar se o rival está agachado é o difícil."
+   },
+   {
+    "id": "slayer-counter-hit-no-6h",
+    "name": "Counter Hit no 6H",
+    "input": "CH 6H > 214P, dl.2S > 214K~dl.P",
+    "difficulty": 3,
+    "resource": "nenhum",
+    "damage": 129,
+    "situation": "counter",
+    "when": "Quando o 6H entra de Counter Hit, de qualquer distância.",
+    "tip": "Pode precisar andar um pouco para trás antes do 2S."
+   },
+   {
+    "id": "slayer-counter-hit-no-2d-no-canto",
+    "name": "Counter Hit no 2D no canto",
+    "input": "CH 2D > 236K, 2S > dl.2H > 214P~dl.P",
+    "difficulty": 3,
+    "resource": "nenhum",
+    "damage": 128,
+    "situation": "canto",
+    "when": "Rival no canto, quando o 2D entra de Counter Hit.",
+    "tip": "Prepara o loop de Pilebunker no canto."
    }
   ]
  },
@@ -5398,6 +6263,28 @@
     "tip": "Cancele o segundo 5H no dash e continue a sequência."
    },
    {
+    "id": "unika-dust-com-roman-cancel",
+    "name": "Dust com Roman Cancel",
+    "input": "5D > 66RRC > 66 6H~6S > 66 c.S > 6H~6S WS > 214S",
+    "difficulty": 2,
+    "resource": "tension",
+    "damage": 193,
+    "situation": "confirmacao",
+    "when": "Do início do round ou mais perto, quando o 5D acerta e há 50% de Tensão.",
+    "tip": "Corra logo depois do RRC."
+   },
+   {
+    "id": "unika-c-s-ate-a-parede",
+    "name": "c.S até a parede",
+    "input": "c.S > 2H~2H~6S > 66 2K > 6H~6S WS > 214S",
+    "difficulty": 2,
+    "resource": "nenhum",
+    "damage": 259,
+    "situation": "confirmacao",
+    "when": "No meio da tela, quando o c.S acerta.",
+    "tip": "Corra depois do 6S para o 2K alcançar."
+   },
+   {
     "id": "unika-counter-hit-no-c-s",
     "name": "Counter Hit no c.S",
     "input": "CH c.S > 2H~5H > dc~dl. c.S > 2H~2H~4K",
@@ -5419,6 +6306,17 @@
     "situation": "canto",
     "when": "Com o rival no canto, quando o 2D dá Counter Hit bem de perto.",
     "tip": "Precisa estar perto para o c.S sair cedo."
+   },
+   {
+    "id": "unika-overdrive-com-quatro-clean-hits",
+    "name": "Overdrive com quatro Clean Hits",
+    "input": "214214H > 3D > CL dl.3H > 6D > CL dl.3H > 6S > 3D > CL dl.6H > 6S > 3D > CL dl.6H",
+    "difficulty": 3,
+    "resource": "tension",
+    "damage": 261,
+    "situation": "confirmacao",
+    "when": "Quando o Overdrive 214214H acerta: a rota de mais dano, com quatro Clean Hits.",
+    "tip": "Atrase cada H para pegar o Clean Hit (CL)."
    }
   ]
  },
@@ -5568,6 +6466,17 @@
     "situation": "confirmacao",
     "when": "Quando o Dust carregado acerta, contra qualquer personagem.",
     "tip": "Atrase o j.K antes do último cancelamento de pulo."
+   },
+   {
+    "id": "lucy-2s-que-quebra-a-parede",
+    "name": "2S que quebra a parede",
+    "input": "2S~S > 2H > 236[S], 66 5K > 6H WS > 214[H]",
+    "difficulty": 2,
+    "resource": "nenhum",
+    "damage": 152,
+    "situation": "canto",
+    "when": "Perto do canto, quando o 2S acerta: quebra a parede sem Tensão.",
+    "tip": "De longe, dê um micro-dash depois do 236[S]."
    },
    {
     "id": "lucy-slash-baixo-no-pulo",
@@ -5747,6 +6656,28 @@
     "tip": "Termina no 236S, que deixa você pronta para atacar de novo."
    },
    {
+    "id": "jam-counter-hit-no-2s",
+    "name": "Counter Hit no 2S",
+    "input": "CH 2S > 2H > 236H, 2K > 6H > 236S",
+    "difficulty": 2,
+    "resource": "nenhum",
+    "damage": 129,
+    "situation": "counter",
+    "when": "Quando o 2S entra de Counter Hit: o 2H liga e derruba.",
+    "tip": "No acerto normal, troque o 2H por 5H."
+   },
+   {
+    "id": "jam-6h-com-dois-236h",
+    "name": "6H com dois 236H",
+    "input": "6H > 236H, c.S > 2H, 236H, 2K > 6H > 236S",
+    "difficulty": 2,
+    "resource": "nenhum",
+    "damage": 160,
+    "situation": "confirmacao",
+    "when": "Quando o 6H acerta.",
+    "tip": "Combo básico a partir do 6H."
+   },
+   {
     "id": "jam-counter-hit-com-dois-dusts",
     "name": "Counter Hit com dois Dusts",
     "input": "CH c.S > 5[D] > 66 c.S > 5[D] > 66 c.S > 6H > 236S",
@@ -5768,6 +6699,28 @@
     "situation": "canto",
     "when": "Com o rival no canto, quando o 214S pega um botão dele de perto.",
     "tip": "Não funciona se o 214S acertar de longe."
+   },
+   {
+    "id": "jam-counter-hit-no-2d-no-canto",
+    "name": "Counter Hit no 2D no canto",
+    "input": "CH 2D > 236H, 66 c.S > 5[D] > 2K > 6HH > 236K WS > 236K",
+    "difficulty": 3,
+    "resource": "nenhum",
+    "damage": 211,
+    "situation": "canto",
+    "when": "Rival no canto, quando o 2D entra de Counter Hit.",
+    "tip": "Tem um micro-dash de 1 frame antes do c.S."
+   },
+   {
+    "id": "jam-j-k-no-ar",
+    "name": "j.K no ar",
+    "input": "j.K > j.236H, 2K > 6H > j.236S",
+    "difficulty": 3,
+    "resource": "nenhum",
+    "damage": 97,
+    "situation": "pulo",
+    "when": "Quando o j.K acerta o rival no ar, de perto.",
+    "tip": "O j.236H precisa acertar no fim (meaty): varie o atraso."
    }
   ]
  },
@@ -5873,6 +6826,26 @@
     "tip": "Para distâncias em que o 6K erraria."
    },
    {
+    "id": "robo-ky-2p-com-6k",
+    "name": "2P com 6K",
+    "input": "2P > 6K",
+    "difficulty": 1,
+    "resource": "nenhum",
+    "situation": "confirmacao",
+    "when": "Quando o 2P acerta de perto.",
+    "tip": "O 6K às vezes erra contra rival agachado."
+   },
+   {
+    "id": "robo-ky-f-s-com-214s",
+    "name": "f.S com 214S",
+    "input": "f.S > 5H > 214S",
+    "difficulty": 1,
+    "resource": "nenhum",
+    "situation": "confirmacao",
+    "when": "Quando o f.S acerta.",
+    "tip": "Combo direto: aperte e pronto."
+   },
+   {
     "id": "robo-ky-anti-aereo-com-eletricidade",
     "name": "Anti-aéreo com eletricidade",
     "input": "AA 5P > 66 > c.S > 2H~22H > 2S > 5H > 214S",
@@ -5894,6 +6867,27 @@
     "situation": "canto",
     "when": "Com o rival no canto e sem eletricidade, quando o c.S acerta.",
     "tip": "Grudar o rival na parede sem gastar nada."
+   },
+   {
+    "id": "robo-ky-2k-no-canto",
+    "name": "2K no canto",
+    "input": "2K > 6K > 214H > 2S 5H > 236H",
+    "difficulty": 2,
+    "resource": "nenhum",
+    "situation": "canto",
+    "when": "Rival no canto, quando o 2K acerta: rota sem Tensão.",
+    "tip": "Não quebra a parede."
+   },
+   {
+    "id": "robo-ky-c-s-no-canto-com-pouca-eletricidade",
+    "name": "c.S no canto com pouca eletricidade",
+    "input": "c.S > 2H~22H > 66 > c.S > 2H > 236H~6 > j.H > c.S > 214S 6H",
+    "difficulty": 2,
+    "resource": "nenhum",
+    "damage": 235,
+    "situation": "canto",
+    "when": "Rival no canto, com pelo menos 7 de eletricidade.",
+    "tip": "Termina com mais eletricidade do que começou."
    },
    {
     "id": "robo-ky-slash-ate-o-ar",
@@ -6055,6 +7049,17 @@
     "tip": "O combo de Counter Hit mais comum do Ragna."
    },
    {
+    "id": "ragna-dois-overdrives",
+    "name": "Dois Overdrives",
+    "input": "c.S > 6S > 632146H, 6S > 214H, 66 c.S > 623H > 214S~H > 214P~H > 632146H",
+    "difficulty": 2,
+    "resource": "tension",
+    "damage": 257,
+    "situation": "confirmacao",
+    "when": "Quando o c.S acerta e há 100% de Tensão: a rota de mais dano.",
+    "tip": "Corra logo depois do Blood Scythe para o c.S ligar."
+   },
+   {
     "id": "ragna-parede-no-canto",
     "name": "Parede no canto",
     "input": "c.S > 6S > 214H, c.S > 6H > j.H > 214S~H, 6H",
@@ -6077,6 +7082,17 @@
     "situation": "confirmacao",
     "when": "Quando o c.S acerta no meio da tela e há 100% de Tensão.",
     "tip": "Gasta 100% de Tensão. O dash antes do c.S faz o 214H e o j.214S ligarem."
+   },
+   {
+    "id": "ragna-parede-a-parede",
+    "name": "Parede a parede",
+    "input": "c.S > 6S > 214H, 66 c.S > 6S > 632146H, f.S > 214P~H > 214K~dl.H > 214H > 632146H",
+    "difficulty": 3,
+    "resource": "tension",
+    "damage": 280,
+    "situation": "canto",
+    "when": "De costas para o canto, quando o c.S acerta e há 100% de Tensão.",
+    "tip": "Vários tempos exatos; treine em partes."
    }
   ]
  }

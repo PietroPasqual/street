@@ -54,6 +54,11 @@ test('página do personagem mostra especiais e combos, e a notação alterna', a
   await expect(page.getByRole('heading', { name: 'Ryu', level: 1 })).toBeVisible();
   const hadoken = page.getByRole('row', { name: /^Hadoken/ }).first();
   await expect(hadoken).toContainText('↓↘→');
+  // nas setas, a meia-lua é um desenho só, com o nome no título
+  await expect(hadoken.locator('.motion[title="Meia-lua para frente"] svg')).toHaveCount(1);
+  await expect(hadoken.locator('svg.arrow')).toHaveCount(1);
+  const shoryuken = page.getByRole('row', { name: /^Shoryuken/ }).first();
+  await expect(shoryuken.locator('.motion[title="Shoryuken"]')).toBeVisible();
   await page.getByRole('button', { name: 'Números' }).click();
   await expect(hadoken).toContainText('236');
   await expect(page.getByRole('heading', { name: 'Combos' })).toBeVisible();

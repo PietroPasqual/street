@@ -264,3 +264,129 @@ pub fn to_arrows_with(input: &str, notation: &Notation) -> String {
     }
     parts.join(" ")
 }
+
+/// Como desenhar um pedaço de direção no modo de setas: um movimento inteiro (meia-lua, meia-volta,
+/// Shoryuken, giro) vira um desenho só; o resto fica em setas soltas.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum Motion {
+    /// Movimento que gira de `from` até `to`, em graus da tela (0 = frente, 90 = baixo, 180 = trás, 270 = cima).
+    /// `clockwise` é o sentido em que o ângulo cresce (de frente para baixo).
+    Arc { from: u16, to: u16, clockwise: bool },
+    /// Shoryuken: frente, baixo, diagonal baixo-frente (`623`); `back` é o espelhado (`421`).
+    Dragon { back: bool },
+    /// Giro completo do 360 (`turns` = 1) ou do 720 (`turns` = 2).
+    Spin { turns: u8 },
+    /// Setas soltas (e o que não é direção, como os colchetes da carga).
+    Arrows(String),
+}
+
+/// Um pedaço desenhado e os números que ele representa (`236`, `[4]`...).
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct MotionPart {
+    pub motion: Motion,
+    pub digits: String,
+}
+
+/// Ângulo de tela de uma direção do numpad (0 = frente, 90 = baixo); o neutro e o resto não têm.
+pub fn heading(d: char) -> Option<u16> {
+    Some(match d {
+        '6' => 0,
+        '3' => 45,
+        '2' => 90,
+        '1' => 135,
+        '4' => 180,
+        '7' => 225,
+        '8' => 270,
+        '9' => 315,
+        _ => return None,
+    })
+}
+
+/// +1 se `b` vem 45° depois de `a` no sentido horário, -1 no anti-horário, 0 se não é vizinho.
+fn turn(a: char, b: char) -> i8 {
+    match (heading(a), heading(b)) {
+        (Some(x), Some(y)) => match (y + 360 - x) % 360 {
+            45 => 1,
+            315 => -1,
+            _ => 0,
+        },
+        _ => 0,
+    }
+}
+
+/// Nome do movimento, para a legenda e o leitor de tela.
+pub fn motion_name(digits: &str) -> Option<&'static str> {
+    Some(match digits {
+        "236" | "qcf" => "Meia-lua para frente",
+        "214" | "qcb" => "Meia-lua para trás",
+        "41236" | "hcf" => "Meia-volta para frente",
+        "63214" | "hcb" => "Meia-volta para trás",
+        "623" => "Shoryuken",
+        "421" => "Shoryuken para trás",
+        "360" => "Giro completo",
+        "720" => "Dois giros completos",
+        _ => return None,
+    })
+}
+
+/// Movimento escrito por extenso no Tekken (`qcf`, `hcb`...), com os números dele.
+pub fn word_motion(word: &str) -> Option<MotionPart> {
+    let digits = match word {
+        "qcf" => "236",
+        "qcb" => "214",
+        "hcf" => "41236",
+        "hcb" => "63214",
+        _ => return None,
+    };
+    motions(digits).into_iter().next().map(|p| MotionPart { digits: word.into(), ..p })
+}
+
+/// Separa uma direção do numpad em desenhos: `236236` vira duas meias-luas, `632146` uma meia-volta e uma seta.
+/// Só giros de 90° ou mais (três direções vizinhas seguidas, no mesmo sentido) viram desenho.
+pub fn motions(value: &str) -> Vec<MotionPart> {
+    let mut parts: Vec<MotionPart> = Vec::new();
+    let push_arrows = |parts: &mut Vec<MotionPart>, digits: &str| {
+        let arrows = dir_to_arrow(digits);
+        match parts.last_mut() {
+            Some(MotionPart { motion: Motion::Arrows(a), digits: d }) => {
+                a.push_str(&arrows);
+                d.push_str(digits);
+            }
+            _ => parts.push(MotionPart { motion: Motion::Arrows(arrows), digits: digits.into() }),
+        }
+    };
+    let spin = match value {
+        "360" => Some(1),
+        "720" => Some(2),
+        _ => None,
+    };
+    if let Some(turns) = spin {
+        return vec![MotionPart { motion: Motion::Spin { turns }, digits: value.into() }];
+    }
+    let chars: Vec<char> = value.chars().collect();
+    let mut i = 0;
+    while i < chars.len() {
+        let rest: String = chars[i..].iter().collect();
+        if rest.starts_with("623") || rest.starts_with("421") {
+            let back = rest.starts_with("421");
+            parts.push(MotionPart { motion: Motion::Dragon { back }, digits: rest[..3].into() });
+            i += 3;
+            continue;
+        }
+        let dir = if i + 1 < chars.len() { turn(chars[i], chars[i + 1]) } else { 0 };
+        let mut j = i + 1;
+        while dir != 0 && j < chars.len() && turn(chars[j - 1], chars[j]) == dir {
+            j += 1;
+        }
+        if j - i >= 3 {
+            let (from, to) = (heading(chars[i]).unwrap_or(0), heading(chars[j - 1]).unwrap_or(0));
+            let digits: String = chars[i..j].iter().collect();
+            parts.push(MotionPart { motion: Motion::Arc { from, to, clockwise: dir > 0 }, digits });
+            i = j;
+        } else {
+            push_arrows(&mut parts, &chars[i].to_string());
+            i += 1;
+        }
+    }
+    parts
+}

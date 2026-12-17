@@ -164,3 +164,60 @@ fn numeros_no_tekken_sao_botoes_e_no_sf6_continuam_direcoes() {
     assert_eq!(tokenize_with("2", &TEKKEN), vec![button("2")]);
     assert_eq!(tokenize("2"), vec![dir("2", "↓")]);
 }
+
+mod desenhos {
+    use sf6_core::notation::{Motion, MotionPart, motion_name, motions, word_motion};
+
+    fn arc(from: u16, to: u16, clockwise: bool, d: &str) -> MotionPart {
+        MotionPart { motion: Motion::Arc { from, to, clockwise }, digits: d.into() }
+    }
+    fn setas(a: &str, d: &str) -> MotionPart {
+        MotionPart { motion: Motion::Arrows(a.into()), digits: d.into() }
+    }
+
+    #[test]
+    fn meia_lua_vira_um_desenho_so() {
+        assert_eq!(motions("236"), vec![arc(90, 0, false, "236")]);
+        assert_eq!(motions("214"), vec![arc(90, 180, true, "214")]);
+        assert_eq!(motion_name("236"), Some("Meia-lua para frente"));
+    }
+
+    #[test]
+    fn meia_volta_e_shoryuken() {
+        assert_eq!(motions("41236"), vec![arc(180, 0, false, "41236")]);
+        assert_eq!(motions("63214"), vec![arc(0, 180, true, "63214")]);
+        assert_eq!(motions("623"), vec![MotionPart { motion: Motion::Dragon { back: false }, digits: "623".into() }]);
+        assert_eq!(motions("421"), vec![MotionPart { motion: Motion::Dragon { back: true }, digits: "421".into() }]);
+    }
+
+    #[test]
+    fn super_de_duas_meias_luas_e_meia_volta_com_seta() {
+        assert_eq!(motions("236236"), vec![arc(90, 0, false, "236"), arc(90, 0, false, "236")]);
+        assert_eq!(motions("632146"), vec![arc(0, 180, true, "63214"), setas("→", "6")]);
+    }
+
+    #[test]
+    fn direcoes_soltas_e_carga_continuam_em_setas() {
+        assert_eq!(motions("2"), vec![setas("↓", "2")]);
+        assert_eq!(motions("22"), vec![setas("↓↓", "22")]);
+        assert_eq!(motions("66"), vec![setas("→→", "66")]);
+        assert_eq!(motions("[4]6"), vec![setas("[←]→", "[4]6")]);
+        assert_eq!(motions("23"), vec![setas("↓↘", "23")]);
+    }
+
+    #[test]
+    fn giro_e_meia_lua_por_extenso() {
+        assert_eq!(motions("360"), vec![MotionPart { motion: Motion::Spin { turns: 1 }, digits: "360".into() }]);
+        assert_eq!(motions("720"), vec![MotionPart { motion: Motion::Spin { turns: 2 }, digits: "720".into() }]);
+        assert_eq!(word_motion("qcf"), Some(arc(90, 0, false, "qcf")));
+        assert_eq!(word_motion("hcb"), Some(arc(0, 180, true, "hcb")));
+        assert_eq!(word_motion("ws"), None);
+    }
+
+    #[test]
+    fn nunca_quebra() {
+        for s in ["", "5", "[", "[4", "55", "9999", "12369874", "]"] {
+            let _ = motions(s);
+        }
+    }
+}

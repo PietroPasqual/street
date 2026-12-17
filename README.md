@@ -35,6 +35,13 @@ O Início de cada jogo tem um quadro **Próximas atualizações** com os anúnci
 patches) e a data em que foram conferidos; o botão "Ver novidades e o que muda nos combos" abre a lista completa
 e avisa que um patch pode mudar dano, frames e rotas. Os textos ficam em `upcoming`, no `devices.json` de cada jogo.
 
+## Setas e meias-luas
+
+O menu tem **Mostrar comandos em: Setas ou Números**. Nas setas, um movimento inteiro vira um desenho só:
+meia-lua (`236`, `214`), meia-volta (`41236`, `63214`), Shoryuken (`623`, `421`) e giro (`360`, `720`). O `qcf`
+e o `hcb` do Tekken também aparecem desenhados. `236236` mostra duas meias-luas, e direções soltas (`22`,
+carga `[4]6`) continuam em setas. Passar o mouse mostra o nome do movimento.
+
 ## Escada de combos
 
 Cada lutador, nos três jogos, tem uma escada de 6 a 12 combos que sobe de **Fácil** a **Difícil**, com pelo

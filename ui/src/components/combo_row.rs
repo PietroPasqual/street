@@ -10,7 +10,7 @@ pub fn ComboRow(combo: &'static Combo, #[prop(default = None)] character: Option
     let s = use_app();
     let done = move || s.is_learned(&combo.id);
     view! {
-        <li class=move || if done() { "combo combo--done" } else { "combo" }>
+        <li class=move || if done() { "combo combo--done" } else { "combo" } data-anchor=combo.id.clone()>
             <div class="combo__head">
                 <h3 class="combo__name">
                     {character.map(|c| {

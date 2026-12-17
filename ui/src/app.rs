@@ -10,7 +10,7 @@ use crate::pages::{
     character_detail::CharacterDetail, characters::Characters, combos::Combos, controls::Controls, games::Games,
     home::Home, quiz::Quiz, training::Training, training_preview::TrainingPreview,
 };
-use crate::state::{AppState, NAV_ITEMS, PageId};
+use crate::state::{AppState, NAV_ITEMS, PageId, ViewMemory};
 use crate::storage;
 
 /// Num campo de texto, o número é texto, não atalho.
@@ -29,7 +29,8 @@ pub fn App() -> impl IntoView {
     let first = if game.get_untracked().is_some() { PageId::Inicio } else { PageId::Jogos };
     let route = RwSignal::new((first, None));
     let main_ref = NodeRef::<Main>::new();
-    let state = AppState { progress, route, game, main_ref };
+    let views = StoredValue::new(ViewMemory::default());
+    let state = AppState { progress, route, game, main_ref, views };
     provide_context(state);
 
     Effect::new(move |_| progress.with(|p| storage::set(progress_key(), &save_progress(p))));

@@ -11,7 +11,12 @@ pub fn Characters() -> impl IntoView {
     let s = use_app();
     let content = s.content();
     let supers = s.current_game().supers_title;
-    let query = RwSignal::new(String::new());
+    // a busca de antes continua lá ao voltar de um lutador
+    let query = RwSignal::new(s.views.with_value(|v| v.characters_query.clone()));
+    Effect::new(move |_| {
+        let q = query.get();
+        s.views.update_value(|v| v.characters_query = q);
+    });
     let shown = move || {
         let q = normalize(&query.get());
         let found = content
@@ -55,7 +60,7 @@ pub fn Characters() -> impl IntoView {
             }}
             <ul class="roster" aria-label="Elenco">
                 <For each=shown key=|c| c.id.clone() let:c>
-                    <li class="roster__item">
+                    <li class="roster__item" data-anchor=c.id.clone()>
                         <button
                             type="button"
                             class="tile"

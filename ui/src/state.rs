@@ -9,6 +9,8 @@ use sf6_core::progress::{
     with_last_combo, with_level,
 };
 use sf6_core::quiz::Level;
+use wasm_bindgen::JsCast;
+use web_sys::{Element, HtmlElement};
 
 use crate::storage;
 
@@ -35,6 +37,84 @@ pub const NAV_ITEMS: [(PageId, &str); 5] = [
     (PageId::Treino, "Treino"),
 ];
 
+/// Filtros da lista de Combos, guardados enquanto o app está aberto.
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct CombosView {
+    pub character: String,
+    pub difficulty: String,
+    pub resource: String,
+    pub situation: String,
+    pub only_pending: bool,
+}
+
+/// O que as listas lembram entre uma tela e outra (busca, filtros e rolagem), para "Voltar" cair onde estava.
+/// Vale só enquanto o app está aberto e é zerado ao trocar de jogo.
+#[derive(Clone, Debug, Default)]
+pub struct ViewMemory {
+    pub characters_query: String,
+    pub combos: CombosView,
+    spots: Vec<Spot>,
+}
+
+/// Onde a pessoa estava numa lista: a altura e o primeiro item à vista (`data-anchor`) com a distância
+/// dele ao topo. Os cartões fora da tela têm altura estimada, então voltar pelo item acerta mais que a altura.
+#[derive(Clone, Debug)]
+struct Spot {
+    page: PageId,
+    y: i32,
+    anchor: Option<(String, f64)>,
+}
+
+fn first_visible(main: &HtmlElement) -> Option<(String, f64)> {
+    let top = main.get_bounding_client_rect().top();
+    let list = main.query_selector_all("[data-anchor]").ok()?;
+    (0..list.length()).filter_map(|i| list.item(i)?.dyn_into::<Element>().ok()).find_map(|el| {
+        let r = el.get_bounding_client_rect();
+        // o primeiro inteiro à vista: um cortado no topo pode estar quase saindo
+        (r.top() >= top - 1.0).then(|| el.get_attribute("data-anchor").map(|id| (id, r.top() - top))).flatten()
+    })
+}
+
+/// Quadros, no máximo, que a volta à lista fica corrigindo a posição (~0,5 s a 60 Hz).
+const SETTLE_FRAMES: u8 = 30;
+
+/// Volta a lista para o lugar guardado depois que a tela nova é desenhada. Os cartões fora da tela só
+/// ganham a altura de verdade aos poucos, então a posição é corrigida a cada quadro até ficar parada por
+/// três quadros seguidos; se a pessoa rolar nesse meio-tempo, a lista é dela.
+fn settle(main: HtmlElement, spot: Spot) {
+    fn step(main: HtmlElement, spot: Spot, left: u8, still: u8, last: Option<i32>) {
+        request_animation_frame(move || {
+            if last.is_some_and(|y| main.scroll_top() != y) {
+                return;
+            }
+            let anchor = spot
+                .anchor
+                .as_ref()
+                .and_then(|(id, off)| Some((main.query_selector(&format!("[data-anchor=\"{id}\"]")).ok()??, *off)));
+            let target = match anchor {
+                Some((el, off)) => {
+                    let delta = el.get_bounding_client_rect().top() - main.get_bounding_client_rect().top() - off;
+                    main.scroll_top() + delta.round() as i32
+                }
+                None => spot.y,
+            };
+            let moved = target != main.scroll_top();
+            main.set_scroll_top(target);
+            let still = if moved { 0 } else { still + 1 };
+            if still < 3 && left > 1 {
+                let y = main.scroll_top();
+                step(main, spot, left - 1, still, Some(y));
+            }
+        });
+    }
+    step(main, spot, SETTLE_FRAMES, 0, None);
+}
+
+/// Telas de lista: voltam para a mesma altura em que a pessoa estava.
+fn remembers_scroll(page: PageId) -> bool {
+    matches!(page, PageId::Personagens | PageId::Combos)
+}
+
 /// `target` é o id do personagem (página do personagem/combos) ou do combo (treino).
 pub type Route = (PageId, Option<String>);
 
@@ -45,6 +125,7 @@ pub struct AppState {
     /// Jogo escolhido; `None` até a pessoa passar pela tela de escolha.
     pub game: RwSignal<Option<&'static Game>>,
     pub main_ref: NodeRef<Main>,
+    pub views: StoredValue<ViewMemory>,
 }
 
 impl AppState {
@@ -54,10 +135,28 @@ impl AppState {
         {
             self.progress.update(|p| *p = with_last_character(p, id));
         }
+        let from = self.route.with_untracked(|r| r.0);
+        let main: Option<HtmlElement> = self.main_ref.get_untracked();
+        if let Some(main) = &main
+            && remembers_scroll(from)
+        {
+            let spot = Spot { page: from, y: main.scroll_top(), anchor: first_visible(main) };
+            self.views.update_value(|v| {
+                v.spots.retain(|x| x.page != from);
+                v.spots.push(spot);
+            });
+        }
+        // de volta a uma lista: o lugar de antes; na mesma tela (clicar de novo no menu) ou em outra: o topo
+        let back_to = (page != from && remembers_scroll(page) && target.is_none())
+            .then(|| self.views.with_value(|v| v.spots.iter().find(|x| x.page == page).cloned()))
+            .flatten();
         self.route.set((page, target));
-        if let Some(main) = self.main_ref.get_untracked() {
+        if let Some(main) = main {
             main.set_scroll_top(0);
             let _ = main.focus();
+            if let Some(spot) = back_to {
+                settle(main, spot);
+            }
         }
     }
 
@@ -127,6 +226,9 @@ impl AppState {
     /// O progresso do jogo novo entra antes do jogo, para o salvamento nunca gravar um na chave do outro.
     pub fn choose_game(&self, game: &'static Game) {
         storage::set(GAME_KEY, game.id);
+        if self.game.get_untracked().unwrap_or(&GAMES[0]).id != game.id {
+            self.views.set_value(ViewMemory::default());
+        }
         if self.game.get_untracked().unwrap_or(&GAMES[0]).progress_key != game.progress_key {
             let notation = self.progress.with_untracked(|p| p.notation);
             self.progress.set(start_for(storage::get(game.progress_key).as_deref(), notation));

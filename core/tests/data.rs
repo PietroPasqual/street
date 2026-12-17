@@ -208,6 +208,14 @@ fn assert_glossario(game: usize) {
     let words: HashSet<&str> =
         terms.iter().flat_map(|t| t.split(|c: char| c.is_whitespace() || "/(),".contains(c))).collect();
     let explained = |s: &str| terms.iter().any(|t| t.contains(s));
+    // Abreviações em minúsculas (dc, hjc, microdash...) precisam aparecer no glossário como palavra inteira.
+    let glossary_words: HashSet<String> = content
+        .glossary()
+        .iter()
+        .flat_map(|g| [g.term.as_str(), g.meaning.as_str()])
+        .flat_map(|s| s.split(|c: char| !c.is_alphanumeric()))
+        .map(str::to_lowercase)
+        .collect();
     let mut missing = Vec::new();
     for ch in content.characters() {
         let inputs = ch
@@ -225,6 +233,11 @@ fn assert_glossario(game: usize) {
                     TokenKind::Text if t.value.chars().any(|c| c.is_ascii_uppercase()) => {
                         words.contains(t.value.trim())
                     }
+                    TokenKind::Text => t
+                        .value
+                        .split(|c: char| !c.is_ascii_alphabetic())
+                        .filter(|w| w.len() > 1)
+                        .all(|w| glossary_words.contains(w)),
                     _ => true,
                 };
                 if !ok {

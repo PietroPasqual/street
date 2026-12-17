@@ -24,6 +24,17 @@ perguntas rápidas que dão o seu nível (Iniciante, Intermediário ou Avançado
 de lutadores sugeridos no Início ("Para o seu nível"); nada fica escondido. Dá para pular o quiz, refazê-lo
 ou trocar de jogo pelo menu. A escolha fica salva em `hitconfirm:jogo` e o nível junto do progresso.
 
+## Botões padrão e próximas atualizações
+
+A tela **Controles** mostra as teclas e os botões de fábrica de cada jogo. No teclado vêm as teclas padrão
+(no SF6, as do Clássico). No controle cada linha traz o botão do Xbox e, depois da barra, o do PlayStation
+(por exemplo, `RB / R1`). No SF6 as dicas também trazem o padrão do Moderno; no Strive, os atalhos de Dash e
+Roman Cancel aparecem como ajuste sugerido, porque não vêm de fábrica.
+
+O Início de cada jogo tem um quadro **Próximas atualizações** com os anúncios oficiais (lutadores, temporadas e
+patches) e a data em que foram conferidos; o botão "Ver novidades e o que muda nos combos" abre a lista completa
+e avisa que um patch pode mudar dano, frames e rotas. Os textos ficam em `upcoming`, no `devices.json` de cada jogo.
+
 ## Escada de combos
 
 Cada lutador, nos três jogos, tem uma escada de 6 a 12 combos que sobe de **Fácil** a **Difícil**, com pelo

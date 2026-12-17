@@ -1,5 +1,6 @@
+use leptos::html::Dialog;
 use leptos::prelude::*;
-use sf6_core::data::Character;
+use sf6_core::data::{Character, Upcoming};
 use sf6_core::filters::featured_in;
 
 use crate::components::art::Portrait;
@@ -12,6 +13,9 @@ const SEQUENCE: [&str; 4] = ["2", "3", "6", "P"];
 
 /// Quantos lutadores aparecem na fileira de destaques.
 const FEATURED: usize = 4;
+
+/// Quantas novidades do jogo cabem no Início; o resto fica na janela "Ver novidades".
+const NEWS_ON_HOME: usize = 2;
 
 fn combos_label(n: usize) -> String {
     if n == 1 { "1 combo para treinar".to_owned() } else { format!("{n} combos para treinar") }
@@ -37,6 +41,52 @@ fn feature_card(c: &'static Character, text: String) -> impl IntoView {
                 <span class="feature__text">{text}</span>
             </button>
         </li>
+    }
+}
+
+/// Janela com todas as novidades anunciadas do jogo e o aviso de que patches mudam combos.
+#[component]
+fn UpcomingDialog(title: String, upcoming: &'static Upcoming) -> impl IntoView {
+    let dialog = NodeRef::<Dialog>::new();
+    let open = move |_| {
+        if let Some(d) = dialog.get_untracked() {
+            let _ = d.show_modal();
+        }
+    };
+    let close = move |_| {
+        if let Some(d) = dialog.get_untracked() {
+            d.close();
+        }
+    };
+    let items = upcoming
+        .items
+        .iter()
+        .map(|u| {
+            view! {
+                <li class="upcoming__item">
+                    <span class="upcoming__when">{u.when.clone()}</span>
+                    <strong class="upcoming__title">{u.title.clone()}</strong>
+                    <span class="upcoming__text">{u.text.clone()}</span>
+                </li>
+            }
+        })
+        .collect_view();
+    view! {
+        <button type="button" class="link news__more" on:click=open>
+            "Ver novidades e o que muda nos combos"
+        </button>
+        <dialog node_ref=dialog class="backup upcoming" aria-labelledby="upcoming-dialog-title">
+            <h2 id="upcoming-dialog-title">{title.clone()}</h2>
+            <p class="backup__lede">{format!("Anúncios oficiais conferidos em {}.", upcoming.checked)}</p>
+            <ul class="upcoming__list" aria-label=title>{items}</ul>
+            <p class="upcoming__note">
+                <strong>"Os combos podem mudar. "</strong>
+                {upcoming.note.clone()}
+            </p>
+            <button type="button" class="btn backup__close" on:click=close>
+                "Fechar"
+            </button>
+        </dialog>
     }
 }
 
@@ -125,6 +175,23 @@ pub fn Home() -> impl IntoView {
         }
     });
 
+    // o que o jogo já anunciou: lutadores, temporadas e patches que podem mexer nos combos
+    let upcoming = content.upcoming();
+    let upcoming_title = format!("Próximas atualizações do {}", s.current_game().name);
+    let headlines = upcoming
+        .items
+        .iter()
+        .take(NEWS_ON_HOME)
+        .map(|u| {
+            view! {
+                <li class="news__item">
+                    <span class="news__when">{u.when.clone()}</span>
+                    <strong class="news__title">{u.title.clone()}</strong>
+                </li>
+            }
+        })
+        .collect_view();
+
     view! {
         <div class="page home">
             <div class="home__top">
@@ -203,6 +270,11 @@ pub fn Home() -> impl IntoView {
                             <span class="path__text">{format!("{total} combos, dos fáceis aos que gastam barra")}</span>
                         </button>
                     </div>
+                    <div class="news">
+                        <h2 id="upcoming-title" class="start__title">{upcoming_title.clone()}</h2>
+                        <ul class="news__list" aria-label=upcoming_title.clone()>{headlines}</ul>
+                        <UpcomingDialog title=upcoming_title upcoming=upcoming />
+                    </div>
                 </section>
             </div>
 
@@ -212,6 +284,7 @@ pub fn Home() -> impl IntoView {
                 <h2 id="featured-title">{featured_title}</h2>
                 <ul class="features" aria-label=featured_title>{picks}</ul>
             </section>
+
         </div>
     }
 }

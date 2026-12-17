@@ -21,8 +21,22 @@ test('controles alterna entre teclado, controle e hitbox', async ({ page }) => {
   await page.getByRole('tab', { name: 'Hitbox (leverless)' }).click();
   await expect(page.getByText('Polegar', { exact: true })).toBeVisible();
   await page.getByRole('tab', { name: 'Controle e Arcade Stick' }).click();
+  // o controle mostra os botões de fábrica com o nome no Xbox e no PlayStation
+  await expect(page.getByRole('heading', { name: 'Botões padrão do jogo (Clássico)' })).toBeVisible();
+  await expect(page.getByText('RB / R1')).toBeVisible();
   await expect(page.getByText('D-pad (digital)')).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Clássico ou Moderno?' })).toBeVisible();
+});
+
+test('início fala das próximas atualizações do jogo', async ({ page }) => {
+  const lista = page.getByRole('list', { name: 'Próximas atualizações do Street Fighter 6' }).first();
+  await expect(lista.getByText('Tifa (Final Fantasy VII)')).toBeVisible();
+  await page.getByRole('button', { name: 'Ver novidades e o que muda nos combos' }).click();
+  const janela = page.getByRole('dialog', { name: 'Próximas atualizações do Street Fighter 6' });
+  await expect(janela.getByText('Bosch', { exact: true })).toBeVisible();
+  await expect(janela.getByText('Os combos podem mudar.')).toBeVisible();
+  await janela.getByRole('button', { name: 'Fechar' }).click();
+  await expect(janela).toBeHidden();
 });
 
 test('lista e busca personagens', async ({ page }) => {

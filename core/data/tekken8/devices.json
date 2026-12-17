@@ -71,37 +71,54 @@
     {
       "id": "controle",
       "name": "Controle e Arcade Stick",
-      "intro": "No controle, os quatro botões de face seguem o desenho do corpo: os de cima são os socos (1 e 2) e os de baixo os chutes (3 e 4), com o lado esquerdo para o membro esquerdo.",
+      "intro": "Estes são os botões de fábrica. Em cada linha vem primeiro o botão do Xbox e, depois da barra, o do PlayStation. Os quatro botões de face seguem o desenho do corpo: em cima os socos (1 e 2), embaixo os chutes (3 e 4), com o lado esquerdo para o membro esquerdo.",
+      "layoutTitle": "Botões padrão do jogo",
       "layout": [
         {
           "key": "Direcional",
           "action": "Movimento (mais preciso que o analógico para crouch dash)"
         },
         {
-          "key": "Quadrado · Triângulo (X · Y)",
-          "action": "1 · 2 (soco esquerdo · soco direito)"
+          "key": "X / □",
+          "action": "1 (soco esquerdo)"
         },
         {
-          "key": "X · Bola (A · B)",
-          "action": "3 · 4 (chute esquerdo · chute direito)"
+          "key": "Y / △",
+          "action": "2 (soco direito)"
         },
         {
-          "key": "R1 (RB)",
-          "action": "Heat Burst (2+3) — atalho"
+          "key": "A / ✕",
+          "action": "3 (chute esquerdo)"
         },
         {
-          "key": "R2 (RT)",
-          "action": "Rage Art / Heat Smash — atalho"
+          "key": "B / ○",
+          "action": "4 (chute direito)"
         },
         {
-          "key": "L1 · L2 (LB · LT)",
-          "action": "1+2 e 3+4 — atalhos"
+          "key": "RB / R1",
+          "action": "Heat (ativa o Heat; com ele ativo, Heat Smash)"
+        },
+        {
+          "key": "RT / R2",
+          "action": "Rage Art (com pouca vida)"
+        },
+        {
+          "key": "LB / L1",
+          "action": "Liga e desliga o Special Style"
+        },
+        {
+          "key": "Y + B / △ + ○",
+          "action": "Agarrão (2+4)"
+        },
+        {
+          "key": "X + A / □ + ✕",
+          "action": "Agarrão (1+3)"
         }
       ],
       "settings": [
         {
           "label": "Atalhos de dois botões",
-          "value": "1+2, 3+4 e 2+3 nos gatilhos",
+          "value": "1+2 e 3+4 nos botões que sobrarem (LT/L2)",
           "why": "Apertar dois botões de face juntos com o polegar é difícil; o atalho garante o frame exato."
         },
         {
@@ -118,7 +135,8 @@
       "tips": [
         "Use o direcional, não o analógico: o crouch dash e o EWGF ficam mais precisos.",
         "No arcade stick, os socos ficam nos dois primeiros botões de cima e os chutes nos dois de baixo.",
-        "Para o passo lateral, toque cima ou baixo e volte ao neutro."
+        "Para o passo lateral, toque cima ou baixo e volte ao neutro.",
+        "O Heat Burst também sai com 2+3 (Y + A / △ + ✕), além do RB / R1."
       ]
     },
     {
@@ -597,5 +615,26 @@
       "term": "ZEN ZEN.",
       "meaning": "Postura Zenshin (Jin). ZEN.2 é o 2 saindo da postura."
     }
-  ]
+  ],
+  "upcoming": {
+    "checked": "17 de dezembro de 2026",
+    "items": [
+      {
+        "title": "Yujiro Hanma (Baki)",
+        "when": "Entre janeiro e março de 2027",
+        "text": "Último lutador do passe da Temporada 3. Chega junto com o cenário Subsea Lockdown."
+      },
+      {
+        "title": "Fim da Temporada 3",
+        "when": "Até 31 de março de 2027",
+        "text": "Todo o conteúdo do passe sai até essa data. A Temporada 4 ainda não foi anunciada."
+      },
+      {
+        "title": "Patch 3.03.01",
+        "when": "Saiu em 12 de novembro de 2026",
+        "text": "Corrigiu golpes que erravam sem querer em algumas situações. Não foi um patch de balanceamento."
+      }
+    ],
+    "note": "No Tekken, cada patch grande de balanceamento pode mudar dano, frames e o alcance dos golpes: um combo deste guia pode deixar de sair ou perder a parede. A página de cada lutador mostra a versão em que os combos foram conferidos."
+  }
 }

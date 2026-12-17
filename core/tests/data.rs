@@ -460,3 +460,28 @@ fn guia_do_tekken() {
 fn glossario_do_tekken_explica_a_notacao_usada() {
     assert_glossario(1);
 }
+
+#[test]
+fn cada_jogo_fala_das_proximas_atualizacoes() {
+    for g in &GAMES {
+        let up = content_for(g.id).upcoming();
+        assert!(!up.checked.is_empty(), "{}", g.id);
+        assert!(up.items.len() >= 2, "{}", g.id);
+        for item in &up.items {
+            assert!(!item.title.is_empty() && !item.when.is_empty() && !item.text.is_empty(), "{}", g.id);
+        }
+        assert!(up.note.contains("combo"), "{}: o aviso precisa dizer que os combos podem mudar", g.id);
+    }
+}
+
+#[test]
+fn controle_mostra_os_botoes_do_xbox_e_do_playstation() {
+    for g in &GAMES {
+        let content = content_for(g.id);
+        let pad = content.devices().iter().find(|d| d.id == "controle").expect("guia do controle");
+        assert!(pad.layout_title.as_deref().is_some_and(|t| t.starts_with("Botões padrão")), "{}", g.id);
+        for face in ["X / □", "Y / △", "A / ✕", "B / ○"] {
+            assert!(pad.layout.iter().any(|k| k.key == face), "{}: falta {face}", g.id);
+        }
+    }
+}

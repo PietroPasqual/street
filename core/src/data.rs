@@ -169,12 +169,31 @@ pub struct GlossaryItem {
     pub meaning: String,
 }
 
+/// Uma novidade anunciada do jogo (lutador, temporada ou patch).
+#[derive(Clone, Debug, PartialEq, Deserialize)]
+pub struct UpcomingItem {
+    pub title: String,
+    /// Quando sai (ou saiu), como o anúncio diz.
+    pub when: String,
+    pub text: String,
+}
+
+/// Próximas atualizações do jogo, com a data em que os anúncios foram conferidos.
+#[derive(Clone, Debug, PartialEq, Deserialize)]
+pub struct Upcoming {
+    pub checked: String,
+    pub items: Vec<UpcomingItem>,
+    /// Aviso de que patches podem mudar os combos.
+    pub note: String,
+}
+
 #[derive(Deserialize)]
 #[serde(rename_all = "camelCase")]
 struct Guides {
     devices: Vec<DeviceGuide>,
     control_types: Vec<ControlType>,
     glossary: Vec<GlossaryItem>,
+    upcoming: Upcoming,
 }
 
 /// Conteúdo de um jogo: elenco, combos e guias de controle.
@@ -221,6 +240,10 @@ impl Content {
 
     pub fn glossary(&self) -> &[GlossaryItem] {
         &self.guides.glossary
+    }
+
+    pub fn upcoming(&self) -> &Upcoming {
+        &self.guides.upcoming
     }
 }
 

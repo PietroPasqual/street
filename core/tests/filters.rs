@@ -1,7 +1,7 @@
 use std::collections::HashSet;
 
 use sf6_core::data::{Combo, ComboWithCharacter, Resource, Situation};
-use sf6_core::filters::{ComboFilter, by_difficulty, featured_for, filter_combos, ladder_neighbors};
+use sf6_core::filters::{ComboFilter, by_difficulty, featured_for, filter_combos, ladder_neighbors, mains_first};
 
 fn c(id: &str, character: &str, difficulty: u8, resource: Resource) -> ComboWithCharacter {
     ComboWithCharacter {
@@ -132,4 +132,18 @@ fn vizinhos_seguem_a_escada_e_param_nas_pontas() {
     assert_eq!((id(antes), id(depois)), (Some("medio".into()), None));
     let (antes, depois) = ladder_neighbors(&combos, "nao-existe");
     assert_eq!((id(antes), id(depois)), (None, None));
+}
+
+#[test]
+fn mains_vem_na_frente_na_ordem_em_que_foram_marcados() {
+    let roster = sf6_core::data::content_for("sf6").characters();
+    let favorites = vec!["ken".to_string(), "ryu".to_string()];
+    let list = mains_first(roster, &favorites);
+    assert_eq!(list[0].id, "ken");
+    assert_eq!(list[1].id, "ryu");
+    assert_eq!(list.len(), roster.len());
+    // o resto mantém a ordem do elenco
+    let rest: Vec<&str> = list[2..].iter().map(|c| c.id.as_str()).collect();
+    let original: Vec<&str> = roster.iter().map(|c| c.id.as_str()).filter(|id| *id != "ken" && *id != "ryu").collect();
+    assert_eq!(rest, original);
 }

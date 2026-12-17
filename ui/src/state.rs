@@ -1,10 +1,12 @@
 use leptos::html::Main;
 use leptos::prelude::*;
-use sf6_core::data::{Content, content_for};
+use sf6_core::data::{Character, Content, content_for};
+use sf6_core::filters::by_difficulty;
 use sf6_core::games::{GAME_KEY, GAMES, Game};
 use sf6_core::notation::Notation;
 use sf6_core::progress::{
-    NotationMode, Progress, start_for, toggle_learned, with_last_character, with_last_combo, with_level,
+    MAX_FAVORITES, NotationMode, Progress, start_for, toggle_favorite, toggle_learned, with_last_character,
+    with_last_combo, with_level,
 };
 use sf6_core::quiz::Level;
 
@@ -65,6 +67,29 @@ impl AppState {
 
     pub fn toggle(&self, combo_id: &str) {
         self.progress.update(|p| *p = toggle_learned(p, combo_id));
+    }
+
+    pub fn is_main(&self, character_id: &str) -> bool {
+        self.progress.with(|p| p.favorites.iter().any(|x| x == character_id))
+    }
+
+    pub fn mains_full(&self) -> bool {
+        self.progress.with(|p| p.favorites.len() >= MAX_FAVORITES)
+    }
+
+    pub fn toggle_main(&self, character_id: &str) {
+        self.progress.update(|p| *p = toggle_favorite(p, character_id));
+    }
+
+    /// Mains deste jogo, na ordem em que foram marcados (ids de outro jogo ou que sumiram ficam de fora).
+    pub fn mains(&self) -> Vec<&'static Character> {
+        let content = self.content();
+        self.progress.with(|p| p.favorites.iter().filter_map(|id| content.get_character(id)).collect())
+    }
+
+    /// Primeiro degrau do primeiro main com combos: onde o Treino abre quando ainda não há último combo.
+    pub fn first_main_combo(&self) -> Option<String> {
+        self.mains().into_iter().find(|c| !c.combos.is_empty()).map(|c| by_difficulty(&c.combos)[0].id.clone())
     }
 
     pub fn set_notation(&self, notation: NotationMode) {

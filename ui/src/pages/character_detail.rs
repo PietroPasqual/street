@@ -5,6 +5,7 @@ use sf6_core::filters::by_difficulty;
 use crate::components::art::Portrait;
 use crate::components::combo_row::ComboRow;
 use crate::components::input_string::InputString;
+use crate::components::main_button::MainButton;
 use crate::state::{PageId, use_app};
 
 fn move_table(moves: &'static [Move], caption: String) -> impl IntoView {
@@ -125,6 +126,7 @@ pub fn CharacterDetail(id: String) -> impl IntoView {
                     <span class=format!("diff diff--{}", c.difficulty)>{difficulty_label(c.difficulty)}</span>
                     <span>{c.release.clone()}</span>
                     <span>{format!("Ref.: {}", c.patch)}</span>
+                    <MainButton character=c />
                 </p>
                 <p class="detail__summary">{c.summary.clone()}</p>
                 {c.review.unwrap_or(false).then(|| view! {

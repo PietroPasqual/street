@@ -90,7 +90,9 @@ pub fn App() -> impl IntoView {
                         PageId::Jogos => view! { <Games /> }.into_any(),
                         PageId::Quiz => view! { <Quiz /> }.into_any(),
                         PageId::Treino => {
-                            let initial = target.or_else(|| progress.with_untracked(|p| p.last_combo.clone()));
+                            let initial = target
+                                .or_else(|| progress.with_untracked(|p| p.last_combo.clone()))
+                                .or_else(|| untrack(|| state.first_main_combo()));
                             if state.current_game().reads_inputs {
                                 view! { <Training initial_combo=initial /> }.into_any()
                             } else {

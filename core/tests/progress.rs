@@ -1,12 +1,12 @@
 use serde_json::{Value, json};
 use sf6_core::progress::{
-    NotationMode, PROGRESS_KEY, Progress, load_progress, save_progress, start_for, toggle_learned, with_last_character,
-    with_last_combo, with_level,
+    MAX_FAVORITES, NotationMode, PROGRESS_KEY, Progress, load_progress, save_progress, start_for, toggle_favorite,
+    toggle_learned, with_last_character, with_last_combo, with_level,
 };
 use sf6_core::quiz::Level;
 
 fn default() -> Progress {
-    Progress { learned: vec![], notation: NotationMode::Arrows, last_character: None, last_combo: None, level: None }
+    Progress { notation: NotationMode::Arrows, ..Progress::default() }
 }
 fn p(learned: &[&str], notation: NotationMode, last_character: Option<&str>, last_combo: Option<&str>) -> Progress {
     Progress {
@@ -14,7 +14,7 @@ fn p(learned: &[&str], notation: NotationMode, last_character: Option<&str>, las
         notation,
         last_character: last_character.map(Into::into),
         last_combo: last_combo.map(Into::into),
-        level: None,
+        ..Progress::default()
     }
 }
 
@@ -149,4 +149,38 @@ fn progresso_novo_herda_a_notacao() {
     let salvo = start_for(Some(r#"{"learned":["a"],"notation":"arrows"}"#), NotationMode::Numpad);
     assert_eq!(salvo.notation, NotationMode::Arrows);
     assert_eq!(salvo.learned, ["a"]);
+}
+
+#[test]
+fn mains_entram_ate_o_limite_e_saem_ao_desmarcar() {
+    let mut p = default();
+    for id in ["ryu", "ken", "jp", "luke"] {
+        p = toggle_favorite(&p, id);
+    }
+    assert_eq!(p.favorites, ["ryu", "ken", "jp"]);
+    assert_eq!(p.favorites.len(), MAX_FAVORITES);
+    p = toggle_favorite(&p, "ken");
+    assert_eq!(p.favorites, ["ryu", "jp"]);
+    p = toggle_favorite(&p, "luke");
+    assert_eq!(p.favorites, ["ryu", "jp", "luke"]);
+}
+
+#[test]
+fn mains_sao_gravados_e_lidos_e_ausentes_nao_mudam_o_formato() {
+    let p = toggle_favorite(&default(), "ryu");
+    let saved: Value = serde_json::from_str(&save_progress(&p)).unwrap();
+    assert_eq!(saved["favorites"], json!(["ryu"]));
+    assert_eq!(load_progress(Some(&save_progress(&p))).favorites, ["ryu"]);
+    let sem: Value = serde_json::from_str(&save_progress(&default())).unwrap();
+    assert!(sem.get("favorites").is_none());
+}
+
+#[test]
+fn mains_estragados_descartam_so_eles() {
+    let p = load_progress(Some(r#"{"learned":["a"],"notation":"arrows","favorites":"ryu"}"#));
+    assert!(p.favorites.is_empty());
+    assert_eq!(p.learned, ["a"]);
+    let p =
+        load_progress(Some(r#"{"learned":[],"notation":"arrows","favorites":["ryu",1,"ryu","","ken","jp","luke"]}"#));
+    assert_eq!(p.favorites, ["ryu", "ken", "jp"]);
 }

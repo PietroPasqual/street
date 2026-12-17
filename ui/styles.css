@@ -685,6 +685,21 @@ input[type='search']:focus-visible, select:focus-visible { outline: none; border
     linear-gradient(150deg, color-mix(in srgb, var(--accent) var(--art-hi), var(--bg)), color-mix(in srgb, var(--accent) var(--art-lo), var(--bg)));
 }
 .tile::after { background: var(--halftone); mask-image: linear-gradient(270deg, #000, transparent 65%); }
+/* estrela de main: solta no canto do cartão do elenco */
+.roster__item { position: relative; }
+.star {
+  position: absolute; top: 0.45rem; left: 0.5rem; z-index: 1; display: grid; place-items: center;
+  width: 2rem; height: 2rem; padding: 0; border: 0; border-radius: 999px;
+  background: rgb(0 0 0 / 0.45); color: rgb(255 255 255 / 0.75);
+}
+.star .icon { width: 1.15rem; height: 1.15rem; }
+.star:hover { color: #ffffff; background: rgb(0 0 0 / 0.65); }
+.star:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+.star[aria-pressed='true'] { color: #ffd34d; }
+.star[aria-pressed='true'] .icon, .star-btn[aria-pressed='true'] .icon { fill: currentColor; }
+.star[aria-disabled='true'], .star-btn[aria-disabled='true'] { opacity: 0.45; cursor: not-allowed; }
+.star-btn { gap: 0.35rem; }
+.star-btn .icon { width: 1rem; height: 1rem; }
 .tile:hover { border-color: var(--muted); background-color: var(--surface-2); }
 .tile__name { font-family: var(--display); font-weight: 900; font-size: 2.1rem; line-height: 1; color: #ffffff; text-shadow: 0 2px 8px rgb(0 0 0 / 0.45); margin-bottom: 0.55rem; padding-right: 3.5rem; overflow-wrap: anywhere; }
 .tile__face {
@@ -991,5 +1006,7 @@ input[type='search']:focus-visible, select:focus-visible { outline: none; border
   .meter, .tile__meter, .rung__meter, .streakbar__seg { border: 1px solid CanvasText; }
   .meter__fill, .tile__meter > span, .rung__meter > span, .streakbar__seg--on { forced-color-adjust: none; background: Highlight; box-shadow: none; }
   .step--current { border: 3px solid Highlight; }
+  .star { border: 1px solid ButtonText; }
+  .star[aria-pressed='true'] { border: 2px solid Highlight; }
   .step--current::after { forced-color-adjust: none; background: Highlight; }
 }

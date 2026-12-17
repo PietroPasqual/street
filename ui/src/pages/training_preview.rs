@@ -2,6 +2,7 @@ use leptos::prelude::*;
 use sf6_core::data::{Character, Combo, Content};
 use sf6_core::filters::by_difficulty;
 
+use crate::components::character_options::CharacterOptions;
 use crate::components::compact_button::CompactButton;
 use crate::components::input_string::InputString;
 use crate::components::ladder_nav::LadderNav;
@@ -70,19 +71,10 @@ pub fn TrainingPreview(initial_combo: Option<String>) -> impl IntoView {
                         character_id.set(next.id.clone());
                         combo_id.set(by_difficulty(&next.combos)[0].id.clone());
                     }>
-                        {with_combos(content)
-                            .map(|c| {
-                                let id = c.id.clone();
-                                view! {
-                                    <option
-                                        value=c.id.clone()
-                                        prop:selected=move || character(content, &character_id.get()).id == id
-                                    >
-                                        {c.name.clone()}
-                                    </option>
-                                }
-                            })
-                            .collect_view()}
+                        <CharacterOptions
+                            characters=with_combos(content).collect()
+                            selected=Signal::derive(move || character(content, &character_id.get()).id.clone())
+                        />
                     </select>
                 </label>
                 <label>

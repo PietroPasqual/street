@@ -13,6 +13,7 @@ use sf6_core::input::judge::{StepStatus, judge};
 use sf6_core::input::recorder::Recorder;
 use sf6_core::input::types::{Control, Entry, InputEvent};
 
+use crate::components::character_options::CharacterOptions;
 use crate::components::compact_button::CompactButton;
 use crate::components::input_log::InputLog;
 use crate::components::input_string::InputString;
@@ -246,16 +247,10 @@ pub fn Training(initial_combo: Option<String>) -> impl IntoView {
                         combo_id.set(by_difficulty(&next.combos)[0].id.clone());
                         restart();
                     }>
-                        {with_combos()
-                            .map(|c| {
-                                let id = c.id.clone();
-                                view! {
-                                    <option value=c.id.clone() prop:selected=move || character(&character_id.get()).id == id>
-                                        {c.name.clone()}
-                                    </option>
-                                }
-                            })
-                            .collect_view()}
+                        <CharacterOptions
+                            characters=with_combos().collect()
+                            selected=Signal::derive(move || character(&character_id.get()).id.clone())
+                        />
                     </select>
                 </label>
                 <label>

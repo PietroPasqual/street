@@ -43,6 +43,13 @@ pub fn ladder_neighbors<'a>(combos: &'a [Combo], id: &str) -> (Option<&'a Combo>
     (i.checked_sub(1).map(|p| ladder[p]), ladder.get(i + 1).copied())
 }
 
+/// Os mains na frente, na ordem em que foram marcados; o resto do elenco segue na ordem de antes.
+pub fn mains_first<'a>(list: impl IntoIterator<Item = &'a Character>, favorites: &[String]) -> Vec<&'a Character> {
+    let mut list: Vec<&Character> = list.into_iter().collect();
+    list.sort_by_key(|c| favorites.iter().position(|f| f == &c.id).unwrap_or(usize::MAX));
+    list
+}
+
 /// Lutadores com combos, do mais perto ao mais longe da dificuldade pedida (empate mantém a ordem do elenco).
 pub fn featured_for(difficulty: u8, n: usize) -> Vec<&'static Character> {
     featured_in(content_for("sf6"), difficulty, n)

@@ -8,6 +8,7 @@ pub enum IconName {
     Fighter,
     Combos,
     Target,
+    Star,
 }
 
 impl IconName {
@@ -23,6 +24,9 @@ impl IconName {
             ),
             IconName::Fighter => r#"<circle cx="12" cy="7.5" r="3.5"/><path d="M5 20.5v-.8a7 7 0 0 1 14 0v.8"/>"#,
             IconName::Combos => r#"<path d="M13.5 2.5 5 13.5h6.2l-1 8 8.5-11h-6.2z"/>"#,
+            IconName::Star => {
+                r#"<path d="m12 3.2 2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 17l-5.4 2.9 1.1-6.1-4.5-4.2 6.1-.8z"/>"#
+            }
             IconName::Target => concat!(
                 r#"<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/>"#,
                 r#"<circle cx="12" cy="12" r="1" fill="currentColor" stroke="none"/>"#,

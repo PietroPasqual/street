@@ -240,3 +240,28 @@ fn compacta_a_partir_de_janela_normal_volta_ao_mesmo_lugar() {
     assert!(!w.maximized.get());
     assert_eq!(w.bounds(), Some(NORMAL));
 }
+
+#[test]
+fn backup_ganha_nome_com_a_data_e_nao_sobrescreve() {
+    use sf6_guia_lib::backup::backup_path;
+    use std::path::Path;
+    let dir = Path::new("/tmp/x");
+    assert_eq!(backup_path(dir, "2026-12-17", |_| false), dir.join("hit-confirm-backup-2026-12-17.json"));
+    let taken = [dir.join("hit-confirm-backup-2026-12-17.json"), dir.join("hit-confirm-backup-2026-12-17 (2).json")];
+    assert_eq!(
+        backup_path(dir, "2026-12-17", |p| taken.iter().any(|t| t == p)),
+        dir.join("hit-confirm-backup-2026-12-17 (3).json")
+    );
+    // nada de caminho vindo da interface
+    assert_eq!(backup_path(dir, "../../etc/x", |_| false), dir.join("hit-confirm-backup.json"));
+}
+
+#[test]
+fn backup_grava_o_arquivo() {
+    let dir = std::env::temp_dir().join(format!("hc-backup-{}", std::process::id()));
+    let a = sf6_guia_lib::backup::save(&dir, "2026-12-17", "{}").unwrap();
+    let b = sf6_guia_lib::backup::save(&dir, "2026-12-17", "{\"b\":1}").unwrap();
+    assert_ne!(a, b);
+    assert_eq!(std::fs::read_to_string(&b).unwrap(), "{\"b\":1}");
+    let _ = std::fs::remove_dir_all(&dir);
+}

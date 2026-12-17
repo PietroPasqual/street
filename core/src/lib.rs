@@ -1,4 +1,5 @@
 //! Núcleo do Hit Confirm: tudo o que não depende de tela nem de sistema operacional.
+pub mod backup;
 pub mod bridge;
 pub mod data;
 pub mod filters;

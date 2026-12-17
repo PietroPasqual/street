@@ -1,6 +1,7 @@
 //! Casca desktop do Hit Confirm: abre a interface (Leptos/WASM) e oferece o que o navegador não tem —
 //! teclado e controle lidos com o jogo em foco, e a janela compacta por cima do jogo.
 
+pub mod backup;
 pub mod keyboard;
 pub mod legacy;
 pub mod pads;
@@ -54,6 +55,14 @@ fn pads_stop(shell: State<'_, Shell>) {
     lock(&shell.pads).stop();
 }
 
+/// Grava o backup na pasta Downloads (ou Documentos, ou a pasta do usuário) e devolve o caminho.
+#[tauri::command(async)]
+fn save_backup(app: AppHandle, date: String, contents: String) -> Result<String, String> {
+    let p = app.path();
+    let dir = p.download_dir().or_else(|_| p.document_dir()).or_else(|_| p.home_dir()).map_err(|e| e.to_string())?;
+    backup::save(&dir, &date, &contents).map(|path| path.display().to_string())
+}
+
 /// O que a versão em Electron deixou salvo; a interface pede uma vez, na primeira abertura.
 #[tauri::command(async)]
 fn legacy_storage(app: AppHandle) -> sf6_core::legacy::LegacyStorage {
@@ -77,6 +86,7 @@ pub fn run() {
         })
         .invoke_handler(tauri::generate_handler![
             legacy_storage,
+            save_backup,
             keyboard_start,
             keyboard_stop,
             set_compact,

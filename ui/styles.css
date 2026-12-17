@@ -162,6 +162,21 @@ nav { display: flex; flex-direction: column; gap: 2px; }
 .sidebar__game { margin-top: auto; padding: 0 0.5rem; display: flex; flex-direction: column; gap: 0.35rem; font-size: 0.85rem; }
 .sidebar__level { font-weight: 600; }
 .sidebar__links { display: flex; flex-wrap: wrap; gap: 0.3rem 0.9rem; }
+
+/* backup: diálogo por cima de tudo */
+.backup { width: min(34rem, calc(100vw - 2rem)); padding: 1.5rem; border: 1px solid var(--stroke-2); border-radius: 12px; background: var(--surface); color: var(--text); }
+.backup::backdrop { background: rgb(0 0 0 / 0.6); }
+.backup h2 { margin-bottom: 0.6rem; }
+.backup__lede { color: var(--muted); font-size: 0.95rem; margin-bottom: 1rem; }
+.backup__row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; }
+.backup__file { cursor: pointer; }
+.backup__file input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.backup__file:focus-within { --focus: 0 0 0 2px var(--bg), 0 0 0 4px var(--text); }
+.backup__status { margin-top: 1rem; font-size: 0.9rem; color: var(--good); overflow-wrap: anywhere; }
+.backup__status--error { color: var(--bad); }
+.backup__confirm { margin-top: 1rem; padding: 0.75rem 1rem; border-left: 3px solid var(--warn); background: var(--bg); }
+.backup__confirm ul { margin: 0.5rem 0 0.75rem; padding-left: 1.2rem; }
+.backup__close { display: block; margin: 1.25rem 0 0 auto; }
 .sidebar__foot { margin-top: 0.9rem; padding: 0 0.5rem; font-size: 0.8rem; line-height: 1.45; color: var(--muted); }
 
 /* luz ambiente no topo, na cor do lutador em foco (como a arte de capa vazando no app do Xbox) */

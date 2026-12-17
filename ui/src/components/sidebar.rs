@@ -1,6 +1,7 @@
 use leptos::prelude::*;
 use sf6_core::progress::NotationMode;
 
+use crate::components::backup::BackupDialog;
 use crate::components::icon::{BrandMark, Icon, IconName};
 use crate::state::{NAV_ITEMS, PageId, use_app};
 
@@ -87,6 +88,7 @@ pub fn Sidebar() -> impl IntoView {
                     <button type="button" class="link" on:click=move |_| s.go(PageId::Jogos, None)>
                         "Trocar jogo"
                     </button>
+                    <BackupDialog />
                 </div>
             </div>
             <p class="sidebar__foot">

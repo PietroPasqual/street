@@ -1,4 +1,5 @@
 pub mod art;
+pub mod backup;
 pub mod character_options;
 pub mod combo_row;
 pub mod compact_button;

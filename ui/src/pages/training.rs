@@ -3,7 +3,7 @@ use std::time::Duration;
 
 use leptos::prelude::*;
 use sf6_core::data::{Character, Combo, characters};
-use sf6_core::filters::by_difficulty;
+use sf6_core::filters::{by_difficulty, ladder_neighbors};
 use sf6_core::input::bindings::{
     BINDINGS_KEY, Binding, Bindings, CONTROLS, binding_label, default_bindings, load_bindings, save_bindings,
     set_binding,
@@ -16,6 +16,7 @@ use sf6_core::input::types::{Control, Entry, InputEvent};
 use crate::components::compact_button::CompactButton;
 use crate::components::input_log::InputLog;
 use crate::components::input_string::InputString;
+use crate::components::ladder_nav::LadderNav;
 use crate::input::{now, use_inputs};
 use crate::state::use_app;
 use crate::storage;
@@ -103,6 +104,10 @@ pub fn Training(initial_combo: Option<String>) -> impl IntoView {
         counted.set_value(None);
         entries.set(Vec::new());
         streak.set(0);
+    };
+    let go_to = move |id: String| {
+        combo_id.set(id);
+        restart();
     };
     let flip_side = move || {
         let f = !facing_right.get_untracked();
@@ -264,6 +269,11 @@ pub fn Training(initial_combo: Option<String>) -> impl IntoView {
                         }}
                     </select>
                 </label>
+                <LadderNav
+                    character=Signal::derive(move || character(&character_id.get()))
+                    combo_id=current_id
+                    on_pick=move |id| go_to(id)
+                />
             </form>
 
             <section class=move || format!("board board--{}", tone()) aria-label="Combo em treino">
@@ -329,14 +339,43 @@ pub fn Training(initial_combo: Option<String>) -> impl IntoView {
                     <p class="board__goal">
                         {move || {
                             let id = current_id.get();
+                            // o degrau seguinte da escada do lutador, se houver
+                            let next = ladder_neighbors(&character(&character_id.get()).combos, &id).1.map(|c| c.id.clone());
                             if s.is_learned(&id) {
-                                view! { {format!("{GOAL} seguidos. Esse combo já está marcado como aprendido.")} }.into_any()
+                                view! {
+                                    {format!("{GOAL} seguidos. Esse combo já está marcado como aprendido.")}
+                                    {next
+                                        .map(|n| {
+                                            view! {
+                                                <button type="button" class="btn btn--primary" on:click=move |_| go_to(n.clone())>
+                                                    "Próximo combo"
+                                                </button>
+                                            }
+                                        })}
+                                }
+                                    .into_any()
                             } else {
+                                let mark = id.clone();
                                 view! {
                                     {format!("{GOAL} seguidos! ")}
-                                    <button type="button" class="btn btn--primary" on:click=move |_| s.toggle(&id)>
+                                    <button type="button" class="btn btn--primary" on:click=move |_| s.toggle(&mark)>
                                         "Marcar como aprendido"
                                     </button>
+                                    {next
+                                        .map(|n| {
+                                            view! {
+                                                <button
+                                                    type="button"
+                                                    class="btn btn--secondary"
+                                                    on:click=move |_| {
+                                                        s.toggle(&id);
+                                                        go_to(n.clone());
+                                                    }
+                                                >
+                                                    "Marcar e ir para o próximo"
+                                                </button>
+                                            }
+                                        })}
                                 }
                                     .into_any()
                             }

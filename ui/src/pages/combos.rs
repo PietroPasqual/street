@@ -29,6 +29,13 @@ pub fn Combos(initial_character: Option<String>) -> impl IntoView {
         };
         filter_combos(content.all_combos(), &f, &learned).into_iter().collect::<Vec<&'static ComboWithCharacter>>()
     });
+    let filtering = move || {
+        !character_id.with(String::is_empty)
+            || !difficulty.with(String::is_empty)
+            || !resource.with(String::is_empty)
+            || !situation.with(String::is_empty)
+            || only_pending.get()
+    };
     let reset = move |_| {
         character_id.set(String::new());
         difficulty.set(String::new());
@@ -89,12 +96,18 @@ pub fn Combos(initial_character: Option<String>) -> impl IntoView {
                 </label>
             </form>
 
-            <p class="count" aria-live="polite">
-                {move || {
-                    let n = shown.with(Vec::len);
-                    format!("{n} {}", if n == 1 { "combo" } else { "combos" })
-                }}
-            </p>
+            <div class="count">
+                <p aria-live="polite">
+                    {move || {
+                        let n = shown.with(Vec::len);
+                        format!("{n} {}", if n == 1 { "combo" } else { "combos" })
+                    }}
+                </p>
+                // com a lista vazia o botão aparece no aviso abaixo, não duas vezes
+                <Show when=move || filtering() && shown.with(|v| !v.is_empty())>
+                    <button type="button" class="link" on:click=reset>"Limpar filtros"</button>
+                </Show>
+            </div>
 
             <Show
                 when=move || shown.with(|v| !v.is_empty())

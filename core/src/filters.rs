@@ -35,6 +35,14 @@ pub fn by_difficulty(combos: &[Combo]) -> Vec<&Combo> {
     list
 }
 
+/// Vizinhos de um combo na escada do lutador ([`by_difficulty`]): o degrau anterior e o seguinte.
+/// Um id que não está na lista não tem vizinhos.
+pub fn ladder_neighbors<'a>(combos: &'a [Combo], id: &str) -> (Option<&'a Combo>, Option<&'a Combo>) {
+    let ladder = by_difficulty(combos);
+    let Some(i) = ladder.iter().position(|c| c.id == id) else { return (None, None) };
+    (i.checked_sub(1).map(|p| ladder[p]), ladder.get(i + 1).copied())
+}
+
 /// Lutadores com combos, do mais perto ao mais longe da dificuldade pedida (empate mantém a ordem do elenco).
 pub fn featured_for(difficulty: u8, n: usize) -> Vec<&'static Character> {
     featured_in(content_for("sf6"), difficulty, n)

@@ -13,7 +13,7 @@ test('a página do Ryu divide a escada em degraus com o progresso de cada um', a
   await expect(degraus.nth(1).locator('.rung__title')).toHaveText(/Degrau 2\s*Média/);
   await expect(degraus.nth(2).locator('.rung__title')).toHaveText(/Degrau 3\s*Difícil/);
   await expect(degraus.nth(0).locator('.rung__count')).toHaveText('0/4');
-  await expect(degraus.nth(1).locator('.combo')).toHaveCount(2);
+  await expect(degraus.nth(1).locator('.combo')).toHaveCount(4);
 
   const facil = page.getByRole('region', { name: /Degrau 1/ });
   await facil.getByRole('button', { name: 'Marcar como aprendido' }).first().click();
@@ -23,9 +23,10 @@ test('a página do Ryu divide a escada em degraus com o progresso de cada um', a
   // o degrau 2 completo fica verde
   const medio = page.getByRole('region', { name: /Degrau 2/ });
   const marcar = medio.getByRole('button', { name: 'Marcar como aprendido' });
-  await marcar.first().click();
-  await expect(marcar).toHaveCount(1);
-  await marcar.first().click();
+  for (let resta = 3; resta >= 0; resta--) {
+    await marcar.first().click();
+    await expect(marcar).toHaveCount(resta);
+  }
   await expect(medio).toHaveClass(/rung--done/);
-  await expect(medio.locator('.rung__count')).toHaveText('2/2');
+  await expect(medio.locator('.rung__count')).toHaveText('4/4');
 });

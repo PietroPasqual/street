@@ -184,6 +184,8 @@ nav { display: flex; flex-direction: column; gap: 2px; }
   /* o texto só para leitor de tela (.sr) fica preso aqui dentro; sem isso ele estica a janela e cria uma segunda rolagem */
   position: relative;
   overflow-y: auto;
+  /* quem acerta a posição ao voltar para uma lista é o app (state.rs); a âncora do navegador briga com ele */
+  overflow-anchor: none;
   outline: none;
   --ambient: var(--p1);
   background: radial-gradient(70rem 24rem at 30% -8rem, color-mix(in srgb, var(--ambient) 22%, transparent), transparent 72%) no-repeat, var(--bg);

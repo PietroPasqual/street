@@ -43,7 +43,7 @@ test('setas andam pela escada do Ryu e param nas pontas', async ({ page }) => {
   await anterior.click();
   await expect(comboSelect(page)).toHaveValue('ryu-poke-com-hadoken');
 
-  await comboSelect(page).selectOption({ label: 'Nível 3 no canto' });
+  await comboSelect(page).selectOption({ label: 'Punição máxima no canto' });
   await expect(proximo).toBeDisabled();
 });
 

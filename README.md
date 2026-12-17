@@ -26,12 +26,14 @@ ou trocar de jogo pelo menu. A escolha fica salva em `hitconfirm:jogo` e o níve
 
 ## Escada de combos
 
-Cada lutador, nos três jogos, tem uma escada de 6 a 9 combos que sobe de **Fácil** a **Difícil**, com pelo
-menos dois de cada degrau (Fácil, Média e Difícil). São 201 combos no Street Fighter 6, tirados da wiki
-SuperCombo, 311 no Tekken 8, da Wavu Wiki, e 274 no Strive, da Dustloop. No SF6 e no Strive o grau segue a
-marcação da wiki; onde a página marca menos de dois combos como difíceis (Manon, Dee Jay, Dhalsim, A.K.I.,
-Alex, Asuka, Queen Dizzy) o lutador fica com o que a wiki tem. A Wavu não marca dificuldade, então no Tekken o
-grau é escolha nossa, pelo tamanho e pela execução da rota (Kunimitsu tem um só combo difícil). Na página do
+Cada lutador, nos três jogos, tem uma escada de 6 a 12 combos que sobe de **Fácil** a **Difícil**, com pelo
+menos dois de cada degrau (Fácil, Média e Difícil). São 305 combos no Street Fighter 6, tirados da wiki
+SuperCombo, 483 no Tekken 8, da Wavu Wiki, e 367 no Strive, da Dustloop. A meta é chegar a uns 12 por
+lutador (quatro de cada degrau); quando a página da wiki não tem mais rotas completas, o lutador fica com o
+que ela tem. No SF6 e no Strive o grau segue a marcação da wiki; onde a página marca menos de dois combos como
+difíceis (Manon, Dee Jay, Dhalsim, A.K.I., Alex, Asuka, Queen Dizzy) o lutador fica com o que a wiki tem. A Wavu
+não marca dificuldade, então no Tekken o grau é escolha nossa, pelo tamanho e pela execução da rota (Kunimitsu
+tem um só combo difícil). Na página do
 lutador a escada aparece em ordem.
 
 Todo combo também diz **quando usar**: uma etiqueta de situação (Confirmação, Punição, Anti-aéreo,
@@ -44,7 +46,7 @@ O Tekken 8 tem o mesmo guia, adaptado ao jogo:
 
 - **43 lutadores** com resumo, pontos fortes e fracos, Heat Engagers, Rage Art e Heat Smash, golpes-chave e
   plano de jogo.
-- **311 combos**, tirados das páginas de combos da [Wavu Wiki](https://wavu.wiki/t/Main_Page) e reescritos em
+- **483 combos**, tirados das páginas de combos da [Wavu Wiki](https://wavu.wiki/t/Main_Page) e reescritos em
   português. Cada lutador mostra o mês da página da Wavu em que os combos foram conferidos. A página do Panda
   na Wavu tem um combo só; como os dois dividem o moveset, o Panda usa as rotas do Kuma.
 - Notação do Tekken: direções em letras (`df`, `b`, `uf`), botões 1 e 2 (socos) e 3 e 4 (chutes) com cores
@@ -59,7 +61,7 @@ O Tekken 8 tem o mesmo guia, adaptado ao jogo:
 O Strive tem o mesmo guia do SF6, com o conteúdo dele:
 
 - **35 lutadores** com resumo, pontos fortes e fracos, especiais, Overdrives, golpes-chave e plano de jogo.
-- **274 combos**, todos tirados das tabelas de combos da wiki [Dustloop](https://www.dustloop.com/wiki/index.php?title=GGST)
+- **367 combos**, todos tirados das tabelas de combos da wiki [Dustloop](https://www.dustloop.com/wiki/index.php?title=GGST)
   e reescritos em português; combos com Burst (Wild Assault, BRC) ficam de fora. Cada lutador mostra a versão
   do jogo em que os combos foram conferidos.
 - Botões do Strive (P, K, S, H e D) com cores próprias, filtro de combos por **Tensão** e guias de teclado,

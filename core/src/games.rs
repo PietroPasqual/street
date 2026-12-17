@@ -1,4 +1,6 @@
 //! Jogos de luta que o app conhece. Só os disponíveis podem ser escolhidos; os outros aparecem como "em breve".
+use crate::data::Resource;
+use crate::notation::{self, Notation};
 
 /// Chave do localStorage com o id do jogo escolhido.
 pub const GAME_KEY: &str = "hitconfirm:jogo";
@@ -10,12 +12,66 @@ pub struct Game {
     /// Cor do cartão do jogo na tela de escolha.
     pub color: &'static str,
     pub available: bool,
+    /// Lutador do retrato no cartão do jogo.
+    pub cover: &'static str,
+    /// Chave do progresso deste jogo no localStorage.
+    pub progress_key: &'static str,
+    /// Fonte do conteúdo, no rodapé do menu.
+    pub reference: &'static str,
+    /// Título dos golpes de barra cheia na página do lutador.
+    pub supers_title: &'static str,
+    /// Complemento da legenda da tabela de especiais.
+    pub specials_suffix: &'static str,
+    /// Recursos que os combos deste jogo gastam, na ordem do filtro.
+    pub resources: &'static [Resource],
+    pub notation: &'static Notation,
+    /// O Treino lê teclado, controle e hitbox neste jogo.
+    pub reads_inputs: bool,
 }
 
 pub const GAMES: [Game; 3] = [
-    Game { id: "sf6", name: "Street Fighter 6", color: "#ff3d8b", available: true },
-    Game { id: "tekken8", name: "Tekken 8", color: "#f0a020", available: false },
-    Game { id: "ggst", name: "Guilty Gear -Strive-", color: "#d9342b", available: false },
+    Game {
+        id: "sf6",
+        name: "Street Fighter 6",
+        color: "#ff3d8b",
+        available: true,
+        cover: "ryu",
+        progress_key: "sf6guia:progress",
+        reference: "Street Fighter 6, Temporada 3",
+        supers_title: "Super Arts",
+        specials_suffix: " no controle Clássico",
+        resources: &[Resource::Nenhum, Resource::Drive, Resource::Super],
+        notation: &notation::SF6,
+        reads_inputs: true,
+    },
+    Game {
+        id: "tekken8",
+        name: "Tekken 8",
+        color: "#f0a020",
+        available: false,
+        cover: "",
+        progress_key: "",
+        reference: "",
+        supers_title: "",
+        specials_suffix: "",
+        resources: &[],
+        notation: &notation::SF6,
+        reads_inputs: false,
+    },
+    Game {
+        id: "ggst",
+        name: "Guilty Gear -Strive-",
+        color: "#d9342b",
+        available: true,
+        cover: "sol",
+        progress_key: "hitconfirm:progress:ggst",
+        reference: "Guilty Gear -Strive-, versão 2.0",
+        supers_title: "Overdrives",
+        specials_suffix: "",
+        resources: &[Resource::Nenhum, Resource::Tension],
+        notation: &notation::GGST,
+        reads_inputs: false,
+    },
 ];
 
 /// Lê o jogo salvo. Id desconhecido ou de jogo ainda não disponível volta como "sem escolha".

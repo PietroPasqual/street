@@ -5,6 +5,7 @@ use sf6_core::data::{
     ComboWithCharacter, Resource, all_combos, characters, difficulty_label, get_character, resource_label,
 };
 use sf6_core::filters::{ComboFilter, filter_combos};
+use sf6_core::games::GAMES;
 
 use crate::components::combo_row::ComboRow;
 use crate::state::use_app;
@@ -66,7 +67,7 @@ pub fn Combos(initial_character: Option<String>) -> impl IntoView {
                     <span>"Recurso"</span>
                     <select on:change=move |e| resource.set(event_target_value(&e))>
                         {option(resource, String::new(), "Qualquer".into())}
-                        {Resource::ALL.map(|r| option(resource, r.id().into(), resource_label(r).into())).collect_view()}
+                        {GAMES[0].resources.iter().map(|&r| option(resource, r.id().into(), resource_label(r).into())).collect_view()}
                     </select>
                 </label>
                 <label class="check">

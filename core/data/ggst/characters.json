@@ -1,0 +1,152 @@
+[
+ {
+  "id": "sol",
+  "name": "Sol Badguy",
+  "archetype": "Pressão de perto",
+  "difficulty": 1,
+  "color": "#c8372d",
+  "patch": "2.0",
+  "release": "Lançamento",
+  "summary": "O protagonista: ataque forte de perto, especiais arriscados que pagam bem e dano alto. Ensina a atacar com intenção.",
+  "strengths": [
+   "Dano alto e boa pressão depois de derrubar",
+   "Ataque de perto forte, com confirmações fáceis",
+   "Defesa completa: 5K rápido, Volcanic Viper e a rasteira 2D"
+  ],
+  "weaknesses": [
+   "Os combos de dano máximo pedem tempo exato no Clean Hit",
+   "Sofre para chegar perto de quem tem alcance longo"
+  ],
+  "specials": [
+   {
+    "name": "Gun Flame",
+    "input": "236P",
+    "note": "Projétil de média distância; fica vantajoso no bloqueio se acertar no alcance máximo."
+   },
+   {
+    "name": "Gun Flame (finta)",
+    "input": "214P"
+   },
+   {
+    "name": "Volcanic Viper",
+    "input": "623S",
+    "note": "Anti-aéreo rápido para sair da pressão."
+   },
+   {
+    "name": "Sidewinder Ignited",
+    "input": "623H~6H",
+    "note": "Continuação do Volcanic Viper de H; o Clean Hit dá muito dano."
+   },
+   {
+    "name": "Bandit Revolver",
+    "input": "236K",
+    "note": "Chute que termina combos com boa vantagem (236KK)."
+   },
+   {
+    "name": "Bandit Bringer",
+    "input": "214K",
+    "note": "Salta por cima de golpes baixos; também sai no ar (j.214K)."
+   },
+   {
+    "name": "Wild Throw",
+    "input": "623K"
+   },
+   {
+    "name": "Night Raid Vortex",
+    "input": "214S",
+    "note": "Deslizada que passa por baixo de golpes médios e lança o rival."
+   },
+   {
+    "name": "Fafnir",
+    "input": "41236H",
+    "note": "Soco forte; o Clean Hit perto do canto quebra a parede."
+   }
+  ],
+  "supers": [
+   {
+    "name": "Tyrant Rave",
+    "input": "632146H",
+    "note": "Invencível no começo: serve para sair da pressão."
+   },
+   {
+    "name": "Heavy Mob Cemetery",
+    "input": "214214H"
+   }
+  ],
+  "keyMoves": [
+   {
+    "name": "Slash de perto",
+    "input": "c.S",
+    "note": "+3 no bloqueio: o coração da pressão."
+   },
+   {
+    "name": "Chute rápido",
+    "input": "5K",
+    "note": "Dois acertos e tão rápido quanto um soco fraco; ótimo para se defender."
+   },
+   {
+    "name": "Soco para frente",
+    "input": "6P",
+    "note": "Anti-aéreo e contra-golpe confiável."
+   },
+   {
+    "name": "Rasteira",
+    "input": "2D",
+    "note": "Passa por baixo de muitos golpes e derruba."
+   }
+  ],
+  "gamePlan": [
+   "De longe, segure o espaço com 2S, 6S e Gun Flame.",
+   "Para chegar perto, use Night Raid Vortex (214S) ou avance com dash e bloqueio.",
+   "De perto, alterne c.S, f.S e agarrão: atrasar um golpe cria armadilhas.",
+   "Termine combos com Bandit Revolver (236KK) e continue atacando quando o rival levantar."
+  ],
+  "combos": [
+   {
+    "id": "sol-chute-rapido",
+    "name": "Chute rápido",
+    "input": "5K > 6S > 214S",
+    "difficulty": 1,
+    "damage": 67,
+    "tip": "Combo básico de perto: o 5K sai rápido quando o rival aperta botão na sua cara.",
+    "resource": "nenhum"
+   },
+   {
+    "id": "sol-rasteira-baixa",
+    "name": "Rasteira baixa",
+    "input": "2K > 2D > 236KK",
+    "difficulty": 1,
+    "damage": 71,
+    "tip": "Começa com golpe baixo. Sem o 236KK você fica mais perto para atacar de novo.",
+    "resource": "nenhum"
+   },
+   {
+    "id": "sol-slash-de-perto",
+    "name": "Slash de perto",
+    "input": "c.S > dl. f.S > 5H > 214S",
+    "difficulty": 1,
+    "damage": 132,
+    "tip": "Atrase um pouco o f.S: sem o atraso ele empurra o rival para longe.",
+    "resource": "nenhum"
+   },
+   {
+    "id": "sol-slash-com-recarga",
+    "name": "Slash com recarga",
+    "input": "c.S > f.S > 2H > 214S, c.S > 2H > 214[S]",
+    "difficulty": 1,
+    "damage": 175,
+    "tip": "Segure o primeiro 214S só o bastante para o c.S ainda ligar; o último pode carregar mais.",
+    "resource": "nenhum"
+   },
+   {
+    "id": "sol-roman-cancel-vermelho",
+    "name": "Roman Cancel vermelho",
+    "input": "5P > 6P > 236KK > 22RRC, 665[D], c.S > 2H > 214K",
+    "difficulty": 2,
+    "resource": "tension",
+    "damage": 117,
+    "tip": "Gasta 50% de Tensão. Faça o RRC puxando para baixo, dê um micro-dash e solte o 5D carregado antes do c.S."
+   }
+  ]
+ }
+]

@@ -1,6 +1,6 @@
 use serde_json::{Value, json};
 use sf6_core::progress::{
-    NotationMode, PROGRESS_KEY, Progress, load_progress, save_progress, toggle_learned, with_last_character,
+    NotationMode, PROGRESS_KEY, Progress, load_progress, save_progress, start_for, toggle_learned, with_last_character,
     with_last_combo, with_level,
 };
 use sf6_core::quiz::Level;
@@ -139,4 +139,14 @@ fn nivel_estragado_descarta_so_ele() {
     assert_eq!(loaded.level, None);
     assert_eq!(loaded.learned, ["a"]);
     assert_eq!(loaded.notation, NotationMode::Numpad);
+}
+
+#[test]
+fn progresso_novo_herda_a_notacao() {
+    let novo = start_for(None, NotationMode::Numpad);
+    assert_eq!(novo.notation, NotationMode::Numpad);
+    assert!(novo.learned.is_empty() && novo.level.is_none());
+    let salvo = start_for(Some(r#"{"learned":["a"],"notation":"arrows"}"#), NotationMode::Numpad);
+    assert_eq!(salvo.notation, NotationMode::Arrows);
+    assert_eq!(salvo.learned, ["a"]);
 }

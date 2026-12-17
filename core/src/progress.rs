@@ -86,3 +86,11 @@ pub fn with_last_combo(p: &Progress, id: &str) -> Progress {
 pub fn with_level(p: &Progress, level: Level) -> Progress {
     Progress { level: Some(level), ..p.clone() }
 }
+
+/// Progresso de um jogo ao abri-lo: o salvo, ou um novo que já usa a notação escolhida em outro jogo.
+pub fn start_for(raw: Option<&str>, notation: NotationMode) -> Progress {
+    match raw {
+        None => Progress { notation, ..Progress::default() },
+        Some(r) => load_progress(Some(r)),
+    }
+}

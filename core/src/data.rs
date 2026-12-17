@@ -10,16 +10,19 @@ pub enum Resource {
     Nenhum,
     Drive,
     Super,
+    /// Barra de Tensão do Strive (Roman Cancel, Overdrive).
+    Tension,
 }
 
 impl Resource {
-    pub const ALL: [Resource; 3] = [Resource::Nenhum, Resource::Drive, Resource::Super];
+    pub const ALL: [Resource; 4] = [Resource::Nenhum, Resource::Drive, Resource::Super, Resource::Tension];
 
     pub fn id(self) -> &'static str {
         match self {
             Resource::Nenhum => "nenhum",
             Resource::Drive => "drive",
             Resource::Super => "super",
+            Resource::Tension => "tension",
         }
     }
 
@@ -120,19 +123,18 @@ struct Guides {
     glossary: Vec<GlossaryItem>,
 }
 
-struct Content {
+/// Conteúdo de um jogo: elenco, combos e guias de controle.
+pub struct Content {
     characters: Vec<Character>,
     by_id: HashMap<String, usize>,
     combos: Vec<ComboWithCharacter>,
     guides: Guides,
 }
 
-fn content() -> &'static Content {
-    static CONTENT: OnceLock<Content> = OnceLock::new();
-    CONTENT.get_or_init(|| {
-        let characters: Vec<Character> =
-            serde_json::from_str(include_str!("../data/characters.json")).expect("characters.json válido");
-        let guides: Guides = serde_json::from_str(include_str!("../data/devices.json")).expect("devices.json válido");
+impl Content {
+    fn parse(characters: &str, guides: &str) -> Content {
+        let characters: Vec<Character> = serde_json::from_str(characters).expect("characters.json válido");
+        let guides: Guides = serde_json::from_str(guides).expect("devices.json válido");
         let by_id = characters.iter().enumerate().map(|(i, c)| (c.id.clone(), i)).collect();
         let combos = characters
             .iter()
@@ -141,32 +143,74 @@ fn content() -> &'static Content {
             })
             .collect();
         Content { characters, by_id, combos, guides }
-    })
+    }
+
+    pub fn characters(&self) -> &[Character] {
+        &self.characters
+    }
+
+    pub fn get_character(&self, id: &str) -> Option<&Character> {
+        self.by_id.get(id).map(|&i| &self.characters[i])
+    }
+
+    pub fn all_combos(&self) -> &[ComboWithCharacter] {
+        &self.combos
+    }
+
+    pub fn devices(&self) -> &[DeviceGuide] {
+        &self.guides.devices
+    }
+
+    pub fn control_types(&self) -> &[ControlType] {
+        &self.guides.control_types
+    }
+
+    pub fn glossary(&self) -> &[GlossaryItem] {
+        &self.guides.glossary
+    }
 }
 
+/// Conteúdo do jogo pelo id (`"ggst"` é o Strive; qualquer outro é o Street Fighter 6).
+pub fn content_for(game_id: &str) -> &'static Content {
+    static SF6: OnceLock<Content> = OnceLock::new();
+    static GGST: OnceLock<Content> = OnceLock::new();
+    match game_id {
+        "ggst" => GGST.get_or_init(|| {
+            Content::parse(include_str!("../data/ggst/characters.json"), include_str!("../data/ggst/devices.json"))
+        }),
+        _ => SF6.get_or_init(|| {
+            Content::parse(include_str!("../data/sf6/characters.json"), include_str!("../data/sf6/devices.json"))
+        }),
+    }
+}
+
+fn content() -> &'static Content {
+    content_for("sf6")
+}
+
+// Atalhos para o Street Fighter 6 (o Treino e os testes antigos usam estes).
 pub fn characters() -> &'static [Character] {
-    &content().characters
+    content().characters()
 }
 
 pub fn get_character(id: &str) -> Option<&'static Character> {
-    let c = content();
-    c.by_id.get(id).map(|&i| &c.characters[i])
+    content().get_character(id)
 }
 
 pub fn all_combos() -> &'static [ComboWithCharacter] {
-    &content().combos
+    content().all_combos()
 }
 
 pub fn devices() -> &'static [DeviceGuide] {
-    &content().guides.devices
+    content().devices()
 }
 
 pub fn control_types() -> &'static [ControlType] {
-    &content().guides.control_types
+    content().control_types()
 }
 
 pub fn glossary() -> &'static [GlossaryItem] {
-    &content().guides.glossary
+    content().glossary()
 }
 
 pub fn difficulty_label(d: u8) -> &'static str {
@@ -182,6 +226,7 @@ pub fn resource_label(r: Resource) -> &'static str {
         Resource::Nenhum => "Sem recurso",
         Resource::Drive => "Barra Drive",
         Resource::Super => "Super Art",
+        Resource::Tension => "Tensão",
     }
 }
 

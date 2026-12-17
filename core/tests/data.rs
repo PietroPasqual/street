@@ -261,6 +261,8 @@ const POUCOS_DIFICEIS: &[(&str, usize)] = &[
     ("aki", 1),
     // A página do Alex tem só oito combos, o mais difícil marcado como Intermediate.
     ("alex", 0),
+    // O único combo Hard da Asuka depende de feitiços sorteados.
+    ("asuka", 0),
 ];
 
 /// Escada: ao menos 2 combos de cada dificuldade, no máximo 9, todos com situação e "quando usar".
@@ -307,6 +309,16 @@ const GGST_LOTE_1: &str = "sol ky may axl chipp potemkin faust millia zato ramle
 #[test]
 fn escada_do_strive_lote_1() {
     for id in GGST_LOTE_1.split_whitespace() {
+        assert_escada(content_for("ggst").get_character(id).unwrap());
+    }
+}
+
+const GGST_LOTE_2: &str =
+    "nagoriyuki giovanna anji ino goldlewis jacko happy-chaos baiken testament bridget sin bedman asuka";
+
+#[test]
+fn escada_do_strive_lote_2() {
+    for id in GGST_LOTE_2.split_whitespace() {
         assert_escada(content_for("ggst").get_character(id).unwrap());
     }
 }

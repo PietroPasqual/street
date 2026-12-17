@@ -195,3 +195,40 @@ fn elenco_completo_do_strive() {
     assert_eq!(ids, expected);
     assert!(ggst.all_combos().len() >= 70);
 }
+
+#[test]
+fn glossario_do_strive_explica_a_notacao_usada() {
+    let n = GAMES[2].notation;
+    let terms: Vec<String> = ggst().glossary().iter().map(|g| g.term.clone()).collect();
+    let words: HashSet<&str> =
+        terms.iter().flat_map(|t| t.split(|c: char| c.is_whitespace() || "/(),".contains(c))).collect();
+    let explained = |s: &str| terms.iter().any(|t| t.contains(s));
+    let mut missing = Vec::new();
+    for ch in ggst().characters() {
+        let inputs = ch
+            .combos
+            .iter()
+            .map(|c| c.input.as_str())
+            .chain(ch.specials.iter().chain(&ch.supers).chain(&ch.key_moves).map(|m| m.input.as_str()));
+        for input in inputs {
+            if input.contains('[') && !explained("[") {
+                missing.push(format!("[ ] em {input:?}"));
+            }
+            for t in tokenize_with(input, n) {
+                let ok = match t.kind {
+                    TokenKind::Sep => explained(t.value.trim()),
+                    TokenKind::Text if t.value.chars().any(|c| c.is_ascii_uppercase()) => {
+                        words.contains(t.value.trim())
+                    }
+                    _ => true,
+                };
+                if !ok {
+                    missing.push(format!("{:?} em {input:?}", t.value));
+                }
+            }
+        }
+    }
+    missing.sort();
+    missing.dedup_by(|a, b| a.split(" em ").next() == b.split(" em ").next());
+    assert!(missing.is_empty(), "sem explicação no glossário: {missing:?}");
+}

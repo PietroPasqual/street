@@ -180,3 +180,13 @@ fn guia_do_strive() {
         assert!(!d.layout.is_empty() && !d.settings.is_empty() && !d.tips.is_empty(), "{}", d.id);
     }
 }
+
+#[test]
+fn elenco_do_strive_parcial() {
+    let ggst = content_for("ggst");
+    for id in "aba anji asuka axl baiken bedman bridget chipp elphelt faust giovanna goldlewis happy-chaos ino sol"
+        .split_whitespace()
+    {
+        assert!(ggst.get_character(id).is_some(), "falta {id}");
+    }
+}

@@ -1,7 +1,11 @@
 use leptos::html::Main;
 use leptos::prelude::*;
-use sf6_core::games::{GAME_KEY, Game};
-use sf6_core::progress::{NotationMode, Progress, toggle_learned, with_last_character, with_last_combo, with_level};
+use sf6_core::data::{Content, content_for};
+use sf6_core::games::{GAME_KEY, GAMES, Game};
+use sf6_core::notation::Notation;
+use sf6_core::progress::{
+    NotationMode, Progress, start_for, toggle_learned, with_last_character, with_last_combo, with_level,
+};
 use sf6_core::quiz::Level;
 
 use crate::storage;
@@ -81,9 +85,27 @@ impl AppState {
         self.progress.update(|p| *p = with_level(p, level));
     }
 
+    /// Jogo em uso; antes da escolha, o Street Fighter 6 (de onde vem o progresso de quem já usava o app).
+    pub fn current_game(&self) -> &'static Game {
+        self.game.get().unwrap_or(&GAMES[0])
+    }
+
+    pub fn content(&self) -> &'static Content {
+        content_for(self.current_game().id)
+    }
+
+    pub fn notation(&self) -> &'static Notation {
+        self.current_game().notation
+    }
+
     /// Grava o jogo e segue para o quiz (primeira vez) ou direto para o início.
+    /// O progresso do jogo novo entra antes do jogo, para o salvamento nunca gravar um na chave do outro.
     pub fn choose_game(&self, game: &'static Game) {
         storage::set(GAME_KEY, game.id);
+        if self.game.get_untracked().unwrap_or(&GAMES[0]).progress_key != game.progress_key {
+            let notation = self.progress.with_untracked(|p| p.notation);
+            self.progress.set(start_for(storage::get(game.progress_key).as_deref(), notation));
+        }
         self.game.set(Some(game));
         let next = if self.progress.with_untracked(|p| p.level.is_none()) { PageId::Quiz } else { PageId::Inicio };
         self.go(next, None);

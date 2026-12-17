@@ -1,15 +1,14 @@
 use leptos::ev;
 use leptos::html::Main;
 use leptos::prelude::*;
-use sf6_core::data::get_character;
-use sf6_core::games::{GAME_KEY, load_game};
-use sf6_core::progress::{PROGRESS_KEY, load_progress, save_progress};
+use sf6_core::games::{GAME_KEY, GAMES, load_game};
+use sf6_core::progress::{load_progress, save_progress};
 use wasm_bindgen::JsCast;
 
 use crate::components::sidebar::Sidebar;
 use crate::pages::{
     character_detail::CharacterDetail, characters::Characters, combos::Combos, controls::Controls, games::Games,
-    home::Home, quiz::Quiz, training::Training,
+    home::Home, quiz::Quiz, training::Training, training_preview::TrainingPreview,
 };
 use crate::state::{AppState, NAV_ITEMS, PageId};
 use crate::storage;
@@ -22,16 +21,18 @@ fn typing(target: Option<web_sys::EventTarget>) -> bool {
 
 #[component]
 pub fn App() -> impl IntoView {
-    let progress = RwSignal::new(load_progress(storage::get(PROGRESS_KEY).as_deref()));
     // sem jogo salvo (ou com um que ainda não está disponível), a primeira tela é a escolha
     let game = RwSignal::new(load_game(storage::get(GAME_KEY).as_deref()));
+    // cada jogo tem seu progresso; sem escolha, vale o do SF6 (o de quem já usava o app)
+    let progress_key = move || game.with_untracked(|g| g.unwrap_or(&GAMES[0]).progress_key);
+    let progress = RwSignal::new(load_progress(storage::get(progress_key()).as_deref()));
     let first = if game.get_untracked().is_some() { PageId::Inicio } else { PageId::Jogos };
     let route = RwSignal::new((first, None));
     let main_ref = NodeRef::<Main>::new();
     let state = AppState { progress, route, game, main_ref };
     provide_context(state);
 
-    Effect::new(move |_| progress.with(|p| storage::set(PROGRESS_KEY, &save_progress(p))));
+    Effect::new(move |_| progress.with(|p| storage::set(progress_key(), &save_progress(p))));
 
     // Atalhos 1–5 para as telas do menu. No Treino as teclas são do jogo; num campo, o número é texto;
     // na escolha de jogo e no quiz não há menu, então não há atalho.
@@ -61,7 +62,7 @@ pub fn App() -> impl IntoView {
             (PageId::Inicio, _) => progress.with(|p| p.last_character.clone()),
             _ => None,
         };
-        id.and_then(|id| get_character(&id)).map_or_else(|| "var(--p1)".to_owned(), |c| c.color.clone())
+        id.and_then(|id| state.content().get_character(&id)).map_or_else(|| "var(--p1)".to_owned(), |c| c.color.clone())
     });
 
     view! {
@@ -90,7 +91,11 @@ pub fn App() -> impl IntoView {
                         PageId::Quiz => view! { <Quiz /> }.into_any(),
                         PageId::Treino => {
                             let initial = target.or_else(|| progress.with_untracked(|p| p.last_combo.clone()));
-                            view! { <Training initial_combo=initial /> }.into_any()
+                            if state.current_game().reads_inputs {
+                                view! { <Training initial_combo=initial /> }.into_any()
+                            } else {
+                                view! { <TrainingPreview initial_combo=initial /> }.into_any()
+                            }
                         }
                     }
                 }}

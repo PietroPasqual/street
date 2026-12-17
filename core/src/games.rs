@@ -22,6 +22,8 @@ pub struct Game {
     pub supers_title: &'static str,
     /// Complemento da legenda da tabela de especiais.
     pub specials_suffix: &'static str,
+    /// Legenda da tabela de supers na página do lutador.
+    pub supers_note: &'static str,
     /// Recursos que os combos deste jogo gastam, na ordem do filtro.
     pub resources: &'static [Resource],
     pub notation: &'static Notation,
@@ -40,6 +42,7 @@ pub const GAMES: [Game; 3] = [
         reference: "Street Fighter 6, Temporada 3",
         supers_title: "Super Arts",
         specials_suffix: " no controle Clássico",
+        supers_note: "Gastam a barra de Super",
         resources: &[Resource::Nenhum, Resource::Drive, Resource::Super],
         notation: &notation::SF6,
         reads_inputs: true,
@@ -54,6 +57,7 @@ pub const GAMES: [Game; 3] = [
         reference: "",
         supers_title: "",
         specials_suffix: "",
+        supers_note: "",
         resources: &[],
         notation: &notation::SF6,
         reads_inputs: false,
@@ -68,6 +72,7 @@ pub const GAMES: [Game; 3] = [
         reference: "Guilty Gear -Strive-, versão 2.0",
         supers_title: "Overdrives",
         specials_suffix: "",
+        supers_note: "Gastam metade da Tensão",
         resources: &[Resource::Nenhum, Resource::Tension],
         notation: &notation::GGST,
         reads_inputs: false,

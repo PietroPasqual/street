@@ -90,7 +90,9 @@ pub fn Sidebar() -> impl IntoView {
                 </div>
             </div>
             <p class="sidebar__foot">
-                "Conteúdo de referência: Street Fighter 6, Temporada 3. Confira no Training Mode."
+                {move || {
+                    format!("Conteúdo de referência: {}. Confira no Training Mode.", s.current_game().reference)
+                }}
             </p>
         </aside>
     }

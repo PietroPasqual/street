@@ -1,15 +1,14 @@
 use leptos::prelude::*;
-use sf6_core::data::characters;
+use sf6_core::data::content_for;
 use sf6_core::games::GAMES;
 
 use crate::components::art::Portrait;
 use crate::state::use_app;
 
-/// Primeira tela: qual jogo de luta a pessoa joga. Só o Street Fighter 6 abre; os outros mostram que vêm aí.
+/// Primeira tela: qual jogo de luta a pessoa joga. Os jogos sem guia ainda mostram que vêm aí.
 #[component]
 pub fn Games() -> impl IntoView {
     let s = use_app();
-    let roster = characters().len();
 
     view! {
         <div class="page gamepick">
@@ -24,14 +23,20 @@ pub fn Games() -> impl IntoView {
                     .map(|g| {
                         let style = format!("--accent: {};", g.color);
                         if g.available {
+                            let roster = content_for(g.id).characters().len();
+                            let text = if g.reads_inputs {
+                                format!("{roster} lutadores, combos e treino")
+                            } else {
+                                format!("{roster} lutadores e combos")
+                            };
                             view! {
                                 <li>
-                                    <button class="game" style=style on:click=move |_| s.choose_game(g)>
+                                    <button type="button" class="game" style=style on:click=move |_| s.choose_game(g)>
                                         <span class="game__art">
-                                            <Portrait id="ryu".to_owned() class="game__portrait" />
+                                            <Portrait id=g.cover.to_owned() class="game__portrait" game=g.id />
                                             <span class="game__name">{g.name}</span>
                                         </span>
-                                        <span class="game__text">{format!("{roster} lutadores, combos e treino")}</span>
+                                        <span class="game__text">{text}</span>
                                     </button>
                                 </li>
                             }

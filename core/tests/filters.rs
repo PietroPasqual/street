@@ -79,3 +79,12 @@ fn lutadores_para_cada_dificuldade() {
         assert!(l.iter().any(|c| c.difficulty == d), "dificuldade {d}");
     }
 }
+
+#[test]
+fn destaques_vem_do_jogo_escolhido() {
+    let ggst = sf6_core::data::content_for("ggst");
+    let l = sf6_core::filters::featured_in(ggst, 1, 4);
+    assert!(!l.is_empty());
+    assert!(l.iter().all(|c| ggst.get_character(&c.id).is_some() && !c.combos.is_empty()));
+    assert!(l.iter().all(|c| sf6_core::data::get_character(&c.id).is_none()));
+}

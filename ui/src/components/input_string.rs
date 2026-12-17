@@ -1,10 +1,20 @@
 use leptos::prelude::*;
-use sf6_core::notation::{Token, TokenKind, tokenize};
+use sf6_core::notation::{Token, TokenKind, tokenize_with};
 use sf6_core::progress::NotationMode;
 
 use crate::state::use_app;
 
 fn button_class(value: &str) -> String {
+    // botões do Strive que não são soco nem chute
+    let own = match value {
+        "S" => Some("slash"),
+        "H" => Some("heavy"),
+        "D" => Some("dust"),
+        _ => None,
+    };
+    if let Some(kind) = own {
+        return format!("cap cap--btn cap--{kind}");
+    }
     let kind = if value.ends_with('K') { "kick" } else { "punch" };
     let b = value.as_bytes();
     let strength =
@@ -74,11 +84,12 @@ fn render(t: &Token, numpad: bool) -> AnyView {
     }
 }
 
-/// Mostra um comando como botões de fliperama: socos em magenta, chutes em ciano.
+/// Mostra um comando como botões de fliperama: socos em magenta, chutes em ciano
+/// (no Strive, Slash, Heavy Slash e Dust têm cor própria).
 #[component]
 pub fn InputString(#[prop(into)] input: String, #[prop(optional)] large: bool) -> impl IntoView {
     let s = use_app();
-    let tokens = tokenize(&input);
+    let tokens = tokenize_with(&input, s.notation());
     let numpad = move || s.progress.with(|p| p.notation == NotationMode::Numpad);
     view! {
         <span class=if large { "input input--large" } else { "input" }>

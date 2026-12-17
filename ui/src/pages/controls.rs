@@ -1,11 +1,13 @@
 use leptos::ev::KeyboardEvent;
 use leptos::prelude::*;
-use sf6_core::data::{control_types, devices, glossary};
+
+use crate::state::use_app;
 
 #[component]
 pub fn Controls() -> impl IntoView {
+    let content = use_app().content();
     let tab = RwSignal::new(0usize);
-    let all = devices();
+    let all = content.devices();
 
     let on_key = move |e: KeyboardEvent, index: usize| {
         let step = match e.key().as_str() {
@@ -103,10 +105,11 @@ pub fn Controls() -> impl IntoView {
 
             {panel}
 
+            {(!content.control_types().is_empty()).then(|| view! {
             <section class="block">
                 <h2>"Clássico ou Moderno?"</h2>
                 <div class="compare">
-                    {control_types()
+                    {content.control_types()
                         .iter()
                         .map(|c| {
                             view! {
@@ -121,11 +124,12 @@ pub fn Controls() -> impl IntoView {
                         .collect_view()}
                 </div>
             </section>
+            })}
 
             <section class="block">
                 <h2>"Como ler os comandos"</h2>
                 <dl class="glossary">
-                    {glossary()
+                    {content.glossary()
                         .iter()
                         .map(|g| view! { <div><dt>{g.term.clone()}</dt><dd>{g.meaning.clone()}</dd></div> })
                         .collect_view()}

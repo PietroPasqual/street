@@ -1,5 +1,5 @@
 use leptos::prelude::*;
-use sf6_core::data::{Character, characters, difficulty_label, normalize};
+use sf6_core::data::{Character, difficulty_label, normalize};
 
 use crate::components::art::Face;
 use crate::state::{PageId, use_app};
@@ -7,10 +7,13 @@ use crate::state::{PageId, use_app};
 #[component]
 pub fn Characters() -> impl IntoView {
     let s = use_app();
+    let content = s.content();
+    let supers = s.current_game().supers_title;
     let query = RwSignal::new(String::new());
     let shown = move || {
         let q = normalize(&query.get());
-        characters()
+        content
+            .characters()
             .iter()
             .filter(|c| q.is_empty() || normalize(&c.name).contains(&q) || normalize(&c.archetype).contains(&q))
             .collect::<Vec<&'static Character>>()
@@ -21,7 +24,7 @@ pub fn Characters() -> impl IntoView {
             <header class="page__header">
                 <h1>"Personagens"</h1>
                 <p class="page__lede">
-                    "Escolha um lutador para ver golpes especiais, Super Arts, plano de jogo e combos."
+                    {format!("Escolha um lutador para ver golpes especiais, {supers}, plano de jogo e combos.")}
                 </p>
             </header>
             <label class="search">

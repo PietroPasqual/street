@@ -9,16 +9,16 @@ test('primeira abertura mostra a escolha de jogo sem menu', async ({ page }) => 
   await expect(escolha(page)).toBeVisible();
   await expect(page.getByRole('navigation')).toHaveCount(0);
   const botoes = jogos(page).getByRole('button');
-  await expect(botoes).toHaveCount(1);
+  await expect(botoes).toHaveCount(2);
   await expect(botoes.first()).toHaveAccessibleName(/Street Fighter 6/);
+  await expect(botoes.nth(1)).toHaveAccessibleName(/Guilty Gear -Strive-/);
 });
 
 test('em breve não é clicável', async ({ page }) => {
   await page.goto('/');
   await expect(jogos(page).getByText('Tekken 8')).toBeVisible();
-  await expect(jogos(page).getByText('Guilty Gear -Strive-')).toBeVisible();
-  await expect(jogos(page).getByText('Em breve')).toHaveCount(2);
-  await expect(page.getByRole('button', { name: /Tekken|Guilty/ })).toHaveCount(0);
+  await expect(jogos(page).getByText('Em breve')).toHaveCount(1);
+  await expect(page.getByRole('button', { name: /Tekken/ })).toHaveCount(0);
   await jogos(page).getByText('Tekken 8').click();
   await expect(escolha(page)).toBeVisible();
   expect(await page.evaluate(() => localStorage.getItem('hitconfirm:jogo'))).toBeNull();

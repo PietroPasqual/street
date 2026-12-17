@@ -322,8 +322,12 @@ nav { display: flex; flex-direction: column; gap: 2px; }
   box-shadow: 0 4px 0 var(--c-base);
 }
 .cap--kick { --c: var(--kick); }
+/* Strive: Slash verde, Heavy Slash vermelho, Dust laranja; miolo cheio como os botões sem força */
+.cap--slash { --c: #62d96b; }
+.cap--heavy { --c: #ff6a5c; }
+.cap--dust { --c: #ffa53d; }
 .cap--m { background: color-mix(in srgb, var(--c) 55%, var(--bg)); color: #ffffff; }
-.cap--h, .cap--any {
+.cap--h, .cap--any, .cap--slash, .cap--heavy, .cap--dust {
   background: var(--c);
   color: var(--bg);
   border-color: color-mix(in srgb, var(--c) 70%, black);
@@ -791,6 +795,8 @@ input[type='search']:focus-visible, select:focus-visible { outline: none; border
 .training__pick { margin-bottom: 1.25rem; }
 
 .board { max-width: 58rem; padding: 1.25rem 1.5rem; display: flex; flex-direction: column; gap: 1rem; border-radius: 12px; }
+.preview__name { margin: 0; font-size: 1.35rem; }
+.preview__tip { margin: 0; color: var(--muted); max-width: 60ch; }
 .board--ok { border-color: var(--good); box-shadow: 0 0 0 1px color-mix(in srgb, var(--good) 40%, transparent), 0 0 32px -12px var(--good); }
 .board--fail { border-color: var(--bad); }
 .board--paused { border-color: var(--stroke-2); }

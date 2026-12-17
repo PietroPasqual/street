@@ -60,6 +60,7 @@ test('marcar combo como aprendido persiste após recarregar', async ({ page }) =
 test('filtro sem resultado mostra orientação', async ({ page }) => {
   await nav(page, 'Combos');
   await page.getByLabel('Personagem').selectOption('ryu');
+  await page.getByLabel('Dificuldade').selectOption('1');
   await page.getByLabel('Recurso').selectOption('super');
   await expect(page.getByText('Nenhum combo encontrado')).toBeVisible();
 });

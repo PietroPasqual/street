@@ -530,7 +530,7 @@ nav { display: flex; flex-direction: column; gap: 2px; }
 .game__name { position: relative; font-family: var(--display); font-weight: 900; font-size: 2.4rem; line-height: 0.9; color: #ffffff; text-shadow: 0 2px 12px rgb(0 0 0 / 0.7); }
 .game__text { font-size: 0.9rem; color: var(--muted); }
 button.game .game__text { color: var(--text); font-weight: 600; }
-.game:hover .game__art { filter: brightness(1.12); }
+button.game:hover .game__art { filter: brightness(1.12); }
 .game:focus-visible { outline: 2px solid var(--text); outline-offset: 4px; border-radius: 4px; }
 /* "em breve": só nome e cor, apagado e sem reação ao mouse */
 .game--soon { cursor: default; }

@@ -60,3 +60,12 @@ test('jogo em breve salvo volta para a escolha', async ({ page }) => {
   await page.goto('/');
   await expect(escolha(page)).toBeVisible();
 });
+
+test('cartão em breve não reage ao mouse', async ({ page }) => {
+  await page.goto('/');
+  const art = page.locator('.game--soon .game__art').first();
+  const antes = await art.evaluate((el) => getComputedStyle(el).filter);
+  await art.hover();
+  await page.waitForTimeout(250);
+  expect(await art.evaluate((el) => getComputedStyle(el).filter)).toBe(antes);
+});

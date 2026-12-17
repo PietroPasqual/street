@@ -184,7 +184,8 @@ fn guia_do_strive() {
 #[test]
 fn elenco_do_strive_parcial() {
     let ggst = content_for("ggst");
-    for id in "aba anji asuka axl baiken bedman bridget chipp elphelt faust giovanna goldlewis happy-chaos ino sol"
+    for id in "aba anji asuka axl baiken bedman bridget chipp elphelt faust giovanna goldlewis happy-chaos ino sol \
+         jacko jam johnny ky leo lucy may millia nagoriyuki potemkin dizzy ragna ramlethal robo-ky"
         .split_whitespace()
     {
         assert!(ggst.get_character(id).is_some(), "falta {id}");

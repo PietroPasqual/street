@@ -150,6 +150,251 @@
   ]
  },
  {
+  "id": "ky",
+  "name": "Ky Kiske",
+  "archetype": "Lutador versátil",
+  "difficulty": 1,
+  "color": "#3d7fd9",
+  "patch": "2.00",
+  "release": "Lançamento",
+  "summary": "Versátil e consistente: bons golpes em qualquer distância, projétil, anti-aéreo e knockdowns de todo botão. Um ótimo primeiro personagem.",
+  "strengths": [
+   "Bons golpes em qualquer distância",
+   "Knockdowns consistentes a partir de qualquer botão",
+   "Usos fortes de Tensão, como o Stun Dipper com RRC"
+  ],
+  "weaknesses": [
+   "Parte do ataque depende do Shock State",
+   "Alguns combos fortes pedem situações específicas"
+  ],
+  "specials": [
+   {
+    "name": "Stun Edge",
+    "input": "236S",
+    "note": "Projétil para controlar a tela."
+   },
+   {
+    "name": "Charged Stun Edge",
+    "input": "236H"
+   },
+   {
+    "name": "Aerial Stun Edge",
+    "input": "j.236S"
+   },
+   {
+    "name": "Stun Dipper",
+    "input": "236K",
+    "note": "Deslizada baixa."
+   },
+   {
+    "name": "Foudre Arc",
+    "input": "214K"
+   },
+   {
+    "name": "Vapor Thrust",
+    "input": "623S",
+    "note": "Golpe invencível para sair da pressão."
+   },
+   {
+    "name": "Dire Eclat",
+    "input": "214S",
+    "note": "Aplica o Shock State."
+   },
+   {
+    "name": "Lightning Strike",
+    "input": "214P"
+   }
+  ],
+  "supers": [
+   {
+    "name": "Ride the Lightning",
+    "input": "632146H"
+   },
+   {
+    "name": "Sacred Edge",
+    "input": "236236P"
+   },
+   {
+    "name": "Dragon Install",
+    "input": "214214H"
+   }
+  ],
+  "keyMoves": [
+   {
+    "name": "Slash de longe",
+    "input": "f.S",
+    "note": "Poke confiável de média distância."
+   },
+   {
+    "name": "Heavy Slash baixo",
+    "input": "2H",
+    "note": "Liga do c.S no 214S."
+   },
+   {
+    "name": "Rasteira",
+    "input": "2D",
+    "note": "Knockdown que leva ao 214S."
+   }
+  ],
+  "gamePlan": [
+   "De longe, controle a tela com Stun Edge e f.S.",
+   "Derrube quem pula com 6P ou Vapor Thrust.",
+   "Termine combos em 214S para aplicar o Shock State.",
+   "Na pressão, misture golpe e agarrão; puna Counter Hits com combos longos."
+  ],
+  "combos": [
+   {
+    "id": "ky-chute-e-rasteira",
+    "name": "Chute e rasteira",
+    "input": "5K > 2D > 214S",
+    "difficulty": 1,
+    "damage": 70,
+    "tip": "Mais dano e mais avanço até o canto.",
+    "resource": "nenhum"
+   },
+   {
+    "id": "ky-slash-para-o-shock",
+    "name": "Slash para o Shock",
+    "input": "c.S > 2H > 214S",
+    "difficulty": 1,
+    "damage": 118,
+    "tip": "Aplica o Shock State. Também começa com f.S ou 2S.",
+    "resource": "nenhum"
+   },
+   {
+    "id": "ky-chute-para-frente",
+    "name": "Chute para frente",
+    "input": "6K, 5K > 2D > 214S",
+    "difficulty": 1,
+    "damage": 107,
+    "tip": "Confirmação básica do 6K.",
+    "resource": "nenhum"
+   },
+   {
+    "id": "ky-roman-cancel-vermelho",
+    "name": "Roman Cancel vermelho",
+    "input": "5K > 2D > 214S > RRC, 665[D], c.S > 2S > 5H > 214K",
+    "difficulty": 1,
+    "resource": "tension",
+    "damage": 136,
+    "tip": "Gasta 50% de Tensão. Dê um micro-dash e solte o 5D carregado."
+   }
+  ]
+ },
+ {
+  "id": "may",
+  "name": "May",
+  "archetype": "Golfinhos e carga",
+  "difficulty": 1,
+  "color": "#f2913d",
+  "patch": "5.00",
+  "release": "Lançamento",
+  "summary": "A pirata de âncora em punho ataca montada em golfinhos. Combos fáceis, muito dano e pressão divertida. Os golfinhos são golpes de carga.",
+  "strengths": [
+   "Combos fáceis com muito dano",
+   "Muito dano no canto com combos simples",
+   "Golpes de carga fortes no ataque e na defesa"
+  ],
+  "weaknesses": [
+   "Golpes de carga pedem segurar trás ou baixo",
+   "Previsível quando depende só dos golfinhos"
+  ],
+  "specials": [
+   {
+    "name": "Mr. Dolphin (horizontal)",
+    "input": "[4]6S",
+    "note": "Golpe de carga: segure trás. Também com H."
+   },
+   {
+    "name": "Mr. Dolphin (vertical)",
+    "input": "[2]8S",
+    "note": "Segure baixo; o de H termina combos."
+   },
+   {
+    "name": "Overhead Kiss",
+    "input": "623K",
+    "note": "Agarrão de comando."
+   },
+   {
+    "name": "Arisugawa Sparkle",
+    "input": "214P",
+    "note": "Bola de praia para pressionar."
+   }
+  ],
+  "supers": [
+   {
+    "name": "Great Yamada Attack",
+    "input": "236236S"
+   },
+   {
+    "name": "The Wonderful and Dynamic Goshogawara",
+    "input": "632146H"
+   }
+  ],
+  "keyMoves": [
+   {
+    "name": "Heavy Slash baixo",
+    "input": "2H",
+    "note": "Liga do c.S nos golfinhos."
+   },
+   {
+    "name": "Chute para frente",
+    "input": "3K",
+    "note": "Deslizada que derruba."
+   },
+   {
+    "name": "Soco para frente",
+    "input": "6P",
+    "note": "Anti-aéreo forte."
+   }
+  ],
+  "gamePlan": [
+   "Segure trás enquanto bloqueia: o golfinho fica pronto.",
+   "Confirme tudo em c.S > 2H > [2]8H.",
+   "No canto, repita os golfinhos para dano enorme.",
+   "Use a bola de praia (214P) para pressionar quem levanta."
+  ],
+  "combos": [
+   {
+    "id": "may-golfinho-para-cima",
+    "name": "Golfinho para cima",
+    "input": "c.S > 2H > [2]8H",
+    "difficulty": 1,
+    "damage": 125,
+    "tip": "O combo principal da May. Segure baixo desde o c.S.",
+    "resource": "nenhum"
+   },
+   {
+    "id": "may-rasteira-no-golfinho",
+    "name": "Rasteira no golfinho",
+    "input": "5K > 2D > [2]8H",
+    "difficulty": 1,
+    "damage": 77,
+    "tip": "De longe o 5K não liga na rasteira: comece com 2K.",
+    "resource": "nenhum"
+   },
+   {
+    "id": "may-counter-hit-no-golfinho",
+    "name": "Counter Hit no golfinho",
+    "input": "CH [4]6S > 2K > 2D",
+    "difficulty": 1,
+    "damage": 58,
+    "tip": "Depois do Counter Hit, aperte 2K logo e derrube.",
+    "resource": "nenhum"
+   },
+   {
+    "id": "may-golfinhos-no-canto",
+    "name": "Golfinhos no canto",
+    "input": "c.S > 2H > [4]6H > 5H > [4]6H > 5H",
+    "difficulty": 1,
+    "damage": 219,
+    "position": "canto",
+    "tip": "Comece a segurar trás logo depois do 5H; o tempo é curto.",
+    "resource": "nenhum"
+   }
+  ]
+ },
+ {
   "id": "axl",
   "name": "Axl Low",
   "archetype": "Zoneador de longo alcance",
@@ -422,6 +667,138 @@
   ]
  },
  {
+  "id": "potemkin",
+  "name": "Potemkin",
+  "archetype": "Agarrador clássico",
+  "difficulty": 2,
+  "color": "#a04b3c",
+  "patch": "5.00",
+  "release": "Lançamento",
+  "summary": "Gigante com golpes longos, muita resistência e agarrões fortíssimos. O Potemkin Buster é rápido, alcança longe e tira muita vida.",
+  "strengths": [
+   "Potemkin Buster rápido e devastador",
+   "Muita vida e resistência",
+   "Golpes de longo alcance"
+  ],
+  "weaknesses": [
+   "Lento e grande: fácil de acertar",
+   "Sofre contra quem joga de longe e foge"
+  ],
+  "specials": [
+   {
+    "name": "Potemkin Buster",
+    "input": "632146P",
+    "note": "Agarrão de comando: o golpe mais temido dele."
+   },
+   {
+    "name": "Heat Knuckle",
+    "input": "623H"
+   },
+   {
+    "name": "Heat Tackle",
+    "input": "623K",
+    "note": "Termina combos com knockdown forte."
+   },
+   {
+    "name": "Mega Fist (frente)",
+    "input": "236P"
+   },
+   {
+    "name": "Mega Fist (trás)",
+    "input": "214P"
+   },
+   {
+    "name": "Slide Head",
+    "input": "236S"
+   },
+   {
+    "name": "Hammer Fall",
+    "input": "[4]6H",
+    "note": "Golpe de carga com armadura."
+   },
+   {
+    "name": "F.D.B.",
+    "input": "214K"
+   },
+   {
+    "name": "Garuda Impact",
+    "input": "214H",
+    "note": "Bom para pressionar quem levanta."
+   }
+  ],
+  "supers": [
+   {
+    "name": "Heavenly Potemkin Buster",
+    "input": "632146S"
+   },
+   {
+    "name": "Giganter Kai",
+    "input": "632146H"
+   }
+  ],
+  "keyMoves": [
+   {
+    "name": "Soco para frente",
+    "input": "6P",
+    "note": "Anti-aéreo confiável."
+   },
+   {
+    "name": "Slash de longe",
+    "input": "f.S",
+    "note": "Alcance enorme para segurar o chão."
+   },
+   {
+    "name": "Chute para frente",
+    "input": "6K",
+    "note": "Liga no Hammer Fall."
+   }
+  ],
+  "gamePlan": [
+   "Avance com cuidado e aguente golpes com o Hammer Fall.",
+   "Derrube quem pula com 6P > 623K.",
+   "Depois de derrubar, misture Garuda Impact e Potemkin Buster.",
+   "Quando o rival bloquear demais, pegue-o no Buster."
+  ],
+  "combos": [
+   {
+    "id": "potemkin-anti-aereo-no-tackle",
+    "name": "Anti-aéreo no Tackle",
+    "input": "AA 6P > 623K",
+    "difficulty": 1,
+    "damage": 93,
+    "tip": "Knockdown forte. Solte o Garuda Impact (214H) quando o rival levantar.",
+    "resource": "nenhum"
+   },
+   {
+    "id": "potemkin-counter-hit-no-soco",
+    "name": "Counter Hit no soco",
+    "input": "CH 2P > 6K > 623K",
+    "difficulty": 1,
+    "damage": 71,
+    "tip": "Ótima opção no começo do round.",
+    "resource": "nenhum"
+   },
+   {
+    "id": "potemkin-socos-colado",
+    "name": "Socos colado",
+    "input": "5P > 6P > 623K",
+    "difficulty": 1,
+    "damage": 74,
+    "tip": "Só funciona bem colado no rival.",
+    "resource": "nenhum"
+   },
+   {
+    "id": "potemkin-chute-no-hammer-fall",
+    "name": "Chute no Hammer Fall",
+    "input": "c.S > 6K > [4]6H",
+    "difficulty": 1,
+    "damage": 84,
+    "tip": "Segure trás desde o c.S para o Hammer Fall sair.",
+    "resource": "nenhum"
+   }
+  ]
+ },
+ {
   "id": "faust",
   "name": "Faust",
   "archetype": "Zoneador caótico",
@@ -549,6 +926,490 @@
     "resource": "tension",
     "damage": 180,
     "tip": "Gasta 50% de Tensão. Dê um micro-dash logo depois do RRC."
+   }
+  ]
+ },
+ {
+  "id": "millia",
+  "name": "Millia Rage",
+  "archetype": "Rushdown aéreo",
+  "difficulty": 2,
+  "color": "#e8d27a",
+  "patch": "2.0",
+  "release": "Lançamento",
+  "summary": "Assassina ágil que se move pelo ar procurando uma chance de derrubar. Depois do knockdown vêm as misturas mortais na hora de levantar.",
+  "strengths": [
+   "Movimento aéreo rápido e elegante",
+   "Misturas perigosas depois de derrubar",
+   "Disco (214P e 214H) que segura a pressão"
+  ],
+  "weaknesses": [
+   "Pouca vida",
+   "Precisa derrubar para mostrar todo o potencial"
+  ],
+  "specials": [
+   {
+    "name": "Tandem Top",
+    "input": "236S",
+    "note": "Anel que gira na frente; ótimo fim de combo."
+   },
+   {
+    "name": "Bad Moon",
+    "input": "j.236P"
+   },
+   {
+    "name": "Iron Savior",
+    "input": "214P",
+    "note": "Disco que derruba e prepara a pressão."
+   },
+   {
+    "name": "Turbo Fall",
+    "input": "j.236K"
+   },
+   {
+    "name": "Mirazh",
+    "input": "214K"
+   },
+   {
+    "name": "Lust Shaker",
+    "input": "214S"
+   },
+   {
+    "name": "Artemis",
+    "input": "214H"
+   },
+   {
+    "name": "Kapel",
+    "input": "j.236H"
+   }
+  ],
+  "supers": [
+   {
+    "name": "Winger",
+    "input": "632146H"
+   },
+   {
+    "name": "Septem Voices",
+    "input": "236236S"
+   }
+  ],
+  "keyMoves": [
+   {
+    "name": "Soco baixo",
+    "input": "2P",
+    "note": "Rápido; confirma no 6P > 236S."
+   },
+   {
+    "name": "Soco para frente",
+    "input": "6P",
+    "note": "Anti-aéreo e contra-golpe."
+   },
+   {
+    "name": "Heavy Slash para frente",
+    "input": "6H",
+    "note": "Liga no disco (214P)."
+   }
+  ],
+  "gamePlan": [
+   "Use o ar para escolher quando entrar.",
+   "Confirme acertos no 236S ou no disco (214P).",
+   "Depois de derrubar, misture golpes por cima, por baixo e pelos lados.",
+   "Evite trocas de golpes: sua vida é baixa."
+  ],
+  "combos": [
+   {
+    "id": "millia-socos-no-tandem-top",
+    "name": "Socos no Tandem Top",
+    "input": "2P > 6P > 236S",
+    "difficulty": 1,
+    "damage": 44,
+    "tip": "A conversão básica para sair da pressão.",
+    "resource": "nenhum"
+   },
+   {
+    "id": "millia-soco-para-frente",
+    "name": "Soco para frente",
+    "input": "6P > 236S",
+    "difficulty": 1,
+    "damage": 53,
+    "tip": "Para acertos normais do 6P.",
+    "resource": "nenhum"
+   },
+   {
+    "id": "millia-counter-hit-com-disco",
+    "name": "Counter Hit com disco",
+    "input": "CH 2P, c.S > 6H > 214P",
+    "difficulty": 1,
+    "damage": 76,
+    "tip": "Mais dano, mas sem a pressão do disco depois.",
+    "resource": "nenhum"
+   },
+   {
+    "id": "millia-counter-hit-e-rasteira",
+    "name": "Counter Hit e rasteira",
+    "input": "CH 2P > 2K > 2D",
+    "difficulty": 1,
+    "damage": 38,
+    "tip": "Prepara o disco de H. Longe do c.S, use 2K.",
+    "resource": "nenhum"
+   }
+  ]
+ },
+ {
+  "id": "ramlethal",
+  "name": "Ramlethal Valentine",
+  "archetype": "Espadas de longo alcance",
+  "difficulty": 2,
+  "color": "#d8d0c0",
+  "patch": "2.04",
+  "release": "Lançamento",
+  "summary": "Luta com duas espadas enormes carregadas por familiares. Os golpes de S e H usam as espadas, que podem ser lançadas: alcance e dano de sobra.",
+  "strengths": [
+   "Golpes de espada com alcance enorme",
+   "Combos simples com muito dano",
+   "Knockdowns fortes para pressionar"
+  ],
+  "weaknesses": [
+   "Sem as espadas, perde alcance e força",
+   "Defesa sem golpe invencível fácil"
+  ],
+  "specials": [
+   {
+    "name": "Dauro",
+    "input": "623P",
+    "note": "Termina muitos combos."
+   },
+   {
+    "name": "Erarlumo",
+    "input": "214P",
+    "note": "Socos em sequência; repita o P para continuar."
+   },
+   {
+    "name": "Sildo Detruo",
+    "input": "214K"
+   },
+   {
+    "name": "Ondo",
+    "input": "236K"
+   },
+   {
+    "name": "Bajoneto",
+    "input": "236S",
+    "note": "Lança a espada; também com H."
+   },
+   {
+    "name": "Agresa Ordono",
+    "input": "j.214S"
+   },
+   {
+    "name": "Sabrobato",
+    "input": "214H",
+    "note": "Fim de combo fácil depois de f.S."
+   }
+  ],
+  "supers": [
+   {
+    "name": "Calvados",
+    "input": "632146H"
+   },
+   {
+    "name": "Mortobato",
+    "input": "236236S"
+   }
+  ],
+  "keyMoves": [
+   {
+    "name": "Slash de longe",
+    "input": "f.S",
+    "note": "Alcance enorme e fácil de confirmar."
+   },
+   {
+    "name": "Soco para frente",
+    "input": "6P",
+    "note": "Anti-aéreo que leva ao 214H."
+   },
+   {
+    "name": "Heavy Slash baixo",
+    "input": "2H",
+    "note": "Liga do c.S no 623P."
+   }
+  ],
+  "gamePlan": [
+   "Controle o espaço com f.S e 5H de longe.",
+   "Confirme os pokes em 214H.",
+   "Lance as espadas para pressionar, mas recupere-as logo.",
+   "Depois de derrubar, pressione com as espadas no chão."
+  ],
+  "combos": [
+   {
+    "id": "ramlethal-poke-confirmado",
+    "name": "Poke confirmado",
+    "input": "f.S > 5H > 214H",
+    "difficulty": 1,
+    "damage": 120,
+    "tip": "Muito simples de fazer e de confirmar.",
+    "resource": "nenhum"
+   },
+   {
+    "id": "ramlethal-soco-no-dauro",
+    "name": "Soco no Dauro",
+    "input": "6P > 623P",
+    "difficulty": 1,
+    "damage": 54,
+    "tip": "O que dá para tirar de um 6P no chão.",
+    "resource": "nenhum"
+   },
+   {
+    "id": "ramlethal-rasteira-e-socos",
+    "name": "Rasteira e socos",
+    "input": "5K > 2D > 214P",
+    "difficulty": 1,
+    "damage": 61,
+    "tip": "O 214P acerta o rival no chão e prepara a pressão.",
+    "resource": "nenhum"
+   },
+   {
+    "id": "ramlethal-slash-de-longe-da-parede",
+    "name": "Slash de longe da parede",
+    "input": "c.S > 2H > 623P, c.S > 6H > 214H",
+    "difficulty": 1,
+    "damage": 170,
+    "tip": "O c.S com mais dano longe do canto.",
+    "resource": "nenhum"
+   }
+  ]
+ },
+ {
+  "id": "leo",
+  "name": "Leo Whitefang",
+  "archetype": "Postura de costas",
+  "difficulty": 2,
+  "color": "#d4b04a",
+  "patch": "1.48",
+  "release": "Lançamento",
+  "summary": "O rei de Illyria alterna entre uma defesa sólida com golpes de carga e uma pressão avassaladora de costas para o rival (Brynhildr).",
+  "strengths": [
+   "Defesa forte com golpes de carga",
+   "Pressão de costas difícil de enfrentar",
+   "Combos simples que levam à postura"
+  ],
+  "weaknesses": [
+   "Golpes de carga pedem segurar trás ou baixo",
+   "A rasteira é insegura no bloqueio"
+  ],
+  "specials": [
+   {
+    "name": "Gravierte Würde",
+    "input": "[4]6S",
+    "note": "Golpe de carga: segure trás."
+   },
+   {
+    "name": "Eisensturm",
+    "input": "[2]8S",
+    "note": "Chute para cima de carga; anti-aéreo."
+   },
+   {
+    "name": "Erstes Kaltes Gestöber",
+    "input": "236S",
+    "note": "Termina combos com segurança."
+   },
+   {
+    "name": "Zweites Kaltes Gestöber",
+    "input": "236H"
+   },
+   {
+    "name": "Turbulenz",
+    "input": "214S",
+    "note": "Segure o S para entrar na postura de costas."
+   }
+  ],
+  "supers": [
+   {
+    "name": "Stahlwirbel",
+    "input": "632146S"
+   },
+   {
+    "name": "Leidenschaft des Dirigenten",
+    "input": "632146H"
+   }
+  ],
+  "keyMoves": [
+   {
+    "name": "Slash de longe",
+    "input": "f.S",
+    "note": "Poke que confirma no 236S."
+   },
+   {
+    "name": "Slash baixo",
+    "input": "2S",
+    "note": "Bom alcance no começo dos combos."
+   },
+   {
+    "name": "Heavy Slash",
+    "input": "5H",
+    "note": "Peça central dos combos básicos."
+   }
+  ],
+  "gamePlan": [
+   "Defenda segurando trás: os golpes de carga ficam prontos.",
+   "Confirme pokes no 236S, que é seguro.",
+   "Termine combos em 214[S] para entrar na postura de costas.",
+   "De costas, pressione com os golpes da postura e misture agarrão."
+  ],
+  "combos": [
+   {
+    "id": "leo-socos-para-sair",
+    "name": "Socos para sair",
+    "input": "5P > 236S",
+    "difficulty": 1,
+    "damage": 45,
+    "tip": "Use até três socos conforme a distância.",
+    "resource": "nenhum"
+   },
+   {
+    "id": "leo-poke-confirmado",
+    "name": "Poke confirmado",
+    "input": "f.S > 5H > 236S",
+    "difficulty": 1,
+    "damage": 90,
+    "tip": "Não precisa confirmar: é seguro no bloqueio.",
+    "resource": "nenhum"
+   },
+   {
+    "id": "leo-slash-baixo",
+    "name": "Slash baixo",
+    "input": "2S > 5H > f.S > 236S",
+    "difficulty": 1,
+    "damage": 100,
+    "tip": "Conversão básica do 2S, também sem confirmar.",
+    "resource": "nenhum"
+   },
+   {
+    "id": "leo-slash-para-a-postura",
+    "name": "Slash para a postura",
+    "input": "c.S > 5H > 214[S]",
+    "difficulty": 1,
+    "damage": 127,
+    "tip": "O combo básico que deixa você de costas para pressionar.",
+    "resource": "nenhum"
+   }
+  ]
+ },
+ {
+  "id": "nagoriyuki",
+  "name": "Nagoriyuki",
+  "archetype": "Espada de sangue",
+  "difficulty": 2,
+  "color": "#b2242f",
+  "patch": "1.48",
+  "release": "Lançamento",
+  "summary": "Samurai vampiro de média distância: golpes enormes e pressão pesada, tudo limitado pelo Blood Rage. Especiais gastam sangue; se a barra encher, ele entra em fúria e perde vida.",
+  "strengths": [
+   "Golpes normais enormes que controlam a média distância",
+   "Pressão longa e poderosa",
+   "Dano alto em poucos acertos"
+  ],
+  "weaknesses": [
+   "Não tem dash comum, só um passo (Fukyo)",
+   "Especiais enchem a barra de sangue: exagerar custa vida"
+  ],
+  "specials": [
+   {
+    "name": "Fukyo",
+    "input": "236K",
+    "note": "Passo rápido para frente ou para trás (214K)."
+   },
+   {
+    "name": "Zarameyuki",
+    "input": "236S"
+   },
+   {
+    "name": "Kamuriyuki",
+    "input": "214H"
+   },
+   {
+    "name": "Shizuriyuki",
+    "input": "623H"
+   },
+   {
+    "name": "Bloodsucking Universe",
+    "input": "623P",
+    "note": "Recupera sangue."
+   },
+   {
+    "name": "Yukimoyoi",
+    "input": "214S"
+   }
+  ],
+  "supers": [
+   {
+    "name": "Wasureyuki",
+    "input": "632146S"
+   },
+   {
+    "name": "Zansetsu",
+    "input": "632146H"
+   }
+  ],
+  "keyMoves": [
+   {
+    "name": "Slash de longe",
+    "input": "f.S",
+    "note": "Alcance enorme; aperte S de novo para mais golpes."
+   },
+   {
+    "name": "Heavy Slash para frente",
+    "input": "6H",
+    "note": "Fim simples e forte dos combos."
+   },
+   {
+    "name": "Chute para frente",
+    "input": "6K",
+    "note": "Liga no Bloodsucking Universe."
+   }
+  ],
+  "gamePlan": [
+   "Controle a média distância com f.S e 2S.",
+   "Gaste sangue com especiais só quando valer a pena.",
+   "Recupere sangue com o Bloodsucking Universe (623P) no fim dos combos.",
+   "Na pressão, atrase os golpes para pegar quem aperta botão."
+  ],
+  "combos": [
+   {
+    "id": "nagoriyuki-chute-no-heavy",
+    "name": "Chute no Heavy",
+    "input": "5K > 6H",
+    "difficulty": 1,
+    "damage": 88,
+    "tip": "Só liga no Counter Hit, com o rival agachado ou com sangue no nível 2.",
+    "resource": "nenhum"
+   },
+   {
+    "id": "nagoriyuki-rasteira-e-otg",
+    "name": "Rasteira e OTG",
+    "input": "2K > 2D > 6K",
+    "difficulty": 1,
+    "damage": 62,
+    "tip": "O 6K acerta o rival no chão. No alcance máximo pode errar.",
+    "resource": "nenhum"
+   },
+   {
+    "id": "nagoriyuki-chute-que-suga-sangue",
+    "name": "Chute que suga sangue",
+    "input": "5K > 6K > 623P",
+    "difficulty": 1,
+    "damage": 114,
+    "tip": "Funciona no acerto normal e ainda recupera sangue.",
+    "resource": "nenhum"
+   },
+   {
+    "id": "nagoriyuki-anti-aereo-com-otg",
+    "name": "Anti-aéreo com OTG",
+    "input": "6P > 214H > 2S > 236K",
+    "difficulty": 1,
+    "damage": 89,
+    "tip": "O 2S acerta no chão de qualquer distância depois do 6P.",
+    "resource": "nenhum"
    }
   ]
  },
@@ -1059,6 +1920,142 @@
     "damage": 77,
     "tip": "Golpes baixos que terminam em knockdown forte.",
     "resource": "nenhum"
+   }
+  ]
+ },
+ {
+  "id": "jacko",
+  "name": "Jack-O'",
+  "archetype": "Comandante de servos",
+  "difficulty": 3,
+  "color": "#e0763a",
+  "patch": "5.00",
+  "release": "Lançamento",
+  "summary": "Luta ao lado de Servos que ela invoca e comanda. Começa o round sem nenhum e precisa criar espaço para armá-los; com eles em campo, fica muito perigosa.",
+  "strengths": [
+   "Servos dão opções enormes no ataque e na defesa",
+   "Pressão difícil de enfrentar com Servos em campo",
+   "Knockdowns que garantem tempo para preparar a próxima jogada"
+  ],
+  "weaknesses": [
+   "Depende dos Servos, que somem se ela bloquear um golpe",
+   "Golpes próprios mais fracos que a média",
+   "Sofre sob pressão antes de se armar"
+  ],
+  "specials": [
+   {
+    "name": "Summon Servant",
+    "input": "236P",
+    "note": "Invoca um Servo."
+   },
+   {
+    "name": "Servant Shoot",
+    "input": "236K",
+    "note": "Chuta o Servo; termina combos simples."
+   },
+   {
+    "name": "Pick Up Servant",
+    "input": "2P"
+   },
+   {
+    "name": "Throw Servant",
+    "input": "6P"
+   },
+   {
+    "name": "Release Servant",
+    "input": "5D"
+   },
+   {
+    "name": "Recover Servant",
+    "input": "214P"
+   },
+   {
+    "name": "Attack Command",
+    "input": "214K"
+   },
+   {
+    "name": "Defend Command",
+    "input": "214S"
+   },
+   {
+    "name": "Countdown",
+    "input": "214H"
+   }
+  ],
+  "supers": [
+   {
+    "name": "Forever Elysion Driver",
+    "input": "632146P",
+    "note": "O maior dano das punições rápidas."
+   },
+   {
+    "name": "Cheer Servant On (S)",
+    "input": "236236S"
+   },
+   {
+    "name": "Cheer Servant On (H)",
+    "input": "236236H"
+   }
+  ],
+  "keyMoves": [
+   {
+    "name": "Heavy Slash para frente",
+    "input": "6H",
+    "note": "Punição rápida depois de socos."
+   },
+   {
+    "name": "Heavy Slash",
+    "input": "5H",
+    "note": "No Counter Hit abre tempo para invocar Servos."
+   },
+   {
+    "name": "Rasteira",
+    "input": "2D",
+    "note": "Liga no 236K para afastar o rival."
+   }
+  ],
+  "gamePlan": [
+   "No começo, afaste o rival e procure tempo para invocar Servos.",
+   "Termine combos empurrando o rival para longe: cada knockdown é um Servo novo.",
+   "Com Servos em campo, ataque junto com eles para pressionar por vários lados.",
+   "Evite bloquear demais: bloquear faz os Servos sumirem."
+  ],
+  "combos": [
+   {
+    "id": "jacko-socos-no-heavy",
+    "name": "Socos no Heavy",
+    "input": "2P > 6H",
+    "difficulty": 1,
+    "damage": 49,
+    "tip": "A punição mais rápida. Para dois socos antes, precisa de impulso do dash.",
+    "resource": "nenhum"
+   },
+   {
+    "id": "jacko-slash-que-afasta",
+    "name": "Slash que afasta",
+    "input": "c.S > f.S > 5H",
+    "difficulty": 1,
+    "damage": 100,
+    "tip": "Empurra o rival para longe e dá tempo de invocar um Servo.",
+    "resource": "nenhum"
+   },
+   {
+    "id": "jacko-chute-no-servant-shoot",
+    "name": "Chute no Servant Shoot",
+    "input": "2K > 2D > 236K",
+    "difficulty": 1,
+    "damage": 57,
+    "tip": "Afasta o rival. Dá para preparar um Servo carregado logo depois.",
+    "resource": "nenhum"
+   },
+   {
+    "id": "jacko-punicao-com-overdrive",
+    "name": "Punição com Overdrive",
+    "input": "2P > 6H > 632146P",
+    "difficulty": 1,
+    "resource": "tension",
+    "damage": 79,
+    "tip": "Gasta 50% de Tensão. Cancele no primeiro acerto do 6H."
    }
   ]
  },
@@ -1657,6 +2654,125 @@
   ]
  },
  {
+  "id": "johnny",
+  "name": "Johnny",
+  "archetype": "Espadachim de média distância",
+  "difficulty": 2,
+  "color": "#c9a227",
+  "patch": "3.05",
+  "release": "DLC",
+  "summary": "Espadachim elegante que domina a média distância. Os golpes de longo alcance compensam a defesa fraca e permitem um jogo seguro com o Mist Finer.",
+  "strengths": [
+   "Golpes de longo alcance e difíceis de contestar",
+   "Mist Finer termina combos com knockdown forte",
+   "Combos simples que funcionam de longe"
+  ],
+  "weaknesses": [
+   "Poucas opções de defesa",
+   "Precisa manter a distância certa para brilhar"
+  ],
+  "specials": [
+   {
+    "name": "Mist Finer (para cima)",
+    "input": "214P"
+   },
+   {
+    "name": "Mist Finer (horizontal)",
+    "input": "214K",
+    "note": "Alcança longe: fim dos combos de longe."
+   },
+   {
+    "name": "Mist Finer (para baixo)",
+    "input": "214S",
+    "note": "Knockdown forte para pressionar."
+   },
+   {
+    "name": "Deal",
+    "input": "236P"
+   },
+   {
+    "name": "Vault",
+    "input": "236H"
+   },
+   {
+    "name": "Ensenga",
+    "input": "214H",
+    "note": "Gruda o rival na parede."
+   }
+  ],
+  "supers": [
+   {
+    "name": "That's My Name",
+    "input": "632146H"
+   },
+   {
+    "name": "Joker Trick",
+    "input": "236236S"
+   }
+  ],
+  "keyMoves": [
+   {
+    "name": "Slash de longe",
+    "input": "f.S",
+    "note": "Poke longo que confirma no Mist Finer."
+   },
+   {
+    "name": "Soco para frente",
+    "input": "6P",
+    "note": "Anti-aéreo que liga no 214S."
+   },
+   {
+    "name": "Heavy Slash",
+    "input": "5H",
+    "note": "Alcance enorme no meio dos combos."
+   }
+  ],
+  "gamePlan": [
+   "Fique na distância do f.S e do 5H e cutuque o rival.",
+   "Confirme os pokes no Mist Finer (214K) de longe.",
+   "De perto, termine em 214S para derrubar e pressionar.",
+   "Evite ficar encurralado: sua defesa é fraca."
+  ],
+  "combos": [
+   {
+    "id": "johnny-socos-no-mist-finer",
+    "name": "Socos no Mist Finer",
+    "input": "5P > 6P > 214S",
+    "difficulty": 1,
+    "damage": 63,
+    "tip": "Os socos encadeiam neles mesmos, dando tempo para confirmar.",
+    "resource": "nenhum"
+   },
+   {
+    "id": "johnny-anti-aereo",
+    "name": "Anti-aéreo",
+    "input": "6P > 214S",
+    "difficulty": 1,
+    "damage": 61,
+    "tip": "Se o 6P acertou de longe, troque por 214K.",
+    "resource": "nenhum"
+   },
+   {
+    "id": "johnny-rasteira-no-mist-finer",
+    "name": "Rasteira no Mist Finer",
+    "input": "5K > 2D > 214S",
+    "difficulty": 1,
+    "damage": 83,
+    "tip": "Funciona até no alcance máximo; mais dano, pressão um pouco pior.",
+    "resource": "nenhum"
+   },
+   {
+    "id": "johnny-slash-do-iniciante",
+    "name": "Slash do iniciante",
+    "input": "c.S > f.S > 5H > 214K",
+    "difficulty": 1,
+    "damage": 123,
+    "tip": "Colado no rival, termine com 214S para uma pressão melhor.",
+    "resource": "nenhum"
+   }
+  ]
+ },
+ {
   "id": "elphelt",
   "name": "Elphelt Valentine",
   "archetype": "Rushdown com armas",
@@ -1899,6 +3015,575 @@
     "difficulty": 2,
     "damage": 145,
     "tip": "Versão otimizada a partir do chute baixo. Do 2K bem de longe não liga.",
+    "resource": "nenhum"
+   }
+  ]
+ },
+ {
+  "id": "dizzy",
+  "name": "Queen Dizzy",
+  "archetype": "Zoneadora com familiares",
+  "difficulty": 2,
+  "color": "#5aa0e0",
+  "patch": "2.0",
+  "release": "DLC",
+  "summary": "A rainha de Vialattea controla a tela com seus familiares Necro e Undine, que mudam de forma: gelo, peixes e lâminas de luz cobrem o espaço.",
+  "strengths": [
+   "Controle enorme da tela com projéteis",
+   "Anti-aéreos que levam a combos com gelo",
+   "Knockdowns que preparam armadilhas"
+  ],
+  "weaknesses": [
+   "Sofre quando o rival chega perto",
+   "Combos rápidos só colada no rival"
+  ],
+  "specials": [
+   {
+    "name": "I used this to catch fish",
+    "input": "236S",
+    "note": "Peixe que congela; aperte S de novo para continuar."
+   },
+   {
+    "name": "For roasting chestnuts",
+    "input": "236K"
+   },
+   {
+    "name": "We talked a lot together",
+    "input": "214P"
+   },
+   {
+    "name": "Michael Sword",
+    "input": "214S",
+    "note": "Fim de combo com bom dano."
+   },
+   {
+    "name": "Wings of Light",
+    "input": "22H"
+   }
+  ],
+  "supers": [
+   {
+    "name": "Imperial Ray",
+    "input": "632146S"
+   },
+   {
+    "name": "Gamma Ray",
+    "input": "632146H"
+   }
+  ],
+  "keyMoves": [
+   {
+    "name": "Soco para frente",
+    "input": "6P",
+    "note": "Confirma no Michael Sword."
+   },
+   {
+    "name": "Chute",
+    "input": "5K",
+    "note": "Anti-aéreo que leva ao gelo."
+   },
+   {
+    "name": "Rasteira",
+    "input": "2D",
+    "note": "Knockdown para montar a pressão."
+   }
+  ],
+  "gamePlan": [
+   "Fique longe e encha a tela com os familiares.",
+   "Derrube quem pula com 5K > 6H > 236S~S.",
+   "Depois de derrubar, use os familiares para pressionar de longe.",
+   "Se o rival chegar perto, confirme em 214S e recupere a distância."
+  ],
+  "combos": [
+   {
+    "id": "dizzy-soco-na-espada",
+    "name": "Soco na espada",
+    "input": "6P > 214S",
+    "difficulty": 1,
+    "damage": 79,
+    "tip": "Confirmação simples do 6P.",
+    "resource": "nenhum"
+   },
+   {
+    "id": "dizzy-rasteira-e-mistura",
+    "name": "Rasteira e mistura",
+    "input": "2K > 2D > 214K",
+    "difficulty": 1,
+    "damage": 46,
+    "tip": "Cancele para preparar uma mistura.",
+    "resource": "nenhum"
+   },
+   {
+    "id": "dizzy-chute-e-rasteira",
+    "name": "Chute e rasteira",
+    "input": "5K > 2D > 214K",
+    "difficulty": 1,
+    "damage": 55,
+    "tip": "Mesma ideia, começando pelo 5K.",
+    "resource": "nenhum"
+   },
+   {
+    "id": "dizzy-anti-aereo-com-gelo",
+    "name": "Anti-aéreo com gelo",
+    "input": "AA 5K > 6H > 236S~S",
+    "difficulty": 1,
+    "damage": 103,
+    "tip": "Congela o rival depois do anti-aéreo.",
+    "resource": "nenhum"
+   }
+  ]
+ },
+ {
+  "id": "lucy",
+  "name": "Lucy",
+  "archetype": "Netrunner de pressão",
+  "difficulty": 2,
+  "color": "#6ad0e8",
+  "patch": "2.00",
+  "release": "DLC",
+  "summary": "A netrunner de Night City chega ao Strive com um monofio e hacks que aplicam o Curto-Circuito. Pressão rápida e combos que rendem bem com Tensão.",
+  "strengths": [
+   "Combos simples sem barra que derrubam com força",
+   "Hacks que deixam o rival em Curto-Circuito",
+   "Ótimo ganho de Tensão nos combos"
+  ],
+  "weaknesses": [
+   "Melhores rotas pedem Tensão e micro-dash",
+   "Precisa aplicar o Curto-Circuito para render tudo"
+  ],
+  "specials": [
+   {
+    "name": "Monowire",
+    "input": "214H",
+    "note": "Termina combos com knockdown forte."
+   },
+   {
+    "name": "Unity",
+    "input": "236S"
+   },
+   {
+    "name": "Sprint Attack",
+    "input": "214K",
+    "note": "Corrida com continuações: S baixo, H por cima."
+   },
+   {
+    "name": "Sweep",
+    "input": "214K~S"
+   },
+   {
+    "name": "Cross Up",
+    "input": "214K~H"
+   },
+   {
+    "name": "Monowire - Breakout",
+    "input": "623H"
+   }
+  ],
+  "supers": [
+   {
+    "name": "Quickhack",
+    "input": "632146S"
+   },
+   {
+    "name": "Live Wire",
+    "input": "632146H"
+   }
+  ],
+  "keyMoves": [
+   {
+    "name": "Soco para frente",
+    "input": "6P",
+    "note": "Anti-aéreo que confirma na corrida."
+   },
+   {
+    "name": "Slash baixo",
+    "input": "2S",
+    "note": "Aperte S de novo para o segundo golpe."
+   },
+   {
+    "name": "Rasteira",
+    "input": "2D",
+    "note": "Liga no 214K~S."
+   }
+  ],
+  "gamePlan": [
+   "Cutuque com 2S e f.S e confirme na corrida (214K).",
+   "Termine combos com Monowire (214H) para derrubar com força.",
+   "Gaste Tensão em hacks para aplicar o Curto-Circuito.",
+   "Com o rival em Curto-Circuito, aproveite os combos maiores."
+  ],
+  "combos": [
+   {
+    "id": "lucy-chute-na-corrida",
+    "name": "Chute na corrida",
+    "input": "2K > 2D > 214K~S",
+    "difficulty": 1,
+    "damage": 66,
+    "tip": "O combo básico a partir dos chutes.",
+    "resource": "nenhum"
+   },
+   {
+    "id": "lucy-anti-aereo-na-corrida",
+    "name": "Anti-aéreo na corrida",
+    "input": "6P > 214K~S",
+    "difficulty": 1,
+    "damage": 67,
+    "tip": "Como anti-aéreo, atrase um pouco o 214K.",
+    "resource": "nenhum"
+   },
+   {
+    "id": "lucy-slash-sem-barra",
+    "name": "Slash sem barra",
+    "input": "c.S > 2S~S > 2H > 214H",
+    "difficulty": 1,
+    "damage": 113,
+    "tip": "Depois do Monowire dá para seguir com 214K e continuar a pressão.",
+    "resource": "nenhum"
+   },
+   {
+    "id": "lucy-soco-confirmado",
+    "name": "Soco confirmado",
+    "input": "5P > 6P > 214K~S",
+    "difficulty": 1,
+    "damage": 60,
+    "tip": "Com mais de um soco antes, o combo cai.",
+    "resource": "nenhum"
+   }
+  ]
+ },
+ {
+  "id": "jam",
+  "name": "Jam Kuradoberi",
+  "archetype": "Rushdown explosivo",
+  "difficulty": 2,
+  "color": "#e04a6a",
+  "patch": "2.0",
+  "release": "DLC",
+  "summary": "Rápida e explosiva, ao lado da coelhinha Usagi. Carrega cartas que deixam os chutes especiais mais fortes e sufoca o rival com pressão.",
+  "strengths": [
+   "Velocidade alta e pressão explosiva",
+   "Cartas deixam os especiais muito mais fortes",
+   "Knockdowns que também dão uma carta"
+  ],
+  "weaknesses": [
+   "Precisa de tempo para carregar as cartas",
+   "Pouco alcance contra quem joga longe"
+  ],
+  "specials": [
+   {
+    "name": "Asanagi no Kokyuu",
+    "input": "22K",
+    "note": "Carrega uma carta; também com S ou H."
+   },
+   {
+    "name": "Ryuujin",
+    "input": "236K",
+    "note": "Termina combos levando o rival ao canto."
+   },
+   {
+    "name": "Gekirin",
+    "input": "236S"
+   },
+   {
+    "name": "Ryuutsui",
+    "input": "236H"
+   },
+   {
+    "name": "Bakushuu",
+    "input": "214S"
+   },
+   {
+    "name": "Choujin",
+    "input": "214K"
+   },
+   {
+    "name": "Hochifu",
+    "input": "236P"
+   }
+  ],
+  "supers": [
+   {
+    "name": "Asanagi no Kokyuu: Shinki Kaiten",
+    "input": "632146P"
+   },
+   {
+    "name": "Choukyaku Kouryumon",
+    "input": "632146H"
+   }
+  ],
+  "keyMoves": [
+   {
+    "name": "Rasteira",
+    "input": "2D",
+    "note": "Knockdown que dá tempo de carregar carta."
+   },
+   {
+    "name": "Soco para frente",
+    "input": "6P",
+    "note": "Anti-aéreo e contra-golpe."
+   },
+   {
+    "name": "Heavy Slash para frente",
+    "input": "6H",
+    "note": "Base dos combos de Counter Hit."
+   }
+  ],
+  "gamePlan": [
+   "Avance rápido e fique colada no rival.",
+   "Derrube com 2D e carregue uma carta (22K, 22S ou 22H).",
+   "Com cartas, os especiais ficam fortes: use-os para continuar a pressão.",
+   "Confirme socos rápidos no 236K para levar o rival ao canto."
+  ],
+  "combos": [
+   {
+    "id": "jam-socos-no-ryuujin",
+    "name": "Socos no Ryuujin",
+    "input": "5P > 236K",
+    "difficulty": 1,
+    "damage": 50,
+    "tip": "Confirmação simples que leva o rival para perto do canto.",
+    "resource": "nenhum"
+   },
+   {
+    "id": "jam-rasteira-com-carta",
+    "name": "Rasteira com carta",
+    "input": "5K > 2D > 22K",
+    "difficulty": 1,
+    "damage": 43,
+    "tip": "Derruba e já carrega uma carta. Troque o K por S ou H conforme a carta que quer.",
+    "resource": "nenhum"
+   },
+   {
+    "id": "jam-chute-para-pressao",
+    "name": "Chute para pressão",
+    "input": "2K > 6K > 236H",
+    "difficulty": 1,
+    "damage": 61,
+    "tip": "Abre mão da carta para ficar em vantagem depois.",
+    "resource": "nenhum"
+   },
+   {
+    "id": "jam-anti-aereo-completo",
+    "name": "Anti-aéreo completo",
+    "input": "AA 5P > c.S > 2H > 236H, 2K > 6H > 236S",
+    "difficulty": 1,
+    "damage": 91,
+    "tip": "Conversão básica do anti-aéreo; o 236S final deixa boa pressão.",
+    "resource": "nenhum"
+   }
+  ]
+ },
+ {
+  "id": "robo-ky",
+  "name": "Robo-Ky",
+  "archetype": "Robô imprevisível",
+  "difficulty": 3,
+  "color": "#8fa3b8",
+  "patch": "2.02",
+  "release": "DLC",
+  "summary": "Cansado de ser entregador de padaria, Robo-Ky ganhou um corpo novo. Tem ótimas ferramentas de distância e misturas variadas, alternando entre juntar eletricidade e atacar.",
+  "strengths": [
+   "Ferramentas fortes de média distância",
+   "Misturas variadas e traiçoeiras",
+   "Combos fáceis com knockdown e pressão depois"
+  ],
+  "weaknesses": [
+   "Precisa gerenciar a eletricidade",
+   "Rotas de dano alto pedem execução"
+  ],
+  "specials": [
+   {
+    "name": "KY-zen Blitz",
+    "input": "214S",
+    "note": "Fim de combo que deixa pressão depois."
+   },
+   {
+    "name": "Gimmic-KY",
+    "input": "22H"
+   },
+   {
+    "name": "Jun-KY Bargain",
+    "input": "236S"
+   },
+   {
+    "name": "Spar-KY Surprise",
+    "input": "63214K"
+   },
+   {
+    "name": "Luc-KY Launcher",
+    "input": "214H"
+   },
+   {
+    "name": "Beautiful S-KY Today",
+    "input": "236H"
+   }
+  ],
+  "supers": [
+   {
+    "name": "What's Useless will Always Be So",
+    "input": "632146H"
+   },
+   {
+    "name": "Ris-KY Lovers",
+    "input": "632146S"
+   }
+  ],
+  "keyMoves": [
+   {
+    "name": "Chute para frente",
+    "input": "6K",
+    "note": "Liga no 214S de perto."
+   },
+   {
+    "name": "Rasteira",
+    "input": "2D",
+    "note": "Para quando o 6K erraria."
+   },
+   {
+    "name": "Heavy Slash baixo",
+    "input": "2H",
+    "note": "Base das rotas com eletricidade."
+   }
+  ],
+  "gamePlan": [
+   "Segure a média distância e junte eletricidade.",
+   "Confirme chutes em 214S para pressionar com c.S.",
+   "Use a eletricidade para combos e misturas mais fortes.",
+   "Alterne entre esperar e atacar para confundir o rival."
+  ],
+  "combos": [
+   {
+    "id": "robo-ky-chute-no-blitz",
+    "name": "Chute no Blitz",
+    "input": "5K > 6K > 214S",
+    "difficulty": 1,
+    "damage": 86,
+    "tip": "Deixa um c.S colado e vantajoso depois.",
+    "resource": "nenhum"
+   },
+   {
+    "id": "robo-ky-rasteira-no-blitz",
+    "name": "Rasteira no Blitz",
+    "input": "5K > 2D > 214S",
+    "difficulty": 1,
+    "damage": 79,
+    "tip": "Para distâncias em que o 6K erraria.",
+    "resource": "nenhum"
+   },
+   {
+    "id": "robo-ky-anti-aereo-com-eletricidade",
+    "name": "Anti-aéreo com eletricidade",
+    "input": "AA 5P > 66 > c.S > 2H~22H > 2S > 5H > 214S",
+    "difficulty": 2,
+    "damage": 91,
+    "tip": "Recompensa boa e termina com mais eletricidade do que começou.",
+    "resource": "nenhum"
+   }
+  ]
+ },
+ {
+  "id": "ragna",
+  "name": "Ragna the Bloodedge",
+  "archetype": "Rushdown versátil",
+  "difficulty": 2,
+  "color": "#c9302c",
+  "patch": "Temporada 4",
+  "release": "DLC",
+  "summary": "Protagonista da série irmã BlazBlue, chega com um kit de rushdown versátil e golpes que roubam vida. Pressão direta e combos de bom dano.",
+  "strengths": [
+   "Rushdown versátil e direto",
+   "Combos simples com bom dano",
+   "Muito dano no canto"
+  ],
+  "weaknesses": [
+   "Precisa chegar perto para brilhar",
+   "Mecânicas próprias pedem prática"
+  ],
+  "specials": [
+   {
+    "name": "Hell's Fang",
+    "input": "214P",
+    "note": "Continue com H para mais um golpe."
+   },
+   {
+    "name": "Gauntlet Hades",
+    "input": "214K",
+    "note": "Continue com H (Rising Kick)."
+   },
+   {
+    "name": "Inferno Divider",
+    "input": "623S",
+    "note": "Golpe para cima; a versão de H continua com S e H."
+   }
+  ],
+  "supers": [
+   {
+    "name": "Carnage Scissors",
+    "input": "632146S"
+   },
+   {
+    "name": "Blood Kain IDEA",
+    "input": "632146H"
+   }
+  ],
+  "keyMoves": [
+   {
+    "name": "Soco para frente",
+    "input": "6P",
+    "note": "Anti-aéreo que leva ao Inferno Divider."
+   },
+   {
+    "name": "Chute para frente",
+    "input": "6K",
+    "note": "Liga no 2K e nos combos de chão."
+   },
+   {
+    "name": "Rasteira",
+    "input": "2D",
+    "note": "Knockdown com muita vantagem."
+   }
+  ],
+  "gamePlan": [
+   "Avance e pressione com golpes rápidos.",
+   "Confirme socos e chutes no Inferno Divider (623H~S~H).",
+   "Derrube quem pula com 6P.",
+   "No canto, gaste os combos longos para quebrar a parede."
+  ],
+  "combos": [
+   {
+    "id": "ragna-chute-no-hell-s-fang",
+    "name": "Chute no Hell's Fang",
+    "input": "5K > 5S > 214P~H",
+    "difficulty": 1,
+    "damage": 98,
+    "tip": "Coloque 2H antes do 214P para mais dano, menos no alcance máximo do 5K.",
+    "resource": "nenhum"
+   },
+   {
+    "id": "ragna-socos-no-divider",
+    "name": "Socos no Divider",
+    "input": "2P > 2P > 623H~S~H",
+    "difficulty": 1,
+    "damage": 66,
+    "tip": "Confirmação básica apertando soco.",
+    "resource": "nenhum"
+   },
+   {
+    "id": "ragna-anti-aereo",
+    "name": "Anti-aéreo",
+    "input": "AA 6P > 623H~S~H",
+    "difficulty": 1,
+    "damage": 105,
+    "tip": "O anti-aéreo básico.",
+    "resource": "nenhum"
+   },
+   {
+    "id": "ragna-chute-para-frente",
+    "name": "Chute para frente",
+    "input": "6K, 2K > 623H~S~H",
+    "difficulty": 1,
+    "damage": 90,
+    "tip": "Se preferir pressão, troque o fim por 2D.",
     "resource": "nenhum"
    }
   ]

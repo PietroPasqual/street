@@ -1,5 +1,6 @@
 use leptos::prelude::*;
 use sf6_core::data::{Move, difficulty_label};
+use sf6_core::filters::by_difficulty;
 
 use crate::components::art::Portrait;
 use crate::components::combo_row::ComboRow;
@@ -64,7 +65,7 @@ pub fn CharacterDetail(id: String) -> impl IntoView {
         }
         .into_any()
     } else {
-        view! { <ul class="combos">{c.combos.iter().map(|combo| view! { <ComboRow combo=combo /> }).collect_view()}</ul> }
+        view! { <ul class="combos">{by_difficulty(&c.combos).into_iter().map(|combo| view! { <ComboRow combo=combo /> }).collect_view()}</ul> }
             .into_any()
     };
     view! {

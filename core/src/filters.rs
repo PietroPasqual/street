@@ -1,12 +1,13 @@
 use std::collections::HashSet;
 
-use crate::data::{Character, ComboWithCharacter, Content, Resource, content_for};
+use crate::data::{Character, Combo, ComboWithCharacter, Content, Resource, Situation, content_for};
 
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct ComboFilter {
     pub character_id: Option<String>,
     pub difficulty: Option<u8>,
     pub resource: Option<Resource>,
+    pub situation: Option<Situation>,
     pub only_pending: bool,
 }
 
@@ -21,9 +22,17 @@ pub fn filter_combos<'a>(
             f.character_id.as_ref().is_none_or(|id| &c.character_id == id)
                 && f.difficulty.is_none_or(|d| c.combo.difficulty == d)
                 && f.resource.is_none_or(|r| c.combo.resource == r)
+                && f.situation.is_none_or(|s| c.combo.situation == Some(s))
                 && (!f.only_pending || !learned.contains(&c.combo.id))
         })
         .collect()
+}
+
+/// Combos do mais fácil ao mais difícil, mantendo a ordem original dentro de cada dificuldade.
+pub fn by_difficulty(combos: &[Combo]) -> Vec<&Combo> {
+    let mut list: Vec<&Combo> = combos.iter().collect();
+    list.sort_by_key(|c| c.difficulty);
+    list
 }
 
 /// Lutadores com combos, do mais perto ao mais longe da dificuldade pedida (empate mantém a ordem do elenco).

@@ -1,7 +1,7 @@
 use std::collections::HashSet;
 
-use sf6_core::data::{Combo, ComboWithCharacter, Resource};
-use sf6_core::filters::{ComboFilter, featured_for, filter_combos};
+use sf6_core::data::{Combo, ComboWithCharacter, Resource, Situation};
+use sf6_core::filters::{ComboFilter, by_difficulty, featured_for, filter_combos};
 
 fn c(id: &str, character: &str, difficulty: u8, resource: Resource) -> ComboWithCharacter {
     ComboWithCharacter {
@@ -16,6 +16,8 @@ fn c(id: &str, character: &str, difficulty: u8, resource: Resource) -> ComboWith
             position: None,
             tip: "x".into(),
             review: None,
+            situation: None,
+            when: None,
         },
     }
 }
@@ -87,4 +89,24 @@ fn destaques_vem_do_jogo_escolhido() {
     assert!(!l.is_empty());
     assert!(l.iter().all(|c| ggst.get_character(&c.id).is_some() && !c.combos.is_empty()));
     assert!(l.iter().all(|c| sf6_core::data::get_character(&c.id).is_none()));
+}
+
+#[test]
+fn filtra_por_situacao() {
+    let mut l = list();
+    l[0].combo.situation = Some(Situation::Punicao);
+    l[1].combo.situation = Some(Situation::Canto);
+    let f = ComboFilter { situation: Some(Situation::Canto), ..Default::default() };
+    let ids: Vec<&str> = filter_combos(&l, &f, &HashSet::new()).iter().map(|c| c.combo.id.as_str()).collect();
+    assert_eq!(ids, ["b"]);
+}
+
+#[test]
+fn combos_do_lutador_em_ordem_de_dificuldade() {
+    let l: Vec<Combo> = [("w", 2), ("x", 1), ("y", 3), ("z", 1)]
+        .iter()
+        .map(|&(id, d)| c(id, "ryu", d, Resource::Nenhum).combo)
+        .collect();
+    let ids: Vec<&str> = by_difficulty(&l).iter().map(|c| c.id.as_str()).collect();
+    assert_eq!(ids, ["x", "z", "w", "y"]);
 }

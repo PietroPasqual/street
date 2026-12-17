@@ -95,6 +95,8 @@
     "difficulty": 1,
     "resource": "nenhum",
     "damage": 1190,
+    "situation": "confirmacao",
+    "when": "Na pressão de perto: se o 2LK acertar, siga; se for bloqueado, pare nos leves.",
     "tip": "Encadeie os leves rápido e só cancele no Tatsumaki se acertar."
    },
    {
@@ -104,6 +106,8 @@
     "difficulty": 1,
     "resource": "nenhum",
     "damage": 980,
+    "situation": "confirmacao",
+    "when": "No meio da tela, quando a rasteira alcança o rival de longe.",
     "tip": "O clássico: aperte o Hadoken logo depois da rasteira."
    },
    {
@@ -113,6 +117,8 @@
     "difficulty": 2,
     "resource": "nenhum",
     "damage": 2320,
+    "situation": "punicao",
+    "when": "Depois de bloquear um golpe pesado ou um especial inseguro do rival.",
     "tip": "O 5MP liga no 2MP; cancele o 2MP no Shoryuken."
    },
    {
@@ -122,8 +128,10 @@
     "difficulty": 1,
     "resource": "drive",
     "damage": 1950,
-    "tip": "Só no canto: o OD Tatsu deixa o rival no ar para o Shoryuken.",
-    "position": "canto"
+    "position": "canto",
+    "situation": "canto",
+    "when": "Rival encurralado no canto e você com 2 barras Drive sobrando.",
+    "tip": "Só no canto: o OD Tatsu deixa o rival no ar para o Shoryuken."
    }
   ],
   "patch": "Temporada 3 (2026)"

@@ -1,6 +1,9 @@
 use std::collections::HashSet;
 
-use sf6_core::data::{all_combos, characters, content_for, control_types, devices, get_character, glossary, slug};
+use sf6_core::data::{
+    Situation, all_combos, characters, content_for, control_types, devices, get_character, glossary, situation_label,
+    slug,
+};
 use sf6_core::games::GAMES;
 use sf6_core::notation::tokenize;
 use sf6_core::notation::{TokenKind, tokenize_with};
@@ -231,4 +234,23 @@ fn glossario_do_strive_explica_a_notacao_usada() {
     missing.sort();
     missing.dedup_by(|a, b| a.split(" em ").next() == b.split(" em ").next());
     assert!(missing.is_empty(), "sem explicação no glossário: {missing:?}");
+}
+
+#[test]
+fn ids_atuais_continuam() {
+    let ids: HashSet<String> =
+        ["sf6", "ggst"].iter().flat_map(|g| content_for(g).all_combos().iter().map(|c| c.combo.id.clone())).collect();
+    for id in include_str!("fixtures/combo-ids-2026-12-17.txt").lines() {
+        assert!(ids.contains(id), "combo sumiu: {id}");
+    }
+}
+
+#[test]
+fn situacoes_tem_id_e_rotulo() {
+    assert_eq!(Situation::ALL.len(), 6);
+    assert_eq!(Situation::from_id("anti_aereo"), Some(Situation::AntiAereo));
+    assert_eq!(situation_label(Situation::Counter), "Counter Hit");
+    assert_eq!(situation_label(Situation::Pulo), "Pulando");
+    let ryu = content_for("sf6").get_character("ryu").unwrap();
+    assert!(ryu.combos.iter().all(|c| c.situation.is_some() && c.when.as_deref().is_some_and(|w| !w.is_empty())));
 }

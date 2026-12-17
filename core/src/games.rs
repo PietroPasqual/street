@@ -69,7 +69,7 @@ pub const GAMES: [Game; 3] = [
         available: true,
         cover: "sol",
         progress_key: "hitconfirm:progress:ggst",
-        reference: "Guilty Gear -Strive-, versão 2.0",
+        reference: "Guilty Gear -Strive-, combos da wiki Dustloop (versão na página de cada lutador)",
         supers_title: "Overdrives",
         specials_suffix: "",
         supers_note: "Gastam metade da Tensão",

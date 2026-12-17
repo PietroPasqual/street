@@ -39,5 +39,7 @@ fn textos_por_jogo() {
     assert_eq!(GAMES[2].resources, [Resource::Nenhum, Resource::Tension]);
     assert_eq!(GAMES[0].resources, [Resource::Nenhum, Resource::Drive, Resource::Super]);
     assert!(GAMES[2].reference.starts_with("Guilty Gear -Strive-"));
+    // cada lutador tem a própria versão conferida; o rodapé não promete uma só
+    assert!(GAMES[2].reference.contains("Dustloop"));
     assert_eq!((GAMES[0].supers_note, GAMES[2].supers_note), ("Gastam a barra de Super", "Gastam metade da Tensão"));
 }

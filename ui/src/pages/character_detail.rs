@@ -1,5 +1,5 @@
 use leptos::prelude::*;
-use sf6_core::data::{Move, difficulty_label, get_character};
+use sf6_core::data::{Move, difficulty_label};
 
 use crate::components::art::Portrait;
 use crate::components::combo_row::ComboRow;
@@ -43,7 +43,8 @@ fn items(list: &'static [String]) -> impl IntoView {
 pub fn CharacterDetail(id: String) -> impl IntoView {
     let s = use_app();
     let back = move |_| s.go(PageId::Personagens, None);
-    let Some(c) = get_character(&id) else {
+    let game = s.current_game();
+    let Some(c) = s.content().get_character(&id) else {
         return view! {
             <div class="page">
                 <p class="empty">"Personagem não encontrado."</p>
@@ -107,12 +108,12 @@ pub fn CharacterDetail(id: String) -> impl IntoView {
 
             <section class="block">
                 <h2>"Golpes especiais"</h2>
-                {move_table(&c.specials, format!("Especiais de {} no controle Clássico", c.name))}
+                {move_table(&c.specials, format!("Especiais de {}{}", c.name, game.specials_suffix))}
             </section>
 
             <section class="block">
-                <h2>"Super Arts"</h2>
-                {move_table(&c.supers, "Gastam a barra de Super".into())}
+                <h2>{game.supers_title}</h2>
+                {move_table(&c.supers, game.supers_note.into())}
             </section>
 
             <section class="block">

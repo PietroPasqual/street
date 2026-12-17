@@ -1,0 +1,117 @@
+use leptos::prelude::*;
+use sf6_core::data::{Character, Combo, Content};
+
+use crate::components::input_string::InputString;
+use crate::state::use_app;
+
+fn with_combos(content: &'static Content) -> impl Iterator<Item = &'static Character> {
+    content.characters().iter().filter(|c| !c.combos.is_empty())
+}
+
+fn character(content: &'static Content, id: &str) -> &'static Character {
+    with_combos(content)
+        .find(|c| c.id == id)
+        .or_else(|| with_combos(content).next())
+        .expect("há personagens com combos")
+}
+
+fn combo_of(ch: &'static Character, id: &str) -> &'static Combo {
+    ch.combos.iter().find(|c| c.id == id).unwrap_or(&ch.combos[0])
+}
+
+/// Lutador e combo onde o Treino abre: o pedido, se for deste jogo; senão o primeiro.
+fn find_combo(content: &'static Content, id: Option<&str>) -> (String, String) {
+    for c in with_combos(content) {
+        if let Some(combo) = c.combos.iter().find(|x| Some(x.id.as_str()) == id) {
+            return (c.id.clone(), combo.id.clone());
+        }
+    }
+    let first = character(content, "");
+    (first.id.clone(), first.combos[0].id.clone())
+}
+
+/// Treino de um jogo cuja leitura de comandos ainda não chegou: escolhe o combo e mostra em tamanho grande.
+#[component]
+pub fn TrainingPreview(initial_combo: Option<String>) -> impl IntoView {
+    let s = use_app();
+    let content = s.content();
+    let game = s.current_game();
+    let (first_char, first_combo) = find_combo(content, initial_combo.as_deref());
+    let character_id = RwSignal::new(first_char);
+    let combo_id = RwSignal::new(first_combo);
+
+    let current = move || combo_of(character(content, &character_id.get()), &combo_id.get());
+    let current_id = Memo::new(move |_| current().id.clone());
+
+    // da próxima vez, o Treino abre neste combo
+    Effect::new(move |_| s.set_last_combo(&current_id.get()));
+
+    view! {
+        <div class="page training">
+            <header class="page__header training__header">
+                <h1>"Treino"</h1>
+                <p class="page__lede">
+                    {format!(
+                        "A leitura dos comandos do {} chega na próxima versão. Por enquanto, escolha um combo e treine no Training Mode do jogo.",
+                        game.name,
+                    )}
+                </p>
+            </header>
+
+            <form class="filters training__pick" on:submit=|e| e.prevent_default()>
+                <label>
+                    <span>"Personagem"</span>
+                    <select on:change=move |e| {
+                        let next = character(content, &event_target_value(&e));
+                        character_id.set(next.id.clone());
+                        combo_id.set(next.combos[0].id.clone());
+                    }>
+                        {with_combos(content)
+                            .map(|c| {
+                                let id = c.id.clone();
+                                view! {
+                                    <option
+                                        value=c.id.clone()
+                                        prop:selected=move || character(content, &character_id.get()).id == id
+                                    >
+                                        {c.name.clone()}
+                                    </option>
+                                }
+                            })
+                            .collect_view()}
+                    </select>
+                </label>
+                <label>
+                    <span>"Combo"</span>
+                    <select on:change=move |e| combo_id.set(event_target_value(&e))>
+                        {move || {
+                            character(content, &character_id.get())
+                                .combos
+                                .iter()
+                                .map(|c| {
+                                    let id = c.id.clone();
+                                    view! {
+                                        <option value=c.id.clone() prop:selected=move || current_id.get() == id>
+                                            {c.name.clone()}
+                                        </option>
+                                    }
+                                })
+                                .collect_view()
+                        }}
+                    </select>
+                </label>
+            </form>
+
+            <section class="board preview" aria-label="Combo escolhido">
+                {move || {
+                    let combo = current();
+                    view! {
+                        <h2 class="preview__name">{combo.name.clone()}</h2>
+                        <InputString input=combo.input.clone() large=true />
+                        <p class="preview__tip">{combo.tip.clone()}</p>
+                    }
+                }}
+            </section>
+        </div>
+    }
+}

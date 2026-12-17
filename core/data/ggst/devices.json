@@ -1,0 +1,99 @@
+{
+  "devices": [
+    {
+      "id": "teclado",
+      "name": "Teclado",
+      "intro": "No teclado cada direção é uma tecla, como num hitbox. O Strive tem cinco botões de ataque, então sobra dedo para os atalhos de Dash e Roman Cancel.",
+      "layout": [
+        { "key": "A", "action": "Trás (←)" },
+        { "key": "S", "action": "Baixo (↓)" },
+        { "key": "D", "action": "Frente (→)" },
+        { "key": "Espaço", "action": "Cima / pulo (↑) — com o polegar" },
+        { "key": "U · I · O", "action": "P · S · H" },
+        { "key": "J · K", "action": "K · D (Dust)" },
+        { "key": "L", "action": "Dash (atalho)" },
+        { "key": "Ç (ou ;)", "action": "Roman Cancel (atalho de três botões)" }
+      ],
+      "settings": [
+        { "label": "SOCD (direções opostas)", "value": "Esquerda + Direita = neutro · Cima + Baixo = cima", "why": "É o padrão aceito em torneios. Modos em que \"a última tecla vence\" costumam ser proibidos." },
+        { "label": "Rollover (NKRO)", "value": "N-key rollover ou anti-ghosting", "why": "O Roman Cancel aperta três botões de uma vez; sem rollover ele pode falhar." },
+        { "label": "Atalho de Dash", "value": "Ligado", "why": "Correr apertando frente duas vezes (66) no teclado é lento; o atalho deixa o dash instantâneo." },
+        { "label": "Pulo no espaço", "value": "Ligado", "why": "O polegar pula enquanto os outros dedos seguram trás/baixo para defender." }
+      ],
+      "tips": [
+        "Volcanic Viper e outros 623 no teclado: frente, baixo e frente+baixo juntos antes do botão.",
+        "Meia-volta (41236 ou 632146): role os dedos de A para D passando por S, sem pressa.",
+        "Faultless Defense: segure trás e aperte dois botões de ataque (não o D).",
+        "Configure as teclas dentro do jogo, não em programas externos, para evitar atraso."
+      ]
+    },
+    {
+      "id": "controle",
+      "name": "Controle e Arcade Stick",
+      "intro": "No controle e no arcade stick, a disposição mais comum segue a do fliperama do Strive: P, S e H em cima, K e D embaixo.",
+      "layout": [
+        { "key": "Analógico ou direcional", "action": "Movimento (o direcional costuma ser mais preciso para meias-luas)" },
+        { "key": "Linha de cima", "action": "P · S · H" },
+        { "key": "Linha de baixo", "action": "K · D" },
+        { "key": "Gatilho direito", "action": "Dash (atalho)" },
+        { "key": "Ombro direito", "action": "Roman Cancel (atalho)" },
+        { "key": "Gatilho esquerdo", "action": "Burst (atalho de D + botão)" }
+      ],
+      "settings": [
+        { "label": "Atalho de Roman Cancel", "value": "Num botão de ombro", "why": "Apertar três botões juntos no meio de um combo é difícil no controle; o atalho garante o RC." },
+        { "label": "Atalho de Dash", "value": "Num gatilho", "why": "Dash rápido ajuda a atacar e a fazer combos que pedem micro-dash." },
+        { "label": "Zona morta do analógico", "value": "Baixa", "why": "Diagonais erradas atrapalham 236 e 214; com zona morta baixa o jogo lê o movimento mais cedo." },
+        { "label": "Vibração", "value": "Desligada", "why": "Não ajuda a jogar e pode atrapalhar a precisão em combos longos." }
+      ],
+      "tips": [
+        "No arcade stick, pense em P, S e H como uma escada: muitos combos sobem de P para S para H.",
+        "Use o atalho de Roman Cancel até o movimento virar hábito; depois teste com três botões.",
+        "Para Faultless Defense, segure trás e aperte P+K (ou o par que ficar mais confortável).",
+        "Treine os especiais dos dois lados da tela: a meia-lua para a esquerda costuma ser a mais difícil."
+      ]
+    },
+    {
+      "id": "hitbox",
+      "name": "Hitbox (leverless)",
+      "intro": "No hitbox cada direção é um botão. Os comandos de especial ficam precisos e rápidos, e os cinco botões do Strive cabem com folga.",
+      "layout": [
+        { "key": "Esquerda · Baixo · Direita", "action": "Três botões na mão esquerda" },
+        { "key": "Cima", "action": "Botão do polegar" },
+        { "key": "Linha de cima (mão direita)", "action": "P · S · H" },
+        { "key": "Linha de baixo (mão direita)", "action": "K · D" },
+        { "key": "Botão extra", "action": "Dash ou Roman Cancel (atalho)" }
+      ],
+      "settings": [
+        { "label": "SOCD", "value": "Esquerda + Direita = neutro · Cima + Baixo = cima", "why": "É o padrão de torneio e o que a maioria dos hitboxes usa de fábrica." },
+        { "label": "Atalho de Dash", "value": "Ligado num botão extra", "why": "Libera a mão esquerda: o dash sai sem tocar frente duas vezes." },
+        { "label": "Modo do hitbox", "value": "Hitbox / teclado (não analógico)", "why": "O modo digital dá a leitura mais rápida e sem zona morta." }
+      ],
+      "tips": [
+        "623 no hitbox: frente, depois baixo+frente juntos, e o botão.",
+        "Para pular para trás enquanto defende, segure esquerda e aperte o polegar.",
+        "Faultless Defense fica confortável com P+K, dois dedos lado a lado.",
+        "Se o 41236H sair como 236H, comece o movimento um pouco antes, ainda segurando trás."
+      ]
+    }
+  ],
+  "controlTypes": [],
+  "glossary": [
+    { "term": "1–9 (numpad)", "meaning": "Direções como no teclado numérico, com o personagem virado para a direita: 6 = frente, 4 = trás, 2 = baixo, 8 = cima, 5 = neutro." },
+    { "term": "P K S H D", "meaning": "Os botões do Strive: soco (Punch), chute (Kick), Slash, Heavy Slash e Dust." },
+    { "term": "236 / 214", "meaning": "Meia-lua para frente (↓↘→) e para trás (↓↙←). Ex.: 236P = Gun Flame do Sol." },
+    { "term": "623", "meaning": "Movimento de Volcanic Viper ou Stun Dipper: frente, baixo, baixo+frente (→↓↘)." },
+    { "term": "41236 / 632146", "meaning": "Meia-volta: de trás para frente por baixo, ou de frente para trás. Muitos Overdrives usam 632146." },
+    { "term": "c.S / f.S", "meaning": "O mesmo botão S perto (close) ou longe (far) do rival: o jogo escolhe pelo espaço entre vocês." },
+    { "term": "j. / jc", "meaning": "j. = golpe no ar. jc = cancelar o golpe em pulo para continuar o combo no ar." },
+    { "term": "66", "meaning": "Dash para frente (frente, frente). dl. = atrasar um pouco o próximo golpe." },
+    { "term": ">  ,", "meaning": "> = cancele um golpe no outro; , = espere o primeiro terminar e emende o próximo." },
+    { "term": "~", "meaning": "Continuação do mesmo especial: aperte o próximo botão logo depois. Ex.: 623H~6H = Sidewinder Ignited do Sol." },
+    { "term": "[4]6 / [S]", "meaning": "Colchetes = segurar. [4]6 é carga: segure trás e depois aperte frente. [S] é segurar o botão S para a versão carregada." },
+    { "term": "AA", "meaning": "Anti-aéreo: o combo começa acertando o rival que veio pulando." },
+    { "term": "RC (YRC, PRC, RRC)", "meaning": "Roman Cancel: três botões de ataque juntos, gasta 50% da Tensão. Amarelo, roxo ou vermelho conforme o momento em que sai." },
+    { "term": "FD", "meaning": "Faultless Defense: defender apertando dois botões; empurra mais o rival e gasta Tensão." },
+    { "term": "Burst", "meaning": "D + outro botão com a barra de Burst cheia: afasta o rival e quebra combos." },
+    { "term": "CH / CL", "meaning": "CH = Counter Hit (acertar o rival no meio de um golpe dele). CL = Clean Hit, versão mais forte de alguns golpes." },
+    { "term": "Wall break", "meaning": "Levar o rival contra a parede até ela quebrar: troca de tela e dá vantagem (Positive Bonus) a quem quebrou." }
+  ]
+}

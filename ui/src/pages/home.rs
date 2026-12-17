@@ -1,5 +1,5 @@
 use leptos::prelude::*;
-use sf6_core::data::{Character, all_combos, characters, get_character};
+use sf6_core::filters::featured_in;
 
 use crate::components::art::Portrait;
 use crate::components::icon::{Icon, IconName};
@@ -9,13 +9,8 @@ use crate::state::{PageId, use_app};
 /// Os quatro apertos do Hadoken, acesos um por um como no jogo.
 const SEQUENCE: [&str; 4] = ["2", "3", "6", "P"];
 
-/// Quantos lutadores aparecem na fileira "Bons para começar".
+/// Quantos lutadores aparecem na fileira de destaques.
 const FEATURED: usize = 4;
-
-/// Lutadores fáceis que já têm combos para treinar: o primeiro passo de quem chega.
-fn featured() -> impl Iterator<Item = &'static Character> {
-    characters().iter().filter(|c| c.difficulty == 1 && !c.combos.is_empty()).take(FEATURED)
-}
 
 fn combos_label(n: usize) -> String {
     if n == 1 { "1 combo para treinar".to_owned() } else { format!("{n} combos para treinar") }
@@ -24,10 +19,12 @@ fn combos_label(n: usize) -> String {
 #[component]
 pub fn Home() -> impl IntoView {
     let s = use_app();
-    let total = all_combos().len();
+    let content = s.content();
+    let total = content.all_combos().len();
     // conta só ids que ainda existem (um combo renomeado não infla o número)
-    let done = move || all_combos().iter().filter(|c| s.is_learned(&c.combo.id)).count();
-    let last = Memo::new(move |_| s.progress.with(|p| p.last_character.as_deref().and_then(get_character)));
+    let done = move || content.all_combos().iter().filter(|c| s.is_learned(&c.combo.id)).count();
+    let last =
+        Memo::new(move |_| s.progress.with(|p| p.last_character.as_deref().and_then(|id| content.get_character(id))));
     let steps = SEQUENCE
         .iter()
         .enumerate()
@@ -78,7 +75,11 @@ pub fn Home() -> impl IntoView {
         .into_any(),
     };
 
-    let picks = featured()
+    // com nível do quiz, a fileira mostra lutadores da dificuldade dele; sem nível, os fáceis
+    let level = s.progress.with_untracked(|p| p.level);
+    let featured_title = if level.is_some() { "Para o seu nível" } else { "Bons para começar" };
+    let picks = featured_in(content, level.map_or(1, |l| l.difficulty()), FEATURED)
+        .into_iter()
         .map(|c| {
             let id = c.id.clone();
             view! {
@@ -169,7 +170,7 @@ pub fn Home() -> impl IntoView {
                                 <Icon name=IconName::Fighter />
                             </span>
                             <span class="path__title">"Escolher personagem"</span>
-                            <span class="path__text">{format!("{} lutadores com plano de jogo", characters().len())}</span>
+                            <span class="path__text">{format!("{} lutadores com plano de jogo", content.characters().len())}</span>
                         </button>
                         <button type="button" class="path" on:click=move |_| s.go(PageId::Combos, None)>
                             <span class="path__icon path__icon--combos" aria-hidden="true">
@@ -183,8 +184,8 @@ pub fn Home() -> impl IntoView {
             </div>
 
             <section class="block" aria-labelledby="featured-title">
-                <h2 id="featured-title">"Bons para começar"</h2>
-                <ul class="features" aria-label="Bons para começar">{picks}</ul>
+                <h2 id="featured-title">{featured_title}</h2>
+                <ul class="features" aria-label=featured_title>{picks}</ul>
             </section>
         </div>
     }

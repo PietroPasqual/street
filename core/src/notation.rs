@@ -36,8 +36,25 @@ fn dir_to_arrow(dir: &str) -> String {
 }
 
 const SEPS: [&str; 4] = [">", "xx", "~", ","];
-const MECHANICS: [&str; 10] = ["SA1", "SA2", "SA3", "CA", "DRC", "DR", "DI", "DP", "OD", "PC"];
-const BUTTONS: [&str; 12] = ["LP", "MP", "HP", "LK", "MK", "HK", "PPP", "KKK", "PP", "KK", "P", "K"];
+
+/// Botões e mecânicas de um jogo. As mecânicas (e prefixos como `j.`) aparecem como texto; a ordem importa:
+/// o primeiro que casar ganha, então os mais longos vêm antes.
+#[derive(Debug, PartialEq, Eq)]
+pub struct Notation {
+    pub buttons: &'static [&'static str],
+    pub mechanics: &'static [&'static str],
+}
+
+pub const SF6: Notation = Notation {
+    buttons: &["LP", "MP", "HP", "LK", "MK", "HK", "PPP", "KKK", "PP", "KK", "P", "K"],
+    mechanics: &["SA1", "SA2", "SA3", "CA", "DRC", "DR", "DI", "DP", "OD", "PC", "TC", "j."],
+};
+
+/// Guilty Gear -Strive-: P, K, S, H (Heavy Slash) e D (Dust), mais os Roman Cancels e os prefixos de posição.
+pub const GGST: Notation = Notation {
+    buttons: &["P", "K", "S", "H", "D"],
+    mechanics: &["YRC", "PRC", "RRC", "BRC", "RC", "FD", "WA", "DS", "IAD", "hjc", "jc", "j.", "c.", "f.", "dl.", "dc"],
+};
 
 fn first_of<'a>(s: &str, options: &[&'a str]) -> Option<&'a str> {
     options.iter().copied().find(|o| s.starts_with(o))
@@ -63,12 +80,12 @@ fn is_word(c: char) -> bool {
     c.is_ascii_alphabetic() || c == '.' || ('\u{C0}'..='\u{FA}').contains(&c)
 }
 
-fn next_token(rest: &str) -> (Token, usize) {
+fn next_token(rest: &str, n: &Notation) -> (Token, usize) {
     let tok = |kind, value: &str| Token { kind, value: value.to_string(), arrow: String::new() };
     if let Some(s) = first_of(rest, &SEPS) {
         return (tok(TokenKind::Sep, s), s.len());
     }
-    if let Some(m) = first_of(rest, &MECHANICS).or_else(|| first_of(rest, &["TC", "j."])) {
+    if let Some(m) = first_of(rest, n.mechanics) {
         return (tok(TokenKind::Text, m), m.len());
     }
     if let Some(spin) = first_of(rest, &["360", "720"]) {
@@ -78,7 +95,7 @@ fn next_token(rest: &str) -> (Token, usize) {
         let value = &rest[..n];
         return (Token { kind: TokenKind::Dir, value: value.into(), arrow: dir_to_arrow(value) }, n);
     }
-    if let Some(b) = first_of(rest, &BUTTONS) {
+    if let Some(b) = first_of(rest, n.buttons) {
         return (tok(TokenKind::Button, b), b.len());
     }
     let word: usize = rest.chars().take_while(|c| is_word(*c)).map(char::len_utf8).sum();
@@ -86,11 +103,16 @@ fn next_token(rest: &str) -> (Token, usize) {
     (tok(TokenKind::Text, &rest[..n]), n)
 }
 
+/// Tokens na notação do Street Fighter 6.
 pub fn tokenize(input: &str) -> Vec<Token> {
+    tokenize_with(input, &SF6)
+}
+
+pub fn tokenize_with(input: &str, notation: &Notation) -> Vec<Token> {
     let mut tokens = Vec::new();
     let mut rest = input.trim();
     while !rest.is_empty() {
-        let (token, n) = next_token(rest);
+        let (token, n) = next_token(rest, notation);
         tokens.push(token);
         rest = rest[n..].trim_start();
     }
@@ -99,9 +121,13 @@ pub fn tokenize(input: &str) -> Vec<Token> {
 
 /// Converte a notação numérica em setas legíveis, ex.: "236HP" → "↓↘→ HP".
 pub fn to_arrows(input: &str) -> String {
+    to_arrows_with(input, &SF6)
+}
+
+pub fn to_arrows_with(input: &str, notation: &Notation) -> String {
     let mut parts: Vec<String> = Vec::new();
     let mut glue = false;
-    for t in tokenize(input) {
+    for t in tokenize_with(input, notation) {
         let text = if t.kind == TokenKind::Dir { t.arrow.clone() } else { t.value.clone() };
         if text.is_empty() {
             continue;

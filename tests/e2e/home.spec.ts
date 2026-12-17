@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from './fixtures';
 
 const nav = (page: Page, name: string) => page.getByRole('navigation').getByRole('button', { name, exact: true }).click();
 
@@ -67,4 +67,20 @@ test('a marca Hit Confirm aparece no menu e no título da janela', async ({ page
   await expect(page).toHaveTitle('Hit Confirm');
   await expect(page.locator('.brand')).toContainText('Hit Confirm');
   await expect(page.locator('.brand')).toContainText('para Street Fighter 6');
+});
+
+test('avançado vê lutadores difíceis', async ({ page }) => {
+  await page.evaluate(() =>
+    localStorage.setItem('sf6guia:progress', '{"learned":[],"notation":"arrows","level":"avancado"}'),
+  );
+  await page.reload();
+  await expect(page.getByRole('heading', { name: 'Para o seu nível' })).toBeVisible();
+  const picks = page.getByRole('list', { name: 'Para o seu nível' }).getByRole('button');
+  await expect(picks).toHaveCount(4);
+  await expect(picks.first()).toHaveAccessibleName(/Chun-Li|Jamie|JP/);
+  await expect(page.getByRole('heading', { name: 'Bons para começar' })).toHaveCount(0);
+});
+
+test('o menu diz para qual jogo é o app', async ({ page }) => {
+  await expect(page.locator('.brand__tag')).toHaveText('para Street Fighter 6');
 });

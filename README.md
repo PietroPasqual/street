@@ -1,14 +1,40 @@
 # Hit Confirm
 
-**Hit Confirm** é um aplicativo para PC de apoio ao **Street Fighter 6**: configurações de teclado, controle e hitbox,
-guia dos 30 personagens (especiais, Super Arts, plano de jogo) e combos para treinar, com marcação
-de progresso, e uma tela de **Treino** que lê o seu teclado, controle ou hitbox enquanto você joga
-e mostra onde o combo quebrou. Funciona offline.
+**Hit Confirm** é um aplicativo para PC de apoio ao **Street Fighter 6** e ao **Guilty Gear -Strive-**:
+configurações de teclado, controle e hitbox, guia dos personagens (especiais, supers, plano de jogo) e
+combos para treinar, com marcação de progresso, e uma tela de **Treino** que lê o seu teclado, controle
+ou hitbox enquanto você joga e mostra onde o combo quebrou (por enquanto, só no Street Fighter 6).
+Funciona offline.
 
-> Projeto de fã, gratuito e sem vínculo com a Capcom. Os retratos e rostos dos lutadores (em `ui/art`) são
-> arte oficial de Street Fighter 6, © CAPCOM, obtida na wiki SuperCombo e usada sem fins comerciais; todo o
-> resto do visual é próprio. Se a Capcom pedir, elas saem do projeto. O nome vem do termo dos
+> Projeto de fã, gratuito e sem vínculo com a Capcom ou com a Arc System Works. Os retratos e rostos dos
+> lutadores do Street Fighter 6 (em `ui/art/sf6`) são arte oficial, © CAPCOM, obtida na wiki SuperCombo e
+> usada sem fins comerciais; se a Capcom pedir, elas saem do projeto. Os retratos e rostos dos lutadores do
+> Guilty Gear -Strive- (em `ui/art/ggst`) são arte oficial, © ARC SYSTEM WORKS, obtida na wiki Dustloop e
+> usada sem fins comerciais; se a dona pedir, elas saem do projeto. Todo o resto do visual é próprio. O nome vem do termo dos
 > jogos de luta para "confirmar que o golpe acertou antes de completar o combo", que é o que o Treino ajuda a praticar.
+
+## Escolha de jogo e quiz de nível
+
+Na primeira abertura o app pergunta qual jogo você joga: **Street Fighter 6** ou **Guilty Gear -Strive-**;
+**Tekken 8** aparece como "em breve" (só o nome, sem arte). Depois vêm três
+perguntas rápidas que dão o seu nível (Iniciante, Intermediário ou Avançado). O nível só muda a fileira
+de lutadores sugeridos no Início ("Para o seu nível"); nada fica escondido. Dá para pular o quiz, refazê-lo
+ou trocar de jogo pelo menu. A escolha fica salva em `hitconfirm:jogo` e o nível junto do progresso.
+
+## Guilty Gear -Strive-
+
+O Strive tem o mesmo guia do SF6, com o conteúdo dele:
+
+- **35 lutadores** com resumo, pontos fortes e fracos, especiais, Overdrives, golpes-chave e plano de jogo.
+- **139 combos**, todos tirados das tabelas de combos da wiki [Dustloop](https://www.dustloop.com/wiki/index.php?title=GGST)
+  e reescritos em português; combos com Burst (Wild Assault, BRC) ficam de fora. Cada lutador mostra a versão
+  do jogo em que os combos foram conferidos.
+- Botões do Strive (P, K, S, H e D) com cores próprias, filtro de combos por **Tensão** e guias de teclado,
+  controle e hitbox sem a parte de Clássico ou Moderno, que não existe no Strive.
+- O progresso de cada jogo fica separado (`sf6guia:progress` e `hitconfirm:progress:ggst`); a preferência entre
+  setas e números passa para o jogo novo na primeira vez.
+- O **Treino** do Strive, por enquanto, só mostra o combo escolhido em tamanho grande; a leitura dos comandos
+  chega numa próxima versão. Use o Training Mode do jogo.
 
 ## Visual
 

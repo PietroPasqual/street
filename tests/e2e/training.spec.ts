@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from './fixtures';
 
 // No navegador não há ponte Electron: o teclado vem dos eventos da página, com as teclas padrão
 // (W/Espaço A S D para direções, U I O = LP MP HP, J K L = LK MK HK, F2 lado, F4 pausa).

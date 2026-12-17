@@ -1,4 +1,4 @@
-use sf6_core::notation::{Token, TokenKind, to_arrows, tokenize};
+use sf6_core::notation::{GGST, SF6, Token, TokenKind, to_arrows, to_arrows_with, tokenize, tokenize_with};
 
 fn dir(v: &str, a: &str) -> Token {
     Token { kind: TokenKind::Dir, value: v.into(), arrow: a.into() }
@@ -83,4 +83,33 @@ fn reconhece_ppp_e_kkk_como_um_so_aperto() {
 #[test]
 fn palavras_com_acento_viram_um_texto_so() {
     assert_eq!(tokenize("Ação"), vec![text("Ação")]);
+}
+
+#[test]
+fn notacao_do_strive() {
+    assert_eq!(
+        tokenize_with("c.S > 2H > 236S RC 66", &GGST),
+        vec![
+            text("c."),
+            button("S"),
+            sep(">"),
+            dir("2", "↓"),
+            button("H"),
+            sep(">"),
+            dir("236", "↓↘→"),
+            button("S"),
+            text("RC"),
+            dir("66", "→→"),
+        ]
+    );
+    assert_eq!(to_arrows_with("j.D", &GGST), "j.D");
+    assert_eq!(tokenize_with("632146H", &GGST).last(), Some(&button("H")));
+    assert_eq!(tokenize_with("2K > 2D", &GGST)[4], button("D"));
+}
+
+#[test]
+fn notacao_do_sf6_nao_muda() {
+    for input in ["2MK xx 236HP", "5LP > DR 5MP", "j.HK, 2HP xx SA3"] {
+        assert_eq!(tokenize(input), tokenize_with(input, &SF6), "{input}");
+    }
 }

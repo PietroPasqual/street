@@ -1,9 +1,7 @@
 use std::collections::HashSet;
 
 use leptos::prelude::*;
-use sf6_core::data::{
-    ComboWithCharacter, Resource, all_combos, characters, difficulty_label, get_character, resource_label,
-};
+use sf6_core::data::{ComboWithCharacter, Resource, difficulty_label, resource_label};
 use sf6_core::filters::{ComboFilter, filter_combos};
 
 use crate::components::combo_row::ComboRow;
@@ -12,6 +10,8 @@ use crate::state::use_app;
 #[component]
 pub fn Combos(initial_character: Option<String>) -> impl IntoView {
     let s = use_app();
+    let content = s.content();
+    let game = s.current_game();
     let character_id = RwSignal::new(initial_character.unwrap_or_default());
     let difficulty = RwSignal::new(String::new());
     let resource = RwSignal::new(String::new());
@@ -25,7 +25,7 @@ pub fn Combos(initial_character: Option<String>) -> impl IntoView {
             resource: Resource::from_id(&resource.get()),
             only_pending: only_pending.get(),
         };
-        filter_combos(all_combos(), &f, &learned).into_iter().collect::<Vec<&'static ComboWithCharacter>>()
+        filter_combos(content.all_combos(), &f, &learned).into_iter().collect::<Vec<&'static ComboWithCharacter>>()
     });
     let reset = move |_| {
         character_id.set(String::new());
@@ -52,7 +52,7 @@ pub fn Combos(initial_character: Option<String>) -> impl IntoView {
                     <span>"Personagem"</span>
                     <select on:change=move |e| character_id.set(event_target_value(&e))>
                         {option(character_id, String::new(), "Todos".into())}
-                        {characters().iter().map(|c| option(character_id, c.id.clone(), c.name.clone())).collect_view()}
+                        {content.characters().iter().map(|c| option(character_id, c.id.clone(), c.name.clone())).collect_view()}
                     </select>
                 </label>
                 <label>
@@ -66,7 +66,7 @@ pub fn Combos(initial_character: Option<String>) -> impl IntoView {
                     <span>"Recurso"</span>
                     <select on:change=move |e| resource.set(event_target_value(&e))>
                         {option(resource, String::new(), "Qualquer".into())}
-                        {Resource::ALL.map(|r| option(resource, r.id().into(), resource_label(r).into())).collect_view()}
+                        {game.resources.iter().map(|&r| option(resource, r.id().into(), resource_label(r).into())).collect_view()}
                     </select>
                 </label>
                 <label class="check">
@@ -102,7 +102,7 @@ pub fn Combos(initial_character: Option<String>) -> impl IntoView {
             >
                 <ul class="combos">
                     <For each=move || shown.get() key=|c| c.combo.id.clone() let:c>
-                        <ComboRow combo=&c.combo character=get_character(&c.character_id) />
+                        <ComboRow combo=&c.combo character=content.get_character(&c.character_id) />
                     </For>
                 </ul>
             </Show>

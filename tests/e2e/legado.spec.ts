@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from './fixtures';
 
 // Casca desktop falsa: devolve o que o app antigo (Electron) tinha salvo.
 async function fakeShell(page: Page, legacy: { progress: string | null; bindings: string | null }) {

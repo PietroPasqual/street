@@ -6,7 +6,7 @@ use crate::state::{NAV_ITEMS, PageId, use_app};
 
 fn icon_for(page: PageId) -> IconName {
     match page {
-        PageId::Inicio => IconName::Home,
+        PageId::Inicio | PageId::Jogos | PageId::Quiz => IconName::Home,
         PageId::Controles => IconName::Pad,
         PageId::Personagens | PageId::Personagem => IconName::Fighter,
         PageId::Combos => IconName::Combos,
@@ -22,6 +22,8 @@ pub fn Sidebar() -> impl IntoView {
         p => p,
     };
     let notation = move || s.progress.with(|p| p.notation);
+    let level = move || s.progress.with(|p| p.level);
+    let game_tag = move || s.game.get().map(|g| format!("para {}", g.name)).unwrap_or_default();
     let items = NAV_ITEMS
         .iter()
         .enumerate()
@@ -51,7 +53,7 @@ pub fn Sidebar() -> impl IntoView {
                 <BrandMark />
                 <span class="brand__text">
                     <span class="brand__name">"Hit Confirm"</span>
-                    <span class="brand__tag">"para Street Fighter 6"</span>
+                    <span class="brand__tag">{game_tag}</span>
                 </span>
             </div>
             <nav aria-label="Seções">{items}</nav>
@@ -76,8 +78,21 @@ pub fn Sidebar() -> impl IntoView {
                     </button>
                 </div>
             </div>
+            <div class="sidebar__game">
+                {move || level().map(|l| view! { <p class="sidebar__level">"Seu nível: "{l.label()}</p> })}
+                <div class="sidebar__links">
+                    <button type="button" class="link" on:click=move |_| s.go(PageId::Quiz, None)>
+                        {move || if level().is_some() { "Refazer quiz" } else { "Fazer o quiz" }}
+                    </button>
+                    <button type="button" class="link" on:click=move |_| s.go(PageId::Jogos, None)>
+                        "Trocar jogo"
+                    </button>
+                </div>
+            </div>
             <p class="sidebar__foot">
-                "Conteúdo de referência: Street Fighter 6, Temporada 3. Confira no Training Mode."
+                {move || {
+                    format!("Conteúdo de referência: {}. Confira no Training Mode.", s.current_game().reference)
+                }}
             </p>
         </aside>
     }

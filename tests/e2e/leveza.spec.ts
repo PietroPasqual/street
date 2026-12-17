@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from './fixtures';
 
 // Registra os intervalos ativos e permite falsificar controles (a API de gamepad não tem como ser simulada de outro jeito).
 test.beforeEach(async ({ page }) => {

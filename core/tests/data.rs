@@ -1,7 +1,9 @@
 use std::collections::HashSet;
 
-use sf6_core::data::{all_combos, characters, control_types, devices, get_character, glossary, slug};
+use sf6_core::data::{all_combos, characters, content_for, control_types, devices, get_character, glossary, slug};
+use sf6_core::games::GAMES;
 use sf6_core::notation::tokenize;
+use sf6_core::notation::{TokenKind, tokenize_with};
 
 const LAUNCH: [&str; 18] = [
     "ryu", "ken", "chun-li", "guile", "luke", "jamie", "kimberly", "juri", "manon", "marisa", "jp", "zangief",
@@ -114,4 +116,119 @@ fn a_busca_ignora_acento_ponto_espaco_e_hifen() {
     assert_eq!(normalize("Dee Jay"), "deejay");
     assert_eq!(normalize("Chun-Li"), "chunli");
     assert_eq!(normalize("Ágil Zoneador"), "agilzoneador");
+}
+
+fn ggst() -> &'static sf6_core::data::Content {
+    content_for("ggst")
+}
+
+#[test]
+fn cada_jogo_tem_seu_conteudo() {
+    assert!(ggst().get_character("sol").is_some());
+    assert!(ggst().get_character("ryu").is_none());
+    assert!(content_for("sf6").get_character("sol").is_none());
+    assert_eq!(content_for("sf6").characters().len(), 30);
+    assert_eq!(content_for("sf6").all_combos().len(), all_combos().len());
+}
+
+#[test]
+fn combos_do_strive_usam_recursos_do_strive() {
+    let allowed = GAMES[2].resources;
+    for c in ggst().all_combos() {
+        assert!(allowed.contains(&c.combo.resource), "{}: {:?}", c.combo.id, c.combo.resource);
+    }
+}
+
+#[test]
+fn comandos_do_strive_sao_legiveis() {
+    let n = GAMES[2].notation;
+    for ch in ggst().characters() {
+        let inputs = ch.combos.iter().map(|c| (c.id.as_str(), c.input.as_str())).chain(
+            ch.specials.iter().chain(&ch.supers).chain(&ch.key_moves).map(|m| (m.name.as_str(), m.input.as_str())),
+        );
+        for (what, input) in inputs {
+            let tokens = tokenize_with(input, n);
+            assert!(!tokens.is_empty(), "{}: {what}", ch.id);
+            for t in tokens {
+                let loose =
+                    t.kind == TokenKind::Text && t.value.len() == 1 && t.value.chars().all(|c| c.is_ascii_uppercase());
+                assert!(!loose, "{}: {what}: letra solta {:?} em {input:?}", ch.id, t.value);
+            }
+        }
+    }
+}
+
+#[test]
+fn ids_de_combo_do_strive_sao_unicos_e_vem_do_lutador() {
+    let ids: HashSet<&str> = ggst().all_combos().iter().map(|c| c.combo.id.as_str()).collect();
+    assert_eq!(ids.len(), ggst().all_combos().len());
+    for ch in ggst().characters() {
+        assert!(!ch.combos.is_empty(), "{} sem combos", ch.id);
+        assert!(ch.combos.iter().any(|c| c.difficulty == 1), "{} sem combo fácil", ch.id);
+        for c in &ch.combos {
+            assert_eq!(c.id, format!("{}-{}", ch.id, slug(&c.name)));
+        }
+    }
+}
+
+#[test]
+fn guia_do_strive() {
+    assert_eq!(ggst().devices().len(), 3);
+    assert!(ggst().control_types().is_empty());
+    assert!(ggst().glossary().iter().any(|g| g.term.contains("RC")));
+    for d in ggst().devices() {
+        assert!(!d.layout.is_empty() && !d.settings.is_empty() && !d.tips.is_empty(), "{}", d.id);
+    }
+}
+
+#[test]
+fn elenco_completo_do_strive() {
+    let ggst = content_for("ggst");
+    let mut ids: Vec<&str> = ggst.characters().iter().map(|c| c.id.as_str()).collect();
+    ids.sort_unstable();
+    let mut expected: Vec<&str> = "sol ky may axl chipp potemkin faust millia zato ramlethal leo nagoriyuki giovanna \
+         anji ino goldlewis jacko happy-chaos baiken testament bridget sin bedman asuka johnny elphelt aba slayer \
+         dizzy venom unika lucy jam robo-ky ragna"
+        .split_whitespace()
+        .collect();
+    expected.sort_unstable();
+    assert_eq!(ids, expected);
+    assert!(ggst.all_combos().len() >= 70);
+}
+
+#[test]
+fn glossario_do_strive_explica_a_notacao_usada() {
+    let n = GAMES[2].notation;
+    let terms: Vec<String> = ggst().glossary().iter().map(|g| g.term.clone()).collect();
+    let words: HashSet<&str> =
+        terms.iter().flat_map(|t| t.split(|c: char| c.is_whitespace() || "/(),".contains(c))).collect();
+    let explained = |s: &str| terms.iter().any(|t| t.contains(s));
+    let mut missing = Vec::new();
+    for ch in ggst().characters() {
+        let inputs = ch
+            .combos
+            .iter()
+            .map(|c| c.input.as_str())
+            .chain(ch.specials.iter().chain(&ch.supers).chain(&ch.key_moves).map(|m| m.input.as_str()));
+        for input in inputs {
+            if input.contains('[') && !explained("[") {
+                missing.push(format!("[ ] em {input:?}"));
+            }
+            for t in tokenize_with(input, n) {
+                let ok = match t.kind {
+                    TokenKind::Sep => explained(t.value.trim()),
+                    TokenKind::Text if t.value.chars().any(|c| c.is_ascii_uppercase()) => {
+                        words.contains(t.value.trim())
+                    }
+                    _ => true,
+                };
+                if !ok {
+                    missing.push(format!("{:?} em {input:?}", t.value));
+                }
+            }
+        }
+    }
+    missing.sort();
+    missing.dedup_by(|a, b| a.split(" em ").next() == b.split(" em ").next());
+    assert!(missing.is_empty(), "sem explicação no glossário: {missing:?}");
 }

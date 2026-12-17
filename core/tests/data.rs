@@ -259,6 +259,8 @@ const POUCOS_DIFICEIS: &[(&str, usize)] = &[
     ("dhalsim", 0),
     // A da A.K.I. tem um único combo Hard.
     ("aki", 1),
+    // A página do Alex tem só oito combos, o mais difícil marcado como Intermediate.
+    ("alex", 0),
 ];
 
 /// Escada: ao menos 2 combos de cada dificuldade, no máximo 9, todos com situação e "quando usar".
@@ -278,21 +280,25 @@ fn assert_escada(ch: &Character) {
     }
 }
 
-const SF6_LOTE_1: &str = "ryu ken chun-li guile luke jamie kimberly juri manon marisa";
-
 #[test]
-fn escada_do_sf6_lote_1() {
-    for id in SF6_LOTE_1.split_whitespace() {
-        assert_escada(content_for("sf6").get_character(id).unwrap());
+fn escada_completa_do_sf6() {
+    let content = content_for("sf6");
+    assert_eq!(content.characters().len(), 30);
+    for ch in content.characters() {
+        assert_escada(ch);
     }
 }
 
-const SF6_LOTE_2: &str = "jp zangief dee-jay cammy lily e-honda blanka dhalsim rashid aki ed akuma";
-
 #[test]
-fn escada_do_sf6_lote_2() {
-    for id in SF6_LOTE_2.split_whitespace() {
-        assert_escada(content_for("sf6").get_character(id).unwrap());
+fn situacao_em_todo_combo_do_sf6() {
+    for ch in content_for("sf6").characters() {
+        for c in &ch.combos {
+            assert!(c.situation.is_some(), "{}: sem situação", c.id);
+            assert!(c.when.as_deref().is_some_and(|w| !w.trim().is_empty()), "{}: sem quando usar", c.id);
+            if c.position.as_deref() == Some("canto") {
+                assert_eq!(c.situation, Some(Situation::Canto), "{}: combo só de canto", c.id);
+            }
+        }
     }
 }
 

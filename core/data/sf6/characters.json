@@ -3421,7 +3421,7 @@
     "resource": "super",
     "damage": 6400,
     "position": "canto",
-    "situation": "punicao",
+    "situation": "canto",
     "when": "Rival no canto errou um Shoryuken: rota de dano enorme com SA3.",
     "tip": "Não exige links apertados."
    },
@@ -3530,15 +3530,81 @@
     "input": "2LP > 2LP > 5LP > 236LK",
     "difficulty": 1,
     "resource": "nenhum",
+    "situation": "confirmacao",
+    "when": "Quando um golpe leve acerta de perto: confirme e derrube.",
     "tip": "Confirmação leve."
    },
    {
     "id": "m-bison-medios-em-backfist",
     "name": "Médios em Backfist",
     "input": "5MP, 2MP > 214MP",
-    "difficulty": 2,
+    "difficulty": 1,
     "resource": "nenhum",
+    "situation": "confirmacao",
+    "when": "Quando o 5MP acerta: o combo básico do Bison, que deixa a mina no rival.",
     "tip": "Coloca a mina."
+   },
+   {
+    "id": "m-bison-evil-knee-em-backfist",
+    "name": "Evil Knee em Backfist",
+    "input": "4HK > 214HP",
+    "difficulty": 1,
+    "resource": "nenhum",
+    "situation": "confirmacao",
+    "when": "Quando o Evil Knee (4HK) acerta: um dos melhores golpes do Bison para começar.",
+    "tip": "Cancele direto no Backfist forte."
+   },
+   {
+    "id": "m-bison-drive-impact-no-canto",
+    "name": "Drive Impact no canto",
+    "input": "DI, 2HP > 214HP",
+    "difficulty": 1,
+    "resource": "drive",
+    "position": "canto",
+    "situation": "canto",
+    "when": "Seu Drive Impact jogou o rival na parede do canto, acertando ou sendo bloqueado.",
+    "tip": "Ande um pouco antes do 2HP se estiver longe."
+   },
+   {
+    "id": "m-bison-od-psycho-crusher-com-drive-rush",
+    "name": "OD Psycho Crusher com Drive Rush",
+    "input": "5MP, 2MP > [4]6PP, DR~2HP > 214HP",
+    "difficulty": 2,
+    "resource": "drive",
+    "situation": "confirmacao",
+    "when": "Quando o 5MP acerta e você guardou carga para trás: o OD Psycho Crusher abre o Drive Rush.",
+    "tip": "Segure para trás já durante o 5MP."
+   },
+   {
+    "id": "m-bison-punicao-com-carga-para-baixo",
+    "name": "Punição com carga para baixo",
+    "input": "PC 5HK, [2]8KK~KK, DR~2HP > 214HP",
+    "difficulty": 2,
+    "resource": "drive",
+    "situation": "punicao",
+    "when": "Rival errou um golpe e o 5HK pegou: o melhor dano gastando pouco Drive.",
+    "tip": "Guarde a carga para baixo durante o 5HK."
+   },
+   {
+    "id": "m-bison-punicao-com-5hk-em-sa2-no-canto",
+    "name": "Punição com 5HK em SA2 no canto",
+    "input": "PC 5HK, 2HP > [4]6HP, 214PP > SA2",
+    "difficulty": 3,
+    "resource": "super",
+    "position": "canto",
+    "situation": "canto",
+    "when": "Rival perto do canto errou um golpe e o 5HK pegou: a mina explode no meio do combo.",
+    "tip": "O espaçamento do 5HK importa: funciona quando o Bison está longe do canto e o rival perto."
+   },
+   {
+    "id": "m-bison-rota-mestre-da-bomba",
+    "name": "Rota mestre da bomba",
+    "input": "5MP, 2MP > 236KK, 6HP, 2HK, [2]8K~K~P, 214PP > SA2",
+    "difficulty": 3,
+    "resource": "super",
+    "situation": "confirmacao",
+    "when": "Quando o 5MP acerta e há Drive e 2 barras de Super: a rota mais forte e mais difícil do Bison.",
+    "tip": "O 2HK detona a bomba do OD; guarde a carga para baixo antes dele."
    }
   ],
   "patch": "Temporada 3 (2026)"
@@ -3631,6 +3697,8 @@
     "difficulty": 1,
     "resource": "nenhum",
     "damage": 980,
+    "situation": "confirmacao",
+    "when": "Quando a rasteira média (2MK) acerta de longe: o combo clássico do Terry.",
     "tip": "O clássico combo de rasteira."
    },
    {
@@ -3640,16 +3708,76 @@
     "difficulty": 2,
     "resource": "nenhum",
     "damage": 1530,
+    "situation": "confirmacao",
+    "when": "Quando os socos leves acertam de perto.",
     "tip": "Derruba o rival."
    },
    {
     "id": "terry-baixos-em-burn-knuckle",
     "name": "Baixos em Burn Knuckle",
     "input": "2LK>2LP>214MP",
-    "difficulty": 2,
+    "difficulty": 1,
     "resource": "nenhum",
     "damage": 1070,
+    "situation": "confirmacao",
+    "when": "Quando um golpe baixo leve acerta: derrubada garantida.",
     "tip": "Derrubada garantida."
+   },
+   {
+    "id": "terry-target-combo-baixo-em-burn-knuckle",
+    "name": "Target combo baixo em Burn Knuckle",
+    "input": "2MK~2HK > 214HP",
+    "difficulty": 1,
+    "resource": "nenhum",
+    "damage": 1620,
+    "situation": "confirmacao",
+    "when": "Quando o 2MK acerta: o target combo baixo cancela direto no Burn Knuckle.",
+    "tip": "Combo fácil que derruba."
+   },
+   {
+    "id": "terry-target-combo-baixo-em-rising-tackle",
+    "name": "Target combo baixo em Rising Tackle",
+    "input": "2MK~2HK > 236HK, 623HP",
+    "difficulty": 2,
+    "resource": "nenhum",
+    "damage": 2030,
+    "situation": "confirmacao",
+    "when": "Quando o 2MK acerta e você quer mais dano sem barra.",
+    "tip": "Atrase o 623HP, senão ele erra quando você não está no canto."
+   },
+   {
+    "id": "terry-drive-rush-no-target-combo",
+    "name": "Drive Rush no target combo",
+    "input": "5HK, DR~5MP~HK~HK",
+    "difficulty": 2,
+    "resource": "drive",
+    "damage": 2800,
+    "situation": "punicao",
+    "when": "Rival errou um golpe fora do alcance do 5MP: o Drive Rush leva o target combo até ele.",
+    "tip": "Saia no Drive Rush assim que o 5HK acertar."
+   },
+   {
+    "id": "terry-gasta-tudo-no-meio-da-tela",
+    "name": "Gasta tudo no meio da tela",
+    "input": "5HP > 236HK > dl.236HP, DR~2MP > DR~5HP, DR~5LP > 236MK, 214214P~PP~PP",
+    "difficulty": 3,
+    "resource": "super",
+    "damage": 5560,
+    "situation": "confirmacao",
+    "when": "Quando o 5HP acerta no meio da tela com Drive e Super cheios: o combo de dano máximo.",
+    "tip": "Atrase o segundo 236HP para o Drive Rush 2MP ligar."
+   },
+   {
+    "id": "terry-gasta-tudo-no-canto",
+    "name": "Gasta tudo no canto",
+    "input": "5HP > 236HK > 236HP, DR~5HP > DR~5HP, DR~5LP > DR~5MP > 236HP > 236236P",
+    "difficulty": 3,
+    "resource": "super",
+    "damage": 6474,
+    "position": "canto",
+    "situation": "canto",
+    "when": "Rival no canto, Drive e Super cheios: para fechar o round.",
+    "tip": "Deixe o 5HP acertar duas vezes antes do primeiro cancelamento."
    }
   ],
   "patch": "Temporada 3 (2026)"
@@ -3739,7 +3867,77 @@
     "difficulty": 1,
     "resource": "nenhum",
     "damage": 1100,
+    "situation": "confirmacao",
+    "when": "Quando um golpe baixo leve acerta de perto.",
     "tip": "Confirmação leve."
+   },
+   {
+    "id": "mai-target-combo-do-4hk",
+    "name": "Target combo do 4HK",
+    "input": "4HK~HK",
+    "difficulty": 1,
+    "resource": "nenhum",
+    "damage": 2000,
+    "situation": "confirmacao",
+    "when": "Quando o 4HK acerta: dá para conferir o primeiro golpe antes de completar.",
+    "tip": "Aperte o segundo HK só depois de ver o primeiro acertar."
+   },
+   {
+    "id": "mai-punicao-no-canto-sem-barra",
+    "name": "Punição no canto sem barra",
+    "input": "PC 5HK, 5HP > 236LK, 623LK",
+    "difficulty": 1,
+    "resource": "nenhum",
+    "damage": 2820,
+    "position": "canto",
+    "situation": "canto",
+    "when": "Rival no canto errou um golpe: dano bom sem gastar nada e vantagem depois.",
+    "tip": "O 5HP liga depois do Punish Counter."
+   },
+   {
+    "id": "mai-punicao-com-dash",
+    "name": "Punição com dash",
+    "input": "PC 5HK, dash, 2LP > 236HK",
+    "difficulty": 2,
+    "resource": "nenhum",
+    "damage": 2020,
+    "situation": "punicao",
+    "when": "Rival errou um golpe de longe: o dash garante o resto do combo.",
+    "tip": "Funciona até da distância máxima do 5HK."
+   },
+   {
+    "id": "mai-overhead-com-drive-rush",
+    "name": "Overhead com Drive Rush",
+    "input": "DR~6MP, 5LK~LK~LK > j.214P",
+    "difficulty": 2,
+    "resource": "drive",
+    "damage": 2170,
+    "situation": "confirmacao",
+    "when": "Para abrir a defesa baixa: o 6MP com Drive Rush acerta por cima e deixa um pulo seguro.",
+    "tip": "O 5LK liga depois do overhead."
+   },
+   {
+    "id": "mai-punicao-que-gasta-tudo",
+    "name": "Punição que gasta tudo",
+    "input": "PC 5HP > 236PP, 5HP > DRC~5HK, 2MP > DRC~5HK, 2MP > 214HP, 236LK > SA3",
+    "difficulty": 3,
+    "resource": "super",
+    "damage": 5883,
+    "situation": "punicao",
+    "when": "Rival errou um golpe lento e você tem Drive e SA3 cheios.",
+    "tip": "Segure o PP do 236 um pouco antes de soltar."
+   },
+   {
+    "id": "mai-drive-impact-no-canto-em-sa3",
+    "name": "Drive Impact no canto em SA3",
+    "input": "PC DI, 8 j.HP, DR 5HP > DRC, 5HP > DRC, 5HP > 214HP > SA3",
+    "difficulty": 3,
+    "resource": "super",
+    "damage": 5088,
+    "position": "canto",
+    "situation": "canto",
+    "when": "Seu Drive Impact amassou o rival perto do canto.",
+    "tip": "Pule neutro logo depois do Drive Impact."
    }
   ],
   "patch": "Temporada 3 (2026)"
@@ -3828,7 +4026,66 @@
     "difficulty": 2,
     "resource": "nenhum",
     "damage": 1290,
+    "situation": "confirmacao",
+    "when": "Quando um soco leve baixo acerta de perto.",
     "tip": "Confirmação leve."
+   },
+   {
+    "id": "elena-5hp-com-rasteira-forte",
+    "name": "5HP com rasteira forte",
+    "input": "5HP~HP, 2HK",
+    "difficulty": 1,
+    "resource": "nenhum",
+    "damage": 2320,
+    "situation": "confirmacao",
+    "when": "Quando o 5HP acerta de quase qualquer distância: derruba com boa vantagem.",
+    "tip": "Só não funciona na ponta máxima do 5HP."
+   },
+   {
+    "id": "elena-punicao-com-5lk",
+    "name": "Punição com 5LK",
+    "input": "PC 5LK > 236MK",
+    "difficulty": 1,
+    "resource": "nenhum",
+    "damage": 1320,
+    "situation": "punicao",
+    "when": "Rival errou um golpe que só um golpe rápido pune.",
+    "tip": "O jeito mais seguro de garantir o dano."
+   },
+   {
+    "id": "elena-target-medio-em-scratch-wheel",
+    "name": "Target médio em Scratch Wheel",
+    "input": "5MP~MP > 236MK",
+    "difficulty": 2,
+    "resource": "nenhum",
+    "damage": 1960,
+    "situation": "confirmacao",
+    "when": "Quando o 5MP acerta o rival em pé.",
+    "tip": "Difícil de conferir; com Punish Counter fica seguro."
+   },
+   {
+    "id": "elena-counter-hit-no-canto-em-super",
+    "name": "Counter Hit no canto em Super",
+    "input": "CH 2MP > 236PP~6LK, DR, 2LP > DRC, 2HP > DRC, dl.5HP~HP, 214MK~6P~6MK, 236MK > 214214K",
+    "difficulty": 3,
+    "resource": "super",
+    "damage": 6073,
+    "position": "canto",
+    "situation": "canto",
+    "when": "Rival no canto levou Counter Hit no 2MP: o combo gasta tudo.",
+    "tip": "O atraso do 5HP é bem específico; nem cedo nem tarde."
+   },
+   {
+    "id": "elena-punicao-do-mallet-smash-no-canto",
+    "name": "Punição do Mallet Smash no canto",
+    "input": "PC 214HK~6P~6LK, DR, 2LP > DRC, 5HP~HP, DR, 2HP > DRC, dl.2HP > 214MK~6P~6MK, 236MK > 214214K",
+    "difficulty": 3,
+    "resource": "super",
+    "damage": 6319,
+    "position": "canto",
+    "situation": "canto",
+    "when": "Perto do canto, quando o 214HK pega o rival como Punish Counter.",
+    "tip": "Também serve depois de um reset com a Scythe."
    }
   ],
   "review": true,
@@ -3918,6 +4175,8 @@
     "difficulty": 1,
     "resource": "nenhum",
     "damage": 1100,
+    "situation": "confirmacao",
+    "when": "Quando os leves acertam: mais carga para o canto e vantagem que o final com Uppercut.",
     "tip": "Simples e rápido."
    },
    {
@@ -3927,6 +4186,8 @@
     "difficulty": 2,
     "resource": "nenhum",
     "damage": 2200,
+    "situation": "punicao",
+    "when": "Rival errou um golpe de perto: punição padrão do Sagat.",
     "tip": "Punição padrão."
    },
    {
@@ -3936,7 +4197,65 @@
     "difficulty": 2,
     "resource": "super",
     "damage": 5200,
+    "situation": "punicao",
+    "when": "Rival errou um golpe e há 3 barras de Super: fecha o round.",
     "tip": "Cancele o Uppercut em SA3."
+   },
+   {
+    "id": "sagat-baixo-leve-em-uppercut",
+    "name": "Baixo leve em Uppercut",
+    "input": "2LK~5LP~5LP > 623MP",
+    "difficulty": 1,
+    "resource": "nenhum",
+    "damage": 1490,
+    "situation": "confirmacao",
+    "when": "Quando o 2LK acerta: confirme por baixo e derrube.",
+    "tip": "Funciona de perto; o 5LP alcança mais que o 2LP."
+   },
+   {
+    "id": "sagat-punicao-com-4hp",
+    "name": "Punição com 4HP",
+    "input": "PC 4HP > 623HP",
+    "difficulty": 1,
+    "resource": "nenhum",
+    "damage": 3480,
+    "situation": "punicao",
+    "when": "Rival errou um golpe e o 4HP pegou; também vale depois de um anti-aéreo que deixa o rival no ar.",
+    "tip": "Segure o HP do Uppercut para a versão carregada."
+   },
+   {
+    "id": "sagat-counter-hit-em-sa1",
+    "name": "Counter Hit em SA1",
+    "input": "CH 6HK, 2MP~HK > SA1",
+    "difficulty": 2,
+    "resource": "super",
+    "damage": 3960,
+    "situation": "counter",
+    "when": "Quando o 6HK pega o rival apertando botão (Counter Hit) em pé.",
+    "tip": "Só funciona com o rival em pé."
+   },
+   {
+    "id": "sagat-4hp-duas-vezes-com-drive-rush",
+    "name": "4HP duas vezes com Drive Rush",
+    "input": "4HP > 236MP, DR~dl.4HP > 236HK, 623MP",
+    "difficulty": 3,
+    "resource": "drive",
+    "damage": 3455,
+    "situation": "confirmacao",
+    "when": "Quando o 4HP acerta e você quer dano alto gastando só uma barra Drive.",
+    "tip": "Atrase o segundo 4HP 1 ou 2 frames; o 236HK precisa acertar no ponto doce."
+   },
+   {
+    "id": "sagat-punicao-no-canto-em-sa3",
+    "name": "Punição no canto em SA3",
+    "input": "PC 2HP > 214HK~6HK, dl.4HP > 236HK, 623MP > SA3",
+    "difficulty": 3,
+    "resource": "super",
+    "damage": 5670,
+    "position": "canto",
+    "situation": "canto",
+    "when": "Rival no canto errou um golpe e há 3 barras de Super.",
+    "tip": "O 4HP precisa sair o mais baixo possível; o 236HK precisa do ponto doce."
    }
   ],
   "patch": "Temporada 3 (2026)"
@@ -4021,19 +4340,79 @@
     "id": "c-viper-medios-em-focus",
     "name": "Médios em Focus",
     "input": "5MP, 2MP > 214K",
-    "difficulty": 2,
+    "difficulty": 1,
     "resource": "nenhum",
     "damage": 2000,
+    "situation": "confirmacao",
+    "when": "Quando o 5MP acerta: derrubada sem barra; um dash depois deixa você em vantagem.",
     "tip": "Combo médio básico."
    },
    {
     "id": "c-viper-medios-em-burning-kick",
     "name": "Médios em Burning Kick",
     "input": "5MP, 2MP > 236LK~PP",
-    "difficulty": 2,
+    "difficulty": 1,
     "resource": "drive",
     "damage": 2480,
+    "situation": "confirmacao",
+    "when": "Quando o 5MP acerta e você aceita gastar uma barra Drive por mais dano.",
     "tip": "O seguimento custa Drive."
+   },
+   {
+    "id": "c-viper-baixo-em-thunder-knuckle",
+    "name": "Baixo em Thunder Knuckle",
+    "input": "2MK, 5LK > 214HP",
+    "difficulty": 1,
+    "resource": "nenhum",
+    "damage": 1470,
+    "situation": "confirmacao",
+    "when": "Quando o 2MK acerta: confirmação por baixo.",
+    "tip": "Contra rival agachado de longe, cancele o 5LK mais cedo."
+   },
+   {
+    "id": "c-viper-seismo-com-super-pulo",
+    "name": "Seismo com super pulo",
+    "input": "2HP > 623LP > HJC~j.236HK, 214HP~6PP",
+    "difficulty": 2,
+    "resource": "drive",
+    "damage": 3150,
+    "situation": "confirmacao",
+    "when": "Quando o 2HP acerta: rota de 2 barras com boa vantagem depois.",
+    "tip": "Cancele o Seismo no super pulo assim que ele acertar."
+   },
+   {
+    "id": "c-viper-od-seismo-em-sa1",
+    "name": "OD Seismo em SA1",
+    "input": "5MP, 2MP > 623PP > HJC~j.236HK, SA1",
+    "difficulty": 2,
+    "resource": "super",
+    "damage": 3750,
+    "situation": "confirmacao",
+    "when": "Quando o 5MP acerta e há 1 barra de Super: a SA1 começa a recarregar o Drive.",
+    "tip": "O SA1 sai logo depois que a Viper aterrissa."
+   },
+   {
+    "id": "c-viper-burning-kick-baixo-no-ar",
+    "name": "Burning Kick baixo no ar",
+    "input": "2HP > 623LP > HJC~j.236MK, 214MP~6PP",
+    "difficulty": 3,
+    "resource": "drive",
+    "damage": 3210,
+    "situation": "confirmacao",
+    "when": "Quando o 2HP acerta e você quer mais dano que a rota básica do Seismo.",
+    "tip": "O Burning Kick aéreo precisa sair bem perto do chão."
+   },
+   {
+    "id": "c-viper-tudo-no-canto",
+    "name": "Tudo no canto",
+    "input": "PC 5HK > HJC~j.HP, 2HP > 623PP > HJC~j.236HK, 5HK > HJC~236KK > SA3",
+    "difficulty": 3,
+    "resource": "super",
+    "damage": 6740,
+    "position": "canto",
+    "situation": "canto",
+    "when": "Rival no canto errou um golpe e você tem todos os recursos: o all-in da Viper.",
+    "tip": "Três super pulos cancelados; treine cada parte separada."
    }
   ],
   "review": true,
@@ -4114,9 +4493,66 @@
     "id": "alex-chop-em-knee-smash",
     "name": "Chop em Knee Smash",
     "input": "6MP, 2LP > 623HK",
+    "difficulty": 1,
+    "resource": "nenhum",
+    "situation": "counter",
+    "when": "Quando o overhead 6MP pega o rival apertando botão (Counter Hit).",
+    "tip": "O 6MP liga no 2LP."
+   },
+   {
+    "id": "alex-leves-em-slash-elbow",
+    "name": "Leves em Slash Elbow",
+    "input": "5LP~5LP~5LP > 623HK",
+    "difficulty": 1,
+    "resource": "nenhum",
+    "damage": 1650,
+    "situation": "confirmacao",
+    "when": "Quando um soco leve acerta de perto.",
+    "tip": "Outros golpes leves também começam o combo."
+   },
+   {
+    "id": "alex-punicao-com-2hp",
+    "name": "Punição com 2HP",
+    "input": "PC 2HP > 2PP > HP, 623HK",
+    "difficulty": 1,
+    "resource": "nenhum",
+    "damage": 3160,
+    "situation": "punicao",
+    "when": "Rival errou um golpe e o 2HP pegou: a melhor punição sem barra no meio da tela.",
+    "tip": "O HP sai logo depois do 2PP."
+   },
+   {
+    "id": "alex-2hp-com-od-em-seguida",
+    "name": "2HP com OD em seguida",
+    "input": "2HP > 2PP > LP~HP, 5LK > 623HK",
     "difficulty": 2,
     "resource": "nenhum",
-    "tip": "O 6MP liga no 2LP."
+    "damage": 3010,
+    "situation": "confirmacao",
+    "when": "Quando o 2HP acerta sem Punish Counter.",
+    "tip": "O 5LK liga depois do LP~HP."
+   },
+   {
+    "id": "alex-punicao-com-troca-de-lado",
+    "name": "Punição com troca de lado",
+    "input": "PC 236HP, 2HP > DR~2HP > 236HP~63214PP",
+    "difficulty": 2,
+    "resource": "drive",
+    "damage": 4453,
+    "situation": "punicao",
+    "when": "O 236HP pegou o rival como Punish Counter: o combo leva o rival para trás de você.",
+    "tip": "O link com 5MP no lugar do 2HP é mais fácil e funciona de mais longe."
+   },
+   {
+    "id": "alex-punicao-com-troca-de-lado-em-sa2",
+    "name": "Punição com troca de lado em SA2",
+    "input": "PC 236HP, 2HP > DR~2HP > 236HP~63214PP~SA2",
+    "difficulty": 2,
+    "resource": "super",
+    "damage": 5573,
+    "situation": "punicao",
+    "when": "O 236HP pegou o rival como Punish Counter e há 2 barras de Super.",
+    "tip": "Faça a SA2 logo depois do agarrão OD."
    }
   ],
   "review": true,
@@ -4214,6 +4650,8 @@
     "difficulty": 1,
     "resource": "nenhum",
     "damage": 1370,
+    "situation": "confirmacao",
+    "when": "Quando um golpe leve acerta de perto.",
     "tip": "Confirmação leve."
    },
    {
@@ -4223,7 +4661,54 @@
     "difficulty": 1,
     "resource": "nenhum",
     "damage": 1930,
+    "situation": "confirmacao",
+    "when": "Quando o 5MP acerta: muito simples e pode render uma carga de Sun Crest.",
     "tip": "Muito simples e confiável."
+   },
+   {
+    "id": "ingrid-leves-em-sa1",
+    "name": "Leves em SA1",
+    "input": "2LK~5LP~5LP > SA1",
+    "difficulty": 2,
+    "resource": "super",
+    "damage": 1790,
+    "situation": "confirmacao",
+    "when": "Quando os leves acertam e há uma barra de Super para fechar o round.",
+    "tip": "Cancele o último 5LP direto na Super."
+   },
+   {
+    "id": "ingrid-target-medio-no-canto",
+    "name": "Target médio no canto",
+    "input": "5MP~MK > 214PP, 236HP > 236MK",
+    "difficulty": 2,
+    "resource": "drive",
+    "damage": 2780,
+    "position": "canto",
+    "situation": "canto",
+    "when": "Rival no canto e o 5MP acertou: mais dano gastando Drive.",
+    "tip": "Troque o 236MK por 214LP para ganhar carga e vantagem."
+   },
+   {
+    "id": "ingrid-sun-flare-com-drive-rush",
+    "name": "Sun Flare com Drive Rush",
+    "input": "5MP~MK > 214HP, DR~dl.2HP > 236MK",
+    "difficulty": 3,
+    "resource": "drive",
+    "damage": 2814,
+    "situation": "confirmacao",
+    "when": "Quando o 5MP acerta e você quer mais dano gastando uma barra Drive.",
+    "tip": "Só o primeiro acerto do 214HP; atrase um pouco o 2HP do Drive Rush."
+   },
+   {
+    "id": "ingrid-6hp-em-sa1",
+    "name": "6HP em SA1",
+    "input": "6HP > j.214PP, DR~2HP > 236HK, dl. j.214MP, SA1",
+    "difficulty": 3,
+    "resource": "super",
+    "damage": 4831,
+    "situation": "confirmacao",
+    "when": "Quando o 6HP acerta e há Drive e uma barra de Super.",
+    "tip": "Atrase o j.214MP para acertar o mais perto possível do chão."
    }
   ],
   "review": true,

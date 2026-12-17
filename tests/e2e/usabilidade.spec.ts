@@ -103,3 +103,27 @@ for (const [id, nome] of [['jamie', 'Jamie'], ['kimberly', 'Kimberly'], ['akuma'
     await expect(combo.locator('option:checked')).toHaveText(ordem[0]);
   });
 }
+
+for (const [jogo, w, h, dpr] of [['sf6', 720, 560, 1], ['ggst', 720, 560, 1], ['sf6', 911, 512, 1.5], ['ggst', 911, 512, 1.5]] as const) {
+  test(`o nome do combo não fica espremido ao lado dos botões (${jogo} ${w}x${h} @${dpr}x)`, async ({ browser }) => {
+    const ctx = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: dpr });
+    await ctx.addInitScript((j) => localStorage.setItem('hitconfirm:jogo', j), jogo);
+    const page = await ctx.newPage();
+    await page.goto('/');
+    await nav(page, 'Combos').click();
+    await expect(page.locator('.combo__head').first()).toBeVisible();
+    const piores = await page.$$eval('.combo__head', (heads) =>
+      heads
+        .map((head) => {
+          const nome = head.querySelector('.combo__name')!;
+          const range = document.createRange();
+          range.selectNodeContents(nome);
+          const linhas = new Set([...range.getClientRects()].map((r) => Math.round(r.top))).size;
+          return { linhas, texto: nome.textContent!.trim() };
+        })
+        .filter((x) => x.linhas > 2),
+    );
+    expect(piores, 'nomes em mais de 2 linhas').toEqual([]);
+    await ctx.close();
+  });
+}

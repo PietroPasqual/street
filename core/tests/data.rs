@@ -264,8 +264,8 @@ fn glossario_do_sf6_explica_a_notacao_usada() {
 /// Lutadores cuja wiki não tem combos difíceis suficientes: (id, mínimo de difíceis).
 /// O que falta foi completado com o nível mais alto que a wiki oferece.
 const POUCOS_DIFICEIS: &[(&str, usize)] = &[
-    // SuperCombo não marca nenhum combo da Manon como Hard.
-    ("manon", 0),
+    // A SuperCombo só marca um combo da Manon como Hard.
+    ("manon", 1),
     // Nem a do Dee Jay: as rotas longas de canto estão marcadas como Medium.
     ("dee-jay", 0),
     // A página do Dhalsim só tem confirmações leves e extensões do OD Yoga Flame.

@@ -21,12 +21,24 @@ perguntas rápidas que dão o seu nível (Iniciante, Intermediário ou Avançado
 de lutadores sugeridos no Início ("Para o seu nível"); nada fica escondido. Dá para pular o quiz, refazê-lo
 ou trocar de jogo pelo menu. A escolha fica salva em `hitconfirm:jogo` e o nível junto do progresso.
 
+## Escada de combos
+
+Cada lutador, nos dois jogos, tem uma escada de 6 a 9 combos que sobe de **Fácil** a **Difícil**, com pelo
+menos dois de cada degrau (Fácil, Média e Difícil). São 201 combos no Street Fighter 6, tirados da wiki
+SuperCombo, e 274 no Strive, da Dustloop. O grau segue a marcação da wiki; onde a página marca menos de dois
+combos como difíceis (Manon, Dee Jay, Dhalsim, A.K.I., Alex, Asuka, Queen Dizzy) o lutador fica com o que a
+wiki tem. Na página do lutador a escada aparece em ordem.
+
+Todo combo também diz **quando usar**: uma etiqueta de situação (Confirmação, Punição, Anti-aéreo,
+Counter Hit, Canto ou Pulando) e uma frase curta, como "Quando o c.S pega um botão do rival". A lista de
+Combos filtra por situação, e a dica do card fica só com a execução.
+
 ## Guilty Gear -Strive-
 
 O Strive tem o mesmo guia do SF6, com o conteúdo dele:
 
 - **35 lutadores** com resumo, pontos fortes e fracos, especiais, Overdrives, golpes-chave e plano de jogo.
-- **139 combos**, todos tirados das tabelas de combos da wiki [Dustloop](https://www.dustloop.com/wiki/index.php?title=GGST)
+- **274 combos**, todos tirados das tabelas de combos da wiki [Dustloop](https://www.dustloop.com/wiki/index.php?title=GGST)
   e reescritos em português; combos com Burst (Wild Assault, BRC) ficam de fora. Cada lutador mostra a versão
   do jogo em que os combos foram conferidos.
 - Botões do Strive (P, K, S, H e D) com cores próprias, filtro de combos por **Tensão** e guias de teclado,

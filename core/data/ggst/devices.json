@@ -86,6 +86,8 @@
     { "term": "c.S / f.S", "meaning": "O mesmo botão S perto (close) ou longe (far) do rival: o jogo escolhe pelo espaço entre vocês." },
     { "term": "j. / jc", "meaning": "j. = golpe no ar. jc = cancelar o golpe em pulo para continuar o combo no ar." },
     { "term": "66", "meaning": "Dash para frente (frente, frente). dl. = atrasar um pouco o próximo golpe." },
+    { "term": "dc / microdash", "meaning": "dc = cancelar o golpe num dash (66) e emendar o próximo; microdash = um dash bem curto, só um passo." },
+    { "term": "hjc / adc", "meaning": "hjc = cancelar o golpe num super pulo (2 e depois 8 ou 9); adc = dash no ar (66 durante o pulo)." },
     { "term": ">  ,", "meaning": "> = cancele um golpe no outro; , = espere o primeiro terminar e emende o próximo." },
     { "term": "~", "meaning": "Continuação do mesmo especial: aperte o próximo botão logo depois. Ex.: 623H~6H = Sidewinder Ignited do Sol." },
     { "term": "[4]6 / [S]", "meaning": "Colchetes = segurar. [4]6 é carga: segure trás e depois aperte frente. [S] é segurar o botão S para a versão carregada." },

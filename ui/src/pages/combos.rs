@@ -1,7 +1,7 @@
 use std::collections::HashSet;
 
 use leptos::prelude::*;
-use sf6_core::data::{ComboWithCharacter, Resource, difficulty_label, resource_label};
+use sf6_core::data::{ComboWithCharacter, Resource, Situation, difficulty_label, resource_label, situation_label};
 use sf6_core::filters::{ComboFilter, filter_combos};
 
 use crate::components::combo_row::ComboRow;
@@ -15,6 +15,7 @@ pub fn Combos(initial_character: Option<String>) -> impl IntoView {
     let character_id = RwSignal::new(initial_character.unwrap_or_default());
     let difficulty = RwSignal::new(String::new());
     let resource = RwSignal::new(String::new());
+    let situation = RwSignal::new(String::new());
     let only_pending = RwSignal::new(false);
 
     let shown = Memo::new(move |_| {
@@ -23,6 +24,7 @@ pub fn Combos(initial_character: Option<String>) -> impl IntoView {
             character_id: Some(character_id.get()).filter(|x| !x.is_empty()),
             difficulty: difficulty.get().parse().ok(),
             resource: Resource::from_id(&resource.get()),
+            situation: Situation::from_id(&situation.get()),
             only_pending: only_pending.get(),
         };
         filter_combos(content.all_combos(), &f, &learned).into_iter().collect::<Vec<&'static ComboWithCharacter>>()
@@ -31,6 +33,7 @@ pub fn Combos(initial_character: Option<String>) -> impl IntoView {
         character_id.set(String::new());
         difficulty.set(String::new());
         resource.set(String::new());
+        situation.set(String::new());
         only_pending.set(false);
     };
     let option = move |signal: RwSignal<String>, value: String, label: String| {
@@ -43,7 +46,7 @@ pub fn Combos(initial_character: Option<String>) -> impl IntoView {
             <header class="page__header">
                 <h1>"Combos"</h1>
                 <p class="page__lede">
-                    "Filtre por personagem e pelo que o combo gasta. Marque os que você já executa com consistência."
+                    "Filtre por personagem, pelo que o combo gasta e pelo momento da luta. Marque os que você já executa com consistência."
                 </p>
             </header>
 
@@ -67,6 +70,13 @@ pub fn Combos(initial_character: Option<String>) -> impl IntoView {
                     <select on:change=move |e| resource.set(event_target_value(&e))>
                         {option(resource, String::new(), "Qualquer".into())}
                         {game.resources.iter().map(|&r| option(resource, r.id().into(), resource_label(r).into())).collect_view()}
+                    </select>
+                </label>
+                <label>
+                    <span>"Situação"</span>
+                    <select on:change=move |e| situation.set(event_target_value(&e))>
+                        {option(situation, String::new(), "Qualquer".into())}
+                        {Situation::ALL.map(|x| option(situation, x.id().into(), situation_label(x).into())).collect_view()}
                     </select>
                 </label>
                 <label class="check">

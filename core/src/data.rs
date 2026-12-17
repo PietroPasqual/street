@@ -31,6 +31,44 @@ impl Resource {
     }
 }
 
+/// Em que momento da luta o combo entra.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Situation {
+    Confirmacao,
+    Punicao,
+    AntiAereo,
+    Counter,
+    Canto,
+    Pulo,
+}
+
+impl Situation {
+    pub const ALL: [Situation; 6] = [
+        Situation::Confirmacao,
+        Situation::Punicao,
+        Situation::AntiAereo,
+        Situation::Counter,
+        Situation::Canto,
+        Situation::Pulo,
+    ];
+
+    pub fn id(self) -> &'static str {
+        match self {
+            Situation::Confirmacao => "confirmacao",
+            Situation::Punicao => "punicao",
+            Situation::AntiAereo => "anti_aereo",
+            Situation::Counter => "counter",
+            Situation::Canto => "canto",
+            Situation::Pulo => "pulo",
+        }
+    }
+
+    pub fn from_id(s: &str) -> Option<Situation> {
+        Situation::ALL.into_iter().find(|x| x.id() == s)
+    }
+}
+
 #[derive(Clone, Debug, PartialEq, Deserialize)]
 pub struct Move {
     pub name: String,
@@ -49,6 +87,11 @@ pub struct Combo {
     pub position: Option<String>,
     pub tip: String,
     pub review: Option<bool>,
+    #[serde(default)]
+    pub situation: Option<Situation>,
+    /// Frase "Quando usar".
+    #[serde(default)]
+    pub when: Option<String>,
 }
 
 #[derive(Clone, Debug, PartialEq, Deserialize)]
@@ -218,6 +261,17 @@ pub fn difficulty_label(d: u8) -> &'static str {
         1 => "Fácil",
         2 => "Média",
         _ => "Difícil",
+    }
+}
+
+pub fn situation_label(s: Situation) -> &'static str {
+    match s {
+        Situation::Confirmacao => "Confirmação",
+        Situation::Punicao => "Punição",
+        Situation::AntiAereo => "Anti-aéreo",
+        Situation::Counter => "Counter Hit",
+        Situation::Canto => "Canto",
+        Situation::Pulo => "Pulando",
     }
 }
 

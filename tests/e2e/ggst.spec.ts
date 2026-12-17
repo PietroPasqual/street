@@ -106,3 +106,19 @@ test('controles do Strive sem Clássico ou Moderno', async ({ page }) => {
   await expect(page.getByRole('heading', { name: 'Clássico ou Moderno?' })).toHaveCount(0);
   await expect(page.getByText('Hitbox (leverless)').first()).toBeVisible();
 });
+
+test('combos do Strive filtram por situação', async ({ page }) => {
+  await page.goto('/');
+  await nav(page, 'Combos');
+  await expect(page.getByLabel('Situação')).toBeVisible();
+  await expect(page.getByLabel('Situação').locator('option', { hasText: 'Counter Hit' })).toHaveCount(1);
+});
+
+test('a página do Sol sobe de Fácil a Difícil', async ({ page }) => {
+  await page.goto('/');
+  await nav(page, 'Personagens');
+  await page.getByRole('button', { name: /^Sol Badguy/ }).click();
+  const niveis = await page.locator('.combo .diff').allTextContents();
+  expect(niveis.indexOf('Difícil')).toBeGreaterThan(niveis.lastIndexOf('Fácil'));
+  expect(niveis.lastIndexOf('Fácil')).toBeGreaterThanOrEqual(0);
+});

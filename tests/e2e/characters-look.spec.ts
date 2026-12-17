@@ -17,12 +17,10 @@ test('card mostra progresso de combos', async ({ page }) => {
   await expect(roster(page).getByRole('button', { name: /^Ryu/ })).toContainText(/1\/\d+ combos/);
 });
 
-test('lutador sem combos não mostra progresso', async ({ page }) => {
+test('a Lily, que não tinha combos, agora mostra o progresso', async ({ page }) => {
   await nav(page, 'Personagens');
   const lily = roster(page).getByRole('button', { name: /^Lily/ });
-  await expect(lily).toBeVisible();
-  await expect(lily).not.toContainText('combos');
-  await expect(lily).not.toContainText('0/0');
+  await expect(lily).toContainText(/0\/[1-9]\d* combos/);
 });
 
 test('banner do lutador não estoura a janela estreita', async ({ page }) => {

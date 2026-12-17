@@ -1,5 +1,5 @@
 use leptos::prelude::*;
-use sf6_core::data::{Character, Combo, difficulty_label, resource_label};
+use sf6_core::data::{Character, Combo, difficulty_label, resource_label, situation_label};
 
 use crate::components::art::Face;
 use crate::components::input_string::InputString;
@@ -44,11 +44,13 @@ pub fn ComboRow(combo: &'static Combo, #[prop(default = None)] character: Option
             <InputString input=combo.input.clone() />
             <p class="combo__meta">
                 <span class=format!("diff diff--{}", combo.difficulty)>{difficulty_label(combo.difficulty)}</span>
+                {combo.situation.map(|x| view! { <span class="combo__situation">{situation_label(x)}</span> })}
                 <span>{resource_label(combo.resource)}</span>
                 {combo.damage.map(|d| view! { <span>{format!("{d} de dano")}</span> })}
                 {(combo.position.as_deref() == Some("canto")).then(|| view! { <span>"Só no canto"</span> })}
                 {combo.review.unwrap_or(false).then(|| view! { <span class="review">"Revisar no Training Mode"</span> })}
             </p>
+            {combo.when.clone().map(|w| view! { <p class="combo__when"><strong>"Quando usar: "</strong>{w}</p> })}
             <p class="combo__tip">{combo.tip.clone()}</p>
         </li>
     }

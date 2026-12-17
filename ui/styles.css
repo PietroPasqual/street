@@ -777,6 +777,9 @@ input[type='search']:focus-visible, select:focus-visible { outline: none; border
 .combo__char { display: inline-flex; align-items: center; gap: 0.45rem; color: var(--muted); font-weight: 600; }
 .combo__face { width: 1.9rem; height: 1.9rem; object-fit: cover; clip-path: polygon(16% 0, 100% 0, 84% 100%, 0 100%); background: var(--surface-3); }
 .combo__meta { display: flex; flex-wrap: wrap; gap: 0.3rem 1rem; font-size: 0.875rem; color: var(--muted); }
+.combo__situation { color: var(--text); font-weight: 600; }
+.combo__when { font-size: 0.9rem; }
+.combo__when strong { font-weight: 600; }
 .combo__tip { font-size: 0.9rem; }
 .combo__actions { display: flex; gap: 0.5rem; flex-shrink: 0; }
 

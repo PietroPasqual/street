@@ -60,14 +60,16 @@ test('marcar combo como aprendido persiste após recarregar', async ({ page }) =
 test('filtro sem resultado mostra orientação', async ({ page }) => {
   await nav(page, 'Combos');
   await page.getByLabel('Personagem').selectOption('ryu');
+  await page.getByLabel('Dificuldade').selectOption('1');
   await page.getByLabel('Recurso').selectOption('super');
   await expect(page.getByText('Nenhum combo encontrado')).toBeVisible();
 });
 
-test('personagem sem combos avisa que estão a caminho', async ({ page }) => {
+test('a Lily, que não tinha combos, agora mostra a escada', async ({ page }) => {
   await nav(page, 'Personagens');
   await page.getByRole('button', { name: /^Lily/ }).click();
-  await expect(page.getByText('Combos em breve')).toBeVisible();
+  await expect(page.locator('.combo').first()).toBeVisible();
+  await expect(page.getByText('Combos em breve')).toHaveCount(0);
 });
 
 test('abre normalmente com progresso corrompido', async ({ page }) => {

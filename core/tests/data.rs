@@ -1,7 +1,11 @@
 use std::collections::HashSet;
 
-use sf6_core::data::{all_combos, characters, content_for, control_types, devices, get_character, glossary, slug};
+use sf6_core::data::{
+    Character, Situation, all_combos, characters, content_for, control_types, devices, get_character, glossary,
+    situation_label, slug,
+};
 use sf6_core::games::GAMES;
+use sf6_core::input::combo::parse_combo;
 use sf6_core::notation::tokenize;
 use sf6_core::notation::{TokenKind, tokenize_with};
 
@@ -196,15 +200,24 @@ fn elenco_completo_do_strive() {
     assert!(ggst.all_combos().len() >= 70);
 }
 
-#[test]
-fn glossario_do_strive_explica_a_notacao_usada() {
-    let n = GAMES[2].notation;
-    let terms: Vec<String> = ggst().glossary().iter().map(|g| g.term.clone()).collect();
+fn assert_glossario(game: usize) {
+    let g = &GAMES[game];
+    let content = content_for(g.id);
+    let n = g.notation;
+    let terms: Vec<String> = content.glossary().iter().map(|g| g.term.clone()).collect();
     let words: HashSet<&str> =
         terms.iter().flat_map(|t| t.split(|c: char| c.is_whitespace() || "/(),".contains(c))).collect();
     let explained = |s: &str| terms.iter().any(|t| t.contains(s));
+    // Abreviações em minúsculas (dc, hjc, microdash...) precisam aparecer no glossário como palavra inteira.
+    let glossary_words: HashSet<String> = content
+        .glossary()
+        .iter()
+        .flat_map(|g| [g.term.as_str(), g.meaning.as_str()])
+        .flat_map(|s| s.split(|c: char| !c.is_alphanumeric()))
+        .map(str::to_lowercase)
+        .collect();
     let mut missing = Vec::new();
-    for ch in ggst().characters() {
+    for ch in content.characters() {
         let inputs = ch
             .combos
             .iter()
@@ -220,6 +233,11 @@ fn glossario_do_strive_explica_a_notacao_usada() {
                     TokenKind::Text if t.value.chars().any(|c| c.is_ascii_uppercase()) => {
                         words.contains(t.value.trim())
                     }
+                    TokenKind::Text => t
+                        .value
+                        .split(|c: char| !c.is_ascii_alphabetic())
+                        .filter(|w| w.len() > 1)
+                        .all(|w| glossary_words.contains(w)),
                     _ => true,
                 };
                 if !ok {
@@ -230,5 +248,121 @@ fn glossario_do_strive_explica_a_notacao_usada() {
     }
     missing.sort();
     missing.dedup_by(|a, b| a.split(" em ").next() == b.split(" em ").next());
-    assert!(missing.is_empty(), "sem explicação no glossário: {missing:?}");
+    assert!(missing.is_empty(), "{}: sem explicação no glossário: {missing:?}", g.id);
+}
+
+#[test]
+fn glossario_do_strive_explica_a_notacao_usada() {
+    assert_glossario(2);
+}
+
+#[test]
+fn glossario_do_sf6_explica_a_notacao_usada() {
+    assert_glossario(0);
+}
+
+/// Lutadores cuja wiki não tem combos difíceis suficientes: (id, mínimo de difíceis).
+/// O que falta foi completado com o nível mais alto que a wiki oferece.
+const POUCOS_DIFICEIS: &[(&str, usize)] = &[
+    // SuperCombo não marca nenhum combo da Manon como Hard.
+    ("manon", 0),
+    // Nem a do Dee Jay: as rotas longas de canto estão marcadas como Medium.
+    ("dee-jay", 0),
+    // A página do Dhalsim só tem confirmações leves e extensões do OD Yoga Flame.
+    ("dhalsim", 0),
+    // A da A.K.I. tem um único combo Hard.
+    ("aki", 1),
+    // A página do Alex tem só oito combos, o mais difícil marcado como Intermediate.
+    ("alex", 0),
+    // O único combo Hard da Asuka depende de feitiços sorteados.
+    ("asuka", 0),
+    // A página da Queen Dizzy não marca nenhum combo como Hard.
+    ("dizzy", 0),
+];
+
+/// Escada: ao menos 2 combos de cada dificuldade, no máximo 9, todos com situação e "quando usar".
+fn assert_escada(ch: &Character) {
+    let hard_min = POUCOS_DIFICEIS.iter().find(|(id, _)| *id == ch.id).map_or(2, |&(_, n)| n);
+    for d in 1..=3u8 {
+        let n = ch.combos.iter().filter(|c| c.difficulty == d).count();
+        let min = if d == 3 { hard_min } else { 2 };
+        assert!(n >= min, "{}: só {n} combo(s) de dificuldade {d}", ch.id);
+    }
+    assert!(ch.combos.len() >= 6, "{}: só {} combos", ch.id, ch.combos.len());
+    assert!(ch.combos.len() <= 9, "{}: {} combos", ch.id, ch.combos.len());
+    for c in &ch.combos {
+        assert!(c.situation.is_some(), "{}: sem situação", c.id);
+        let when = c.when.as_deref().unwrap_or("");
+        assert!(!when.is_empty() && when.chars().count() <= 120, "{}: quando usar {:?}", c.id, when);
+    }
+}
+
+#[test]
+fn escada_completa_do_sf6() {
+    let content = content_for("sf6");
+    assert_eq!(content.characters().len(), 30);
+    for ch in content.characters() {
+        assert_escada(ch);
+    }
+}
+
+#[test]
+fn situacao_em_todo_combo_do_sf6() {
+    for ch in content_for("sf6").characters() {
+        for c in &ch.combos {
+            assert!(c.situation.is_some(), "{}: sem situação", c.id);
+            assert!(c.when.as_deref().is_some_and(|w| !w.trim().is_empty()), "{}: sem quando usar", c.id);
+            if c.position.as_deref() == Some("canto") {
+                assert_eq!(c.situation, Some(Situation::Canto), "{}: combo só de canto", c.id);
+            }
+        }
+    }
+}
+
+#[test]
+fn escada_completa_do_strive() {
+    let content = content_for("ggst");
+    assert_eq!(content.characters().len(), 35);
+    for ch in content.characters() {
+        assert_escada(ch);
+    }
+}
+
+#[test]
+fn situacao_em_todo_combo_do_strive() {
+    for ch in content_for("ggst").characters() {
+        for c in &ch.combos {
+            assert!(c.situation.is_some(), "{}: sem situação", c.id);
+            assert!(c.when.as_deref().is_some_and(|w| !w.trim().is_empty()), "{}: sem quando usar", c.id);
+            if c.position.as_deref() == Some("canto") {
+                assert_eq!(c.situation, Some(Situation::Canto), "{}: combo só de canto", c.id);
+            }
+        }
+    }
+}
+
+#[test]
+fn treino_do_sf6_julga_todo_combo() {
+    for c in content_for("sf6").all_combos() {
+        assert!(parse_combo(&c.combo.input).iter().any(|s| s.verifiable), "{}: nada verificável", c.combo.id);
+    }
+}
+
+#[test]
+fn ids_atuais_continuam() {
+    let ids: HashSet<String> =
+        ["sf6", "ggst"].iter().flat_map(|g| content_for(g).all_combos().iter().map(|c| c.combo.id.clone())).collect();
+    for id in include_str!("fixtures/combo-ids-2026-12-17.txt").lines() {
+        assert!(ids.contains(id), "combo sumiu: {id}");
+    }
+}
+
+#[test]
+fn situacoes_tem_id_e_rotulo() {
+    assert_eq!(Situation::ALL.len(), 6);
+    assert_eq!(Situation::from_id("anti_aereo"), Some(Situation::AntiAereo));
+    assert_eq!(situation_label(Situation::Counter), "Counter Hit");
+    assert_eq!(situation_label(Situation::Pulo), "Pulando");
+    let ryu = content_for("sf6").get_character("ryu").unwrap();
+    assert!(ryu.combos.iter().all(|c| c.situation.is_some() && c.when.as_deref().is_some_and(|w| !w.is_empty())));
 }

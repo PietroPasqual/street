@@ -265,8 +265,24 @@
    "meaning": "Encadeamento ou target combo: aperte em sequência rápida."
   },
   {
+   "term": "dl.",
+   "meaning": "Atrasar um pouco o próximo golpe ou continuação, em vez de apertar o mais rápido possível."
+  },
+  {
+   "term": "dash",
+   "meaning": "Corrida curta para frente (66): aproxima você do rival antes do próximo golpe."
+  },
+  {
    "term": "DR / DI / DP",
    "meaning": "Drive Rush, Drive Impact e Drive Parry."
+  },
+  {
+   "term": "DRC",
+   "meaning": "Drive Rush Cancel: cancele um golpe em Drive Rush (gasta 3 barras Drive) e continue o combo."
+  },
+  {
+   "term": "HJC",
+   "meaning": "High Jump Cancel: cancele o golpe num super pulo (para baixo e depois para cima) e continue no ar."
   },
   {
    "term": "SA1 / SA2 / SA3",

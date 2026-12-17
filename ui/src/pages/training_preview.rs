@@ -2,6 +2,8 @@ use leptos::prelude::*;
 use sf6_core::data::{Character, Combo, Content};
 use sf6_core::filters::by_difficulty;
 
+use crate::components::compact_button::CompactButton;
+
 use crate::components::input_string::InputString;
 use crate::state::use_app;
 
@@ -111,6 +113,9 @@ pub fn TrainingPreview(initial_combo: Option<String>) -> impl IntoView {
                         <p class="preview__tip">{combo.tip.clone()}</p>
                     }
                 }}
+                <div class="board__actions">
+                    <CompactButton />
+                </div>
             </section>
         </div>
     }

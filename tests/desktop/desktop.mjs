@@ -1,7 +1,8 @@
 // Teste do app desktop de verdade (casca Tauri + interface), por WebDriver contra o tauri-driver.
 // Uso: cargo build -p sf6-guia --release --features tauri/custom-protocol
 //      xvfb-run -a node tests/desktop/desktop.mjs
-import { spawn } from 'node:child_process';
+// (com o xdotool instalado, o teste também aperta o atalho global Ctrl+Shift+H)
+import { execFileSync, spawn } from 'node:child_process';
 import { cpSync, existsSync, mkdtempSync } from 'node:fs';
 import { homedir, tmpdir } from 'node:os';
 import path from 'node:path';
@@ -63,6 +64,27 @@ async function until(what, fn, ms = 5000) {
   throw new Error(`esperou demais: ${what} (último: ${last})`);
 }
 
+// Botão pelo texto exato, clicado por script (a janela pode estar sob xvfb, sem foco).
+const press = (text) =>
+  until(`botão ${text}`, () =>
+    run('const b = [...document.querySelectorAll("button")].find((b) => b.textContent.trim() === arguments[0]); b?.click(); return !!b;', text),
+  );
+const pressed = (text) =>
+  run('return [...document.querySelectorAll("button")].find((b) => b.textContent.trim() === arguments[0])?.getAttribute("aria-pressed")', text);
+const rect = () => call('GET', s('/window/rect'));
+
+// Num perfil sem jogo escolhido o app abre no seletor de jogo (e depois pergunta o nível): escolhe SF6 e pula.
+async function enter() {
+  await until('interface carregada', () => run('return !!document.querySelector("nav button, .game-card, button")'), 15000);
+  if (!(await run('return !!document.querySelector("nav button")'))) {
+    await run('[...document.querySelectorAll("button")].find((b) => b.textContent.includes("Street Fighter 6"))?.click()');
+    await until('menu', async () => {
+      await run('[...document.querySelectorAll("button")].find((b) => b.textContent.trim() === "Pular")?.click()');
+      return run('return !!document.querySelector("nav button")');
+    });
+  }
+}
+
 const results = [];
 async function test(name, fn) {
   try {
@@ -81,7 +103,7 @@ try {
     capabilities: { alwaysMatch: { browserName: 'wry', 'tauri:options': { application: app } } },
   });
   session = created.sessionId;
-  await until('interface carregada', () => run('return !!document.querySelector("nav button")'), 15000);
+  await enter();
 
   await test('traz o progresso salvo pela versão em Electron', async () => {
     const text = await until('botão continuar', () => run('return document.querySelector(".continue")?.textContent'));
@@ -120,6 +142,40 @@ try {
     const text = await until('fonte do teclado', () => run('return document.querySelector(".sources")?.textContent'));
     assert.match(text, /Teclado: /);
     console.log(`     ${text.trim()}`);
+  });
+
+  await test('janela compacta em faixa, e sair volta ao tamanho de antes', async () => {
+    const before = await rect();
+    await press('Janela compacta');
+    await until('cartão 620×340', async () => (await rect()).width === 620);
+    await press('Faixa');
+    await until('faixa 720×140', async () => {
+      const r = await rect();
+      return r.width === 720 && r.height === 140;
+    });
+    await press('Sair');
+    await until('tamanho de antes', async () => (await rect()).width === before.width);
+    assert.equal((await rect()).height, before.height);
+  });
+
+  await test('cliques passam, e Ctrl+Shift+H os devolve', async () => {
+    await press('Janela compacta');
+    await press('Cliques passam');
+    await until('ligado', async () => (await pressed('Cliques passam')) === 'true');
+    await sleep(300);
+    assert.equal(await run('return document.querySelector(".hud__error")?.textContent ?? null'), null);
+    let xdotool = true;
+    try {
+      execFileSync('xdotool', ['key', '--clearmodifiers', 'ctrl+shift+h']);
+    } catch {
+      xdotool = false;
+    }
+    if (xdotool) {
+      await until('atalho devolveu', async () => (await pressed('Cliques passam')) === 'false');
+    } else {
+      console.log('     (sem xdotool: o atalho não foi apertado)');
+    }
+    await press('Sair');
   });
 } finally {
   if (session) await call('DELETE', `/session/${session}`).catch(() => {});

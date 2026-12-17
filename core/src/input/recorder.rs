@@ -26,22 +26,30 @@ impl Recorder {
     }
 
     pub fn feed(&mut self, e: &InputEvent) {
-        if let Some(dir) = e.control.dir() {
-            if e.down {
-                self.held.insert(dir);
-            } else {
-                self.held.remove(&dir);
-            }
-            let now = numpad(&self.held, self.facing_right);
-            if now != self.last_dir {
-                self.last_dir = now;
-                self.push(Entry { t: e.t, dir: now, press: vec![] });
+        if e.control.dir().is_some() {
+            if self.track(e) {
+                self.push(Entry { t: e.t, dir: self.last_dir, press: vec![] });
             }
             return;
         }
         if let (Some(button), true) = (e.control.button(), e.down) {
             self.press(button, e.t);
         }
+    }
+
+    /// Só acompanha quais direções estão seguradas, sem gravar no histórico (leitura pausada).
+    /// Devolve true se a direção numpad mudou.
+    pub fn track(&mut self, e: &InputEvent) -> bool {
+        let Some(dir) = e.control.dir() else { return false };
+        if e.down {
+            self.held.insert(dir);
+        } else {
+            self.held.remove(&dir);
+        }
+        let now = numpad(&self.held, self.facing_right);
+        let changed = now != self.last_dir;
+        self.last_dir = now;
+        changed
     }
 
     pub fn entries(&self) -> &[Entry] {

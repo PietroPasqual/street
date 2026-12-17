@@ -328,3 +328,18 @@ fn depois_do_drive_rush_um_passo_generico_p_nao_e_confundido_com_o_mp_mk() {
     );
     assert_eq!(statuses(&v), [Ok, Skip, Ok]);
 }
+
+#[test]
+fn na_pausa_as_direcoes_sao_acompanhadas_sem_entrar_no_historico() {
+    let mut r = Recorder::new(true);
+    r.track(&InputEvent { t: 1000.0, control: C::Down, down: true });
+    r.track(&InputEvent { t: 1010.0, control: C::Right, down: true });
+    r.track(&InputEvent { t: 1020.0, control: C::Right, down: false });
+    assert!(r.entries().is_empty(), "pausado não grava nada");
+    // ↓ ficou segurado durante a pausa: o soco depois dela sai como 2MP, e soltar ↓ volta ao neutro
+    r.feed(&InputEvent { t: 1100.0, control: C::MP, down: true });
+    r.feed(&InputEvent { t: 1200.0, control: C::Down, down: false });
+    let e = r.entries();
+    assert_eq!((e[0].dir, e[0].press.clone()), (2, vec![Button::MP]));
+    assert_eq!(e[1].dir, 5);
+}

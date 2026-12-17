@@ -127,8 +127,12 @@ pub fn Training(initial_combo: Option<String>) -> impl IntoView {
             }
             _ => {}
         }
-        // pausado, direções continuam sendo acompanhadas (soltar ↓ na pausa não pode deixá-la presa)
-        if paused.get_untracked() && e.control.dir().is_none() {
+        // pausado: direções só são acompanhadas (soltar ↓ na pausa não pode deixá-la presa),
+        // sem entrar no histórico que o juiz lê
+        if paused.get_untracked() {
+            recorder.update_value(|r| {
+                r.track(&e);
+            });
             return;
         }
         recorder.update_value(|r| r.feed(&e));

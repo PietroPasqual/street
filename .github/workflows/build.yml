@@ -2,7 +2,12 @@ name: Testes e build Windows
 
 on:
   push:
+  pull_request:
   workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   testes:
@@ -34,16 +39,19 @@ jobs:
       - run: xvfb-run -a npx playwright test --trace off
 
   windows:
+    needs: testes
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
         with:
           targets: wasm32-unknown-unknown
+          components: clippy
       - uses: Swatinem/rust-cache@v2
       - uses: taiki-e/install-action@v2
         with:
           tool: trunk
+      - run: cargo clippy -p sf6-guia --all-targets -- -D warnings
       - run: cargo test -p sf6-core -p sf6-guia
       - name: Instalador (NSIS)
         run: npx --yes @tauri-apps/cli@^2 build

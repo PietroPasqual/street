@@ -103,7 +103,12 @@ pub fn BackupDialog() -> impl IntoView {
     let confirm = move |_| {
         let Some(b) = pending.get_untracked() else { return };
         for (key, value) in &b.entries {
-            storage::set(key, value);
+            if !storage::try_set(key, value) {
+                status.set(Status::Error(
+                    "Não foi possível salvar os dados neste navegador (armazenamento cheio ou bloqueado).".into(),
+                ));
+                return;
+            }
         }
         // o app relê tudo do zero, como ao abrir
         let _ = window().location().reload();
@@ -135,7 +140,7 @@ pub fn BackupDialog() -> impl IntoView {
                         let when = b
                             .exported_at
                             .as_deref()
-                            .and_then(|d| d.get(..10))
+                            .filter(|d| d.is_ascii() && d.len() >= 10)
                             .map(|d| format!(" de {}/{}/{}", &d[8..10], &d[5..7], &d[..4]))
                             .unwrap_or_default();
                         view! {

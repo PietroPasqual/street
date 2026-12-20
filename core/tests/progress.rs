@@ -41,6 +41,14 @@ fn usa_o_padrao_com_campos_de_tipo_errado() {
     assert_eq!(load_progress(Some(r#"{"learned":5,"notation":"x"}"#)), default());
     assert_eq!(load_progress(Some(r#"{"learned":[1],"notation":"arrows"}"#)), default());
     assert_eq!(load_progress(Some(r#"{"learned":[],"notation":"x"}"#)), default());
+    assert_eq!(
+        load_progress(Some(r#"{"learned":["ryu-a"],"notation":"x"}"#)),
+        p(&["ryu-a"], NotationMode::Arrows, None, None)
+    );
+    assert_eq!(
+        load_progress(Some(r#"{"learned":["ryu-a"]}"#)),
+        p(&["ryu-a"], NotationMode::Arrows, None, None)
+    );
 }
 
 #[test]

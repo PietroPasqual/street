@@ -117,8 +117,8 @@ impl<R: Runtime> Frame for Window<R> {
         }
     }
     fn set_bounds(&self, b: Bounds) {
-        let _ = self.set_size(PhysicalSize::new(b.width, b.height));
         let _ = self.set_position(PhysicalPosition::new(b.x, b.y));
+        let _ = self.set_size(PhysicalSize::new(b.width, b.height));
     }
     fn set_on_top(&self, on: bool) {
         let _ = self.set_always_on_top(on);

@@ -4,6 +4,7 @@ fn main() {
         "legacy_storage",
         "save_backup",
         "keyboard_start",
+        "keyboard_set_codes",
         "keyboard_stop",
         "set_compact",
         "set_click_through",

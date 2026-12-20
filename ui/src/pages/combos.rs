@@ -42,16 +42,9 @@ pub fn Combos(initial_character: Option<String>) -> impl IntoView {
     let shown = Memo::new(move |_| {
         let only = only_pending.get();
         let mains_only = only_mains.get();
-        let learned: HashSet<String> = if only {
-            s.learned_set.get()
-        } else {
-            HashSet::new()
-        };
-        let mains: HashSet<String> = if mains_only {
-            s.progress.with(|p| p.favorites.iter().cloned().collect())
-        } else {
-            HashSet::new()
-        };
+        let learned: HashSet<String> = if only { s.learned_set.get() } else { HashSet::new() };
+        let mains: HashSet<String> =
+            if mains_only { s.progress.with(|p| p.favorites.iter().cloned().collect()) } else { HashSet::new() };
         let q = normalize(&query.get());
         let f = ComboFilter {
             character_id: Some(character_id.get()).filter(|x| !x.is_empty()),

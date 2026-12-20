@@ -199,11 +199,7 @@ impl AppState {
     }
 
     pub fn control_mode(&self) -> ControlMode {
-        if self.current_game().has_modern {
-            self.progress.with(|p| p.control_mode)
-        } else {
-            ControlMode::Classic
-        }
+        if self.current_game().has_modern { self.progress.with(|p| p.control_mode) } else { ControlMode::Classic }
     }
 
     pub fn set_control_mode(&self, mode: ControlMode) {

@@ -47,13 +47,13 @@ pub struct Notation {
 
 pub const SF6: Notation = Notation {
     buttons: &["LP", "MP", "HP", "LK", "MK", "HK", "PPP", "KKK", "PP", "KK", "P", "K"],
-    mechanics: &["SA1", "SA2", "SA3", "CA", "DRC", "DR", "DI", "DP", "OD", "PC", "TC", "j."],
+    mechanics: &["SA1", "SA2", "SA3", "CA", "DRC", "DR", "DI", "DP", "OD", "PC", "TC", "j.", "dl."],
 };
 
 /// Street Fighter 6 no controle Moderno: L, M, H, SP (Especial) e modificador Auto.
 pub const SF6_MODERN: Notation = Notation {
     buttons: &["SP", "L", "M", "H"],
-    mechanics: &["Auto", "SA1", "SA2", "SA3", "CA", "DRC", "DR", "DI", "DP", "OD", "PC", "TC", "j."],
+    mechanics: &["Auto", "SA1", "SA2", "SA3", "CA", "DRC", "DR", "DI", "DP", "OD", "PC", "TC", "j.", "dl."],
 };
 
 /// Guilty Gear -Strive-: P, K, S, H (Heavy Slash) e D (Dust), mais os Roman Cancels e os prefixos de posição.

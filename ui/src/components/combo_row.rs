@@ -5,25 +5,35 @@ use sf6_core::data::{Character, Combo, difficulty_label, resource_label, situati
 use sf6_core::notation::to_arrows_with;
 use sf6_core::progress::{ControlMode, NotationMode};
 use wasm_bindgen::JsCast;
+use wasm_bindgen_futures::{JsFuture, spawn_local};
 
 use crate::components::art::Face;
 use crate::components::input_string::InputString;
 use crate::state::{PageId, use_app};
 
-fn write_clipboard(text: &str) -> bool {
-    let Some(win) = web_sys::window() else { return false };
+fn write_clipboard_promise(text: &str) -> Option<js_sys::Promise> {
+    let win = web_sys::window()?;
     let nav = win.navigator();
-    let Ok(clip) = js_sys::Reflect::get(&nav, &"clipboard".into()) else { return false };
-    let Ok(write) = js_sys::Reflect::get(&clip, &"writeText".into()) else { return false };
-    let Ok(func) = write.dyn_into::<js_sys::Function>() else { return false };
-    func.call1(&clip, &text.into()).is_ok()
+    let clip = js_sys::Reflect::get(&nav, &"clipboard".into()).ok()?;
+    let write = js_sys::Reflect::get(&clip, &"writeText".into()).ok()?;
+    let func = write.dyn_into::<js_sys::Function>().ok()?;
+    let res = func.call1(&clip, &text.into()).ok()?;
+    res.dyn_into::<js_sys::Promise>().ok()
+}
+
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum CopyState {
+    Idle,
+    Copied,
+    Error,
 }
 
 #[component]
 pub fn ComboRow(combo: &'static Combo, #[prop(default = None)] character: Option<&'static Character>) -> impl IntoView {
     let s = use_app();
     let done = move || s.is_learned(&combo.id);
-    let copied = RwSignal::new(false);
+    let copy_state = RwSignal::new(CopyState::Idle);
+    let copy_seq = StoredValue::new(0u32);
     let game = s.current_game();
     let is_modern = move || game.has_modern && s.control_mode() == ControlMode::Modern;
     let copy = move |_| {
@@ -35,10 +45,35 @@ pub fn ComboRow(combo: &'static Combo, #[prop(default = None)] character: Option
             NotationMode::Arrows => to_arrows_with(raw, notation),
             NotationMode::Numpad => raw.to_string(),
         };
-        if write_clipboard(&text) {
-            copied.set(true);
-            set_timeout(move || copied.set(false), Duration::from_millis(1500));
-        }
+        let seq = copy_seq.get_value().wrapping_add(1);
+        copy_seq.set_value(seq);
+        let Some(promise) = write_clipboard_promise(&text) else {
+            copy_state.set(CopyState::Error);
+            set_timeout(
+                move || {
+                    if copy_seq.get_value() == seq {
+                        copy_state.set(CopyState::Idle);
+                    }
+                },
+                Duration::from_millis(2000),
+            );
+            return;
+        };
+        spawn_local(async move {
+            let ok = JsFuture::from(promise).await.is_ok();
+            if copy_seq.get_value() != seq {
+                return;
+            }
+            copy_state.set(if ok { CopyState::Copied } else { CopyState::Error });
+            set_timeout(
+                move || {
+                    if copy_seq.get_value() == seq {
+                        copy_state.set(CopyState::Idle);
+                    }
+                },
+                Duration::from_millis(1500),
+            );
+        });
     };
     view! {
         <li class=move || if done() { "combo combo--done" } else { "combo" } data-anchor=combo.id.clone()>
@@ -60,7 +95,11 @@ pub fn ComboRow(combo: &'static Combo, #[prop(default = None)] character: Option
                         class="btn btn--secondary btn--small"
                         on:click=copy
                     >
-                        {move || if copied.get() { "Copiado!" } else { "Copiar" }}
+                        {move || match copy_state.get() {
+                            CopyState::Idle => "Copiar",
+                            CopyState::Copied => "Copiado!",
+                            CopyState::Error => "Falhou",
+                        }}
                     </button>
                     <button
                         type="button"

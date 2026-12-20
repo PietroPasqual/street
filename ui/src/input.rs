@@ -35,6 +35,16 @@ fn time_origin() -> f64 {
     web_sys::window().and_then(|w| w.performance()).map(|p| p.time_origin()).unwrap_or(0.0)
 }
 
+/// Converte `at` (relógio de parede da casca) para o relógio monotônico do WebView;
+/// se houver deriva > 500 ms (ex.: após suspensão/NTP), usa `now()` diretamente.
+fn bridge_time(payload: &JsValue) -> f64 {
+    let arrival = now();
+    let Some(t) = num(payload, "at").filter(|a| a.is_finite()).map(|a| a - time_origin()) else {
+        return arrival;
+    };
+    if (arrival - t).abs() > 500.0 { arrival } else { t }
+}
+
 fn has_focus() -> bool {
     web_sys::window().and_then(|w| w.document()).and_then(|d| d.has_focus().ok()).unwrap_or(true)
 }
@@ -196,8 +206,7 @@ impl Inner {
         }
         let Some(code) = Reflect::get(payload, &"code".into()).ok().and_then(|v| v.as_string()) else { return };
         let down = Reflect::get(payload, &"down".into()).ok().and_then(|v| v.as_bool()).unwrap_or(false);
-        // `at` é a hora do sistema (ms desde 1970) em que a casca viu a tecla; sem ele, a hora de chegada
-        let t = num(payload, "at").filter(|a| a.is_finite()).map(|a| a - time_origin()).unwrap_or_else(now);
+        let t = bridge_time(payload);
         if down {
             self.raw.set(Some(format!(
                 "Teclado, com o jogo em foco — {}",
@@ -230,7 +239,7 @@ impl Inner {
                 (name, PadSnapshot { buttons, axes })
             })
             .collect();
-        let t = num(payload, "at").filter(|a| a.is_finite()).map(|a| a - time_origin()).unwrap_or_else(now);
+        let t = bridge_time(payload);
         self.pads.borrow_mut().bridge = pads;
         self.read_at(t);
     }
@@ -434,49 +443,50 @@ pub fn use_inputs(
         None
     };
 
-    // leitor global de teclado: só as teclas calibradas; recomeça quando a calibração muda
+    // leitor global de teclado: inicia uma vez no mount; trocas de calibração só atualizam o filtro
     let codes = Memo::new(move |_| {
         let mut c = bindings.with(key_codes);
         c.sort();
         c.dedup();
         c
     });
-    {
-        let inner = inner.clone();
-        let inner = SendWrapper::new(inner);
-        Effect::new(move |_| {
-            let codes = codes.get();
-            if !bridge::available() {
+    if bridge::available() {
+        let initial_codes = codes.get_untracked();
+        let inner_start = inner.clone();
+        let cancelled = Rc::new(Cell::new(false));
+        let slot: Rc<RefCell<Option<bridge::Listener>>> = Rc::default();
+        let (c, s, i) = (cancelled.clone(), slot.clone(), inner_start);
+        let global = i.global;
+        wasm_bindgen_futures::spawn_local(async move {
+            let arr: Array = initial_codes.iter().map(|x| JsValue::from_str(x)).collect();
+            let r = bridge::invoke("keyboard_start", bridge::args(&[("codes", arr.into())])).await;
+            if c.get() {
                 return;
             }
-            let cancelled = Rc::new(Cell::new(false));
-            let slot: Rc<RefCell<Option<bridge::Listener>>> = Rc::default();
-            let (c, s, i) = (cancelled.clone(), slot.clone(), (*inner).clone());
-            let global = i.global;
-            wasm_bindgen_futures::spawn_local(async move {
-                let arr: Array = codes.iter().map(|x| JsValue::from_str(x)).collect();
-                let r = bridge::invoke("keyboard_start", bridge::args(&[("codes", arr.into())])).await;
-                if c.get() {
-                    return;
-                }
-                let ok = r.ok().and_then(|v| Reflect::get(&v, &"ok".into()).ok()).and_then(|v| v.as_bool());
-                if ok != Some(true) {
-                    // sem permissão ou leitor indisponível: segue com o teclado da janela
-                    global.set(false);
-                    return;
-                }
-                let i2 = i.clone();
-                *s.borrow_mut() = bridge::listen("keyboard:key", move |p| i2.on_global_key(&p));
-                global.set(true);
-            });
-            let w = SendWrapper::new((cancelled, slot));
-            on_cleanup(move || {
-                let (c, s) = w.take();
-                c.set(true);
-                s.borrow_mut().take();
+            let ok = r.ok().and_then(|v| Reflect::get(&v, &"ok".into()).ok()).and_then(|v| v.as_bool());
+            if ok != Some(true) {
+                // sem permissão ou leitor indisponível: segue com o teclado da janela
                 global.set(false);
-                bridge::fire("keyboard_stop", JsValue::UNDEFINED);
-            });
+                return;
+            }
+            let i2 = i.clone();
+            *s.borrow_mut() = bridge::listen("keyboard:key", move |p| i2.on_global_key(&p));
+            global.set(true);
+        });
+        let w = SendWrapper::new((cancelled, slot));
+        on_cleanup(move || {
+            let (c, s) = w.take();
+            c.set(true);
+            s.borrow_mut().take();
+            global.set(false);
+            bridge::fire("keyboard_stop", JsValue::UNDEFINED);
+        });
+        Effect::new(move |first: Option<()>| {
+            let next = codes.get();
+            if first.is_some() {
+                let arr: Array = next.iter().map(|x| JsValue::from_str(x)).collect();
+                bridge::fire("keyboard_set_codes", bridge::args(&[("codes", arr.into())]));
+            }
         });
     }
 

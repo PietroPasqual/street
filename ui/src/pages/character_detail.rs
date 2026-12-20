@@ -172,15 +172,41 @@ pub fn CharacterDetail(id: String) -> impl IntoView {
 
             <section class="block">
                 <h2>"Minhas notas"</h2>
-                <label class="notes">
-                    <span class="sr">{format!("Anotações pessoais para {}", c.name)}</span>
-                    <textarea
-                        rows="4"
-                        placeholder="Anote ideias de matchup, okizeme, punições ou lembretes deste lutador..."
-                        prop:value=move || s.note_for(&c.id)
-                        on:input=move |e| s.set_note(&c.id, &event_target_value(&e))
-                    />
-                </label>
+                {
+                    let note_id = c.id.clone();
+                    let note_id_blur = c.id.clone();
+                    let draft = RwSignal::new(s.note_for(&c.id));
+                    let save_seq = StoredValue::new(0u32);
+                    view! {
+                        <label class="notes">
+                            <span class="sr">{format!("Anotações pessoais para {}", c.name)}</span>
+                            <textarea
+                                rows="4"
+                                placeholder="Anote ideias de matchup, okizeme, punições ou lembretes deste lutador..."
+                                prop:value=move || draft.get()
+                                on:input=move |e| {
+                                    let val = event_target_value(&e);
+                                    draft.set(val.clone());
+                                    let seq = save_seq.get_value().wrapping_add(1);
+                                    save_seq.set_value(seq);
+                                    let id = note_id.clone();
+                                    set_timeout(
+                                        move || {
+                                            if save_seq.get_value() == seq {
+                                                s.set_note(&id, &val);
+                                            }
+                                        },
+                                        std::time::Duration::from_millis(400),
+                                    );
+                                }
+                                on:blur=move |_| {
+                                    save_seq.set_value(save_seq.get_value().wrapping_add(1));
+                                    s.set_note(&note_id_blur, &draft.get_untracked());
+                                }
+                            />
+                        </label>
+                    }
+                }
             </section>
         </article>
     }

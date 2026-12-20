@@ -94,18 +94,30 @@ pub fn default_bindings() -> Bindings {
     b
 }
 
-/// Lê a calibração salva; qualquer coisa estranha volta ao padrão.
+/// Lê a calibração salva; um controle estragado volta ao padrão sem apagar os demais.
 pub fn load_bindings(raw: Option<&str>) -> Bindings {
     let Some(Value::Object(data)) = raw.and_then(|r| serde_json::from_str::<Value>(r).ok()) else {
         return default_bindings();
     };
     let mut out = Bindings::default();
+    let defaults = default_bindings();
+    let mut any_valid = false;
+    let mut any_invalid = false;
     for c in CONTROLS {
         let Some(list) = data.get(c.id()) else { continue };
         match serde_json::from_value::<Vec<Binding>>(list.clone()) {
-            Ok(list) if list.iter().all(Binding::valid) => out.set(c, list),
-            _ => return default_bindings(),
+            Ok(list) if list.iter().all(Binding::valid) => {
+                out.set(c, list);
+                any_valid = true;
+            }
+            _ => {
+                out.set(c, defaults.get(c).to_vec());
+                any_invalid = true;
+            }
         }
+    }
+    if any_invalid && !any_valid {
+        return default_bindings();
     }
     out
 }

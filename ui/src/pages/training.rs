@@ -36,16 +36,31 @@ const DRILLS: [(&str, &str, &str); 7] = [
     ("spd", "Giro 360° (360P)", "360P"),
 ];
 
-/// Bip curto via Web Audio API (sem feature extra no web-sys).
+/// Bip curto via Web Audio API reutilizando um único AudioContext (evita vazamento no WebView2).
 fn play_beep(ok: bool) {
-    let Some(win) = web_sys::window() else { return };
-    let Ok(ctor) = js_sys::Reflect::get(&win, &"AudioContext".into())
-        .or_else(|_| js_sys::Reflect::get(&win, &"webkitAudioContext".into()))
-    else {
-        return;
-    };
-    let Ok(ctor) = wasm_bindgen::JsCast::dyn_into::<js_sys::Function>(ctor) else { return };
-    let Ok(ctx) = js_sys::Reflect::construct(&ctor, &js_sys::Array::new()) else { return };
+    thread_local! {
+        static AUDIO_CTX: std::cell::RefCell<Option<wasm_bindgen::JsValue>> = const { std::cell::RefCell::new(None) };
+    }
+    let ctx = AUDIO_CTX.with(|cell| {
+        let mut slot = cell.borrow_mut();
+        if slot.is_none() {
+            let win = web_sys::window()?;
+            let ctor = js_sys::Reflect::get(&win, &"AudioContext".into())
+                .or_else(|_| js_sys::Reflect::get(&win, &"webkitAudioContext".into()))
+                .ok()?;
+            let ctor = wasm_bindgen::JsCast::dyn_into::<js_sys::Function>(ctor).ok()?;
+            let created = js_sys::Reflect::construct(&ctor, &js_sys::Array::new()).ok()?;
+            *slot = Some(created);
+        }
+        slot.clone()
+    });
+    let Some(ctx) = ctx else { return };
+    if js_sys::Reflect::get(&ctx, &"state".into()).ok().and_then(|v| v.as_string()).as_deref() == Some("suspended")
+        && let Ok(resume) = js_sys::Reflect::get(&ctx, &"resume".into())
+        && let Ok(resume) = wasm_bindgen::JsCast::dyn_into::<js_sys::Function>(resume)
+    {
+        let _ = resume.call0(&ctx);
+    }
     let Ok(create_osc) = js_sys::Reflect::get(&ctx, &"createOscillator".into()) else { return };
     let Ok(create_osc) = wasm_bindgen::JsCast::dyn_into::<js_sys::Function>(create_osc) else { return };
     let Ok(osc) = create_osc.call0(&ctx) else { return };
@@ -184,11 +199,7 @@ pub fn Training(initial_combo: Option<String>) -> impl IntoView {
     let current = move || combo_of(character(&character_id.get()), &combo_id.get());
     let current_id = Memo::new(move |_| current().id.clone());
     let steps = Memo::new(move |_| {
-        if drill_mode.get() {
-            parse_combo(DRILLS[drill_idx.get()].2)
-        } else {
-            parse_combo(&current().input)
-        }
+        if drill_mode.get() { parse_combo(DRILLS[drill_idx.get()].2) } else { parse_combo(&current().input) }
     });
     let verdict = Memo::new(move |_| steps.with(|st| entries.with(|en| judge(st, en, Some(clock.get())))));
 

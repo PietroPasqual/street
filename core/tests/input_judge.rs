@@ -343,3 +343,15 @@ fn na_pausa_as_direcoes_sao_acompanhadas_sem_entrar_no_historico() {
     assert_eq!((e[0].dir, e[0].press.clone()), (2, vec![Button::MP]));
     assert_eq!(e[1].dir, 5);
 }
+
+#[test]
+fn aceita_o_shoryuken_636_no_teclado() {
+    let e = play(&[(0.0, C::Right, DN), (40.0, C::Down, DN), (40.0, C::Down, UP), (30.0, C::HP, DN)]);
+    assert_eq!(statuses(&judge(&parse_combo("623HP"), &e, None)), [Ok]);
+}
+
+#[test]
+fn ignora_double_tap_no_link_para_outro_botao() {
+    let e = play(&[(0.0, C::MP, DN), (10.0, C::MP, UP), (60.0, C::MP, DN), (10.0, C::MP, UP), (120.0, C::HP, DN)]);
+    assert_eq!(statuses(&judge(&parse_combo("5MP, 5HP"), &e, None)), [Ok, Ok]);
+}

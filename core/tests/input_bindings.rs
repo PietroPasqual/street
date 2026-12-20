@@ -217,3 +217,11 @@ fn monitor_diz_se_veio_do_dpad_ou_do_analogico() {
     assert_eq!(describe_pad_change(Some(&segurando), &segurando), None);
     assert_eq!(describe_pad_change(None, &pad(&[20], &[], 21)).as_deref(), Some("botão 20"));
 }
+
+#[test]
+fn um_controle_estragado_nao_apaga_os_outros() {
+    let raw = r#"{"LP":[{"kind":"key","code":"KeyQ"}],"MP":"invalido"}"#;
+    let b = load_bindings(Some(raw));
+    assert_eq!(b.get(Control::LP), [Binding::Key { code: "KeyQ".into() }]);
+    assert_eq!(b.get(Control::MP), default_bindings().get(Control::MP));
+}

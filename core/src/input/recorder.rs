@@ -3,7 +3,7 @@ use std::collections::HashSet;
 use super::direction::{SocdMode, numpad_with_socd};
 use super::types::{Button, Dir, Entry, InputEvent};
 
-pub const SIMULTANEOUS_MS: f64 = 50.0;
+pub const SIMULTANEOUS_MS: f64 = 30.0;
 const MAX_ENTRIES: usize = 300;
 
 /// Transforma eventos de tecla/botão em um histórico de direções e apertos.

@@ -137,8 +137,8 @@ fn single(digit: char) -> Option<&'static [u8]> {
 /// Atalhos que o jogo aceita além do movimento escrito.
 fn shortcuts(motion: &str) -> &'static [&'static str] {
     match motion {
-        "623" => &["323"],
-        "421" => &["121"],
+        "623" => &["323", "636"],
+        "421" => &["121", "414"],
         _ => &[],
     }
 }
@@ -357,6 +357,8 @@ pub fn judge(steps: &[Step], entries: &[Entry], now: Option<f64>) -> Verdict {
         // Motivo do último aperto engolido depois de um passo não verificado.
         let mut swallowed_why: Option<String> = None;
         let mut mechanic_seen = false;
+        let mut prev_press: Option<(usize, f64)> = Some((i - 1, last_t));
+        const DOUBLE_TAP_MS: f64 = 120.0;
         while i < steps.len() {
             let step = &steps[i];
             if !step.verifiable {
@@ -376,6 +378,18 @@ pub fn judge(steps: &[Step], entries: &[Entry], now: Option<f64>) -> Verdict {
                 result[i] = StepVerdict::fail(why);
                 failed = true;
                 break;
+            }
+            // Double-tap / plink: ignora repetição rápida do mesmo botão do passo anterior se o próximo for diferente
+            if let Some((prev_i, prev_t)) = prev_press
+                && skipped.is_none()
+                && press.t - prev_t <= DOUBLE_TAP_MS
+                && !steps[prev_i].buttons.is_empty()
+                && steps[prev_i].buttons != step.buttons
+                && buttons_match(&steps[prev_i].buttons, &press.press)
+                && !buttons_match(&step.buttons, &press.press)
+            {
+                k += 1;
+                continue;
             }
             let mech = skipped.and_then(|s| mechanic_press(&s.label));
             // o aperto da própria mecânica (MP+MK do Drive Rush...) é engolido uma vez
@@ -404,6 +418,7 @@ pub fn judge(steps: &[Step], entries: &[Entry], now: Option<f64>) -> Verdict {
                 break;
             }
             result[i] = StepVerdict::of(StepStatus::Ok);
+            prev_press = Some((i, press.t));
             swallowed_why = None;
             mechanic_seen = false;
             i += 1;

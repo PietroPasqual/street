@@ -2211,7 +2211,7 @@
     "situation": "canto",
     "when": "Com o rival no canto, quando o 214H acerta.",
     "tip": "Funciona mesmo atrasando o cancelamento no 236S.",
-    "modern_input": "4SP > SP > 2L > c.M > f.SSS > 6H"
+    "modern_input": "4SP > SP > 2L > c.M > f.MMM > 6H"
    },
    {
     "id": "nagoriyuki-overdrive-cancelado-no-counter-hit",
@@ -3326,7 +3326,7 @@
     "situation": "confirmacao",
     "when": "Quando o Dust carregado acerta e joga o rival para cima.",
     "tip": "Segure D e aperte para cima (8) para pular atrás do rival.",
-    "modern_input": "5[D]8, j.M > j.L > jc j.M > j.2L > j.H > j.SS"
+    "modern_input": "5[D]8, j.M > j.L > jc j.M > j.2L > j.H > j.MM"
    },
    {
     "id": "happy-chaos-counter-hit-no-6k-no-canto",
@@ -4235,7 +4235,7 @@
     "situation": "canto",
     "when": "Com o rival no canto, quando o Dust carregado acerta.",
     "tip": "O tempo do primeiro j.P muda conforme o rival.",
-    "modern_input": "5[D]8 > j.D > j.L > 99 > j.M > j.L > j.M > 88 > j.SS"
+    "modern_input": "5[D]8 > j.D > j.L > 99 > j.M > j.L > j.M > 88 > j.MM"
    },
    {
     "id": "bedman-poke-no-overdrive",
@@ -4927,7 +4927,7 @@
     "situation": "confirmacao",
     "when": "Quando o Dust carregado acerta e joga o rival para cima.",
     "tip": "No primeiro cancelamento, pule para frente.",
-    "modern_input": "5[D]8 > j.H > jc j.M > j.L > j.M > j.L > j.SS"
+    "modern_input": "5[D]8 > j.H > jc j.M > j.L > j.M > j.L > j.MM"
    },
    {
     "id": "aba-danzai-duplo",
@@ -5116,7 +5116,7 @@
     "situation": "confirmacao",
     "when": "Quando o Dust carregado acerta e joga o rival para cima.",
     "tip": "Segure D e aperte para cima (8) para pular atrás do rival.",
-    "modern_input": "5[D]8, j.H > jc j.D, j.H, j.L > j.H > jc j.PP"
+    "modern_input": "5[D]8, j.H > jc j.D, j.H, j.L > j.H > jc j.LL"
    },
    {
     "id": "slayer-slash-no-rival-agachado",
@@ -5817,7 +5817,7 @@
     "situation": "confirmacao",
     "when": "Quando o Dust carregado acerta, contra qualquer personagem.",
     "tip": "Atrase o j.K antes do último cancelamento de pulo.",
-    "modern_input": "5[D]8, j.H > jc j.H > j.M, dl. j.L > jc j.SS"
+    "modern_input": "5[D]8, j.H > jc j.H > j.M, dl. j.L > jc j.MM"
    },
    {
     "id": "lucy-slash-baixo-no-pulo",

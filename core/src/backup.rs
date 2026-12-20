@@ -53,9 +53,16 @@ impl Backup {
                     out.push(format!("Jogo escolhido: {}", g.name));
                 }
             } else if let Some(g) = GAMES.iter().find(|g| g.progress_key == *key) {
-                let n = load_progress(Some(raw)).learned.len();
+                let p = load_progress(Some(raw));
+                let n = p.learned.len();
                 let combos = if n == 1 { "1 combo aprendido".to_owned() } else { format!("{n} combos aprendidos") };
-                out.push(format!("{}: {combos}", g.name));
+                let notes_n = p.notes.len();
+                if notes_n == 0 {
+                    out.push(format!("{}: {combos}", g.name));
+                } else {
+                    let notes = if notes_n == 1 { "1 nota".to_owned() } else { format!("{notes_n} notas") };
+                    out.push(format!("{}: {combos}, {notes}", g.name));
+                }
             } else if *key == BINDINGS_KEY {
                 out.push("Calibração de teclas e botões".to_owned());
             } else if *key == HUD_KEY {

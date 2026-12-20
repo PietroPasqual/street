@@ -1,7 +1,9 @@
 use leptos::prelude::*;
 use sf6_core::data::{Character, difficulty_label, normalize};
+use sf6_core::filters::mains_first;
 
 use crate::components::art::Face;
+use crate::components::main_button::MainButton;
 use crate::state::{PageId, use_app};
 
 #[component]
@@ -9,14 +11,20 @@ pub fn Characters() -> impl IntoView {
     let s = use_app();
     let content = s.content();
     let supers = s.current_game().supers_title;
-    let query = RwSignal::new(String::new());
+    // a busca de antes continua lá ao voltar de um lutador
+    let query = RwSignal::new(s.views.with_value(|v| v.characters_query.clone()));
+    Effect::new(move |_| {
+        let q = query.get();
+        s.views.update_value(|v| v.characters_query = q);
+    });
     let shown = move || {
         let q = normalize(&query.get());
-        content
+        let found = content
             .characters()
             .iter()
-            .filter(|c| q.is_empty() || normalize(&c.name).contains(&q) || normalize(&c.archetype).contains(&q))
-            .collect::<Vec<&'static Character>>()
+            .filter(|c| q.is_empty() || normalize(&c.name).contains(&q) || normalize(&c.archetype).contains(&q));
+        // mains no topo do elenco
+        s.progress.with(|p| mains_first(found, &p.favorites)).into_iter().collect::<Vec<&'static Character>>()
     };
 
     view! {
@@ -52,7 +60,7 @@ pub fn Characters() -> impl IntoView {
             }}
             <ul class="roster" aria-label="Elenco">
                 <For each=shown key=|c| c.id.clone() let:c>
-                    <li>
+                    <li class="roster__item" data-anchor=c.id.clone()>
                         <button
                             type="button"
                             class="tile"
@@ -68,6 +76,7 @@ pub fn Characters() -> impl IntoView {
                             </span>
                             {(!c.combos.is_empty()).then(|| view! { <TileProgress character=c /> })}
                         </button>
+                        <MainButton character=c compact=true />
                     </li>
                 </For>
             </ul>

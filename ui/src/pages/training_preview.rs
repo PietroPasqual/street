@@ -2,9 +2,10 @@ use leptos::prelude::*;
 use sf6_core::data::{Character, Combo, Content};
 use sf6_core::filters::by_difficulty;
 
+use crate::components::character_options::CharacterOptions;
 use crate::components::compact_button::CompactButton;
-
 use crate::components::input_string::InputString;
+use crate::components::ladder_nav::LadderNav;
 use crate::state::use_app;
 
 fn with_combos(content: &'static Content) -> impl Iterator<Item = &'static Character> {
@@ -45,6 +46,7 @@ pub fn TrainingPreview(initial_combo: Option<String>) -> impl IntoView {
 
     let current = move || combo_of(character(content, &character_id.get()), &combo_id.get());
     let current_id = Memo::new(move |_| current().id.clone());
+    let learned = move || s.is_learned(&current_id.get());
 
     // da próxima vez, o Treino abre neste combo
     Effect::new(move |_| s.set_last_combo(&current_id.get()));
@@ -69,19 +71,10 @@ pub fn TrainingPreview(initial_combo: Option<String>) -> impl IntoView {
                         character_id.set(next.id.clone());
                         combo_id.set(by_difficulty(&next.combos)[0].id.clone());
                     }>
-                        {with_combos(content)
-                            .map(|c| {
-                                let id = c.id.clone();
-                                view! {
-                                    <option
-                                        value=c.id.clone()
-                                        prop:selected=move || character(content, &character_id.get()).id == id
-                                    >
-                                        {c.name.clone()}
-                                    </option>
-                                }
-                            })
-                            .collect_view()}
+                        <CharacterOptions
+                            characters=with_combos(content).collect()
+                            selected=Signal::derive(move || character(content, &character_id.get()).id.clone())
+                        />
                     </select>
                 </label>
                 <label>
@@ -102,6 +95,11 @@ pub fn TrainingPreview(initial_combo: Option<String>) -> impl IntoView {
                         }}
                     </select>
                 </label>
+                <LadderNav
+                    character=Signal::derive(move || character(content, &character_id.get()))
+                    combo_id=current_id
+                    on_pick=move |id| combo_id.set(id)
+                />
             </form>
 
             <section class="board preview" aria-label="Combo escolhido">
@@ -116,6 +114,14 @@ pub fn TrainingPreview(initial_combo: Option<String>) -> impl IntoView {
                     }
                 }}
                 <div class="board__actions">
+                    <button
+                        type="button"
+                        class="btn btn--learn"
+                        aria-pressed=move || learned().to_string()
+                        on:click=move |_| s.toggle(&current_id.get_untracked())
+                    >
+                        {move || if learned() { "Aprendido" } else { "Marcar como aprendido" }}
+                    </button>
                     <CompactButton />
                 </div>
             </section>

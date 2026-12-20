@@ -2,8 +2,9 @@ use std::collections::BTreeSet;
 
 use serde_json::{Value, json};
 use sf6_core::input::bindings::{
-    BINDINGS_KEY, Binding, CONTROLS, PadSnapshot, binding_label, controls_for_key, default_bindings, diff_controls,
-    key_codes, load_bindings, merge_pads, pad_capture, pad_controls, save_bindings, set_binding,
+    BINDINGS_KEY, Binding, CONTROLS, PadSnapshot, binding_label, binding_owners, controls_for_key, default_bindings,
+    describe_pad_change, diff_controls, key_codes, load_bindings, merge_pads, pad_capture, pad_controls, save_bindings,
+    set_binding,
 };
 use sf6_core::input::types::{Control, InputEvent};
 
@@ -188,4 +189,31 @@ fn controles_de_tamanhos_diferentes_somam_ate_o_maior() {
     assert_eq!(merged.buttons.len(), 17);
     assert!(merged.buttons[0] && merged.buttons[16]);
     assert_eq!(merged.axes, [0.5, -1.0]);
+}
+
+#[test]
+fn donos_de_uma_tecla_sao_os_outros_controles_que_a_usam() {
+    let b = default_bindings();
+    assert_eq!(binding_owners(&b, &key("KeyS"), Control::HP), [Control::Down]);
+    // o próprio controle não conta como conflito
+    assert!(binding_owners(&b, &key("KeyS"), Control::Down).is_empty());
+    assert!(binding_owners(&b, &key("KeyQ"), Control::HP).is_empty());
+    // depois de trocar, a tecla só tem um dono
+    let next = set_binding(&b, Control::HP, key("KeyS"));
+    assert!(binding_owners(&next, &key("KeyS"), Control::HP).is_empty());
+}
+
+#[test]
+fn monitor_diz_se_veio_do_dpad_ou_do_analogico() {
+    let parado = pad(&[], &[0.0, 0.0, 0.0, 0.0], 17);
+    assert_eq!(describe_pad_change(Some(&parado), &pad(&[13], &[0.0; 4], 17)).as_deref(), Some("botão 13 (D-pad ↓)"));
+    assert_eq!(describe_pad_change(Some(&parado), &pad(&[2], &[0.0; 4], 17)).as_deref(), Some("botão 2 (X/□)"));
+    assert_eq!(
+        describe_pad_change(Some(&parado), &pad(&[], &[-0.98, 0.0, 0.0, 0.0], 17)).as_deref(),
+        Some("eixo 0: -0.98 (analógico)")
+    );
+    // segurar não repete; só o que acabou de acontecer
+    let segurando = pad(&[13], &[0.0; 4], 17);
+    assert_eq!(describe_pad_change(Some(&segurando), &segurando), None);
+    assert_eq!(describe_pad_change(None, &pad(&[20], &[], 21)).as_deref(), Some("botão 20"));
 }

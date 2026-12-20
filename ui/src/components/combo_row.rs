@@ -13,7 +13,7 @@ pub fn ComboRow(combo: &'static Combo, #[prop(default = None)] character: Option
     let game = s.current_game();
     let is_modern = move || game.has_modern && s.control_mode() == ControlMode::Modern;
     view! {
-        <li class=move || if done() { "combo combo--done" } else { "combo" }>
+        <li class=move || if done() { "combo combo--done" } else { "combo" } data-anchor=combo.id.clone()>
             <div class="combo__head">
                 <h3 class="combo__name">
                     {character.map(|c| {

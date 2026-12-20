@@ -5,18 +5,33 @@ use sf6_core::data::{ComboWithCharacter, Resource, Situation, difficulty_label, 
 use sf6_core::filters::{ComboFilter, filter_combos};
 
 use crate::components::combo_row::ComboRow;
-use crate::state::use_app;
+use crate::state::{CombosView, use_app};
 
 #[component]
 pub fn Combos(initial_character: Option<String>) -> impl IntoView {
     let s = use_app();
     let content = s.content();
     let game = s.current_game();
-    let character_id = RwSignal::new(initial_character.unwrap_or_default());
-    let difficulty = RwSignal::new(String::new());
-    let resource = RwSignal::new(String::new());
-    let situation = RwSignal::new(String::new());
-    let only_pending = RwSignal::new(false);
+    // filtros de antes, a menos que a tela tenha sido aberta já para um lutador
+    let start = match initial_character {
+        Some(character) => CombosView { character, ..CombosView::default() },
+        None => s.views.with_value(|v| v.combos.clone()),
+    };
+    let character_id = RwSignal::new(start.character);
+    let difficulty = RwSignal::new(start.difficulty);
+    let resource = RwSignal::new(start.resource);
+    let situation = RwSignal::new(start.situation);
+    let only_pending = RwSignal::new(start.only_pending);
+    Effect::new(move |_| {
+        let now = CombosView {
+            character: character_id.get(),
+            difficulty: difficulty.get(),
+            resource: resource.get(),
+            situation: situation.get(),
+            only_pending: only_pending.get(),
+        };
+        s.views.update_value(|v| v.combos = now);
+    });
 
     let shown = Memo::new(move |_| {
         let learned: HashSet<String> = s.progress.with(|p| p.learned.iter().cloned().collect());
@@ -29,6 +44,13 @@ pub fn Combos(initial_character: Option<String>) -> impl IntoView {
         };
         filter_combos(content.all_combos(), &f, &learned).into_iter().collect::<Vec<&'static ComboWithCharacter>>()
     });
+    let filtering = move || {
+        !character_id.with(String::is_empty)
+            || !difficulty.with(String::is_empty)
+            || !resource.with(String::is_empty)
+            || !situation.with(String::is_empty)
+            || only_pending.get()
+    };
     let reset = move |_| {
         character_id.set(String::new());
         difficulty.set(String::new());
@@ -89,12 +111,18 @@ pub fn Combos(initial_character: Option<String>) -> impl IntoView {
                 </label>
             </form>
 
-            <p class="count" aria-live="polite">
-                {move || {
-                    let n = shown.with(Vec::len);
-                    format!("{n} {}", if n == 1 { "combo" } else { "combos" })
-                }}
-            </p>
+            <div class="count">
+                <p aria-live="polite">
+                    {move || {
+                        let n = shown.with(Vec::len);
+                        format!("{n} {}", if n == 1 { "combo" } else { "combos" })
+                    }}
+                </p>
+                // com a lista vazia o botão aparece no aviso abaixo, não duas vezes
+                <Show when=move || filtering() && shown.with(|v| !v.is_empty())>
+                    <button type="button" class="link" on:click=reset>"Limpar filtros"</button>
+                </Show>
+            </div>
 
             <Show
                 when=move || shown.with(|v| !v.is_empty())

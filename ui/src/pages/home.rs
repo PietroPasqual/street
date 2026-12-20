@@ -1,4 +1,5 @@
 use leptos::prelude::*;
+use sf6_core::data::Character;
 use sf6_core::filters::featured_in;
 
 use crate::components::art::Portrait;
@@ -14,6 +15,29 @@ const FEATURED: usize = 4;
 
 fn combos_label(n: usize) -> String {
     if n == 1 { "1 combo para treinar".to_owned() } else { format!("{n} combos para treinar") }
+}
+
+/// Cartão de lutador da fileira do Início: arte, estilo e uma linha de texto; leva à página dele.
+fn feature_card(c: &'static Character, text: String) -> impl IntoView {
+    let s = use_app();
+    let id = c.id.clone();
+    view! {
+        <li>
+            <button
+                type="button"
+                class="feature"
+                style=format!("--accent: {};", c.color)
+                on:click=move |_| s.go(PageId::Personagem, Some(id.clone()))
+            >
+                <span class="feature__art">
+                    <Portrait id=c.id.clone() class="feature__portrait" />
+                    <span class="feature__mark">{c.name.clone()}</span>
+                </span>
+                <span class="feature__name">{c.archetype.clone()}</span>
+                <span class="feature__text">{text}</span>
+            </button>
+        </li>
+    }
 }
 
 #[component]
@@ -80,27 +104,26 @@ pub fn Home() -> impl IntoView {
     let featured_title = if level.is_some() { "Para o seu nível" } else { "Bons para começar" };
     let picks = featured_in(content, level.map_or(1, |l| l.difficulty()), FEATURED)
         .into_iter()
-        .map(|c| {
-            let id = c.id.clone();
-            view! {
-                <li>
-                    <button
-                        type="button"
-                        class="feature"
-                        style=format!("--accent: {};", c.color)
-                        on:click=move |_| s.go(PageId::Personagem, Some(id.clone()))
-                    >
-                        <span class="feature__art">
-                            <Portrait id=c.id.clone() class="feature__portrait" />
-                            <span class="feature__mark">{c.name.clone()}</span>
-                        </span>
-                        <span class="feature__name">{c.archetype.clone()}</span>
-                        <span class="feature__text">{combos_label(c.combos.len())}</span>
-                    </button>
-                </li>
-            }
-        })
+        .map(|c| feature_card(c, combos_label(c.combos.len())))
         .collect_view();
+
+    // acesso direto aos mains, com quanto da escada de cada um já foi
+    let mains = s.mains();
+    let mains_block = (!mains.is_empty()).then(|| {
+        let cards = mains
+            .into_iter()
+            .map(|c| {
+                let learned = c.combos.iter().filter(|x| s.is_learned(&x.id)).count();
+                feature_card(c, format!("{learned}/{} combos aprendidos", c.combos.len()))
+            })
+            .collect_view();
+        view! {
+            <section class="block" aria-labelledby="mains-title">
+                <h2 id="mains-title">"Seus mains"</h2>
+                <ul class="features" aria-label="Seus mains">{cards}</ul>
+            </section>
+        }
+    });
 
     view! {
         <div class="page home">
@@ -182,6 +205,8 @@ pub fn Home() -> impl IntoView {
                     </div>
                 </section>
             </div>
+
+            {mains_block}
 
             <section class="block" aria-labelledby="featured-title">
                 <h2 id="featured-title">{featured_title}</h2>

@@ -25,7 +25,7 @@ test('controles alterna entre teclado, controle e hitbox', async ({ page }) => {
 
 test('lista e busca personagens', async ({ page }) => {
   await nav(page, 'Personagens');
-  const cards = page.getByRole('list', { name: 'Elenco' }).getByRole('button');
+  const cards = page.getByRole('list', { name: 'Elenco' }).getByRole('listitem');
   expect(await cards.count()).toBeGreaterThanOrEqual(18);
   await page.getByLabel('Buscar personagem').fill('ryu');
   await expect(cards).toHaveCount(1);

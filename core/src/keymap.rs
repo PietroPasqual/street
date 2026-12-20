@@ -26,7 +26,7 @@ pub fn dom_code(rdev_name: &str) -> Option<String> {
         "Escape" | "Space" | "Tab" | "CapsLock" | "Backspace" | "Delete" | "Insert" | "Home" | "End" | "PageUp"
         | "PageDown" | "PrintScreen" | "ScrollLock" | "Pause" | "NumLock" | "ShiftLeft" | "ShiftRight"
         | "ControlLeft" | "ControlRight" | "MetaLeft" | "MetaRight" | "Minus" | "Equal" | "Quote" | "Comma"
-        | "Slash" | "IntlBackslash" => rdev_name,
+        | "Slash" | "IntlBackslash" | "IntlRo" | "NumpadComma" | "ContextMenu" => rdev_name,
         _ => "",
     };
     if !fixed.is_empty() {

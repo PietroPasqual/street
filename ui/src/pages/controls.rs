@@ -10,12 +10,16 @@ pub fn Controls() -> impl IntoView {
     let all = content.devices();
 
     let on_key = move |e: KeyboardEvent, index: usize| {
-        let step = match e.key().as_str() {
-            "ArrowRight" => 1,
-            "ArrowLeft" => all.len() - 1,
+        if all.is_empty() {
+            return;
+        }
+        let next = match e.key().as_str() {
+            "ArrowRight" => (index + 1) % all.len(),
+            "ArrowLeft" => (index + all.len() - 1) % all.len(),
+            "Home" => 0,
+            "End" => all.len() - 1,
             _ => return,
         };
-        let next = (index + step) % all.len();
         tab.set(next);
         if let Some(el) = document().get_element_by_id(&format!("tab-{}", all[next].id))
             && let Ok(el) = wasm_bindgen::JsCast::dyn_into::<web_sys::HtmlElement>(el)

@@ -150,8 +150,17 @@ fn digit_value(c: char) -> u8 {
 /// Em movimentos sem dígito repetido, ↓ aceita ↙/↘ e ↑ aceita ↖/↗ (no teclado, 6,3,6,3 é um Shoryuken).
 /// Movimentos como 22 continuam exatos.
 fn digit_matches(motion: &str, d: u8, digit: char) -> bool {
-    let mut seen = std::collections::HashSet::new();
-    let lenient = motion.chars().all(|c| seen.insert(c));
+    let mut seen: u16 = 0;
+    let lenient = motion.bytes().all(|b| {
+        if b.is_ascii_digit() {
+            let bit = 1u16 << (b - b'0');
+            if seen & bit != 0 {
+                return false;
+            }
+            seen |= bit;
+        }
+        true
+    });
     match single(digit) {
         Some(ok) if lenient => ok.contains(&d),
         _ => d == digit_value(digit),

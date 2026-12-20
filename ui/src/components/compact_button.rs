@@ -42,7 +42,13 @@ pub fn CompactButton() -> impl IntoView {
     let error = RwSignal::new(None::<String>);
 
     // trocar a opacidade não mexe no tamanho da janela: só o formato vai para a casca
-    Effect::new(move |_| set_compact(compact.get(), shape.get()));
+    Effect::new(move |prev: Option<(bool, HudShape)>| {
+        let next = (compact.get(), shape.get());
+        if prev.is_some() || next.0 {
+            set_compact(next.0, next.1);
+        }
+        next
+    });
     Effect::new(move |_| apply_root(compact.get(), prefs.get()));
     Effect::new(move |first: Option<()>| {
         let p = prefs.get();

@@ -51,7 +51,7 @@ pub fn ComboRow(combo: &'static Combo, #[prop(default = None)] character: Option
             }}
             <p class="combo__meta">
                 <span class=format!("diff diff--{}", combo.difficulty)>{difficulty_label(combo.difficulty)}</span>
-                {move || is_modern().then(|| view! { <span class="combo__mode">{game.modern_label}</span> })}
+                {move || (is_modern() && combo.modern_input.is_some()).then(|| view! { <span class="combo__mode">{game.modern_label}</span> })}
                 {combo.situation.map(|x| view! { <span class="combo__situation">{situation_label(x)}</span> })}
                 <span>{resource_label(combo.resource)}</span>
                 {combo.damage.map(|d| view! { <span>{format!("{d} de dano")}</span> })}

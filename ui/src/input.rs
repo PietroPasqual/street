@@ -12,7 +12,6 @@ use std::rc::Rc;
 use js_sys::{Array, Function, Reflect};
 use leptos::prelude::*;
 use send_wrapper::SendWrapper;
-use serde::Deserialize;
 use sf6_core::input::bindings::{
     Binding, Bindings, PadSnapshot, binding_label, controls_for_key, describe_pad_change, diff_controls, key_codes,
     merge_pads, pad_capture, pad_controls,
@@ -84,18 +83,6 @@ fn browser_pads() -> Vec<(String, PadSnapshot)> {
             (id, PadSnapshot { buttons, axes })
         })
         .collect()
-}
-
-#[derive(Deserialize)]
-struct BridgePad {
-    name: String,
-    buttons: Vec<bool>,
-    axes: Vec<f64>,
-}
-
-#[derive(Deserialize)]
-struct BridgePads {
-    pads: Vec<BridgePad>,
 }
 
 #[derive(Default)]
@@ -225,14 +212,27 @@ impl Inner {
     }
 
     fn on_bridge_pads(&self, payload: &JsValue) {
-        let parsed = js_sys::JSON::stringify(payload)
-            .ok()
-            .and_then(|s| s.as_string())
-            .and_then(|s| serde_json::from_str::<BridgePads>(&s).ok());
-        let Some(p) = parsed else { return };
-        self.pads.borrow_mut().bridge =
-            p.pads.into_iter().map(|b| (b.name, PadSnapshot { buttons: b.buttons, axes: b.axes })).collect();
-        self.read();
+        let Ok(list) = Reflect::get(payload, &"pads".into()) else { return };
+        if list.is_null() || list.is_undefined() {
+            return;
+        }
+        let pads = Array::from(&list)
+            .iter()
+            .filter(JsValue::is_object)
+            .map(|p| {
+                let name = Reflect::get(&p, &"name".into()).ok().and_then(|v| v.as_string()).unwrap_or_default();
+                let buttons = Reflect::get(&p, &"buttons".into())
+                    .map(|b| Array::from(&b).iter().map(|x| x.as_bool().unwrap_or(false)).collect())
+                    .unwrap_or_default();
+                let axes = Reflect::get(&p, &"axes".into())
+                    .map(|a| Array::from(&a).iter().map(|x| x.as_f64().unwrap_or(0.0)).collect())
+                    .unwrap_or_default();
+                (name, PadSnapshot { buttons, axes })
+            })
+            .collect();
+        let t = num(payload, "at").filter(|a| a.is_finite()).map(|a| a - time_origin()).unwrap_or_else(now);
+        self.pads.borrow_mut().bridge = pads;
+        self.read_at(t);
     }
 
     fn set_interval(f: &Option<Function>, ms: i32) -> Option<i32> {
@@ -263,6 +263,10 @@ impl Inner {
     }
 
     fn read(&self) {
+        self.read_at(now());
+    }
+
+    fn read_at(&self, t: f64) {
         let browser = browser_pads();
         let browser_empty = browser.is_empty();
         let capturing = self.capturing();
@@ -284,7 +288,7 @@ impl Inner {
                 .and_then(|s| describe_pad_change(st.prev_snap.as_ref(), s))
                 .map(|what| format!("{} — {what}", name.as_deref().unwrap_or("Controle")));
             let next = self.bindings.with_untracked(|b| pad_controls(snap.as_ref(), b));
-            let events = diff_controls(&st.prev_controls, &next, now());
+            let events = diff_controls(&st.prev_controls, &next, t);
             let name_changed = if name != st.prev_name {
                 st.prev_name = name.clone();
                 Some(name)

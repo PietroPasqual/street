@@ -53,7 +53,11 @@ pub fn xinput_pad(buttons: u16, left_trigger: u8, right_trigger: u8, sticks: [i1
     }
     out[6] = left_trigger > TRIGGER_THRESHOLD;
     out[7] = right_trigger > TRIGGER_THRESHOLD;
-    let norm = |v: i16| (f64::from(v) / 32767.0).clamp(-1.0, 1.0);
+    const XINPUT_AXIS_DEADZONE: f64 = 0.15;
+    let norm = |v: i16| {
+        let n = (f64::from(v) / 32767.0).clamp(-1.0, 1.0);
+        if n.abs() < XINPUT_AXIS_DEADZONE { 0.0 } else { n }
+    };
     let axes = vec![norm(sticks[0]), -norm(sticks[1]), norm(sticks[2]), -norm(sticks[3])];
     Pad { name: XINPUT_NAME.to_owned(), buttons: out, axes }
 }

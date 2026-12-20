@@ -980,8 +980,8 @@ input[type='search']:focus-visible, select:focus-visible { outline: none; border
 html.compact { --hud-alpha: 1; background: transparent; }
 html.compact body { background: transparent; }
 .compact .main { background: rgb(15 17 19 / var(--hud-alpha)); }
-.compact :where(.board) { background: rgb(28 31 34 / var(--hud-alpha)); }
-.compact .step:not(.step--fail) { background: rgb(15 17 19 / var(--hud-alpha)); }
+.compact :where(.board) { background: rgb(255 255 255 / 0.04); }
+.compact .step:not(.step--fail) { background: rgb(0 0 0 / 0.22); }
 /* a barra de opções fica no alto; o conteúdo desce para não ficar por baixo dela */
 .compact .page { padding-top: 2.6rem; }
 
@@ -1030,9 +1030,11 @@ html.compact body { background: transparent; }
 .compact--strip .board__streak-num { font-size: 1.35rem; }
 .compact--strip .board__streak-label { display: none; }
 .compact--strip .streakbar { width: 5rem; }
-.compact--strip .steps { flex-wrap: nowrap; overflow: hidden; gap: 0.4rem; min-width: 0; padding: 3px 3px 8px; }
+.compact--strip .steps { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; gap: 0.4rem; min-width: 0; padding: 3px 3px 8px; }
+.compact--strip .steps::-webkit-scrollbar { display: none; }
 .compact--strip .step { flex-shrink: 0; min-width: 0; padding: 0.25rem 0.5rem; }
-.compact--strip :is(.log, .board__goal, .step__status, .step__reason, .preview__tip) { display: none; }
+.compact--strip :is(.log, .board__goal, .step__status, .step__reason, .preview__tip, .training__modern) { display: none; }
+.compact--strip .board--ok .board__streak-num { color: var(--good); }
 .compact--strip .preview__name { font-size: 1rem; flex-shrink: 0; }
 .compact--strip .board__actions { display: contents; }
 .compact--strip .board__actions > :not(.hud) { display: none; }

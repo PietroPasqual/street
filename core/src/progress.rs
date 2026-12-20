@@ -72,7 +72,7 @@ pub fn load_progress(raw: Option<&str>) -> Progress {
     let notation = match data.get("notation").and_then(Value::as_str) {
         Some("arrows") => NotationMode::Arrows,
         Some("numpad") => NotationMode::Numpad,
-        _ => return Progress::default(),
+        _ => NotationMode::default(),
     };
     let control_mode = match data.get("controlMode").and_then(Value::as_str) {
         Some("modern") => ControlMode::Modern,

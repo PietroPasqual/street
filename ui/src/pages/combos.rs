@@ -34,13 +34,18 @@ pub fn Combos(initial_character: Option<String>) -> impl IntoView {
     });
 
     let shown = Memo::new(move |_| {
-        let learned: HashSet<String> = s.progress.with(|p| p.learned.iter().cloned().collect());
+        let only = only_pending.get();
+        let learned: HashSet<String> = if only {
+            s.progress.with(|p| p.learned.iter().cloned().collect())
+        } else {
+            HashSet::new()
+        };
         let f = ComboFilter {
             character_id: Some(character_id.get()).filter(|x| !x.is_empty()),
             difficulty: difficulty.get().parse().ok(),
             resource: Resource::from_id(&resource.get()),
             situation: Situation::from_id(&situation.get()),
-            only_pending: only_pending.get(),
+            only_pending: only,
         };
         filter_combos(content.all_combos(), &f, &learned).into_iter().collect::<Vec<&'static ComboWithCharacter>>()
     });

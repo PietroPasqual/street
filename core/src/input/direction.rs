@@ -2,14 +2,28 @@ use std::collections::HashSet;
 
 use super::types::Dir;
 
-/// Direção em notação numpad (1–9) a partir das direções seguradas.
-/// SOCD no padrão de torneio: esquerda+direita = neutro, cima+baixo = cima.
-/// Do lado direito da tela, frente é a esquerda.
-pub fn numpad(held: &HashSet<Dir>, facing_right: bool) -> u8 {
+/// Regra para resolver direções verticais opostas (cima + baixo).
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum SocdMode {
+    /// Padrão SF6 / Capcom Pro Tour: cima + baixo = neutro.
+    #[default]
+    Neutral,
+    /// Hitbox clássico: cima + baixo = cima.
+    UpPriority,
+}
+
+/// Direção em notação numpad (1–9) a partir das direções seguradas com a regra SOCD escolhida.
+/// Esquerda + direita = neutro em ambos os modos. Do lado direito da tela, frente é a esquerda.
+pub fn numpad_with_socd(held: &HashSet<Dir>, facing_right: bool, socd: SocdMode) -> u8 {
     let left = held.contains(&Dir::Left);
     let right = held.contains(&Dir::Right);
-    let up = held.contains(&Dir::Up);
-    let down = held.contains(&Dir::Down) && !up;
+    let raw_up = held.contains(&Dir::Up);
+    let raw_down = held.contains(&Dir::Down);
+    let (up, down) = match (raw_up, raw_down, socd) {
+        (true, true, SocdMode::Neutral) => (false, false),
+        (true, true, SocdMode::UpPriority) => (true, false),
+        (u, d, _) => (u, d),
+    };
     let horizontal: i8 = if left == right {
         0
     } else if right == facing_right {
@@ -25,4 +39,11 @@ pub fn numpad(held: &HashSet<Dir>, facing_right: bool) -> u8 {
         0
     };
     (5 + horizontal + vertical * 3) as u8
+}
+
+/// Direção em notação numpad (1–9) a partir das direções seguradas.
+/// SOCD no padrão hitbox clássico: esquerda+direita = neutro, cima+baixo = cima.
+/// Do lado direito da tela, frente é a esquerda.
+pub fn numpad(held: &HashSet<Dir>, facing_right: bool) -> u8 {
+    numpad_with_socd(held, facing_right, SocdMode::UpPriority)
 }

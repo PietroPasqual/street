@@ -121,6 +121,7 @@ pub type Route = (PageId, Option<String>);
 #[derive(Clone, Copy)]
 pub struct AppState {
     pub progress: RwSignal<Progress>,
+    pub learned_set: Memo<std::collections::HashSet<String>>,
     pub route: RwSignal<Route>,
     /// Jogo escolhido; `None` até a pessoa passar pela tela de escolha.
     pub game: RwSignal<Option<&'static Game>>,
@@ -161,7 +162,7 @@ impl AppState {
     }
 
     pub fn is_learned(&self, combo_id: &str) -> bool {
-        self.progress.with(|p| p.learned.iter().any(|x| x == combo_id))
+        self.learned_set.with(|set| set.contains(combo_id))
     }
 
     pub fn toggle(&self, combo_id: &str) {
@@ -218,7 +219,15 @@ impl AppState {
     }
 
     pub fn set_level(&self, level: Level) {
-        self.progress.update(|p| *p = with_level(p, level));
+        self.progress.update(|p| {
+            let mut next = with_level(p, level);
+            next.quiz_skipped = false;
+            *p = next;
+        });
+    }
+
+    pub fn skip_quiz(&self) {
+        self.progress.update(|p| p.quiz_skipped = true);
     }
 
     /// Jogo em uso; antes da escolha, o Street Fighter 6 (de onde vem o progresso de quem já usava o app).
@@ -246,7 +255,11 @@ impl AppState {
             self.progress.set(start_for(storage::get(game.progress_key).as_deref(), notation));
         }
         self.game.set(Some(game));
-        let next = if self.progress.with_untracked(|p| p.level.is_none()) { PageId::Quiz } else { PageId::Inicio };
+        let next = if self.progress.with_untracked(|p| p.level.is_none() && !p.quiz_skipped) {
+            PageId::Quiz
+        } else {
+            PageId::Inicio
+        };
         self.go(next, None);
     }
 

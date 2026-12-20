@@ -1,7 +1,9 @@
 use std::collections::HashSet;
 
 use leptos::prelude::*;
-use sf6_core::data::{ComboWithCharacter, Resource, Situation, difficulty_label, resource_label, situation_label};
+use sf6_core::data::{
+    ComboWithCharacter, Resource, Situation, difficulty_label, normalize, resource_label, situation_label,
+};
 use sf6_core::filters::{ComboFilter, filter_combos};
 
 use crate::components::combo_row::ComboRow;
@@ -22,6 +24,8 @@ pub fn Combos(initial_character: Option<String>) -> impl IntoView {
     let resource = RwSignal::new(start.resource);
     let situation = RwSignal::new(start.situation);
     let only_pending = RwSignal::new(start.only_pending);
+    let only_mains = RwSignal::new(start.only_mains);
+    let query = RwSignal::new(start.query);
     Effect::new(move |_| {
         let now = CombosView {
             character: character_id.get(),
@@ -29,17 +33,26 @@ pub fn Combos(initial_character: Option<String>) -> impl IntoView {
             resource: resource.get(),
             situation: situation.get(),
             only_pending: only_pending.get(),
+            only_mains: only_mains.get(),
+            query: query.get(),
         };
         s.views.update_value(|v| v.combos = now);
     });
 
     let shown = Memo::new(move |_| {
         let only = only_pending.get();
+        let mains_only = only_mains.get();
         let learned: HashSet<String> = if only {
-            s.progress.with(|p| p.learned.iter().cloned().collect())
+            s.learned_set.get()
         } else {
             HashSet::new()
         };
+        let mains: HashSet<String> = if mains_only {
+            s.progress.with(|p| p.favorites.iter().cloned().collect())
+        } else {
+            HashSet::new()
+        };
+        let q = normalize(&query.get());
         let f = ComboFilter {
             character_id: Some(character_id.get()).filter(|x| !x.is_empty()),
             difficulty: difficulty.get().parse().ok(),
@@ -47,21 +60,35 @@ pub fn Combos(initial_character: Option<String>) -> impl IntoView {
             situation: Situation::from_id(&situation.get()),
             only_pending: only,
         };
-        filter_combos(content.all_combos(), &f, &learned).into_iter().collect::<Vec<&'static ComboWithCharacter>>()
+        filter_combos(content.all_combos(), &f, &learned)
+            .into_iter()
+            .filter(|c| !mains_only || mains.contains(&c.character_id))
+            .filter(|c| {
+                q.is_empty()
+                    || normalize(&c.combo.name).contains(&q)
+                    || normalize(&c.combo.input).contains(&q)
+                    || c.combo.modern_input.as_deref().is_some_and(|m| normalize(m).contains(&q))
+                    || content.get_character(&c.character_id).is_some_and(|ch| normalize(&ch.name).contains(&q))
+            })
+            .collect::<Vec<&'static ComboWithCharacter>>()
     });
     let filtering = move || {
         !character_id.with(String::is_empty)
             || !difficulty.with(String::is_empty)
             || !resource.with(String::is_empty)
             || !situation.with(String::is_empty)
+            || !query.with(String::is_empty)
             || only_pending.get()
+            || only_mains.get()
     };
     let reset = move |_| {
         character_id.set(String::new());
         difficulty.set(String::new());
         resource.set(String::new());
         situation.set(String::new());
+        query.set(String::new());
         only_pending.set(false);
+        only_mains.set(false);
     };
     let option = move |signal: RwSignal<String>, value: String, label: String| {
         let v = value.clone();
@@ -78,6 +105,15 @@ pub fn Combos(initial_character: Option<String>) -> impl IntoView {
             </header>
 
             <form class="filters" on:submit=|e| e.prevent_default()>
+                <label>
+                    <span>"Buscar"</span>
+                    <input
+                        type="search"
+                        placeholder="Nome, golpe ou lutador"
+                        prop:value=move || query.get()
+                        on:input=move |e| query.set(event_target_value(&e))
+                    />
+                </label>
                 <label>
                     <span>"Personagem"</span>
                     <select on:change=move |e| character_id.set(event_target_value(&e))>
@@ -113,6 +149,14 @@ pub fn Combos(initial_character: Option<String>) -> impl IntoView {
                         on:change=move |e| only_pending.set(event_target_checked(&e))
                     />
                     <span>"Só os que faltam"</span>
+                </label>
+                <label class="check">
+                    <input
+                        type="checkbox"
+                        prop:checked=move || only_mains.get()
+                        on:change=move |e| only_mains.set(event_target_checked(&e))
+                    />
+                    <span>"Só meus mains"</span>
                 </label>
             </form>
 

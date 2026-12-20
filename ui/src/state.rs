@@ -45,6 +45,8 @@ pub struct CombosView {
     pub resource: String,
     pub situation: String,
     pub only_pending: bool,
+    pub only_mains: bool,
+    pub query: String,
 }
 
 /// O que as listas lembram entre uma tela e outra (busca, filtros e rolagem), para "Voltar" cair onde estava.

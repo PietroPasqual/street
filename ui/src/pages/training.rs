@@ -184,11 +184,7 @@ pub fn Training(initial_combo: Option<String>) -> impl IntoView {
     let current = move || combo_of(character(&character_id.get()), &combo_id.get());
     let current_id = Memo::new(move |_| current().id.clone());
     let steps = Memo::new(move |_| {
-        if drill_mode.get() {
-            parse_combo(DRILLS[drill_idx.get()].2)
-        } else {
-            parse_combo(&current().input)
-        }
+        if drill_mode.get() { parse_combo(DRILLS[drill_idx.get()].2) } else { parse_combo(&current().input) }
     });
     let verdict = Memo::new(move |_| steps.with(|st| entries.with(|en| judge(st, en, Some(clock.get())))));
 

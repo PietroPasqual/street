@@ -1,5 +1,5 @@
 use leptos::prelude::*;
-use sf6_core::progress::NotationMode;
+use sf6_core::progress::{ControlMode, NotationMode};
 
 use crate::components::icon::{BrandMark, Icon, IconName};
 use crate::state::{NAV_ITEMS, PageId, use_app};
@@ -22,6 +22,7 @@ pub fn Sidebar() -> impl IntoView {
         p => p,
     };
     let notation = move || s.progress.with(|p| p.notation);
+    let control_mode = move || s.control_mode();
     let level = move || s.progress.with(|p| p.level);
     let game_tag = move || s.game.get().map(|g| format!("para {}", g.name)).unwrap_or_default();
     let items = NAV_ITEMS
@@ -78,6 +79,32 @@ pub fn Sidebar() -> impl IntoView {
                     </button>
                 </div>
             </div>
+            {move || {
+                let g = s.current_game();
+                g.has_modern.then(|| view! {
+                    <div class="notation" role="group" aria-labelledby="control-mode-label">
+                        <span id="control-mode-label" class="notation__label">
+                            "Combos no controle"
+                        </span>
+                        <div class="segmented">
+                            <button
+                                type="button"
+                                aria-pressed=move || (control_mode() == ControlMode::Classic).to_string()
+                                on:click=move |_| s.set_control_mode(ControlMode::Classic)
+                            >
+                                "Clássico"
+                            </button>
+                            <button
+                                type="button"
+                                aria-pressed=move || (control_mode() == ControlMode::Modern).to_string()
+                                on:click=move |_| s.set_control_mode(ControlMode::Modern)
+                            >
+                                {g.modern_label}
+                            </button>
+                        </div>
+                    </div>
+                })
+            }}
             <div class="sidebar__game">
                 {move || level().map(|l| view! { <p class="sidebar__level">"Seu nível: "{l.label()}</p> })}
                 <div class="sidebar__links">

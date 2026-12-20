@@ -322,17 +322,30 @@ nav { display: flex; flex-direction: column; gap: 2px; }
   box-shadow: 0 4px 0 var(--c-base);
 }
 .cap--kick { --c: var(--kick); }
-/* Strive: Slash verde, Heavy Slash vermelho, Dust laranja; miolo cheio como os botões sem força */
+/* Strive: Slash verde, Heavy Slash vermelho, Dust laranja; Moderno/NEXUS: SP dourado */
 .cap--slash { --c: #62d96b; }
 .cap--heavy { --c: #ff6a5c; }
 .cap--dust { --c: #ffa53d; }
+.cap--special { --c: #f5c542; }
 .cap--m { background: color-mix(in srgb, var(--c) 55%, var(--bg)); color: #ffffff; }
-.cap--h, .cap--any, .cap--slash, .cap--heavy, .cap--dust {
+.cap--h, .cap--any, .cap--slash, .cap--heavy, .cap--dust, .cap--special {
   background: var(--c);
   color: var(--bg);
   border-color: color-mix(in srgb, var(--c) 70%, black);
   /* anel claro por dentro do aro: o miolo parece saltado */
   box-shadow: inset 0 0 0 2px rgb(255 255 255 / 0.35), 0 4px 0 var(--c-base);
+}
+.combo__mode {
+  display: inline-block;
+  padding: 0.1rem 0.45rem;
+  border-radius: 4px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  background: color-mix(in srgb, #f5c542 20%, var(--surface-2));
+  color: #f5c542;
+  border: 1px solid color-mix(in srgb, #f5c542 50%, transparent);
 }
 
 .sep { font-weight: 700; color: var(--muted); padding: 0 0.1rem; }

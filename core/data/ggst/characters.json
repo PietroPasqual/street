@@ -5,7 +5,7 @@
   "archetype": "Pressão de perto",
   "difficulty": 1,
   "color": "#c8372d",
-  "patch": "2.0",
+  "patch": "Ver. 2.04 (Battle 5.04)",
   "release": "Lançamento",
   "summary": "O protagonista: ataque forte de perto, especiais arriscados que pagam bem e dano alto. Ensina a atacar com intenção.",
   "strengths": [
@@ -111,7 +111,8 @@
     "damage": 67,
     "situation": "confirmacao",
     "when": "Quando o 5K, um dos golpes mais rápidos do Sol, acerta de perto.",
-    "tip": "Combo básico de perto: o 5K sai rápido quando o rival aperta botão na sua cara."
+    "tip": "Combo básico de perto: o 5K sai rápido quando o rival aperta botão na sua cara.",
+    "modern_input": "5L > 6M > 4SP"
    },
    {
     "id": "sol-rasteira-baixa",
@@ -122,7 +123,8 @@
     "damage": 71,
     "situation": "confirmacao",
     "when": "Quando o 2K acerta por baixo: confirme na rasteira e derrube.",
-    "tip": "Começa com golpe baixo. Sem o 236KK você fica mais perto para atacar de novo."
+    "tip": "Começa com golpe baixo. Sem o 236KK você fica mais perto para atacar de novo.",
+    "modern_input": "2L > 2D > SP"
    },
    {
     "id": "sol-slash-de-perto",
@@ -133,7 +135,8 @@
     "damage": 132,
     "situation": "confirmacao",
     "when": "Quando o c.S acerta de perto: a base de quase todo combo do Sol.",
-    "tip": "Atrase um pouco o f.S: sem o atraso ele empurra o rival para longe."
+    "tip": "Atrase um pouco o f.S: sem o atraso ele empurra o rival para longe.",
+    "modern_input": "c.M > dl. f.M > 5H > 4SP"
    },
    {
     "id": "sol-slash-com-recarga",
@@ -144,7 +147,8 @@
     "damage": 175,
     "situation": "confirmacao",
     "when": "Quando o c.S acerta e você quer terminar com o Night Raid carregado.",
-    "tip": "Segure o primeiro 214S só o bastante para o c.S ainda ligar; o último pode carregar mais."
+    "tip": "Segure o primeiro 214S só o bastante para o c.S ainda ligar; o último pode carregar mais.",
+    "modern_input": "c.M > f.M > 2H > 4SP, c.M > 2H > 4[SP]"
    },
    {
     "id": "sol-roman-cancel-vermelho",
@@ -155,7 +159,8 @@
     "damage": 117,
     "situation": "confirmacao",
     "when": "Quando os socos acertam e há 50% de Tensão para trocar por dano.",
-    "tip": "Gasta 50% de Tensão. Faça o RRC puxando para baixo, dê um micro-dash e solte o 5D carregado antes do c.S."
+    "tip": "Gasta 50% de Tensão. Faça o RRC puxando para baixo, dê um micro-dash e solte o 5D carregado antes do c.S.",
+    "modern_input": "5L > 6L > SP > 22RRC, 665[D], c.M > 2H > 4SP"
    },
    {
     "id": "sol-counter-hit-no-volcanic-viper",
@@ -166,7 +171,8 @@
     "damage": 155,
     "situation": "counter",
     "when": "Quando o Volcanic Viper forte pega o rival apertando botão (Counter Hit e Clean Hit).",
-    "tip": "Aterrisse e emende o 6S logo em seguida."
+    "tip": "Aterrisse e emende o 6S logo em seguida.",
+    "modern_input": "CH CL 6SP, 6M > SP"
    },
    {
     "id": "sol-soco-em-roman-cancel-para-baixo",
@@ -177,7 +183,8 @@
     "damage": 169,
     "situation": "confirmacao",
     "when": "Colado no rival, quando o 5P acerta e há 50% de Tensão.",
-    "tip": "Faça o Roman Cancel puxando para baixo; carregue o Dust por completo."
+    "tip": "Faça o Roman Cancel puxando para baixo; carregue o Dust por completo.",
+    "modern_input": "5L > CL 6SP > 22RRC, 665[D], c.M > CL 6SP"
    },
    {
     "id": "sol-counter-hit-no-c-s-com-dust-carregado",
@@ -188,7 +195,8 @@
     "damage": 209,
     "situation": "counter",
     "when": "Colado no rival, quando o c.S pega um botão dele (Counter Hit): muito dano sem Tensão.",
-    "tip": "Carregue o 5[D] por completo logo depois do c.S."
+    "tip": "Carregue o 5[D] por completo logo depois do c.S.",
+    "modern_input": "CH c.M > 5[D], 665L > 6M > 4SP, c.M > 6M~CL 6SP"
    }
   ]
  },
@@ -198,7 +206,7 @@
   "archetype": "Lutador versátil",
   "difficulty": 1,
   "color": "#3d7fd9",
-  "patch": "2.00",
+  "patch": "Ver. 2.04 (Battle 5.04)",
   "release": "Lançamento",
   "summary": "Versátil e consistente: bons golpes em qualquer distância, projétil, anti-aéreo e knockdowns de todo botão. Um ótimo primeiro personagem.",
   "strengths": [
@@ -295,7 +303,8 @@
     "damage": 70,
     "situation": "confirmacao",
     "when": "Quando o 5K acerta de perto: confirme na rasteira e derrube.",
-    "tip": "Mais dano e mais avanço até o canto."
+    "tip": "Mais dano e mais avanço até o canto.",
+    "modern_input": "5L > 2D > 4SP"
    },
    {
     "id": "ky-slash-para-o-shock",
@@ -306,7 +315,8 @@
     "damage": 118,
     "situation": "confirmacao",
     "when": "Quando o c.S acerta de perto: o combo básico que deixa o rival em Shock State.",
-    "tip": "Aplica o Shock State. Também começa com f.S ou 2S."
+    "tip": "Aplica o Shock State. Também começa com f.S ou 2S.",
+    "modern_input": "c.M > 2H > 4SP"
    },
    {
     "id": "ky-chute-para-frente",
@@ -317,7 +327,8 @@
     "damage": 107,
     "situation": "confirmacao",
     "when": "Quando o 6K acerta e o 5K ainda alcança.",
-    "tip": "Confirmação básica do 6K."
+    "tip": "Confirmação básica do 6K.",
+    "modern_input": "6L, 5L > 2D > 4SP"
    },
    {
     "id": "ky-roman-cancel-vermelho",
@@ -328,7 +339,8 @@
     "damage": 136,
     "situation": "confirmacao",
     "when": "Quando o 5K acerta e há 50% de Tensão: troca a derrubada por muito dano.",
-    "tip": "Gasta 50% de Tensão. Dê um micro-dash e solte o 5D carregado."
+    "tip": "Gasta 50% de Tensão. Dê um micro-dash e solte o 5D carregado.",
+    "modern_input": "5L > 2D > 4SP > RRC, 665[D], c.M > 2M > 5H > 4SP"
    },
    {
     "id": "ky-counter-hit-no-chute",
@@ -339,7 +351,8 @@
     "damage": 95,
     "situation": "counter",
     "when": "Quando o 5K pega o rival apertando botão (Counter Hit).",
-    "tip": "O c.S liga só depois de Counter Hit."
+    "tip": "O c.S liga só depois de Counter Hit.",
+    "modern_input": "CH 5L, c.M > 5H > SP"
    },
    {
     "id": "ky-counter-hit-no-6h",
@@ -350,7 +363,8 @@
     "damage": 133,
     "situation": "counter",
     "when": "Quando o 6H pega o rival apertando botão (Counter Hit).",
-    "tip": "Na distância máxima do 6H, o 5H ou o primeiro 214K podem errar."
+    "tip": "Na distância máxima do 6H, o 5H ou o primeiro 214K podem errar.",
+    "modern_input": "CH 6H > 4SP, 5H > 4SP"
    },
    {
     "id": "ky-6h-no-canto",
@@ -362,7 +376,8 @@
     "position": "canto",
     "situation": "canto",
     "when": "Rival no canto e o 6H acertou: rota de muito dano que gruda o rival na parede.",
-    "tip": "Atrase um pouco o primeiro 214S; de longe ele erra."
+    "tip": "Atrase um pouco o primeiro 214S; de longe ele erra.",
+    "modern_input": "6H > dl.4SP, 6H > 6SP, c.M > 6H > 4SP"
    },
    {
     "id": "ky-anti-aereo-com-counter-hit",
@@ -373,7 +388,8 @@
     "damage": 207,
     "situation": "anti_aereo",
     "when": "Quando o 2H pega o rival pulando com Counter Hit.",
-    "tip": "Dê um dash curto antes do 5H."
+    "tip": "Dê um dash curto antes do 5H.",
+    "modern_input": "CH AA 2H > SP, 665H > 6SP, c.M > 2M > 5H > 4SP"
    }
   ]
  },
@@ -383,7 +399,7 @@
   "archetype": "Golfinhos e carga",
   "difficulty": 1,
   "color": "#f2913d",
-  "patch": "5.00",
+  "patch": "Ver. 2.04 (Battle 5.04)",
   "release": "Lançamento",
   "summary": "A pirata de âncora em punho ataca montada em golfinhos. Combos fáceis, muito dano e pressão divertida. Os golfinhos são golpes de carga.",
   "strengths": [
@@ -460,7 +476,8 @@
     "damage": 125,
     "situation": "confirmacao",
     "when": "Quando o c.S acerta de perto e você guardou carga para baixo.",
-    "tip": "O combo principal da May. Segure baixo desde o c.S."
+    "tip": "O combo principal da May. Segure baixo desde o c.S.",
+    "modern_input": "c.M > 2H > 2SP"
    },
    {
     "id": "may-rasteira-no-golfinho",
@@ -471,7 +488,8 @@
     "damage": 77,
     "situation": "confirmacao",
     "when": "Quando o 5K acerta: confirme na rasteira com carga guardada.",
-    "tip": "De longe o 5K não liga na rasteira: comece com 2K."
+    "tip": "De longe o 5K não liga na rasteira: comece com 2K.",
+    "modern_input": "5L > 2D > 2SP"
    },
    {
     "id": "may-counter-hit-no-golfinho",
@@ -482,7 +500,8 @@
     "damage": 58,
     "situation": "counter",
     "when": "Quando o golfinho para frente pega o rival apertando botão (Counter Hit).",
-    "tip": "Depois do Counter Hit, aperte 2K logo e derrube."
+    "tip": "Depois do Counter Hit, aperte 2K logo e derrube.",
+    "modern_input": "CH SP > 2L > 2D"
    },
    {
     "id": "may-golfinhos-no-canto",
@@ -494,7 +513,8 @@
     "position": "canto",
     "situation": "canto",
     "when": "Rival no canto: os golfinhos emendam uns nos outros.",
-    "tip": "Comece a segurar trás logo depois do 5H; o tempo é curto."
+    "tip": "Comece a segurar trás logo depois do 5H; o tempo é curto.",
+    "modern_input": "c.M > 2H > SP > 5H > SP > 5H"
    },
    {
     "id": "may-anti-aereo-no-ar",
@@ -505,7 +525,8 @@
     "damage": 103,
     "situation": "anti_aereo",
     "when": "Quando o j.P pega o rival no ar bem de perto, como depois de um dash aéreo.",
-    "tip": "Atrase o segundo j.P e guarde a carga para baixo ao cair."
+    "tip": "Atrase o segundo j.P e guarde a carga para baixo ao cair.",
+    "modern_input": "AA j.L > dl. j.L > c.M > 6H > 2SP"
    },
    {
     "id": "may-counter-hit-na-rasteira",
@@ -516,7 +537,8 @@
     "damage": 197,
     "situation": "counter",
     "when": "Quando a rasteira (2D) pega o rival apertando botão (Counter Hit).",
-    "tip": "Funciona de quase qualquer distância, menos na ponta da rasteira."
+    "tip": "Funciona de quase qualquer distância, menos na ponta da rasteira.",
+    "modern_input": "CH 2D > 2L > 6H > 2SP > 2H > SP > 6[H]"
    },
    {
     "id": "may-socos-no-canto-com-golfinho",
@@ -528,7 +550,8 @@
     "position": "canto",
     "situation": "canto",
     "when": "Rival no canto e o 5P acertou: o golfinho leva até a parede.",
-    "tip": "Deixe o 6P pronto durante o 5P para ter tempo de carregar o [4]6S."
+    "tip": "Deixe o 6P pronto durante o 5P para ter tempo de carregar o [4]6S.",
+    "modern_input": "5L > 6L > SP > 2L > 6H > 2SP > j.D > 2H"
    },
    {
     "id": "may-ar-ar-no-canto",
@@ -540,7 +563,8 @@
     "position": "canto",
     "situation": "canto",
     "when": "No canto, quando o j.P pega o rival no ar (inclusive depois de um dash aéreo dele).",
-    "tip": "Faça o j.P baixo para ter tempo de aterrissar."
+    "tip": "Faça o j.P baixo para ter tempo de aterrissar.",
+    "modern_input": "AA j.L > j.H > c.M > 6H > SP > 2M > 5H > 6H"
    }
   ]
  },
@@ -550,7 +574,7 @@
   "archetype": "Zoneador de longo alcance",
   "difficulty": 2,
   "color": "#c4573a",
-  "patch": "4.07",
+  "patch": "Ver. 2.04 (Battle 5.04)",
   "release": "Lançamento",
   "summary": "Especialista em distância: golpes de alcance enorme controlam a tela. É chato de enfrentar, mas pede cabeça fria para manter o rival longe.",
   "strengths": [
@@ -647,7 +671,8 @@
     "damage": 65,
     "situation": "confirmacao",
     "when": "Quando os socos acertam de perto: o Snail derruba.",
-    "tip": "Funciona colado. De longe, pule o 6P."
+    "tip": "Funciona colado. De longe, pule o 6P.",
+    "modern_input": "2L > 6L > 4SP"
    },
    {
     "id": "axl-tornado-meaty",
@@ -658,7 +683,8 @@
     "damage": 46,
     "situation": "confirmacao",
     "when": "Quando o 2K acerta: termine com o tornado segurado para pressionar depois.",
-    "tip": "Pouco dano, mas deixa o tornado seguro contra golpes invencíveis."
+    "tip": "Pouco dano, mas deixa o tornado seguro contra golpes invencíveis.",
+    "modern_input": "2L > 2D > 4[SP]"
    },
    {
     "id": "axl-anti-aereo-no-rensen",
@@ -669,7 +695,8 @@
     "damage": 83,
     "situation": "anti_aereo",
     "when": "O rival pulou em você: o 5P pega no ar.",
-    "tip": "Bem consistente. No Counter Hit, atrase um pouco o Rensen."
+    "tip": "Bem consistente. No Counter Hit, atrase um pouco o Rensen.",
+    "modern_input": "AA 5L > SP~8"
    },
    {
     "id": "axl-counter-hit-na-rasteira",
@@ -680,7 +707,8 @@
     "damage": 139,
     "situation": "counter",
     "when": "Quando a rasteira (2D) pega o rival apertando botão (Counter Hit).",
-    "tip": "Funciona em qualquer distância. Troque o fim por Winter Cherry para manter o rival longe."
+    "tip": "Funciona em qualquer distância. Troque o fim por Winter Cherry para manter o rival longe.",
+    "modern_input": "CH 2D > 5L > 6L > SP~8"
    },
    {
     "id": "axl-anti-aereo-com-6p-em-counter",
@@ -691,7 +719,8 @@
     "damage": 129,
     "situation": "anti_aereo",
     "when": "Quando o 6P pega o rival pulando com Counter Hit.",
-    "tip": "Só funciona no ar; no chão o Rensen erra."
+    "tip": "Só funciona no ar; no chão o Rensen erra.",
+    "modern_input": "AA CH 6L > 4SP > 5L > SP~8"
    },
    {
     "id": "axl-anti-aereo-com-2s",
@@ -702,7 +731,8 @@
     "damage": 163,
     "situation": "anti_aereo",
     "when": "Quando o 2S pega o rival alto no ar.",
-    "tip": "Em altura média o Snail precisa acertar para o resto ligar."
+    "tip": "Em altura média o Snail precisa acertar para o resto ligar.",
+    "modern_input": "AA 2M > 4SP > 5L > SP~8"
    },
    {
     "id": "axl-counter-hit-no-f-s",
@@ -713,7 +743,8 @@
     "damage": 166,
     "situation": "counter",
     "when": "Quando o f.S pega o rival apertando botão (Counter Hit) de média distância.",
-    "tip": "Confirmação arriscada: veja o Counter Hit antes do 5H."
+    "tip": "Confirmação arriscada: veja o Counter Hit antes do 5H.",
+    "modern_input": "CH f.M > 5H > SP > 2L > 6L > SP~8"
    },
    {
     "id": "axl-rensen-com-microdash",
@@ -724,7 +755,8 @@
     "damage": 138,
     "situation": "confirmacao",
     "when": "Quando o 214S acerta no meio da tela: termina perto o bastante para pressionar.",
-    "tip": "O microdash precisa ser curto para o 2K alcançar."
+    "tip": "O microdash precisa ser curto para o 2K alcançar.",
+    "modern_input": "4SP > 5L > SP > microdash > 2L > 6L > SP~8"
    }
   ]
  },
@@ -734,7 +766,7 @@
   "archetype": "Rushdown ninja",
   "difficulty": 2,
   "color": "#9fd3e0",
-  "patch": "2.00",
+  "patch": "Ver. 2.04 (Battle 5.04)",
   "release": "Lançamento",
   "summary": "O mais rápido do jogo: dash veloz, pulo triplo e corrida na parede. Pune erros num piscar de olhos, mas tem pouca vida.",
   "strengths": [
@@ -838,7 +870,8 @@
     "damage": 65,
     "situation": "confirmacao",
     "when": "Quando os socos acertam de perto.",
-    "tip": "Bom para sair da pressão apertando soco."
+    "tip": "Bom para sair da pressão apertando soco.",
+    "modern_input": "5L > 6L > SP~SP"
    },
    {
     "id": "chipp-poke-na-sequencia",
@@ -849,7 +882,8 @@
     "damage": 74,
     "situation": "confirmacao",
     "when": "Quando o f.S acerta de média distância.",
-    "tip": "Se o rival estiver agachado, termine com 236K (Senshuu)."
+    "tip": "Se o rival estiver agachado, termine com 236K (Senshuu).",
+    "modern_input": "f.M > SP~SP"
    },
    {
     "id": "chipp-heavy-na-sequencia",
@@ -860,7 +894,8 @@
     "damage": 86,
     "situation": "confirmacao",
     "when": "Quando o 5H acerta.",
-    "tip": "Combo de poke com mais dano."
+    "tip": "Combo de poke com mais dano.",
+    "modern_input": "5H > SP~SP"
    },
    {
     "id": "chipp-combo-do-meio-da-tela",
@@ -872,7 +907,8 @@
     "position": "meio da tela",
     "situation": "confirmacao",
     "when": "Quando o c.S acerta no meio da tela.",
-    "tip": "Muito estável. Perto do canto não funciona."
+    "tip": "Muito estável. Perto do canto não funciona.",
+    "modern_input": "c.M > 2M > 2H > SP, c.M > 6H"
    },
    {
     "id": "chipp-counter-hit-na-rasteira",
@@ -883,7 +919,8 @@
     "damage": 127,
     "situation": "counter",
     "when": "Quando a rasteira (2D) pega o rival apertando botão (Counter Hit) no meio da tela.",
-    "tip": "O 2S liga depois do Counter Hit."
+    "tip": "O 2S liga depois do Counter Hit.",
+    "modern_input": "CH 2D, 2M > 2H > SP, c.M > 6H"
    },
    {
     "id": "chipp-counter-hit-no-6h-com-dashes",
@@ -894,7 +931,8 @@
     "damage": 167,
     "situation": "counter",
     "when": "Quando o 6H pega o rival apertando botão (Counter Hit), em qualquer lugar.",
-    "tip": "Longe da parede, o último golpe da sequência pode errar."
+    "tip": "Longe da parede, o último golpe da sequência pode errar.",
+    "modern_input": "CH 6H, 66 > 6H, 66 > 6H > SP~SP"
    },
    {
     "id": "chipp-counter-hit-no-5h-de-longe",
@@ -905,7 +943,8 @@
     "damage": 146,
     "situation": "counter",
     "when": "Quando o 5H pega o rival com Counter Hit na distância máxima: troca de lado.",
-    "tip": "O 236P aproxima; o 2K liga logo depois."
+    "tip": "O 236P aproxima; o 2K liga logo depois.",
+    "modern_input": "CH 5H > SP, 2L, 2M > 2H > SP, c.M > 6H"
    },
    {
     "id": "chipp-rasteira-com-quique-na-parede",
@@ -917,7 +956,8 @@
     "position": "canto",
     "situation": "canto",
     "when": "Perto do canto, quando a rasteira acerta: a sequência quica o rival na parede.",
-    "tip": "Depende do espaçamento até a parede."
+    "tip": "Depende do espaçamento até a parede.",
+    "modern_input": "5L > 2D > SP, 2L > 6H > SP, 6H"
    }
   ]
  },
@@ -927,7 +967,7 @@
   "archetype": "Agarrador clássico",
   "difficulty": 2,
   "color": "#a04b3c",
-  "patch": "5.00",
+  "patch": "Ver. 2.04 (Battle 5.04)",
   "release": "Lançamento",
   "summary": "Gigante com golpes longos, muita resistência e agarrões fortíssimos. O Potemkin Buster é rápido, alcança longe e tira muita vida.",
   "strengths": [
@@ -1024,7 +1064,8 @@
     "damage": 93,
     "situation": "anti_aereo",
     "when": "O rival pulou em você: o 6P pega no ar.",
-    "tip": "Knockdown forte. Solte o Garuda Impact (214H) quando o rival levantar."
+    "tip": "Knockdown forte. Solte o Garuda Impact (214H) quando o rival levantar.",
+    "modern_input": "AA 6L > 6SP"
    },
    {
     "id": "potemkin-counter-hit-no-soco",
@@ -1035,7 +1076,8 @@
     "damage": 71,
     "situation": "counter",
     "when": "Quando o 2P pega o rival apertando botão (Counter Hit).",
-    "tip": "Ótima opção no começo do round."
+    "tip": "Ótima opção no começo do round.",
+    "modern_input": "CH 2L > 6L > 6SP"
    },
    {
     "id": "potemkin-socos-colado",
@@ -1046,7 +1088,8 @@
     "damage": 74,
     "situation": "confirmacao",
     "when": "Colado no rival, quando os socos acertam.",
-    "tip": "Só funciona bem colado no rival."
+    "tip": "Só funciona bem colado no rival.",
+    "modern_input": "5L > 6L > 6SP"
    },
    {
     "id": "potemkin-chute-no-hammer-fall",
@@ -1057,7 +1100,8 @@
     "damage": 84,
     "situation": "confirmacao",
     "when": "Quando o c.S acerta e você guardou carga para trás.",
-    "tip": "Segure trás desde o c.S para o Hammer Fall sair."
+    "tip": "Segure trás desde o c.S para o Hammer Fall sair.",
+    "modern_input": "c.M > 6L > SP"
    },
    {
     "id": "potemkin-counter-hit-no-2s-em-buster",
@@ -1068,7 +1112,8 @@
     "damage": 172,
     "situation": "counter",
     "when": "Quando o 2S pega o rival apertando botão (Counter Hit) e há 50% de Tensão.",
-    "tip": "O Hammer Fall Break é o [4]6H com o P apertado logo em seguida."
+    "tip": "O Hammer Fall Break é o [4]6H com o P apertado logo em seguida.",
+    "modern_input": "CH 2M > SP~L > 6SP+D"
    },
    {
     "id": "potemkin-rota-de-canto-com-garuda",
@@ -1080,7 +1125,8 @@
     "position": "canto",
     "situation": "canto",
     "when": "Rival no canto errou um golpe: o 623K gruda na parede e o 623H quebra a parede.",
-    "tip": "Não funciona contra alguns personagens."
+    "tip": "Não funciona contra alguns personagens.",
+    "modern_input": "c.M > 2M > 2H > 4[SP] > 6H > 6SP > 6SP"
    },
    {
     "id": "potemkin-slash-com-hammer-fall-break",
@@ -1091,7 +1137,8 @@
     "damage": 172,
     "situation": "confirmacao",
     "when": "Quando o c.S acerta: dano alto e um pulo seguro depois.",
-    "tip": "Solte o 214H no tempo certo para o pulo seguro funcionar."
+    "tip": "Solte o 214H no tempo certo para o pulo seguro funcionar.",
+    "modern_input": "c.M > 2H > SP~L > 2L > 6L > 6SP > 4SP"
    },
    {
     "id": "potemkin-counter-hit-no-6h-no-comeco-do-round",
@@ -1102,7 +1149,8 @@
     "damage": 236,
     "situation": "counter",
     "when": "Na distância do início do round, quando o 6H pega o rival com Counter Hit.",
-    "tip": "Mais fácil que a versão com dois Hammer Fall Break, com um pouco menos de dano."
+    "tip": "Mais fácil que a versão com dois Hammer Fall Break, com um pouco menos de dano.",
+    "modern_input": "CH 6H > SP~L > 6L > 4SP > 2M > 6SP > 6SP"
    }
   ]
  },
@@ -1112,7 +1160,7 @@
   "archetype": "Zoneador caótico",
   "difficulty": 2,
   "color": "#e3d7b0",
-  "patch": "2.03",
+  "patch": "Ver. 2.04 (Battle 5.04)",
   "release": "Lançamento",
   "summary": "Médico excêntrico que controla a média distância com golpes enormes, tem um agarrão de comando assustador e joga itens sorteados que criam caos.",
   "strengths": [
@@ -1208,7 +1256,8 @@
     "damage": 41,
     "situation": "confirmacao",
     "when": "Quando o 2K acerta: confirme na rasteira e jogue um item.",
-    "tip": "Knockdown que já joga um item para a pressão."
+    "tip": "Knockdown que já joga um item para a pressão.",
+    "modern_input": "2L > 2D > SP"
    },
    {
     "id": "faust-poke-com-item",
@@ -1219,7 +1268,8 @@
     "damage": 65,
     "situation": "confirmacao",
     "when": "Quando o f.S acerta de longe.",
-    "tip": "No alcance máximo do f.S o 2H erra."
+    "tip": "No alcance máximo do f.S o 2H erra.",
+    "modern_input": "f.M > 2H > SP"
    },
    {
     "id": "faust-slash-confirmado",
@@ -1230,7 +1280,8 @@
     "damage": 135,
     "situation": "confirmacao",
     "when": "Quando o c.S acerta de perto.",
-    "tip": "Bom dano, um item e o rival derrubado longe."
+    "tip": "Bom dano, um item e o rival derrubado longe.",
+    "modern_input": "c.M > f.M > 5HH > SP"
    },
    {
     "id": "faust-roman-cancel-no-heavy",
@@ -1241,7 +1292,8 @@
     "damage": 180,
     "situation": "confirmacao",
     "when": "Quando o 5H acerta e há 50% de Tensão para trocar por dano.",
-    "tip": "Gasta 50% de Tensão. Dê um micro-dash logo depois do RRC."
+    "tip": "Gasta 50% de Tensão. Dê um micro-dash logo depois do RRC.",
+    "modern_input": "c.M > f.M > 5HH > RRC > microdash > c.M > 6H > SP"
    },
    {
     "id": "faust-socos-em-derrubada",
@@ -1252,7 +1304,8 @@
     "damage": 78,
     "situation": "confirmacao",
     "when": "Quando o 5P acerta de perto: confirme e derrube.",
-    "tip": "Se não der para conferir, pare antes do 236S."
+    "tip": "Se não der para conferir, pare antes do 236S.",
+    "modern_input": "5L > 5L > 6L > SP"
    },
    {
     "id": "faust-anti-aereo-com-counter-hit",
@@ -1263,7 +1316,8 @@
     "damage": 68,
     "situation": "anti_aereo",
     "when": "Quando o f.S pega o rival pulando com Counter Hit.",
-    "tip": "O melhor dano sem gastar Tensão nessa situação."
+    "tip": "O melhor dano sem gastar Tensão nessa situação.",
+    "modern_input": "CH AA f.M > SP"
    },
    {
     "id": "faust-link-depois-do-counter-hit",
@@ -1274,7 +1328,8 @@
     "damage": 60,
     "situation": "counter",
     "when": "Quando o 2P pega o rival apertando botão (Counter Hit).",
-    "tip": "O link 2P, 5P é curto; contra rival agachado dá para ir em 5K > 2D."
+    "tip": "O link 2P, 5P é curto; contra rival agachado dá para ir em 5K > 2D.",
+    "modern_input": "CH 2L, 5L > 6L"
    },
    {
     "id": "faust-roman-cancel-no-ar-contra-rival-em-pe",
@@ -1285,7 +1340,8 @@
     "damage": 172,
     "situation": "confirmacao",
     "when": "Quando o c.S acerta um rival em pé e há 50% de Tensão.",
-    "tip": "Só funciona com o rival em pé; pule logo depois do c.S."
+    "tip": "Só funciona com o rival em pé; pule logo depois do c.S.",
+    "modern_input": "c.M, 9 j.L > j.2L > 66RRC~j.H, c.M > 5H~H~SP"
    }
   ]
  },
@@ -1295,7 +1351,7 @@
   "archetype": "Rushdown aéreo",
   "difficulty": 2,
   "color": "#e8d27a",
-  "patch": "2.0",
+  "patch": "Ver. 2.04 (Battle 5.04)",
   "release": "Lançamento",
   "summary": "Assassina ágil que se move pelo ar procurando uma chance de derrubar. Depois do knockdown vêm as misturas mortais na hora de levantar.",
   "strengths": [
@@ -1386,7 +1442,8 @@
     "damage": 44,
     "situation": "confirmacao",
     "when": "Quando os socos acertam: o jeito mais rápido de tirar o rival de cima.",
-    "tip": "A conversão básica para sair da pressão."
+    "tip": "A conversão básica para sair da pressão.",
+    "modern_input": "2L > 6L > SP"
    },
    {
     "id": "millia-soco-para-frente",
@@ -1397,7 +1454,8 @@
     "damage": 53,
     "situation": "confirmacao",
     "when": "Quando o 6P acerta.",
-    "tip": "Para acertos normais do 6P."
+    "tip": "Para acertos normais do 6P.",
+    "modern_input": "6L > SP"
    },
    {
     "id": "millia-counter-hit-com-disco",
@@ -1408,7 +1466,8 @@
     "damage": 76,
     "situation": "counter",
     "when": "Quando o 2P pega o rival apertando botão (Counter Hit).",
-    "tip": "Mais dano, mas sem a pressão do disco depois."
+    "tip": "Mais dano, mas sem a pressão do disco depois.",
+    "modern_input": "CH 2L, c.M > 6H > 4SP"
    },
    {
     "id": "millia-counter-hit-e-rasteira",
@@ -1419,7 +1478,8 @@
     "damage": 38,
     "situation": "counter",
     "when": "Quando o 2P pega o rival com Counter Hit e você quer derrubar.",
-    "tip": "Prepara o disco de H. Longe do c.S, use 2K."
+    "tip": "Prepara o disco de H. Longe do c.S, use 2K.",
+    "modern_input": "CH 2L > 2L > 2D"
    },
    {
     "id": "millia-counter-hit-no-artemis",
@@ -1430,7 +1490,8 @@
     "damage": 175,
     "situation": "counter",
     "when": "Quando o 214H pega o rival apertando botão (Counter Hit) de perto.",
-    "tip": "Cancele o Mirazh (214K) direto no 214P."
+    "tip": "Cancele o Mirazh (214K) direto no 214P.",
+    "modern_input": "CH 4SP, c.M > 2H > 4SP~4SP, c.M > 6H > 4SP~4SP"
    },
    {
     "id": "millia-extensao-com-septem-voices",
@@ -1441,7 +1502,8 @@
     "damage": 154,
     "situation": "confirmacao",
     "when": "Quando o 2K e o 6H acertam e há 50% de Tensão.",
-    "tip": "O Mirazh também cancela em Overdrive."
+    "tip": "O Mirazh também cancela em Overdrive.",
+    "modern_input": "2L > 6H > 4SP~SP+D, 66 > c.M > 6H > 4SP~4SP"
    },
    {
     "id": "millia-dois-2k-perto-do-canto",
@@ -1453,7 +1515,8 @@
     "position": "canto",
     "situation": "canto",
     "when": "Rival no canto ou perto dele e o c.S acertou.",
-    "tip": "Pegue o rival com o 2K duas vezes depois do Mirazh."
+    "tip": "Pegue o rival com o 2K duas vezes depois do Mirazh.",
+    "modern_input": "c.M > 2H > 4SP, 2L > 6H > 4SP, 66 > 2L > 6H > 4SP~4SP"
    },
    {
     "id": "millia-rasteira-com-prc-no-canto",
@@ -1465,7 +1528,8 @@
     "position": "canto",
     "situation": "canto",
     "when": "Rival no canto, quando o 2K acerta e há 50% de Tensão.",
-    "tip": "Atrase o 214H depois do primeiro Mirazh."
+    "tip": "Atrase o 214H depois do primeiro Mirazh.",
+    "modern_input": "2L > 2D > SP > 2SPRC, 66 > 6H > 4SP~dl.4SP, 2L > 6H > 4SP, 4SP~4SP"
    }
   ]
  },
@@ -1475,7 +1539,7 @@
   "archetype": "Marionetista",
   "difficulty": 3,
   "color": "#4b4a7a",
-  "patch": "1.48",
+  "patch": "Ver. 2.04 (Battle 5.04)",
   "release": "Lançamento",
   "summary": "Controla Eddie, sua sombra viva. Os dois atacam de forma independente e coordenada, criando pressão e misturas que poucos conseguem acompanhar.",
   "strengths": [
@@ -1545,7 +1609,8 @@
     "damage": 37,
     "situation": "confirmacao",
     "when": "Quando os socos acertam de perto: o Eddie entra no fim.",
-    "tip": "Derruba e já invoca o Eddie."
+    "tip": "Derruba e já invoca o Eddie.",
+    "modern_input": "5L > 6L > 4SP"
    },
    {
     "id": "zato-rasteira-com-eddie",
@@ -1556,7 +1621,8 @@
     "damage": 42,
     "situation": "confirmacao",
     "when": "Quando o 2K acerta por baixo.",
-    "tip": "Prepara a pressão mais forte do Zato. De longe, precisa do dash."
+    "tip": "Prepara a pressão mais forte do Zato. De longe, precisa do dash.",
+    "modern_input": "2L > 2D > 4SP"
    },
    {
     "id": "zato-counter-hit-com-eddie",
@@ -1567,7 +1633,8 @@
     "damage": 49,
     "situation": "counter",
     "when": "Quando o 5P pega o rival apertando botão (Counter Hit).",
-    "tip": "Colado; exige reação rápida ao Counter Hit."
+    "tip": "Colado; exige reação rápida ao Counter Hit.",
+    "modern_input": "CH 5L, 2L > 2D > 4SP"
    },
    {
     "id": "zato-counter-hit-com-dano",
@@ -1578,7 +1645,8 @@
     "damage": 82,
     "situation": "counter",
     "when": "Quando o 5P pega o rival com Counter Hit e você quer mais dano.",
-    "tip": "Mais dano, mas o rival precisa estar agachado."
+    "tip": "Mais dano, mas o rival precisa estar agachado.",
+    "modern_input": "CH 5L, c.M > 5H > 2SP"
    },
    {
     "id": "zato-anti-aereo-com-counter-hit",
@@ -1589,7 +1657,8 @@
     "damage": 88,
     "situation": "anti_aereo",
     "when": "Quando o 5P pega o rival pulando com Counter Hit.",
-    "tip": "Dê o dash aéreo logo depois do 6H."
+    "tip": "Dê o dash aéreo logo depois do 6H.",
+    "modern_input": "AA CH 5L > 6H > j.66 > j.L > j.D"
    },
    {
     "id": "zato-loop-de-canto-que-poupa-o-eddie",
@@ -1601,7 +1670,8 @@
     "position": "canto",
     "situation": "canto",
     "when": "Rival no canto e o c.S acertou: quebra a parede sem gastar o Eddie.",
-    "tip": "Use 41236S no lugar do 214H se não quiser ficar sem o Eddie."
+    "tip": "Use 41236S no lugar do 214H se não quiser ficar sem o Eddie.",
+    "modern_input": "c.M > 2H > SP > 2H > SP > 4SP, 6H"
    },
    {
     "id": "zato-anti-aereo-com-palmas",
@@ -1612,7 +1682,8 @@
     "damage": 106,
     "situation": "anti_aereo",
     "when": "Quando o 5P pega o rival no ar e ele ainda está subindo.",
-    "tip": "Atrase cada cancelamento; o primeiro 236P erra se o rival já estiver caindo."
+    "tip": "Atrase cada cancelamento; o primeiro 236P erra se o rival já estiver caindo.",
+    "modern_input": "AA 5L > dl.SP > dl.SP > dl.SP, 4SP"
    },
    {
     "id": "zato-dust-carregado-com-microdash",
@@ -1623,7 +1694,8 @@
     "damage": 145,
     "situation": "confirmacao",
     "when": "Quando o Dust carregado acerta de perto.",
-    "tip": "De longe o microdash não alcança o c.S."
+    "tip": "De longe o microdash não alcança o c.S.",
+    "modern_input": "[SP] > 5[D] > microdash > c.M > dl.2M > 2H > 2SP"
    }
   ]
  },
@@ -1633,7 +1705,7 @@
   "archetype": "Espadas de longo alcance",
   "difficulty": 2,
   "color": "#d8d0c0",
-  "patch": "2.04",
+  "patch": "Ver. 2.04 (Battle 5.04)",
   "release": "Lançamento",
   "summary": "Luta com duas espadas enormes carregadas por familiares. Os golpes de S e H usam as espadas, que podem ser lançadas: alcance e dano de sobra.",
   "strengths": [
@@ -1722,7 +1794,8 @@
     "damage": 120,
     "situation": "confirmacao",
     "when": "Quando o f.S acerta de média distância.",
-    "tip": "Muito simples de fazer e de confirmar."
+    "tip": "Muito simples de fazer e de confirmar.",
+    "modern_input": "f.M > 5H > 4SP"
    },
    {
     "id": "ramlethal-soco-no-dauro",
@@ -1733,7 +1806,8 @@
     "damage": 54,
     "situation": "confirmacao",
     "when": "Quando o 6P acerta de perto.",
-    "tip": "O que dá para tirar de um 6P no chão."
+    "tip": "O que dá para tirar de um 6P no chão.",
+    "modern_input": "6L > 6SP"
    },
    {
     "id": "ramlethal-rasteira-e-socos",
@@ -1744,7 +1818,8 @@
     "damage": 61,
     "situation": "confirmacao",
     "when": "Quando o 5K acerta: confirme na rasteira.",
-    "tip": "O 214P acerta o rival no chão e prepara a pressão."
+    "tip": "O 214P acerta o rival no chão e prepara a pressão.",
+    "modern_input": "5L > 2D > 4SP"
    },
    {
     "id": "ramlethal-slash-de-longe-da-parede",
@@ -1755,7 +1830,8 @@
     "damage": 170,
     "situation": "confirmacao",
     "when": "Quando o c.S acerta longe da parede.",
-    "tip": "O c.S com mais dano longe do canto."
+    "tip": "O c.S com mais dano longe do canto.",
+    "modern_input": "c.M > 2H > 6SP, c.M > 6H > 4SP"
    },
    {
     "id": "ramlethal-dauro-duas-vezes-sem-espadas",
@@ -1766,7 +1842,8 @@
     "damage": 106,
     "situation": "confirmacao",
     "when": "Quando o 5H acerta e a Ramlethal está sem as espadas.",
-    "tip": "O 2K pega o rival depois do primeiro Dauro."
+    "tip": "O 2K pega o rival depois do primeiro Dauro.",
+    "modern_input": "5H > 6SP, 2L > 6SP"
    },
    {
     "id": "ramlethal-counter-hit-no-5k",
@@ -1777,7 +1854,8 @@
     "damage": 114,
     "situation": "counter",
     "when": "Quando o 5K pega o rival apertando botão (Counter Hit).",
-    "tip": "Só o Counter Hit deixa o 5K ligar no 623P."
+    "tip": "Só o Counter Hit deixa o 5K ligar no 623P.",
+    "modern_input": "CH 5L > 6SP, 2L > 6H > 4SP"
    },
    {
     "id": "ramlethal-f-s-com-dois-dauro",
@@ -1788,7 +1866,8 @@
     "damage": 92,
     "situation": "confirmacao",
     "when": "Quando o f.S acerta: prioriza a pressão depois do combo.",
-    "tip": "Sobra tempo para posicionar as espadas depois."
+    "tip": "Sobra tempo para posicionar as espadas depois.",
+    "modern_input": "f.M > 6SP, 2L > 6SP"
    },
    {
     "id": "ramlethal-counter-hit-no-2s-com-dash",
@@ -1799,7 +1878,8 @@
     "damage": 128,
     "situation": "counter",
     "when": "Quando o 2S pega o rival com Counter Hit no meio da tela, sem as espadas.",
-    "tip": "Cancele o 214P em dash e faça o 623P logo."
+    "tip": "Cancele o 214P em dash e faça o 623P logo.",
+    "modern_input": "CH 2M > 6SP, c.M > 2H > 4SP > dc~6SP"
    }
   ]
  },
@@ -1809,7 +1889,7 @@
   "archetype": "Postura de costas",
   "difficulty": 2,
   "color": "#d4b04a",
-  "patch": "1.48",
+  "patch": "Ver. 2.04 (Battle 5.04)",
   "release": "Lançamento",
   "summary": "O rei de Illyria alterna entre uma defesa sólida com golpes de carga e uma pressão avassaladora de costas para o rival (Brynhildr).",
   "strengths": [
@@ -1890,7 +1970,8 @@
     "damage": 45,
     "situation": "confirmacao",
     "when": "Quando o 5P acerta: o jeito rápido de sair da pressão.",
-    "tip": "Use até três socos conforme a distância."
+    "tip": "Use até três socos conforme a distância.",
+    "modern_input": "5L > SP"
    },
    {
     "id": "leo-poke-confirmado",
@@ -1901,7 +1982,8 @@
     "damage": 90,
     "situation": "confirmacao",
     "when": "Quando o f.S acerta de média distância.",
-    "tip": "Não precisa confirmar: é seguro no bloqueio."
+    "tip": "Não precisa confirmar: é seguro no bloqueio.",
+    "modern_input": "f.M > 5H > SP"
    },
    {
     "id": "leo-slash-baixo",
@@ -1912,7 +1994,8 @@
     "damage": 100,
     "situation": "confirmacao",
     "when": "Quando o 2S acerta por baixo.",
-    "tip": "Conversão básica do 2S, também sem confirmar."
+    "tip": "Conversão básica do 2S, também sem confirmar.",
+    "modern_input": "2M > 5H > f.M > SP"
    },
    {
     "id": "leo-slash-para-a-postura",
@@ -1923,7 +2006,8 @@
     "damage": 127,
     "situation": "confirmacao",
     "when": "Quando o c.S acerta e você quer entrar na postura de costas.",
-    "tip": "O combo básico que deixa você de costas para pressionar."
+    "tip": "O combo básico que deixa você de costas para pressionar.",
+    "modern_input": "c.M > 5H > 4[SP]"
    },
    {
     "id": "leo-counter-hit-no-chute",
@@ -1934,7 +2018,8 @@
     "damage": 77,
     "situation": "counter",
     "when": "Quando o 5K pega o rival apertando botão (Counter Hit).",
-    "tip": "Confirme por reação: o 5P só liga depois de Counter Hit."
+    "tip": "Confirme por reação: o 5P só liga depois de Counter Hit.",
+    "modern_input": "CH 5L, 5L > SP"
    },
    {
     "id": "leo-pulo-em-flash-kick",
@@ -1945,7 +2030,8 @@
     "damage": 99,
     "situation": "pulo",
     "when": "Depois de um j.D que acerta um rival agachado ou bem de perto.",
-    "tip": "Guarde a carga para baixo enquanto cai."
+    "tip": "Guarde a carga para baixo enquanto cai.",
+    "modern_input": "j.D, 2SP"
    },
    {
     "id": "leo-6k-direto-no-flash-kick",
@@ -1956,7 +2042,8 @@
     "damage": 91,
     "situation": "confirmacao",
     "when": "Quando o 6K acerta: confirme direto no DP forte.",
-    "tip": "Difícil de conferir com um único golpe."
+    "tip": "Difícil de conferir com um único golpe.",
+    "modern_input": "6L > 2SP"
    },
    {
     "id": "leo-punicao-de-dp-no-canto",
@@ -1968,7 +2055,8 @@
     "position": "canto",
     "situation": "canto",
     "when": "Rival no canto errou um golpe invencível (DP): punição exclusiva do canto.",
-    "tip": "Segure para trás logo depois do 6H."
+    "tip": "Segure para trás logo depois do 6H.",
+    "modern_input": "CH c.M > 6H > SP, 66 c.M > 5H > 2M > 5H > 4[SP] > 4SP"
    }
   ]
  },
@@ -1978,7 +2066,7 @@
   "archetype": "Espada de sangue",
   "difficulty": 2,
   "color": "#b2242f",
-  "patch": "1.48",
+  "patch": "Ver. 2.04 (Battle 5.04)",
   "release": "Lançamento",
   "summary": "Samurai vampiro de média distância: golpes enormes e pressão pesada, tudo limitado pelo Blood Rage. Especiais gastam sangue; se a barra encher, ele entra em fúria e perde vida.",
   "strengths": [
@@ -2061,7 +2149,8 @@
     "damage": 88,
     "situation": "confirmacao",
     "when": "Quando o 5K pega o rival agachado ou num Counter Hit.",
-    "tip": "Só liga no Counter Hit, com o rival agachado ou com sangue no nível 2."
+    "tip": "Só liga no Counter Hit, com o rival agachado ou com sangue no nível 2.",
+    "modern_input": "5L > 6H"
    },
    {
     "id": "nagoriyuki-rasteira-e-otg",
@@ -2072,7 +2161,8 @@
     "damage": 62,
     "situation": "confirmacao",
     "when": "Quando o 2K acerta por baixo e você quer derrubar sem gastar sangue.",
-    "tip": "O 6K acerta o rival no chão. No alcance máximo pode errar."
+    "tip": "O 6K acerta o rival no chão. No alcance máximo pode errar.",
+    "modern_input": "2L > 2D > 6L"
    },
    {
     "id": "nagoriyuki-chute-que-suga-sangue",
@@ -2083,7 +2173,8 @@
     "damage": 114,
     "situation": "confirmacao",
     "when": "Quando o 5K acerta e a barra de sangue está alta: o 623P recupera.",
-    "tip": "Funciona no acerto normal e ainda recupera sangue."
+    "tip": "Funciona no acerto normal e ainda recupera sangue.",
+    "modern_input": "5L > 6L > 6SP"
    },
    {
     "id": "nagoriyuki-anti-aereo-com-otg",
@@ -2094,7 +2185,8 @@
     "damage": 89,
     "situation": "anti_aereo",
     "when": "Quando o 6P derruba o rival que pulou em você.",
-    "tip": "O 2S acerta no chão de qualquer distância depois do 6P."
+    "tip": "O 2S acerta no chão de qualquer distância depois do 6P.",
+    "modern_input": "6L > 4SP > 2M > SP"
    },
    {
     "id": "nagoriyuki-counter-hit-no-6p-com-sangue",
@@ -2105,7 +2197,8 @@
     "damage": 150,
     "situation": "counter",
     "when": "Quando o 6P pega o rival apertando botão, de quase qualquer distância.",
-    "tip": "Termina no 623P, que recupera sangue."
+    "tip": "Termina no 623P, que recupera sangue.",
+    "modern_input": "CH 6L > SP > SP > 5L > 6L > 6SP"
    },
    {
     "id": "nagoriyuki-especial-no-canto",
@@ -2117,7 +2210,8 @@
     "position": "canto",
     "situation": "canto",
     "when": "Com o rival no canto, quando o 214H acerta.",
-    "tip": "Funciona mesmo atrasando o cancelamento no 236S."
+    "tip": "Funciona mesmo atrasando o cancelamento no 236S.",
+    "modern_input": "4SP > SP > 2L > c.M > f.SSS > 6H"
    },
    {
     "id": "nagoriyuki-overdrive-cancelado-no-counter-hit",
@@ -2128,7 +2222,8 @@
     "damage": 166,
     "situation": "counter",
     "when": "Quando o 2S pega um botão do rival e há 50% de Tensão.",
-    "tip": "Gasta 50% de Tensão. O K cancela o começo do Overdrive para o S sair mais rápido."
+    "tip": "Gasta 50% de Tensão. O K cancela o começo do Overdrive para o S sair mais rápido.",
+    "modern_input": "CH 2M > 4SP > 6SP+D~M"
    },
    {
     "id": "nagoriyuki-socos-no-overdrive-cancelado",
@@ -2139,7 +2234,8 @@
     "damage": 143,
     "situation": "confirmacao",
     "when": "Quando os socos acertam de perto e há 50% de Tensão.",
-    "tip": "Gasta 50% de Tensão. Sem o 214H, direto no 632146S, fica mais fácil e tira menos."
+    "tip": "Gasta 50% de Tensão. Sem o 214H, direto no 632146S, fica mais fácil e tira menos.",
+    "modern_input": "5L > 6L > 4SP > 6SP+D~M"
    }
   ]
  },
@@ -2149,7 +2245,7 @@
   "archetype": "Rushdown rápido",
   "difficulty": 1,
   "color": "#3fbf8f",
-  "patch": "2.0",
+  "patch": "Ver. 2.04 (Battle 5.04)",
   "release": "Lançamento",
   "summary": "Rápida no corpo e na cabeça. Tem velocidade e pressão de primeira, um dash que mantém o impulso e golpes simples para quem está começando.",
   "strengths": [
@@ -2229,7 +2325,8 @@
     "damage": 59,
     "situation": "confirmacao",
     "when": "Quando o 2K acerta sem impulso do dash.",
-    "tip": "Bom para golpes rápidos sem impulso do dash."
+    "tip": "Bom para golpes rápidos sem impulso do dash.",
+    "modern_input": "2L > 4SP"
    },
    {
     "id": "giovanna-socos-no-sepultura",
@@ -2240,7 +2337,8 @@
     "damage": 56,
     "situation": "confirmacao",
     "when": "Colada no rival, quando os socos acertam.",
-    "tip": "Precisa estar colado ou com impulso do dash para o 214K ligar."
+    "tip": "Precisa estar colado ou com impulso do dash para o 214K ligar.",
+    "modern_input": "5L > 6L > 4SP"
    },
    {
     "id": "giovanna-anti-aereo",
@@ -2251,7 +2349,8 @@
     "damage": 61,
     "situation": "anti_aereo",
     "when": "Quando o rival pula em você: faça o combo inteiro direto.",
-    "tip": "Normalmente feito direto, sem esperar para confirmar."
+    "tip": "Normalmente feito direto, sem esperar para confirmar.",
+    "modern_input": "AA 6L > 4SP"
    },
    {
     "id": "giovanna-counter-hit-no-6p",
@@ -2262,7 +2361,8 @@
     "damage": 94,
     "situation": "counter",
     "when": "Quando o 6P pega um botão do rival (Counter Hit).",
-    "tip": "Extensão curta depois do Counter Hit. Na ponta do 6P o 5K pode errar."
+    "tip": "Extensão curta depois do Counter Hit. Na ponta do 6P o 5K pode errar.",
+    "modern_input": "CH 6L > 4SP, 66 5L > 4SP"
    },
    {
     "id": "giovanna-counter-hit-no-5h-com-overdrive",
@@ -2273,7 +2373,8 @@
     "damage": 190,
     "situation": "counter",
     "when": "Quando o 5H pega o rival apertando botão e há 50% de Tensão.",
-    "tip": "Gasta 50% de Tensão. Muito dano, mas leva pouco para o canto."
+    "tip": "Gasta 50% de Tensão. Muito dano, mas leva pouco para o canto.",
+    "modern_input": "CH 5H > 5H > 6SP+D"
    },
    {
     "id": "giovanna-counter-hit-no-5h-de-longe",
@@ -2284,7 +2385,8 @@
     "damage": 131,
     "situation": "counter",
     "when": "Quando o 5H dá Counter Hit na ponta, longe demais para o resto dos combos.",
-    "tip": "O microdash antes do f.S é curto: só um passo para frente."
+    "tip": "O microdash antes do f.S é curto: só um passo para frente.",
+    "modern_input": "CH 5H > SP, microdash f.M > 2H > 4SP~6M"
    },
    {
     "id": "giovanna-dust-carregado",
@@ -2295,7 +2397,8 @@
     "damage": 192,
     "situation": "confirmacao",
     "when": "Quando o Dust carregado acerta e joga o rival para cima.",
-    "tip": "O ritmo no ar é um pouco apertado: não apresse os golpes."
+    "tip": "O ritmo no ar é um pouco apertado: não apresse os golpes.",
+    "modern_input": "5[D]8, j.H > j.M > jc j.H > j.M > j.H > j.M > jc j.HH"
    }
   ]
  },
@@ -2305,7 +2408,7 @@
   "archetype": "Leitura e contra-ataque",
   "difficulty": 2,
   "color": "#d6a03c",
-  "patch": "1.40",
+  "patch": "Ver. 2.04 (Battle 5.04)",
   "release": "Lançamento",
   "summary": "Lê o próximo passo do rival e pune quando ele erra. Vários especiais têm Autoguard e passam por golpes normais, o que cria jogos de adivinhação perigosos.",
   "strengths": [
@@ -2403,7 +2506,8 @@
     "damage": 56,
     "situation": "confirmacao",
     "when": "Quando os socos acertam de perto, até três seguidos.",
-    "tip": "Funciona depois de até três 5P ou 2P."
+    "tip": "Funciona depois de até três 5P ou 2P.",
+    "modern_input": "5L > 6H"
    },
    {
     "id": "anji-rasteira-e-shitsu",
@@ -2414,7 +2518,8 @@
     "damage": 54,
     "situation": "confirmacao",
     "when": "Quando o 2K acerta por baixo.",
-    "tip": "Derruba e já solta o Shitsu. Atrase o 236P conforme a distância."
+    "tip": "Derruba e já solta o Shitsu. Atrase o 236P conforme a distância.",
+    "modern_input": "2L > 2D > SP"
    },
    {
     "id": "anji-counter-hit-no-6p",
@@ -2425,7 +2530,8 @@
     "damage": 153,
     "situation": "counter",
     "when": "Quando o 6P pega o rival apertando botão ou pulando.",
-    "tip": "Combo sem barra depois de um anti-aéreo com Counter Hit."
+    "tip": "Combo sem barra depois de um anti-aéreo com Counter Hit.",
+    "modern_input": "CH 6L > SP~L > c.M > 5H > SP~H"
    },
    {
     "id": "anji-slash-no-canto",
@@ -2437,7 +2543,8 @@
     "position": "canto",
     "situation": "canto",
     "when": "Com o rival no canto, quando o c.S acerta.",
-    "tip": "Muito dano no canto. Segure o 236S para o rival subir alto o bastante."
+    "tip": "Muito dano no canto. Segure o 236S para o rival subir alto o bastante.",
+    "modern_input": "c.M > 5H > [SP] > j.D jc > j.H > j.D > j.M > c.M > 5H > SP~H"
    },
    {
     "id": "anji-loop-do-kou",
@@ -2448,7 +2555,8 @@
     "damage": 200,
     "situation": "confirmacao",
     "when": "Quando o 2H acerta, em qualquer lugar da tela.",
-    "tip": "Segure o 236S para o rival subir alto o bastante e o c.S ligar."
+    "tip": "Segure o 236S para o rival subir alto o bastante e o c.S ligar.",
+    "modern_input": "2H > [SP], c.M > 2H > [SP], 5L > SP~H"
    },
    {
     "id": "anji-counter-hit-no-6h",
@@ -2459,7 +2567,8 @@
     "damage": 124,
     "situation": "counter",
     "when": "Quando o 6H pega um botão do rival (Counter Hit).",
-    "tip": "O 5K liga por pouco. Depois dá para pular com segurança em cima do rival."
+    "tip": "O 5K liga por pouco. Depois dá para pular com segurança em cima do rival.",
+    "modern_input": "CH 6H, 5L > SP~H"
    },
    {
     "id": "anji-counter-hit-no-6h-no-canto",
@@ -2471,7 +2580,8 @@
     "position": "canto",
     "situation": "canto",
     "when": "Com o rival no canto, quando o 6H dá Counter Hit: quebra a parede.",
-    "tip": "Cancele o 5K no dash e solte o 236S logo em seguida."
+    "tip": "Cancele o 5K no dash e solte o 236S logo em seguida.",
+    "modern_input": "CH 6H, 5L > dc~SP > j.M > 5L > SP~H"
    }
   ]
  },
@@ -2481,7 +2591,7 @@
   "archetype": "Rushdown aéreo",
   "difficulty": 3,
   "color": "#d9434e",
-  "patch": "2.0",
+  "patch": "Ver. 2.04 (Battle 5.04)",
   "release": "Lançamento",
   "summary": "A guitarrista que ataca pelo ar: o dash aéreo rente ao chão cria golpes altos e baixos muito rápidos. Pressão sufocante, mas pouca defesa.",
   "strengths": [
@@ -2569,7 +2679,8 @@
     "damage": 67,
     "situation": "confirmacao",
     "when": "Quando os socos acertam de perto.",
-    "tip": "De longe o 6H erra: troque por 6P > 236S."
+    "tip": "De longe o 6H erra: troque por 6P > 236S.",
+    "modern_input": "5L > 6H > SP"
    },
    {
     "id": "ino-chute-de-perto",
@@ -2580,7 +2691,8 @@
     "damage": 83,
     "situation": "confirmacao",
     "when": "Colada no rival, quando o 2K acerta por baixo.",
-    "tip": "Funciona colado no rival."
+    "tip": "Funciona colado no rival.",
+    "modern_input": "2L > 6H > SP"
    },
    {
     "id": "ino-punicao",
@@ -2591,7 +2703,8 @@
     "damage": 105,
     "situation": "punicao",
     "when": "Quando o rival erra ou tem um golpe bloqueado com desvantagem.",
-    "tip": "O c.S quase só começa combos em punições."
+    "tip": "O c.S quase só começa combos em punições.",
+    "modern_input": "c.M > 5H > SP"
    },
    {
     "id": "ino-heavy-ate-o-canto",
@@ -2602,7 +2715,8 @@
     "damage": 114,
     "situation": "confirmacao",
     "when": "Quando o 5H acerta e você quer levar o rival para o canto.",
-    "tip": "Leva o rival longe; perto do canto dá uma pressão melhor."
+    "tip": "Leva o rival longe; perto do canto dá uma pressão melhor.",
+    "modern_input": "5H > 4SP > j.SP~H > j.M"
    },
    {
     "id": "ino-counter-hit-no-2h",
@@ -2613,7 +2727,8 @@
     "damage": 140,
     "situation": "counter",
     "when": "Quando o 2H pega o rival apertando botão.",
-    "tip": "Cancele o 6H no 236H assim que ele acertar."
+    "tip": "Cancele o 6H no 236H assim que ele acertar.",
+    "modern_input": "CH 2H > SP > 6H > SP"
    },
    {
     "id": "ino-counter-hit-no-214s",
@@ -2624,7 +2739,8 @@
     "damage": 92,
     "situation": "counter",
     "when": "Quando o 214S pega um botão do rival.",
-    "tip": "Pouco dano, mas depois dá para pular em cima com segurança (dash e j.H)."
+    "tip": "Pouco dano, mas depois dá para pular em cima com segurança (dash e j.H).",
+    "modern_input": "CH 4SP > j.[SP]~H > j.M"
    },
    {
     "id": "ino-descendo-do-ar",
@@ -2635,7 +2751,8 @@
     "damage": 171,
     "situation": "pulo",
     "when": "Quando o j.D acerta o rival vindo de cima.",
-    "tip": "Atrase bem o 236H no ar para o j.K ligar no c.S."
+    "tip": "Atrase bem o 236H no ar para o j.K ligar no c.S.",
+    "modern_input": "j.D > dl. j.SP~H > j.L > c.M > 5H > 4SP > j.[SP]"
    },
    {
     "id": "ino-counter-hit-no-5h-ate-a-parede",
@@ -2646,7 +2763,8 @@
     "damage": 196,
     "situation": "counter",
     "when": "Quando o 5H dá Counter Hit: muito dano e leva o rival para a parede.",
-    "tip": "Atrase o dash depois do 5H para o j.S pegar o rival no ar."
+    "tip": "Atrase o dash depois do 5H para o j.S pegar o rival no ar.",
+    "modern_input": "CH 5H > dl. 66 j.M > j.D > jc j.D > j.SP~H > j.H > 5L > 4SP~6, 4SP"
    }
   ]
  },
@@ -2656,7 +2774,7 @@
   "archetype": "Golpes pesados",
   "difficulty": 2,
   "color": "#8c9a5b",
-  "patch": "2.02",
+  "patch": "Ver. 2.04 (Battle 5.04)",
   "release": "Lançamento",
   "summary": "Carrega um caixão e bate como um caminhão. O Behemoth Typhoon tem oito direções diferentes e o nível de segurança libera versões mais fortes dos golpes.",
   "strengths": [
@@ -2759,7 +2877,8 @@
     "damage": 88,
     "situation": "confirmacao",
     "when": "Quando o 6P acerta de perto.",
-    "tip": "Confirmação básica com knockdown forte."
+    "tip": "Confirmação básica com knockdown forte.",
+    "modern_input": "6L > 4SP"
    },
    {
     "id": "goldlewis-rasteira-com-typhoon",
@@ -2770,7 +2889,8 @@
     "damage": 83,
     "situation": "confirmacao",
     "when": "Quando a rasteira 2D acerta.",
-    "tip": "Mesmo knockdown da rasteira sozinha, com muito mais dano."
+    "tip": "Mesmo knockdown da rasteira sozinha, com muito mais dano.",
+    "modern_input": "2D > 4SP"
    },
    {
     "id": "goldlewis-poke-confirmado",
@@ -2781,7 +2901,8 @@
     "damage": 78,
     "situation": "confirmacao",
     "when": "Quando o f.S acerta de longe.",
-    "tip": "Confirmação básica do poke longo."
+    "tip": "Confirmação básica do poke longo.",
+    "modern_input": "f.M > 4SP"
    },
    {
     "id": "goldlewis-chute-e-rasteira",
@@ -2792,7 +2913,8 @@
     "damage": 77,
     "situation": "confirmacao",
     "when": "Quando o 5K acerta e você quer derrubar.",
-    "tip": "Golpes baixos que terminam em knockdown forte."
+    "tip": "Golpes baixos que terminam em knockdown forte.",
+    "modern_input": "5L > 2D > 4SP"
    },
    {
     "id": "goldlewis-counter-hit-no-soco",
@@ -2803,7 +2925,8 @@
     "damage": 78,
     "situation": "counter",
     "when": "Quando o 2P pega o rival apertando botão.",
-    "tip": "O Counter Hit dá tempo de emendar o Typhoon e ganhar mais dano."
+    "tip": "O Counter Hit dá tempo de emendar o Typhoon e ganhar mais dano.",
+    "modern_input": "CH 2L > 2SP, SP"
    },
    {
     "id": "goldlewis-typhoon-de-cima",
@@ -2814,7 +2937,8 @@
     "damage": 152,
     "situation": "confirmacao",
     "when": "Quando o Behemoth Typhoon de cima (842H) acerta.",
-    "tip": "Mais perto, troque o 2S por 5K para mais dano."
+    "tip": "Mais perto, troque o 2S por 5K para mais dano.",
+    "modern_input": "4SP, 2M > SP"
    },
    {
     "id": "goldlewis-anti-aereo-no-canto",
@@ -2826,7 +2950,8 @@
     "position": "canto",
     "situation": "canto",
     "when": "Com o rival no canto, quando o 248H pega ele no ar.",
-    "tip": "Troca de lado com o rival quase sem perder dano."
+    "tip": "Troca de lado com o rival quase sem perder dano.",
+    "modern_input": "AA 2SP, 66 c.M > 2SP, 66 c.M > 4SP, SP"
    },
    {
     "id": "goldlewis-do-pulo-ao-typhoon",
@@ -2837,7 +2962,8 @@
     "damage": 161,
     "situation": "pulo",
     "when": "Quando o j.K acerta no pulo.",
-    "tip": "Ao aterrissar, dê um dash curto antes do c.S. Leva mais para o canto."
+    "tip": "Ao aterrissar, dê um dash curto antes do c.S. Leva mais para o canto.",
+    "modern_input": "j.L > j.2SP, 66 c.M > 2H > SP, SP"
    }
   ]
  },
@@ -2847,7 +2973,7 @@
   "archetype": "Comandante de servos",
   "difficulty": 3,
   "color": "#e0763a",
-  "patch": "5.00",
+  "patch": "Ver. 2.04 (Battle 5.04)",
   "release": "Lançamento",
   "summary": "Luta ao lado de Servos que ela invoca e comanda. Começa o round sem nenhum e precisa criar espaço para armá-los; com eles em campo, fica muito perigosa.",
   "strengths": [
@@ -2948,7 +3074,8 @@
     "damage": 49,
     "situation": "punicao",
     "when": "Quando o rival erra de perto: a punição mais rápida dela.",
-    "tip": "A punição mais rápida. Para dois socos antes, precisa de impulso do dash."
+    "tip": "A punição mais rápida. Para dois socos antes, precisa de impulso do dash.",
+    "modern_input": "2L > 6H"
    },
    {
     "id": "jacko-slash-que-afasta",
@@ -2959,7 +3086,8 @@
     "damage": 100,
     "situation": "confirmacao",
     "when": "Quando o c.S acerta e você quer tempo para invocar um Servo.",
-    "tip": "Empurra o rival para longe e dá tempo de invocar um Servo."
+    "tip": "Empurra o rival para longe e dá tempo de invocar um Servo.",
+    "modern_input": "c.M > f.M > 5H"
    },
    {
     "id": "jacko-chute-no-servant-shoot",
@@ -2970,7 +3098,8 @@
     "damage": 57,
     "situation": "confirmacao",
     "when": "Quando o 2K acerta por baixo.",
-    "tip": "Afasta o rival. Dá para preparar um Servo carregado logo depois."
+    "tip": "Afasta o rival. Dá para preparar um Servo carregado logo depois.",
+    "modern_input": "2L > 2D > SP"
    },
    {
     "id": "jacko-punicao-com-overdrive",
@@ -2981,7 +3110,8 @@
     "damage": 79,
     "situation": "punicao",
     "when": "Quando o rival erra de perto e há 50% de Tensão.",
-    "tip": "Gasta 50% de Tensão. Cancele no primeiro acerto do 6H."
+    "tip": "Gasta 50% de Tensão. Cancele no primeiro acerto do 6H.",
+    "modern_input": "2L > 6H > 6SP+D"
    },
    {
     "id": "jacko-counter-hit-no-5h",
@@ -2992,7 +3122,8 @@
     "damage": 146,
     "situation": "counter",
     "when": "Quando o 5H pega um botão do rival na distância do começo do round.",
-    "tip": "O 5H acerta duas vezes: confirme no segundo. Feito para personagens grandes."
+    "tip": "O 5H acerta duas vezes: confirme no segundo. Feito para personagens grandes.",
+    "modern_input": "CH 5H, 66 c.M > 2H > 4SP, 66 2L > 2D > SP~[SP]"
    },
    {
     "id": "jacko-counter-hit-na-rasteira",
@@ -3004,7 +3135,8 @@
     "position": "de costas para o canto",
     "situation": "counter",
     "when": "Com você de costas para o canto, quando o 2D dá Counter Hit de perto.",
-    "tip": "O primeiro c.S depois do 214K erra de propósito: cancele no dash."
+    "tip": "O primeiro c.S depois do 214K erra de propósito: cancele no dash.",
+    "modern_input": "CH 2D > SP, 5L > 2D > 4SP, c.M > 66 c.M > 2H > SP~[SP]"
    },
    {
     "id": "jacko-roman-cancel-ate-o-canto",
@@ -3015,7 +3147,8 @@
     "damage": 72,
     "situation": "confirmacao",
     "when": "Na distância do começo do round, para levar o rival até a parede.",
-    "tip": "Gasta 50% de Tensão. Cancele no primeiro acerto de cada 6H."
+    "tip": "Gasta 50% de Tensão. Cancele no primeiro acerto de cada 6H.",
+    "modern_input": "2L > 6H > 66RRC~2L > 6H > SP, 2L > 4SP, 66 5L > SP, 66 2L > 6H > SP"
    },
    {
     "id": "jacko-anti-aereo-ate-a-parede",
@@ -3026,7 +3159,8 @@
     "damage": 81,
     "situation": "anti_aereo",
     "when": "Quando o 5P pega o rival no ar com Counter Hit, no meio da tela.",
-    "tip": "Leva o rival longe o bastante para quebrar a parede. Cancele no primeiro acerto do 6H."
+    "tip": "Leva o rival longe o bastante para quebrar a parede. Cancele no primeiro acerto do 6H.",
+    "modern_input": "AA CH 5L, 66 2L > 6H > SP, 2L > 4SP, 66 5L, c.M > dl. 6H > SP, 5L > SP, c.M"
    }
   ]
  },
@@ -3036,7 +3170,7 @@
   "archetype": "Atirador técnico",
   "difficulty": 3,
   "color": "#7fd1c7",
-  "patch": "2.03",
+  "patch": "Ver. 2.04 (Battle 5.04)",
   "release": "DLC",
   "summary": "Joga com uma pistola: pressão enganosa, confirmações de primeira e presença na tela inteira. Precisa cuidar da munição e da concentração, e a execução é difícil.",
   "strengths": [
@@ -3129,7 +3263,8 @@
     "damage": 41,
     "situation": "confirmacao",
     "when": "Quando o 5P acerta e você quer sair da pressão do rival.",
-    "tip": "Confirmação básica para sair da pressão."
+    "tip": "Confirmação básica para sair da pressão.",
+    "modern_input": "5L > H"
    },
    {
     "id": "happy-chaos-counter-hit-no-soco",
@@ -3140,7 +3275,8 @@
     "damage": 44,
     "situation": "counter",
     "when": "Quando o 5P pega um botão do rival.",
-    "tip": "Depois de um Counter Hit, ligue o 2K e derrube."
+    "tip": "Depois de um Counter Hit, ligue o 2K e derrube.",
+    "modern_input": "CH 5L, 2L > 2D"
    },
    {
     "id": "happy-chaos-chute-rasteira-e-tiro",
@@ -3151,7 +3287,8 @@
     "damage": 78,
     "situation": "confirmacao",
     "when": "Quando o 5K acerta de perto.",
-    "tip": "O combo básico a partir dos chutes."
+    "tip": "O combo básico a partir dos chutes.",
+    "modern_input": "5L > 2D > H"
    },
    {
     "id": "happy-chaos-counter-hit-no-canto",
@@ -3163,7 +3300,8 @@
     "position": "canto",
     "situation": "canto",
     "when": "Com o rival no canto, quando o 6K dá Counter Hit.",
-    "tip": "Depois do tiro você pode guardar a arma para poupar concentração."
+    "tip": "Depois do tiro você pode guardar a arma para poupar concentração.",
+    "modern_input": "CH 6L > H, 66 c.M > 6L, c.M > 6L, c.M > 6M"
    },
    {
     "id": "happy-chaos-6k-no-meio-da-tela",
@@ -3175,7 +3313,8 @@
     "position": "meio da tela",
     "situation": "confirmacao",
     "when": "Quando o 6K acerta no meio da tela.",
-    "tip": "Dá para guardar a arma depois do segundo tiro para poupar concentração."
+    "tip": "Dá para guardar a arma depois do segundo tiro para poupar concentração.",
+    "modern_input": "6L > H, 5L > dc~H, c.M > 6L, 2L > 6M > 4SP~H"
    },
    {
     "id": "happy-chaos-dust-carregado",
@@ -3186,7 +3325,8 @@
     "damage": 180,
     "situation": "confirmacao",
     "when": "Quando o Dust carregado acerta e joga o rival para cima.",
-    "tip": "Segure D e aperte para cima (8) para pular atrás do rival."
+    "tip": "Segure D e aperte para cima (8) para pular atrás do rival.",
+    "modern_input": "5[D]8, j.M > j.L > jc j.M > j.2L > j.H > j.SS"
    },
    {
     "id": "happy-chaos-counter-hit-no-6k-no-canto",
@@ -3198,7 +3338,8 @@
     "position": "canto",
     "situation": "canto",
     "when": "Com o rival no canto, quando o 6K dá Counter Hit: o máximo de dano.",
-    "tip": "Difícil de acertar sempre: o combo do meio da tela é mais seguro."
+    "tip": "Difícil de acertar sempre: o combo do meio da tela é mais seguro.",
+    "modern_input": "CH 6L, 66 c.M > 9 j.3H, dl. j.3H, j.L, c.M > 6M > 4SP~H"
    },
    {
     "id": "happy-chaos-counter-hit-no-6s-com-overdrive",
@@ -3210,7 +3351,8 @@
     "position": "meio da tela",
     "situation": "counter",
     "when": "Quando o 6S pega um botão do rival no meio da tela e há 50% de Tensão.",
-    "tip": "Gasta 50% de Tensão. Atrase o tiro (H) depois do 236P."
+    "tip": "Gasta 50% de Tensão. Atrase o tiro (H) depois do 236P.",
+    "modern_input": "CH 6M > 4SP~H > 4SP > 66 5[D] > c.M > 6M > 4SP~H > SP > H > 4SP > 6SP+D"
    }
   ]
  },
@@ -3220,7 +3362,7 @@
   "archetype": "Contra-ataque e armadilhas",
   "difficulty": 2,
   "color": "#d0566b",
-  "patch": "5.00",
+  "patch": "Ver. 2.04 (Battle 5.04)",
   "release": "DLC",
   "summary": "Samurai que pune quem ataca sem pensar. Tem parry, golpes que derrubam com segurança e combos fortes a partir de qualquer punição.",
   "strengths": [
@@ -3301,7 +3443,8 @@
     "damage": 57,
     "situation": "confirmacao",
     "when": "Quando os socos acertam de perto.",
-    "tip": "Coloque um 2P antes para ter mais tempo de confirmar."
+    "tip": "Coloque um 2P antes para ter mais tempo de confirmar.",
+    "modern_input": "5L > 6L > SP"
    },
    {
     "id": "baiken-punicao-basica",
@@ -3312,7 +3455,8 @@
     "damage": 136,
     "situation": "punicao",
     "when": "Quando o rival tem um golpe bloqueado com desvantagem.",
-    "tip": "O combo para punir golpes bloqueados."
+    "tip": "O combo para punir golpes bloqueados.",
+    "modern_input": "c.M > 5H > SP~H"
    },
    {
     "id": "baiken-rasteira-baixa",
@@ -3323,7 +3467,8 @@
     "damage": 71,
     "situation": "confirmacao",
     "when": "Quando o 2K acerta por baixo.",
-    "tip": "Golpes baixos que terminam em knockdown seguro."
+    "tip": "Golpes baixos que terminam em knockdown seguro.",
+    "modern_input": "2L > 2D > SP"
    },
    {
     "id": "baiken-slash-com-roman-cancel",
@@ -3334,7 +3479,8 @@
     "damage": 144,
     "situation": "confirmacao",
     "when": "Quando o f.S acerta de longe e há 50% de Tensão.",
-    "tip": "Gasta 50% de Tensão. O RRC com dash leva você até o rival para o c.S."
+    "tip": "Gasta 50% de Tensão. O RRC com dash leva você até o rival para o c.S.",
+    "modern_input": "f.M > 66RRC > c.M > 6H > SP~H"
    },
    {
     "id": "baiken-slash-com-tatami",
@@ -3345,7 +3491,8 @@
     "damage": 156,
     "situation": "confirmacao",
     "when": "Quando o c.S acerta de perto: o combo do dia a dia.",
-    "tip": "No bloqueio, o 2H depois do c.S também pega quem aperta botão."
+    "tip": "No bloqueio, o 2H depois do c.S também pega quem aperta botão.",
+    "modern_input": "c.M > 2H > SP, 2M > SP~H"
    },
    {
     "id": "baiken-counter-hit-na-rasteira",
@@ -3357,7 +3504,8 @@
     "position": "meio da tela",
     "situation": "counter",
     "when": "Quando o 2D dá Counter Hit de perto, sem gastar Tensão.",
-    "tip": "Cancele no segundo acerto do 2D."
+    "tip": "Cancele no segundo acerto do 2D.",
+    "modern_input": "CH 2D > SP, 66 c.M > 6H > SP~H"
    },
    {
     "id": "baiken-counter-hit-no-c-s-com-overdrive",
@@ -3368,7 +3516,8 @@
     "damage": 192,
     "situation": "counter",
     "when": "Quando o c.S pega um botão do rival e há 50% de Tensão.",
-    "tip": "Gasta 50% de Tensão. Cancele o 41236H direto no Overdrive."
+    "tip": "Gasta 50% de Tensão. Cancele o 41236H direto no Overdrive.",
+    "modern_input": "CH c.M > 2H > SP, 5L > SP~H, 2L > SP > SP+D~H"
    },
    {
     "id": "baiken-parede-quebrada-no-canto",
@@ -3380,7 +3529,8 @@
     "position": "canto",
     "situation": "canto",
     "when": "Com o rival no canto, quando o 2D dá Counter Hit: quebra a parede sem Tensão.",
-    "tip": "Pule para frente no cancelamento do 5K; adc é o dash no ar."
+    "tip": "Pule para frente no cancelamento do 5K; adc é o dash no ar.",
+    "modern_input": "CH 2D, 5L > jc j.D > adc j.M > j.SP, c.M > 6H > 6H"
    }
   ]
  },
@@ -3390,7 +3540,7 @@
   "archetype": "Zoneador de foice",
   "difficulty": 2,
   "color": "#b8233f",
-  "patch": "2.00",
+  "patch": "Ver. 2.04 (Battle 5.04)",
   "release": "DLC",
   "summary": "O Gear desperto volta com uma foice carmesim. Alcance longo, truques e elegância: controla a tela e marca o rival com o Stain para pressioná-lo de longe.",
   "strengths": [
@@ -3464,7 +3614,8 @@
     "damage": 77,
     "situation": "confirmacao",
     "when": "Quando o 2K acerta por baixo e você quer jogar de longe.",
-    "tip": "Prepara o seu jogo de distância."
+    "tip": "Prepara o seu jogo de distância.",
+    "modern_input": "2L > 2D > SP"
    },
    {
     "id": "testament-soco-no-grave-reaper",
@@ -3475,7 +3626,8 @@
     "damage": 81,
     "situation": "confirmacao",
     "when": "Colado no rival, quando o 6P acerta.",
-    "tip": "Só liga colado ou com impulso do dash."
+    "tip": "Só liga colado ou com impulso do dash.",
+    "modern_input": "6L > SP"
    },
    {
     "id": "testament-sequencia-basica",
@@ -3486,7 +3638,8 @@
     "damage": 139,
     "situation": "confirmacao",
     "when": "Quando o c.S acerta de perto.",
-    "tip": "Mostra como o 5H joga o rival rolando para estender o combo."
+    "tip": "Mostra como o 5H joga o rival rolando para estender o combo.",
+    "modern_input": "c.M > f.M > 5H > 4SP"
    },
    {
     "id": "testament-counter-hit-com-barra",
@@ -3498,7 +3651,8 @@
     "position": "meio da tela",
     "situation": "counter",
     "when": "Quando o c.S pega um botão do rival e há 50% de Tensão.",
-    "tip": "Gasta 50% de Tensão. O combo principal de Counter Hit no c.S."
+    "tip": "Gasta 50% de Tensão. O combo principal de Counter Hit no c.S.",
+    "modern_input": "CH c.M > 6H > SP+D, 66 5L, 66 c.M > 6H"
    },
    {
     "id": "testament-chute-de-longe",
@@ -3509,7 +3663,8 @@
     "damage": 119,
     "situation": "confirmacao",
     "when": "Quando o 5K acerta na ponta.",
-    "tip": "Não liga começando no 2K. Colado no rival o 214S erra."
+    "tip": "Não liga começando no 2K. Colado no rival o 214S erra.",
+    "modern_input": "5L > 2D > SP > 4SP"
    },
    {
     "id": "testament-counter-hit-no-5h-no-canto",
@@ -3521,7 +3676,8 @@
     "position": "canto",
     "situation": "canto",
     "when": "Com o rival no canto, quando o 5H pega um botão dele.",
-    "tip": "Depende da distância: perto demais da parede o combo muda."
+    "tip": "Depende da distância: perto demais da parede o combo muda.",
+    "modern_input": "CH 5H > 6H > [SP] > 6H > 4[SP] > SP"
    },
    {
     "id": "testament-slash-com-duas-marcas",
@@ -3532,7 +3688,8 @@
     "damage": 168,
     "situation": "confirmacao",
     "when": "Quando o c.S acerta: muito dano sem Tensão e o rival marcado.",
-    "tip": "Cancele o 5K no dash para o c.S ligar."
+    "tip": "Cancele o 5K no dash para o c.S ligar.",
+    "modern_input": "c.M > 2M > 2H > 4[SP], 5L > 66 c.M > 6H > 4[SP]"
    },
    {
     "id": "testament-heavy-ate-a-parede",
@@ -3544,7 +3701,8 @@
     "position": "meio da tela",
     "situation": "confirmacao",
     "when": "Quando o 5H acerta de perto no meio da tela: quebra a parede sem Tensão.",
-    "tip": "Cancele cada 5K e 2K no dash para o próximo golpe ligar."
+    "tip": "Cancele cada 5K e 2K no dash para o próximo golpe ligar.",
+    "modern_input": "5H > SP > 66 5L > 66 2L > SP > 5L > 4[SP]"
    }
   ]
  },
@@ -3554,7 +3712,7 @@
   "archetype": "Ioiô e pressão",
   "difficulty": 2,
   "color": "#4fb3d9",
-  "patch": "2.02",
+  "patch": "Ver. 2.04 (Battle 5.04)",
   "release": "DLC",
   "summary": "Usa um ioiô com velocidade, alcance e confusão. Deixa o ioiô no lugar, derruba e monta pressão com o rival sem saber de onde vem o golpe.",
   "strengths": [
@@ -3642,7 +3800,8 @@
     "damage": 36,
     "situation": "confirmacao",
     "when": "Quando o 2K acerta por baixo e você quer continuar pressionando.",
-    "tip": "Pouco dano, mas deixa você +41: tempo de sobra para pressionar."
+    "tip": "Pouco dano, mas deixa você +41: tempo de sobra para pressionar.",
+    "modern_input": "2L > 2D > 4SP"
    },
    {
     "id": "bridget-slash-para-pressao",
@@ -3653,7 +3812,8 @@
     "damage": 62,
     "situation": "confirmacao",
     "when": "Quando o c.S acerta e você prefere pressão a dano.",
-    "tip": "Troca dano por uma pressão melhor depois."
+    "tip": "Troca dano por uma pressão melhor depois.",
+    "modern_input": "c.M > 2D > 4SP"
    },
    {
     "id": "bridget-slash-para-dano",
@@ -3664,7 +3824,8 @@
     "damage": 142,
     "situation": "confirmacao",
     "when": "Quando o c.S acerta e você prefere dano a pressão.",
-    "tip": "Faz o contrário do combo anterior: mais dano, menos pressão."
+    "tip": "Faz o contrário do combo anterior: mais dano, menos pressão.",
+    "modern_input": "c.M > 6H > j.4SP"
    },
    {
     "id": "bridget-corrida-no-counter-hit",
@@ -3676,7 +3837,8 @@
     "position": "meio da tela",
     "situation": "counter",
     "when": "Quando o 5H pega um botão do rival no meio da tela.",
-    "tip": "Segure o 6 durante a corrida. No alcance máximo, pule o H."
+    "tip": "Segure o 6 durante a corrida. No alcance máximo, pule o H.",
+    "modern_input": "CH 5H > H > SP[6] > L"
    },
    {
     "id": "bridget-counter-hit-na-rasteira",
@@ -3688,7 +3850,8 @@
     "position": "meio da tela",
     "situation": "counter",
     "when": "Quando o 2D pega o rival apertando botão.",
-    "tip": "Termina com o rival no chão e você pronta para atacar de novo."
+    "tip": "Termina com o rival no chão e você pronta para atacar de novo.",
+    "modern_input": "CH 2D, 5L > 66 c.M > 6H > j.4SP"
    },
    {
     "id": "bridget-dust-carregado",
@@ -3699,7 +3862,8 @@
     "damage": 188,
     "situation": "confirmacao",
     "when": "Quando o Dust carregado acerta e joga o rival para cima.",
-    "tip": "Segure D e pule para frente (9); não atrase o j.HH no fim."
+    "tip": "Segure D e pule para frente (9); não atrase o j.HH no fim.",
+    "modern_input": "5[D]9, j.H > jc j.H > j.M > j.L > j.HH"
    },
    {
     "id": "bridget-ping-pong-no-canto",
@@ -3710,7 +3874,8 @@
     "position": "canto",
     "situation": "canto",
     "when": "Com o rival no canto, quando o c.S acerta: muito dano.",
-    "tip": "O rival quica entre você e a parede, então ela demora a quebrar."
+    "tip": "O rival quica entre você e a parede, então ela demora a quebrar.",
+    "modern_input": "c.M > 6H, c.M > 6H > SP, 66 2H > SP > 6H"
    },
    {
     "id": "bridget-ping-pong-do-chute-baixo",
@@ -3722,7 +3887,8 @@
     "position": "canto",
     "situation": "canto",
     "when": "Com o rival no canto, quando o 2K acerta e a parede já está perto de quebrar.",
-    "tip": "Use quando a parede já levou muito dano e quebraria cedo demais."
+    "tip": "Use quando a parede já levou muito dano e quebraria cedo demais.",
+    "modern_input": "2L > 6H > c.M > 2H > SP~L > 2L > SP~L > 6H"
    }
   ]
  },
@@ -3732,7 +3898,7 @@
   "archetype": "Rushdown com estamina",
   "difficulty": 2,
   "color": "#4fa0d8",
-  "patch": "1.40",
+  "patch": "Ver. 2.04 (Battle 5.04)",
   "release": "DLC",
   "summary": "Filho de Ky e Dizzy, ataca com uma bandeira enorme. A estamina libera continuações em todos os especiais, para misturas, pressão e combos que levam longe.",
   "strengths": [
@@ -3817,7 +3983,8 @@
     "position": "meio da tela",
     "situation": "confirmacao",
     "when": "Quando os socos acertam de perto.",
-    "tip": "Combo de soco simples e confiável."
+    "tip": "Combo de soco simples e confiável.",
+    "modern_input": "5L > 6L > SP~H"
    },
    {
     "id": "sin-counter-hit-e-rasteira",
@@ -3828,7 +3995,8 @@
     "damage": 57,
     "situation": "counter",
     "when": "Quando o 2P pega um botão do rival.",
-    "tip": "Derruba depois de um Counter Hit no soco."
+    "tip": "Derruba depois de um Counter Hit no soco.",
+    "modern_input": "CH 2L, 2L > 2D"
    },
    {
     "id": "sin-slash-basico",
@@ -3839,7 +4007,8 @@
     "damage": 121,
     "situation": "confirmacao",
     "when": "Quando o c.S acerta de perto.",
-    "tip": "236H afasta o rival; troque por 236K para pressionar."
+    "tip": "236H afasta o rival; troque por 236K para pressionar.",
+    "modern_input": "c.M > f.M > 2H > SP"
    },
    {
     "id": "sin-canto-com-overdrive",
@@ -3851,7 +4020,8 @@
     "position": "canto",
     "situation": "canto",
     "when": "Com o rival no canto, quando o c.S acerta e há 50% de Tensão.",
-    "tip": "Gasta 50% de Tensão. O combo básico com barra no canto."
+    "tip": "Gasta 50% de Tensão. O combo básico com barra no canto.",
+    "modern_input": "c.M > f.M > 5H > SP+D"
    },
    {
     "id": "sin-chute-e-rasteira",
@@ -3862,7 +4032,8 @@
     "damage": 142,
     "situation": "confirmacao",
     "when": "Quando o 5K acerta: o combo do dia a dia dele.",
-    "tip": "Não funciona começando no 2K."
+    "tip": "Não funciona começando no 2K.",
+    "modern_input": "5L > 2D > 6SP~M > 2L > 6H > SP"
    },
    {
     "id": "sin-counter-hit-no-elk-hunt",
@@ -3873,7 +4044,8 @@
     "damage": 112,
     "situation": "counter",
     "when": "Quando o 236K pega um botão do rival.",
-    "tip": "Emende o 5K direto, sem gastar Stamina."
+    "tip": "Emende o 5K direto, sem gastar Stamina.",
+    "modern_input": "CH SP, 5L > 6L > SP~H"
    },
    {
     "id": "sin-anti-aereo-com-gazelle-step",
@@ -3884,7 +4056,8 @@
     "damage": 101,
     "situation": "anti_aereo",
     "when": "Quando o 5P pega o rival no ar.",
-    "tip": "Não liga se o rival estiver baixo demais."
+    "tip": "Não liga se o rival estiver baixo demais.",
+    "modern_input": "AA 5L > 4SP~66, c.M > 6H > SP"
    },
    {
     "id": "sin-heavy-no-canto",
@@ -3896,7 +4069,8 @@
     "position": "canto",
     "situation": "canto",
     "when": "Com o rival no canto, contra quem foge pulando para trás.",
-    "tip": "O 6H é difícil de confirmar: aposte quando já esperar o acerto."
+    "tip": "O 6H é difícil de confirmar: aposte quando já esperar o acerto.",
+    "modern_input": "6H > 6SP~M~66, c.M > 6H > 6SP, 6H"
    }
   ]
  },
@@ -3906,7 +4080,7 @@
   "archetype": "Pressão com ajudante",
   "difficulty": 3,
   "color": "#7a6fd0",
-  "patch": "2.0",
+  "patch": "Ver. 2.04 (Battle 5.04)",
   "release": "DLC",
   "summary": "Luta ao lado de uma cama que guarda ataques: os erros \"error 6E\" repetem golpes sozinhos depois. A pressão é complexa e cheia de armadilhas, mas chegar perto dá trabalho.",
   "strengths": [
@@ -3985,7 +4159,8 @@
     "damage": 70,
     "situation": "anti_aereo",
     "when": "Quando o 6P pega o rival que pulou.",
-    "tip": "Confirmação padrão do 6P; no bloqueio também deixa você em vantagem."
+    "tip": "Confirmação padrão do 6P; no bloqueio também deixa você em vantagem.",
+    "modern_input": "AA 6L > SP"
    },
    {
     "id": "bedman-anti-aereo-com-slash",
@@ -3996,7 +4171,8 @@
     "damage": 86,
     "situation": "anti_aereo",
     "when": "Quando o 5P pega o rival no ar.",
-    "tip": "Confiável e termina numa boa situação de pressão."
+    "tip": "Confiável e termina numa boa situação de pressão.",
+    "modern_input": "AA 5L, c.M > 6H > SP"
    },
    {
     "id": "bedman-counter-hit-no-f-s",
@@ -4007,7 +4183,8 @@
     "damage": 109,
     "situation": "counter",
     "when": "Quando o f.S pega um botão do rival.",
-    "tip": "Funciona melhor com impulso do dash; de longe não liga."
+    "tip": "Funciona melhor com impulso do dash; de longe não liga.",
+    "modern_input": "CH f.M > 2L > 2D > SP"
    },
    {
     "id": "bedman-entrada-no-overdrive",
@@ -4019,7 +4196,8 @@
     "position": "meio da tela",
     "situation": "confirmacao",
     "when": "Quando o c.S acerta e há 50% de Tensão.",
-    "tip": "Gasta 50% de Tensão e termina com pressão muito forte."
+    "tip": "Gasta 50% de Tensão e termina com pressão muito forte.",
+    "modern_input": "c.M > 2H > 6SP+D > 5L > SP"
    },
    {
     "id": "bedman-anti-aereo-com-dust-carregado",
@@ -4030,7 +4208,8 @@
     "damage": 176,
     "situation": "anti_aereo",
     "when": "Quando o c.S pega o rival no ar: quanto mais alto, mais fácil.",
-    "tip": "Muito dano para um anti-aéreo."
+    "tip": "Muito dano para um anti-aéreo.",
+    "modern_input": "AA c.M > 5[D], 5L > 6H > SP"
    },
    {
     "id": "bedman-counter-hit-no-236h",
@@ -4042,7 +4221,8 @@
     "position": "meio da tela",
     "situation": "counter",
     "when": "Quando o 236H pega um botão do rival de perto.",
-    "tip": "Na ponta do golpe o combo rende bem menos."
+    "tip": "Na ponta do golpe o combo rende bem menos.",
+    "modern_input": "CH SP, 66 2M > 2H > SP"
    },
    {
     "id": "bedman-dust-no-canto",
@@ -4054,7 +4234,8 @@
     "position": "canto",
     "situation": "canto",
     "when": "Com o rival no canto, quando o Dust carregado acerta.",
-    "tip": "O tempo do primeiro j.P muda conforme o rival."
+    "tip": "O tempo do primeiro j.P muda conforme o rival.",
+    "modern_input": "5[D]8 > j.D > j.L > 99 > j.M > j.L > j.M > 88 > j.SS"
    },
    {
     "id": "bedman-poke-no-overdrive",
@@ -4066,7 +4247,8 @@
     "position": "meio da tela",
     "situation": "confirmacao",
     "when": "Quando o f.S acerta no meio da tela e há 50% de Tensão.",
-    "tip": "Gasta 50% de Tensão. No 5K, cancele num super pulo (2 e depois 9); depois do j.K, dê o dash no ar."
+    "tip": "Gasta 50% de Tensão. No 5K, cancele num super pulo (2 e depois 9); depois do j.K, dê o dash no ar.",
+    "modern_input": "f.M > 2H > 6SP+D > 5L > hjc j.L > 66 > j.M > 5L > SP"
    }
   ]
  },
@@ -4076,7 +4258,7 @@
   "archetype": "Feitiços e recursos",
   "difficulty": 3,
   "color": "#4f72c9",
-  "patch": "1.26",
+  "patch": "Ver. 2.04 (Battle 5.04)",
   "release": "DLC",
   "summary": "Um professor com um livro de feitiços: cada feitiço é sorteado e custa mana. Tem uma das ferramentas mais ricas do jogo, mas pede memória e controle de vários recursos.",
   "strengths": [
@@ -4159,7 +4341,8 @@
     "position": "Longe do canto",
     "situation": "confirmacao",
     "when": "Quando o c.S acerta e você está sem mana.",
-    "tip": "Não gasta mana e termina em knockdown: tempo para recuperar recursos."
+    "tip": "Não gasta mana e termina em knockdown: tempo para recuperar recursos.",
+    "modern_input": "c.M > 2H, 5L > 6H"
    },
    {
     "id": "asuka-counter-hit-no-6k",
@@ -4170,7 +4353,8 @@
     "damage": 131,
     "situation": "counter",
     "when": "Bem perto, quando o 6K pega um botão do rival.",
-    "tip": "Sem feitiço nenhum. Precisa estar bem perto."
+    "tip": "Sem feitiço nenhum. Precisa estar bem perto.",
+    "modern_input": "CH 6L, c.M > 2H, 5L > 6H"
    },
    {
     "id": "asuka-com-impulso",
@@ -4182,7 +4366,8 @@
     "position": "Longe do canto",
     "situation": "confirmacao",
     "when": "Quando o c.S acerta depois de um dash.",
-    "tip": "Mais dano, mas o primeiro c.S precisa do impulso do dash."
+    "tip": "Mais dano, mas o primeiro c.S precisa do impulso do dash.",
+    "modern_input": "dash c.M > 2H, c.M > 2H, 5L > 6H"
    },
    {
     "id": "asuka-counter-hit-sem-mana",
@@ -4193,7 +4378,8 @@
     "position": "meio da tela",
     "situation": "counter",
     "when": "Quando o c.S pega o rival apertando botão ou tentando um Roman Cancel.",
-    "tip": "Não gasta mana. Cancele o primeiro c.S no dash."
+    "tip": "Não gasta mana. Cancele o primeiro c.S no dash.",
+    "modern_input": "CH c.M > dc~c.M > 2H > c.M > 2H, 5L > 6H"
    },
    {
     "id": "asuka-heavy-com-roman-cancel",
@@ -4204,7 +4390,8 @@
     "damage": 165,
     "situation": "confirmacao",
     "when": "Quando o 5H acerta e há 50% de Tensão, sem gastar mana.",
-    "tip": "Gasta 50% de Tensão. Depois do RRC há tempo de correr e empurrar o rival para o canto."
+    "tip": "Gasta 50% de Tensão. Depois do RRC há tempo de correr e empurrar o rival para o canto.",
+    "modern_input": "5H > 66RRC, 66 c.M > dl. 2H, 66 c.M > 2H, 66 5L > 6H"
    },
    {
     "id": "asuka-dust-carregado",
@@ -4215,7 +4402,8 @@
     "damage": 190,
     "situation": "confirmacao",
     "when": "Quando o Dust carregado acerta e joga o rival para cima.",
-    "tip": "Segure D e aperte para cima (8) para pular atrás do rival."
+    "tip": "Segure D e aperte para cima (8) para pular atrás do rival.",
+    "modern_input": "5[D]8, j.H > j.M > jc j.H > j.M > j.H > jc j.HH"
    }
   ]
  },
@@ -4225,7 +4413,7 @@
   "archetype": "Espadachim de média distância",
   "difficulty": 2,
   "color": "#c9a227",
-  "patch": "3.05",
+  "patch": "Ver. 2.04 (Battle 5.04)",
   "release": "DLC",
   "summary": "Espadachim elegante que domina a média distância. Os golpes de longo alcance compensam a defesa fraca e permitem um jogo seguro com o Mist Finer.",
   "strengths": [
@@ -4309,7 +4497,8 @@
     "damage": 63,
     "situation": "confirmacao",
     "when": "Quando os socos acertam de perto.",
-    "tip": "Os socos encadeiam neles mesmos, dando tempo para confirmar."
+    "tip": "Os socos encadeiam neles mesmos, dando tempo para confirmar.",
+    "modern_input": "5L > 6L > 4SP"
    },
    {
     "id": "johnny-anti-aereo",
@@ -4320,7 +4509,8 @@
     "damage": 61,
     "situation": "anti_aereo",
     "when": "Quando o 6P pega o rival que pulou.",
-    "tip": "Se o 6P acertou de longe, troque por 214K."
+    "tip": "Se o 6P acertou de longe, troque por 214K.",
+    "modern_input": "6L > 4SP"
    },
    {
     "id": "johnny-rasteira-no-mist-finer",
@@ -4331,7 +4521,8 @@
     "damage": 83,
     "situation": "confirmacao",
     "when": "Quando o 5K acerta e você quer derrubar.",
-    "tip": "Funciona até no alcance máximo; mais dano, pressão um pouco pior."
+    "tip": "Funciona até no alcance máximo; mais dano, pressão um pouco pior.",
+    "modern_input": "5L > 2D > 4SP"
    },
    {
     "id": "johnny-slash-do-iniciante",
@@ -4342,7 +4533,8 @@
     "damage": 123,
     "situation": "confirmacao",
     "when": "Quando o c.S acerta de perto.",
-    "tip": "Colado no rival, termine com 214S para uma pressão melhor."
+    "tip": "Colado no rival, termine com 214S para uma pressão melhor.",
+    "modern_input": "c.M > f.M > 5H > 4SP"
    },
    {
     "id": "johnny-dust-carregado",
@@ -4353,7 +4545,8 @@
     "damage": 218,
     "situation": "confirmacao",
     "when": "Quando o Dust carregado acerta, contra qualquer personagem.",
-    "tip": "Cancele o Dust num super pulo e siga a sequência no ar."
+    "tip": "Cancele o Dust num super pulo e siga a sequência no ar.",
+    "modern_input": "5[D] > hjc j.H > j.D > jc j.D > j.L > j.D > j.HH"
    },
    {
     "id": "johnny-chute-com-mist-finer",
@@ -4364,7 +4557,8 @@
     "damage": 112,
     "situation": "confirmacao",
     "when": "Quando o 5K pega o rival agachado ou num Counter Hit.",
-    "tip": "Segure P no 214P, dê o dash ainda segurando e solte o P para cortar."
+    "tip": "Segure P no 214P, dê o dash ainda segurando e solte o P para cortar.",
+    "modern_input": "5L > 6L > 4[SP]~66~L, 5L > 6L > 4SP"
    },
    {
     "id": "johnny-counter-hit-no-2h",
@@ -4375,7 +4569,8 @@
     "damage": 165,
     "situation": "counter",
     "when": "Quando o 2H pega um botão do rival: troca de lado com ele.",
-    "tip": "No Mist Finer, segure o botão, dê o dash e solte o P no fim."
+    "tip": "No Mist Finer, segure o botão, dê o dash e solte o P no fim.",
+    "modern_input": "CH 2H > 4[SP]~66, c.M > dc~c.M > 2H > 4[SP]~66~L, c.M > 6L > 4SP"
    },
    {
     "id": "johnny-socos-no-canto",
@@ -4387,7 +4582,8 @@
     "position": "canto",
     "situation": "canto",
     "when": "Com o rival no canto, quando os socos acertam.",
-    "tip": "O f.S liga por um frame depois do 214K. Segure K, dê o dash e solte."
+    "tip": "O f.S liga por um frame depois do 214K. Segure K, dê o dash e solte.",
+    "modern_input": "5L > 4SP, f.M > 2H > 4[SP]~66~L, 5[D]"
    }
   ]
  },
@@ -4397,7 +4593,7 @@
   "archetype": "Rushdown com armas",
   "difficulty": 1,
   "color": "#f08fb4",
-  "patch": "5.00",
+  "patch": "Ver. 2.04 (Battle 5.04)",
   "release": "DLC",
   "summary": "A noiva estrela do rock: avança com tudo, armada até os dentes. Plano de jogo fácil de pegar, combos confiáveis e pressão sufocante quando engata o ritmo.",
   "strengths": [
@@ -4486,7 +4682,8 @@
     "damage": 72,
     "situation": "confirmacao",
     "when": "Quando o 5K acerta e você quer derrubar.",
-    "tip": "Um pouco mais de dano que parar na rasteira."
+    "tip": "Um pouco mais de dano que parar na rasteira.",
+    "modern_input": "5L > 2D > 4SP"
    },
    {
     "id": "elphelt-heavy-de-longe",
@@ -4497,7 +4694,8 @@
     "damage": 96,
     "situation": "confirmacao",
     "when": "Quando o 5H acerta de longe.",
-    "tip": "Funciona de praticamente qualquer distância."
+    "tip": "Funciona de praticamente qualquer distância.",
+    "modern_input": "5H~H > 4SP"
    },
    {
     "id": "elphelt-poke-confirmado",
@@ -4508,7 +4706,8 @@
     "damage": 102,
     "situation": "confirmacao",
     "when": "Quando o f.S acerta na ponta.",
-    "tip": "Confirmação para pokes, até de bem longe."
+    "tip": "Confirmação para pokes, até de bem longe.",
+    "modern_input": "f.M > 5H~H > 4SP"
    },
    {
     "id": "elphelt-anti-aereo-estavel",
@@ -4519,7 +4718,8 @@
     "damage": 111,
     "situation": "anti_aereo",
     "when": "Quando o 6P pega o rival que pulou.",
-    "tip": "Confirmação estável de perto."
+    "tip": "Confirmação estável de perto.",
+    "modern_input": "6L > 4SP~M"
    },
    {
     "id": "elphelt-pirulito-no-anti-aereo",
@@ -4530,7 +4730,8 @@
     "damage": 108,
     "situation": "anti_aereo",
     "when": "Quando o 214S pega o rival no ar ou fugindo com backdash.",
-    "tip": "Costuma ser preparado para pegar quem recua no meio da tela."
+    "tip": "Costuma ser preparado para pegar quem recua no meio da tela.",
+    "modern_input": "AA 4SP > 5L > 4SP~D~H"
    },
    {
     "id": "elphelt-pirulito-no-canto",
@@ -4542,7 +4743,8 @@
     "position": "canto",
     "situation": "canto",
     "when": "Com o rival no canto, quando o 214S pega ele no ar.",
-    "tip": "Versão do canto, sem Tensão e com muito mais dano."
+    "tip": "Versão do canto, sem Tensão e com muito mais dano.",
+    "modern_input": "AA 4SP > c.M > 2H > c.M > 6H > 4SP~H"
    },
    {
     "id": "elphelt-dash-curto-no-2h",
@@ -4553,7 +4755,8 @@
     "damage": 153,
     "situation": "confirmacao",
     "when": "Quando o 2H acerta e você quer o máximo sem Tensão.",
-    "tip": "O dash depois do 214S é curtíssimo: de 1 a 3 frames."
+    "tip": "O dash depois do 214S é curtíssimo: de 1 a 3 frames.",
+    "modern_input": "2H > 4SP > 66 c.M > 2M > 2H > 4SP~L~H"
    },
    {
     "id": "elphelt-heavy-com-roman-cancel",
@@ -4564,7 +4767,8 @@
     "damage": 190,
     "situation": "confirmacao",
     "when": "Quando o 5H acerta e há 50% de Tensão.",
-    "tip": "Gasta 50% de Tensão. Funciona até no fim de combos longos."
+    "tip": "Gasta 50% de Tensão. Funciona até no fim de combos longos.",
+    "modern_input": "5H > 4SP > 5RRC > 66 5[D] > 66 c.M > 6H > 4SP, 66 c.M > 2M > 2H > 4SP~L~H"
    }
   ]
  },
@@ -4574,7 +4778,7 @@
   "archetype": "Duas posturas",
   "difficulty": 3,
   "color": "#9c3b63",
-  "patch": "5.00",
+  "patch": "Ver. 2.04 (Battle 5.04)",
   "release": "DLC",
   "summary": "Vive entre dois modos: no Normal é lenta e espera a hora certa; no Jealous Rage vira um furacão de dano e velocidade. Saber quando trocar é o jogo dela.",
   "strengths": [
@@ -4662,7 +4866,8 @@
     "damage": 73,
     "situation": "confirmacao",
     "when": "Quando a rasteira 2D acerta.",
-    "tip": "Funciona de quase qualquer distância e enche 25% do Ciúme."
+    "tip": "Funciona de quase qualquer distância e enche 25% do Ciúme.",
+    "modern_input": "2D > 4SP"
    },
    {
     "id": "aba-slash-para-o-ciume",
@@ -4673,7 +4878,8 @@
     "damage": 96,
     "situation": "confirmacao",
     "when": "Quando o f.S acerta e você quer encher a barra de Ciúme.",
-    "tip": "Combo básico para encher o Ciúme. Comece com c.S se estiver colado."
+    "tip": "Combo básico para encher o Ciúme. Comece com c.S se estiver colado.",
+    "modern_input": "f.M > 5H > 4SP"
    },
    {
     "id": "aba-counter-hit-sem-barra",
@@ -4684,7 +4890,8 @@
     "damage": 153,
     "situation": "counter",
     "when": "Quando o c.S pega um botão do rival.",
-    "tip": "Dano máximo sem Tensão longe da parede. Atrase um pouco o último 214H."
+    "tip": "Dano máximo sem Tensão longe da parede. Atrase um pouco o último 214H.",
+    "modern_input": "CH c.M > 6H > 4SP > c.M > 6H > dl. 4SP"
    },
    {
     "id": "aba-chute-ate-a-rasteira",
@@ -4695,7 +4902,8 @@
     "damage": 145,
     "situation": "confirmacao",
     "when": "Quando o 2K acerta por baixo.",
-    "tip": "Versão otimizada a partir do chute baixo. Do 2K bem de longe não liga."
+    "tip": "Versão otimizada a partir do chute baixo. Do 2K bem de longe não liga.",
+    "modern_input": "2L > 2D > 6SP, 66 > c.M > 2M > 2H > SP~6M"
    },
    {
     "id": "aba-counter-hit-na-rasteira",
@@ -4706,7 +4914,8 @@
     "damage": 136,
     "situation": "counter",
     "when": "Quando o 2D pega um botão do rival, de qualquer distância.",
-    "tip": "Cancele o primeiro c.S no dash; atrase o último 214H."
+    "tip": "Cancele o primeiro c.S no dash; atrase o último 214H.",
+    "modern_input": "CH 2D > 4SP, c.M > dc~c.M > 6H > dl. 4SP"
    },
    {
     "id": "aba-dust-carregado",
@@ -4717,7 +4926,8 @@
     "damage": 179,
     "situation": "confirmacao",
     "when": "Quando o Dust carregado acerta e joga o rival para cima.",
-    "tip": "No primeiro cancelamento, pule para frente."
+    "tip": "No primeiro cancelamento, pule para frente.",
+    "modern_input": "5[D]8 > j.H > jc j.M > j.L > j.M > j.L > j.SS"
    },
    {
     "id": "aba-danzai-duplo",
@@ -4727,7 +4937,8 @@
     "resource": "nenhum",
     "situation": "pulo",
     "when": "Quando o j.H acerta no pulo: muito dano.",
-    "tip": "Dê o dash logo depois de cada golpe para alcançar o rival."
+    "tip": "Dê o dash logo depois de cada golpe para alcançar o rival.",
+    "modern_input": "j.H > 66 > c.M > 6H > 6SP, 66 5L > 66~6SP, 66 > 2L > 4SP, 66 4SP"
    },
    {
     "id": "aba-de-canto-a-canto",
@@ -4739,7 +4950,8 @@
     "position": "de canto a canto",
     "situation": "confirmacao",
     "when": "Quando o f.S acerta com você de costas para um canto: leva o rival até o outro.",
-    "tip": "Rota longa: dê o dash logo depois de cada knockdown para pegar o rival."
+    "tip": "Rota longa: dê o dash logo depois de cada knockdown para pegar o rival.",
+    "modern_input": "f.M > 2H > 4SP, c.M > 2M > 2H > 4SP, 2L > 6SP, 66 > 5L > jc j.M > j.H > j.D, 66 > 2L > 6L > SP > 4SP, 4SP"
    }
   ]
  },
@@ -4749,7 +4961,7 @@
   "archetype": "Brigão de perto",
   "difficulty": 2,
   "color": "#a83a3a",
-  "patch": "2.03",
+  "patch": "Ver. 2.04 (Battle 5.04)",
   "release": "DLC",
   "summary": "Vampiro cavalheiro que desliza por baixo dos golpes e destrói a vida do rival com dano explosivo. Tudo gira em torno do Dandy Step e do Pilebunker.",
   "strengths": [
@@ -4830,7 +5042,8 @@
     "damage": 66,
     "situation": "confirmacao",
     "when": "Quando o 6P acerta de perto.",
-    "tip": "Confirmação simples do 6P."
+    "tip": "Confirmação simples do 6P.",
+    "modern_input": "6L > SP"
    },
    {
     "id": "slayer-rasteira-no-mappa",
@@ -4841,7 +5054,8 @@
     "damage": 79,
     "situation": "confirmacao",
     "when": "Quando o 5K acerta e você quer derrubar.",
-    "tip": "Mantém a pressão depois. No bloqueio, use 236P."
+    "tip": "Mantém a pressão depois. No bloqueio, use 236P.",
+    "modern_input": "5L > 2D > SP"
    },
    {
     "id": "slayer-heavy-no-mappa",
@@ -4852,7 +5066,8 @@
     "damage": 83,
     "situation": "confirmacao",
     "when": "Quando o 5H acerta.",
-    "tip": "Um 5H normal em pé não liga no Pilebunker; use o Mappa."
+    "tip": "Um 5H normal em pé não liga no Pilebunker; use o Mappa.",
+    "modern_input": "5H > SP"
    },
    {
     "id": "slayer-pilebunker",
@@ -4863,7 +5078,8 @@
     "damage": 108,
     "situation": "confirmacao",
     "when": "Quando o 2H acerta e você quer o Pilebunker.",
-    "tip": "O combo de acerto normal com mais dano."
+    "tip": "O combo de acerto normal com mais dano.",
+    "modern_input": "2H > 4SP~L"
    },
    {
     "id": "slayer-counter-hit-no-236p",
@@ -4874,7 +5090,8 @@
     "damage": 67,
     "situation": "counter",
     "when": "Quando o 236P pega um botão do rival e você quer levá-lo para o canto.",
-    "tip": "Na distância máxima do 236P o 2K não liga."
+    "tip": "Na distância máxima do 236P o 2K não liga.",
+    "modern_input": "CH SP, 2L > SP"
    },
    {
     "id": "slayer-slash-no-overdrive",
@@ -4886,7 +5103,8 @@
     "position": "colado",
     "situation": "confirmacao",
     "when": "Colado no rival, quando o c.S acerta e há 50% de Tensão.",
-    "tip": "Gasta 50% de Tensão. A forma mais fácil de confirmar o Overdrive."
+    "tip": "Gasta 50% de Tensão. A forma mais fácil de confirmar o Overdrive.",
+    "modern_input": "c.M > f.M, c.M > f.M > 5H > 6SP+D"
    },
    {
     "id": "slayer-dust-carregado",
@@ -4897,7 +5115,8 @@
     "damage": 216,
     "situation": "confirmacao",
     "when": "Quando o Dust carregado acerta e joga o rival para cima.",
-    "tip": "Segure D e aperte para cima (8) para pular atrás do rival."
+    "tip": "Segure D e aperte para cima (8) para pular atrás do rival.",
+    "modern_input": "5[D]8, j.H > jc j.D, j.H, j.L > j.H > jc j.PP"
    },
    {
     "id": "slayer-slash-no-rival-agachado",
@@ -4908,7 +5127,8 @@
     "damage": 144,
     "situation": "confirmacao",
     "when": "Quando o c.S acerta o rival agachado: só funciona assim.",
-    "tip": "Confirmar se o rival está agachado é o difícil."
+    "tip": "Confirmar se o rival está agachado é o difícil.",
+    "modern_input": "c.M > 6H > 4SP~L"
    }
   ]
  },
@@ -4918,7 +5138,7 @@
   "archetype": "Zoneadora com familiares",
   "difficulty": 2,
   "color": "#5aa0e0",
-  "patch": "2.0",
+  "patch": "Ver. 2.04 (Battle 5.04)",
   "release": "DLC",
   "summary": "A rainha de Vialattea controla a tela com seus familiares Necro e Undine, que mudam de forma: gelo, peixes e lâminas de luz cobrem o espaço.",
   "strengths": [
@@ -4997,7 +5217,8 @@
     "damage": 79,
     "situation": "confirmacao",
     "when": "Quando o 6P acerta de perto.",
-    "tip": "Confirmação simples do 6P."
+    "tip": "Confirmação simples do 6P.",
+    "modern_input": "6L > 4SP"
    },
    {
     "id": "dizzy-rasteira-e-mistura",
@@ -5008,7 +5229,8 @@
     "damage": 46,
     "situation": "confirmacao",
     "when": "Quando o 2K acerta por baixo e você quer atacar de novo.",
-    "tip": "Cancele para preparar uma mistura."
+    "tip": "Cancele para preparar uma mistura.",
+    "modern_input": "2L > 2D > 4SP"
    },
    {
     "id": "dizzy-chute-e-rasteira",
@@ -5019,7 +5241,8 @@
     "damage": 55,
     "situation": "confirmacao",
     "when": "Quando o 5K acerta e você quer derrubar.",
-    "tip": "Mesma ideia, começando pelo 5K."
+    "tip": "Mesma ideia, começando pelo 5K.",
+    "modern_input": "5L > 2D > 4SP"
    },
    {
     "id": "dizzy-anti-aereo-com-gelo",
@@ -5030,7 +5253,8 @@
     "damage": 103,
     "situation": "anti_aereo",
     "when": "Quando o 5K pega o rival que pulou.",
-    "tip": "Congela o rival depois do anti-aéreo."
+    "tip": "Congela o rival depois do anti-aéreo.",
+    "modern_input": "AA 5L > 6H > SP~M"
    },
    {
     "id": "dizzy-dust-carregado",
@@ -5041,7 +5265,8 @@
     "damage": 207,
     "situation": "confirmacao",
     "when": "Quando o Dust carregado acerta e joga o rival para cima.",
-    "tip": "Segure D e aperte para cima (8) para pular atrás do rival."
+    "tip": "Segure D e aperte para cima (8) para pular atrás do rival.",
+    "modern_input": "5[D]8 > j.M > j.H > jc j.M > j.HH"
    },
    {
     "id": "dizzy-counter-hit-no-2h-no-canto",
@@ -5053,7 +5278,8 @@
     "position": "canto",
     "situation": "canto",
     "when": "Com o rival no canto, quando o 2H pega um botão dele.",
-    "tip": "Colada e com um bom dash dá para pôr um segundo 5K."
+    "tip": "Colada e com um bom dash dá para pôr um segundo 5K.",
+    "modern_input": "CH 2H > 2SP > 66 c.M > 5L > 6H > SP~M"
    },
    {
     "id": "dizzy-slash-ate-a-parede",
@@ -5063,7 +5289,8 @@
     "resource": "nenhum",
     "situation": "confirmacao",
     "when": "Quando o c.S acerta e você quer quebrar a parede.",
-    "tip": "Solte o 236H logo que o 214H terminar."
+    "tip": "Solte o 236H logo que o 214H terminar.",
+    "modern_input": "c.M > 2H > 4SP > SP > 66 > 6H > 4SP > 6H"
    },
    {
     "id": "dizzy-counter-hit-no-c-s",
@@ -5075,7 +5302,8 @@
     "position": "meio da tela",
     "situation": "counter",
     "when": "Quando o c.S pega um botão do rival no meio da tela.",
-    "tip": "Solte o 236H logo que o 214H terminar."
+    "tip": "Solte o 236H logo que o 214H terminar.",
+    "modern_input": "CH c.M > 2H > 4SP > SP > 66 > c.M > 6H > 4SP > 4SP"
    }
   ]
  },
@@ -5085,7 +5313,7 @@
   "archetype": "Zoneador de armadilhas",
   "difficulty": 3,
   "color": "#5b7a4a",
-  "patch": "4.09",
+  "patch": "Ver. 2.04 (Battle 5.04)",
   "release": "DLC",
   "summary": "Transforma a tela numa mesa de sinuca: posiciona bolas e as acerta com o taco em tacadas sufocantes e cheias de estilo.",
   "strengths": [
@@ -5168,7 +5396,8 @@
     "damage": 38,
     "situation": "confirmacao",
     "when": "Quando os socos acertam de perto.",
-    "tip": "Segure trás antes de apertar os socos."
+    "tip": "Segure trás antes de apertar os socos.",
+    "modern_input": "5L > SP"
    },
    {
     "id": "venom-poke-no-stinger",
@@ -5179,7 +5408,8 @@
     "damage": 55,
     "situation": "confirmacao",
     "when": "Quando o f.S acerta de longe.",
-    "tip": "No alcance máximo do f.S o Stinger não liga."
+    "tip": "No alcance máximo do f.S o Stinger não liga.",
+    "modern_input": "f.M > SP"
    },
    {
     "id": "venom-counter-hit-e-rasteira",
@@ -5190,7 +5420,8 @@
     "damage": 60,
     "situation": "counter",
     "when": "Quando o 2P pega um botão do rival.",
-    "tip": "Uma das melhores situações para pressionar depois."
+    "tip": "Uma das melhores situações para pressionar depois.",
+    "modern_input": "CH 2L > 2L > 2D"
    },
    {
     "id": "venom-anti-aereo-com-chute",
@@ -5201,7 +5432,8 @@
     "damage": 115,
     "situation": "anti_aereo",
     "when": "Quando o 5K pega o rival que pulou.",
-    "tip": "Termina em 6H, com várias opções de armadilha depois."
+    "tip": "Termina em 6H, com várias opções de armadilha depois.",
+    "modern_input": "AA 5L > 66 > c.M > 5L > 6H"
    },
    {
     "id": "venom-rasteira-ate-a-parede",
@@ -5213,7 +5445,8 @@
     "position": "canto",
     "situation": "canto",
     "when": "Com o rival no canto, quando o 2K acerta por baixo: quebra a parede.",
-    "tip": "Cancele o 2D no primeiro acerto."
+    "tip": "Cancele o 2D no primeiro acerto.",
+    "modern_input": "2L > 2D > 2SP > c.M > 5H > 6[SP], 66 6H"
    },
    {
     "id": "venom-golpe-por-cima",
@@ -5223,7 +5456,8 @@
     "resource": "nenhum",
     "situation": "pulo",
     "when": "Quando o j.D acerta por cima de quem defendia agachado.",
-    "tip": "Termine com um especial para escolher a pressão depois."
+    "tip": "Termine com um especial para escolher a pressão depois.",
+    "modern_input": "j.D, 2L > 6H > 2SP, 66 2L > 6H"
    },
    {
     "id": "venom-bolas-no-canto-com-overdrive",
@@ -5235,7 +5469,8 @@
     "position": "canto",
     "situation": "canto",
     "when": "Com o rival no canto, quando o c.S acerta e há 50% de Tensão.",
-    "tip": "Gasta 50% de Tensão. O Overdrive quebra a parede."
+    "tip": "Gasta 50% de Tensão. O Overdrive quebra a parede.",
+    "modern_input": "c.M > 2H > 2SP > microdash > 5H > 6[SP] > 2L > SP, 6SP+D"
    },
    {
     "id": "venom-counter-hit-no-6k",
@@ -5247,7 +5482,8 @@
     "position": "meio da tela",
     "situation": "counter",
     "when": "Quando o 6K pega um botão do rival no meio da tela.",
-    "tip": "O microdash antes do 5K é bem curto, senão o Venom passa por baixo."
+    "tip": "O microdash antes do 5K é bem curto, senão o Venom passa por baixo.",
+    "modern_input": "CH 6L, c.M > 2H > 2SP, microdash 5L > dc~c.M > 6H > 2SP, 2M > SP, SP"
    }
   ]
  },
@@ -5257,7 +5493,7 @@
   "archetype": "Arsenal pesado",
   "difficulty": 2,
   "color": "#6f8fa8",
-  "patch": "2.0",
+  "patch": "Ver. 2.04 (Battle 5.04)",
   "release": "DLC",
   "summary": "Equilibrada e armada até os dentes: armas pesadas e golpes normais com continuações dominam o rival, compensando a mobilidade fraca.",
   "strengths": [
@@ -5340,7 +5576,8 @@
     "damage": 52,
     "situation": "confirmacao",
     "when": "Quando os socos acertam de perto.",
-    "tip": "Até dois socos antes, colado. De longe pode errar."
+    "tip": "Até dois socos antes, colado. De longe pode errar.",
+    "modern_input": "5L > 6L > SP"
    },
    {
     "id": "unika-soco-para-frente",
@@ -5351,7 +5588,8 @@
     "damage": 66,
     "situation": "confirmacao",
     "when": "Quando o 6P acerta.",
-    "tip": "Atrase um pouco o 236K se o rival estiver no alto."
+    "tip": "Atrase um pouco o 236K se o rival estiver no alto.",
+    "modern_input": "6L > SP"
    },
    {
     "id": "unika-rasteira-no-penetrate",
@@ -5362,7 +5600,8 @@
     "damage": 80,
     "situation": "confirmacao",
     "when": "Quando o 5K acerta e você quer derrubar.",
-    "tip": "Mais dano, mas menos pressão depois."
+    "tip": "Mais dano, mas menos pressão depois.",
+    "modern_input": "5L > 2D > SP"
    },
    {
     "id": "unika-counter-hit-longe",
@@ -5373,7 +5612,8 @@
     "damage": 88,
     "situation": "counter",
     "when": "Quando o 6P pega um botão do rival de longe.",
-    "tip": "Joga o rival para o outro lado da tela."
+    "tip": "Joga o rival para o outro lado da tela.",
+    "modern_input": "CH 6L > 4SP"
    },
    {
     "id": "unika-slash-com-knockdown",
@@ -5384,7 +5624,8 @@
     "damage": 178,
     "situation": "confirmacao",
     "when": "Quando o c.S acerta longe do canto: termina com o rival no chão.",
-    "tip": "Atrase um pouco o 2H se o rival estiver longe."
+    "tip": "Atrase um pouco o 2H se o rival estiver longe.",
+    "modern_input": "c.M > dl. 2H~5H > dc~5H~2H~4L"
    },
    {
     "id": "unika-counter-hit-na-rasteira",
@@ -5395,7 +5636,8 @@
     "damage": 148,
     "situation": "counter",
     "when": "Quando o 2D pega um botão do rival.",
-    "tip": "Cancele o segundo 5H no dash e continue a sequência."
+    "tip": "Cancele o segundo 5H no dash e continue a sequência.",
+    "modern_input": "CH 2D > 5H~5H > dc~5H~2H~4L"
    },
    {
     "id": "unika-counter-hit-no-c-s",
@@ -5406,7 +5648,8 @@
     "damage": 188,
     "situation": "counter",
     "when": "Quando o c.S pega um botão do rival de perto, com impulso do dash.",
-    "tip": "Atrase o c.S depois do dash."
+    "tip": "Atrase o c.S depois do dash.",
+    "modern_input": "CH c.M > 2H~5H > dc~dl. c.M > 2H~2H~4L"
    },
    {
     "id": "unika-counter-hit-na-rasteira-no-canto",
@@ -5418,7 +5661,8 @@
     "position": "canto",
     "situation": "canto",
     "when": "Com o rival no canto, quando o 2D dá Counter Hit bem de perto.",
-    "tip": "Precisa estar perto para o c.S sair cedo."
+    "tip": "Precisa estar perto para o c.S sair cedo.",
+    "modern_input": "CH 2D > 66 c.M > 6H~dc~6M > 5H > 4SP > 4SP"
    }
   ]
  },
@@ -5428,7 +5672,7 @@
   "archetype": "Netrunner de pressão",
   "difficulty": 2,
   "color": "#6ad0e8",
-  "patch": "2.00",
+  "patch": "Ver. 2.04 (Battle 5.04)",
   "release": "DLC",
   "summary": "A netrunner de Night City chega ao Strive com um monofio e hacks que aplicam o Curto-Circuito. Pressão rápida e combos que rendem bem com Tensão.",
   "strengths": [
@@ -5511,7 +5755,8 @@
     "damage": 66,
     "situation": "confirmacao",
     "when": "Quando o 2K acerta por baixo.",
-    "tip": "O combo básico a partir dos chutes."
+    "tip": "O combo básico a partir dos chutes.",
+    "modern_input": "2L > 2D > 4SP~M"
    },
    {
     "id": "lucy-anti-aereo-na-corrida",
@@ -5522,7 +5767,8 @@
     "damage": 67,
     "situation": "anti_aereo",
     "when": "Quando o 6P pega o rival que pulou.",
-    "tip": "Como anti-aéreo, atrase um pouco o 214K."
+    "tip": "Como anti-aéreo, atrase um pouco o 214K.",
+    "modern_input": "6L > 4SP~M"
    },
    {
     "id": "lucy-slash-sem-barra",
@@ -5533,7 +5779,8 @@
     "damage": 113,
     "situation": "confirmacao",
     "when": "Quando o c.S acerta de perto.",
-    "tip": "Depois do Monowire dá para seguir com 214K e continuar a pressão."
+    "tip": "Depois do Monowire dá para seguir com 214K e continuar a pressão.",
+    "modern_input": "c.M > 2M~M > 2H > 4SP"
    },
    {
     "id": "lucy-soco-confirmado",
@@ -5544,7 +5791,8 @@
     "damage": 60,
     "situation": "confirmacao",
     "when": "Quando os socos acertam de perto.",
-    "tip": "Com mais de um soco antes, o combo cai."
+    "tip": "Com mais de um soco antes, o combo cai.",
+    "modern_input": "5L > 6L > 4SP~M"
    },
    {
     "id": "lucy-parede-sem-tensao",
@@ -5556,7 +5804,8 @@
     "position": "canto",
     "situation": "canto",
     "when": "Com o rival no canto, quando o 2S acerta: quebra a parede sem Tensão.",
-    "tip": "De longe, dê um dash curto depois do 236[S]."
+    "tip": "De longe, dê um dash curto depois do 236[S].",
+    "modern_input": "2M~M > 2H > [SP], 66 5L > 6H > 4[SP]"
    },
    {
     "id": "lucy-dust-carregado",
@@ -5567,7 +5816,8 @@
     "damage": 162,
     "situation": "confirmacao",
     "when": "Quando o Dust carregado acerta, contra qualquer personagem.",
-    "tip": "Atrase o j.K antes do último cancelamento de pulo."
+    "tip": "Atrase o j.K antes do último cancelamento de pulo.",
+    "modern_input": "5[D]8, j.H > jc j.H > j.M, dl. j.L > jc j.SS"
    },
    {
     "id": "lucy-slash-baixo-no-pulo",
@@ -5578,7 +5828,8 @@
     "damage": 100,
     "situation": "pulo",
     "when": "Quando o j.S acerta baixo no pulo: leva o rival para o canto.",
-    "tip": "Atrase o 214K depois do 2H."
+    "tip": "Atrase o 214K depois do 2H.",
+    "modern_input": "j.M, 2M~M > 2H > dl. 4SP~M, 2L > 4SP~M"
    },
    {
     "id": "lucy-slash-com-microdash",
@@ -5590,7 +5841,8 @@
     "position": "meio da tela",
     "situation": "confirmacao",
     "when": "Quando o c.S acerta no meio da tela e você quer levar o rival à parede.",
-    "tip": "O microdash depois do 214H~D é curto: só um passo."
+    "tip": "O microdash depois do 214H~D é curto: só um passo.",
+    "modern_input": "c.M > f.M > 2H > 4SP~D, microdash c.M > 2H, dl. 4SP, c.M > 2M~M > 2H > 4SP~M, 4[SP]"
    }
   ]
  },
@@ -5600,7 +5852,7 @@
   "archetype": "Rushdown explosivo",
   "difficulty": 2,
   "color": "#e04a6a",
-  "patch": "2.0",
+  "patch": "Ver. 2.04 (Battle 5.04)",
   "release": "DLC",
   "summary": "Rápida e explosiva, ao lado da coelhinha Usagi. Carrega cartas que deixam os chutes especiais mais fortes e sufoca o rival com pressão.",
   "strengths": [
@@ -5687,7 +5939,8 @@
     "damage": 50,
     "situation": "confirmacao",
     "when": "Quando os socos acertam de perto.",
-    "tip": "Confirmação simples que leva o rival para perto do canto."
+    "tip": "Confirmação simples que leva o rival para perto do canto.",
+    "modern_input": "5L > SP"
    },
    {
     "id": "jam-rasteira-com-carta",
@@ -5698,7 +5951,8 @@
     "damage": 43,
     "situation": "confirmacao",
     "when": "Quando o 5K acerta e você quer guardar uma carta.",
-    "tip": "Derruba e já carrega uma carta. Troque o K por S ou H conforme a carta que quer."
+    "tip": "Derruba e já carrega uma carta. Troque o K por S ou H conforme a carta que quer.",
+    "modern_input": "5L > 2D > 2SP"
    },
    {
     "id": "jam-chute-para-pressao",
@@ -5709,7 +5963,8 @@
     "damage": 61,
     "situation": "confirmacao",
     "when": "Quando o 2K acerta e você quer continuar pressionando.",
-    "tip": "Abre mão da carta para ficar em vantagem depois."
+    "tip": "Abre mão da carta para ficar em vantagem depois.",
+    "modern_input": "2L > 6L > SP"
    },
    {
     "id": "jam-anti-aereo-completo",
@@ -5720,7 +5975,8 @@
     "damage": 91,
     "situation": "anti_aereo",
     "when": "Quando o 5P pega o rival que pulou.",
-    "tip": "Conversão básica do anti-aéreo; o 236S final deixa boa pressão."
+    "tip": "Conversão básica do anti-aéreo; o 236S final deixa boa pressão.",
+    "modern_input": "AA 5L > c.M > 2H > SP, 2L > 6H > SP"
    },
    {
     "id": "jam-heavy-agachado",
@@ -5732,7 +5988,8 @@
     "position": "meio da tela",
     "situation": "confirmacao",
     "when": "Quando o 2H acerta normalmente no meio da tela.",
-    "tip": "Cancele o 2H no 236H assim que ele acertar."
+    "tip": "Cancele o 2H no 236H assim que ele acertar.",
+    "modern_input": "2H > SP, 2L > 6H > SP"
    },
    {
     "id": "jam-slash-duplo",
@@ -5744,7 +6001,8 @@
     "position": "meio da tela",
     "situation": "confirmacao",
     "when": "Quando o c.S acerta no meio da tela.",
-    "tip": "Termina no 236S, que deixa você pronta para atacar de novo."
+    "tip": "Termina no 236S, que deixa você pronta para atacar de novo.",
+    "modern_input": "c.M > 6H > SP, c.M > 6H > SP"
    },
    {
     "id": "jam-counter-hit-com-dois-dusts",
@@ -5755,7 +6013,8 @@
     "damage": 189,
     "situation": "counter",
     "when": "Quando o c.S pega um botão do rival: o máximo sem Tensão.",
-    "tip": "Os dashes curtos são bem precisos."
+    "tip": "Os dashes curtos são bem precisos.",
+    "modern_input": "CH c.M > 5[D] > 66 c.M > 5[D] > 66 c.M > 6H > SP"
    },
    {
     "id": "jam-counter-hit-no-214s-no-canto",
@@ -5767,7 +6026,8 @@
     "position": "canto",
     "situation": "canto",
     "when": "Com o rival no canto, quando o 214S pega um botão dele de perto.",
-    "tip": "Não funciona se o 214S acertar de longe."
+    "tip": "Não funciona se o 214S acertar de longe.",
+    "modern_input": "CH 4SP~H, f.M > 2H > SP, 2L > 6H > 4SP~H > SP"
    }
   ]
  },
@@ -5777,7 +6037,7 @@
   "archetype": "Robô imprevisível",
   "difficulty": 3,
   "color": "#8fa3b8",
-  "patch": "2.02",
+  "patch": "Ver. 2.04 (Battle 5.04)",
   "release": "DLC",
   "summary": "Cansado de ser entregador de padaria, Robo-Ky ganhou um corpo novo. Tem ótimas ferramentas de distância e misturas variadas, alternando entre juntar eletricidade e atacar.",
   "strengths": [
@@ -5859,7 +6119,8 @@
     "damage": 86,
     "situation": "confirmacao",
     "when": "Quando o 5K acerta de perto.",
-    "tip": "Deixa um c.S colado e vantajoso depois."
+    "tip": "Deixa um c.S colado e vantajoso depois.",
+    "modern_input": "5L > 6L > 4SP"
    },
    {
     "id": "robo-ky-rasteira-no-blitz",
@@ -5870,7 +6131,8 @@
     "damage": 79,
     "situation": "confirmacao",
     "when": "Quando o 5K acerta e você quer derrubar.",
-    "tip": "Para distâncias em que o 6K erraria."
+    "tip": "Para distâncias em que o 6K erraria.",
+    "modern_input": "5L > 2D > 4SP"
    },
    {
     "id": "robo-ky-anti-aereo-com-eletricidade",
@@ -5881,7 +6143,8 @@
     "damage": 91,
     "situation": "anti_aereo",
     "when": "Quando o 5P pega o rival que pulou.",
-    "tip": "Recompensa boa e termina com mais eletricidade do que começou."
+    "tip": "Recompensa boa e termina com mais eletricidade do que começou.",
+    "modern_input": "AA 5L > 66 > c.M > 2H~2SP > 2M > 5H > 4SP"
    },
    {
     "id": "robo-ky-slash-no-canto",
@@ -5893,7 +6156,8 @@
     "position": "canto",
     "situation": "canto",
     "when": "Com o rival no canto e sem eletricidade, quando o c.S acerta.",
-    "tip": "Grudar o rival na parede sem gastar nada."
+    "tip": "Grudar o rival na parede sem gastar nada.",
+    "modern_input": "c.M > 2H~2SP > 66 > c.M > 2H~2SP > c.M > 5H > 4SP"
    },
    {
     "id": "robo-ky-slash-ate-o-ar",
@@ -5905,7 +6169,8 @@
     "position": "meio da tela",
     "situation": "confirmacao",
     "when": "Quando o c.S acerta no meio da tela, sem eletricidade.",
-    "tip": "adc é o dash no ar. Cuidado para não chegar ao nível 3 no dash."
+    "tip": "adc é o dash no ar. Cuidado para não chegar ao nível 3 no dash.",
+    "modern_input": "c.M > 2H > 2SP > 66 > c.M > 9 j.L > j.D > adc > j.M > j.H > c.M > 4SP"
    },
    {
     "id": "robo-ky-counter-hit-no-5h",
@@ -5916,7 +6181,8 @@
     "damage": 207,
     "situation": "counter",
     "when": "Quando o 5H pega um botão do rival na distância do começo do round.",
-    "tip": "Confirmação precisa, mas ganha bastante eletricidade."
+    "tip": "Confirmação precisa, mas ganha bastante eletricidade.",
+    "modern_input": "CH 5H > SP~6 > j.M > j.D > adc > j.M, 66 > c.M > 2H~2SP > 2M > 4SP, 6H"
    }
   ]
  },
@@ -5926,7 +6192,7 @@
   "archetype": "Rushdown versátil",
   "difficulty": 2,
   "color": "#c9302c",
-  "patch": "Temporada 4",
+  "patch": "Ver. 2.04 (Battle 5.04)",
   "release": "DLC",
   "summary": "Protagonista da série irmã BlazBlue, chega com um kit de rushdown versátil e golpes que roubam vida. Pressão direta e combos de bom dano.",
   "strengths": [
@@ -5998,7 +6264,8 @@
     "damage": 98,
     "situation": "confirmacao",
     "when": "Quando o 5K acerta: perto, ponha um 2H antes do 214P.",
-    "tip": "Coloque 2H antes do 214P para mais dano, menos no alcance máximo do 5K."
+    "tip": "Coloque 2H antes do 214P para mais dano, menos no alcance máximo do 5K.",
+    "modern_input": "5L > 5M > 4SP~H"
    },
    {
     "id": "ragna-socos-no-divider",
@@ -6009,7 +6276,8 @@
     "damage": 66,
     "situation": "confirmacao",
     "when": "Quando os socos acertam para sair da pressão.",
-    "tip": "Confirmação básica apertando soco."
+    "tip": "Confirmação básica apertando soco.",
+    "modern_input": "2L > 2L > 6SP~M~H"
    },
    {
     "id": "ragna-anti-aereo",
@@ -6020,7 +6288,8 @@
     "damage": 105,
     "situation": "anti_aereo",
     "when": "Quando o 6P pega o rival que pulou.",
-    "tip": "O anti-aéreo básico."
+    "tip": "O anti-aéreo básico.",
+    "modern_input": "AA 6L > 6SP~M~H"
    },
    {
     "id": "ragna-chute-para-frente",
@@ -6031,7 +6300,8 @@
     "damage": 90,
     "situation": "confirmacao",
     "when": "Quando o 6K, golpe por cima, acerta.",
-    "tip": "Se preferir pressão, troque o fim por 2D."
+    "tip": "Se preferir pressão, troque o fim por 2D.",
+    "modern_input": "6L, 2L > 6SP~M~H"
    },
    {
     "id": "ragna-punicao-com-pulo-seguro",
@@ -6041,7 +6311,8 @@
     "resource": "nenhum",
     "situation": "counter",
     "when": "Quando o 5K pega um golpe do rival que tentava escapar.",
-    "tip": "Depois do 22S dá para pular em cima com segurança."
+    "tip": "Depois do 22S dá para pular em cima com segurança.",
+    "modern_input": "CH 5L > 6M > 4SP, 2L > 2SP"
    },
    {
     "id": "ragna-counter-hit-no-c-s-com-dust",
@@ -6052,7 +6323,8 @@
     "position": "meio da tela",
     "situation": "counter",
     "when": "Quando o c.S pega um botão do rival no meio da tela.",
-    "tip": "O combo de Counter Hit mais comum do Ragna."
+    "tip": "O combo de Counter Hit mais comum do Ragna.",
+    "modern_input": "CH c.M > 5[D] > c.M > 6M > 4SP > c.M > 2H > 4SP~H, 2SP"
    },
    {
     "id": "ragna-parede-no-canto",
@@ -6064,7 +6336,8 @@
     "position": "canto",
     "situation": "canto",
     "when": "Com o rival no canto, quando o c.S acerta: quebra a parede.",
-    "tip": "Sem Tensão: o último 6H quebra a parede."
+    "tip": "Sem Tensão: o último 6H quebra a parede.",
+    "modern_input": "c.M > 6M > 4SP, c.M > 6H > j.H > 4SP~H, 6H"
    },
    {
     "id": "ragna-slash-com-dois-overdrives",
@@ -6076,7 +6349,8 @@
     "position": "meio da tela",
     "situation": "confirmacao",
     "when": "Quando o c.S acerta no meio da tela e há 100% de Tensão.",
-    "tip": "Gasta 100% de Tensão. O dash antes do c.S faz o 214H e o j.214S ligarem."
+    "tip": "Gasta 100% de Tensão. O dash antes do c.S faz o 214H e o j.214S ligarem.",
+    "modern_input": "c.M > 6M > 6SP+D, 66 c.M > 5H > 4SP~H > 4SP > j.SP~H, 6SP+D"
    }
   ]
  }

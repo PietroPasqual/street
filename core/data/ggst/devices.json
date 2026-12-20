@@ -76,10 +76,41 @@
       ]
     }
   ],
-  "controlTypes": [],
+  "controlTypes": [
+    {
+      "name": "Clássico",
+      "summary": "O esquema tradicional do Strive com cinco botões de ataque (P, K, S, H e D) e comandos de especial com movimento no direcional.",
+      "pros": [
+        "Acesso a todos os golpes e rotas sem penalidade de dano",
+        "Controle total sobre cada versão de especial e Overdrive",
+        "Reversais invencíveis não consomem barra de Burst"
+      ],
+      "cons": [
+        "Exige prática para meias-luas, 623 e 632146 no meio da partida",
+        "Mais botões para coordenar no controle"
+      ]
+    },
+    {
+      "name": "NEXUS",
+      "summary": "O controle simplificado lançado na Ver. 2.04 (11/12/2026): três botões de ataque (L, M, H), um botão dedicado de Especial (SP) e Dust (D).",
+      "pros": [
+        "Especiais saem com SP + direção ou botão de ataque, sem movimentos complexos",
+        "Overdrives saem com SP+D (ou direção + SP+D)",
+        "Combos automáticos ao repetir L, M ou H (variam entre acerto e bloqueio)",
+        "Roman Cancel simplificado com L+M ou atalho"
+      ],
+      "cons": [
+        "Dano reduzido em relação ao controle Clássico",
+        "Menos botões dedicados (nem todo normal do Clássico fica solto)",
+        "Reversais invencíveis gastam 25% da barra de Burst e atrasam a recuperação das barras"
+      ]
+    }
+  ],
   "glossary": [
     { "term": "1–9 (numpad)", "meaning": "Direções como no teclado numérico, com o personagem virado para a direita: 6 = frente, 4 = trás, 2 = baixo, 8 = cima, 5 = neutro." },
-    { "term": "P K S H D", "meaning": "Os botões do Strive: soco (Punch), chute (Kick), Slash, Heavy Slash e Dust." },
+    { "term": "P K S H D", "meaning": "Os botões do Strive no Clássico: soco (Punch), chute (Kick), Slash, Heavy Slash e Dust." },
+    { "term": "L M H SP D (NEXUS)", "meaning": "Os botões no modo NEXUS: Leve (L), Médio (M), Forte (H), Especial (SP) e Dust (D). Repetir L, M ou H faz combo automático." },
+    { "term": "SP (NEXUS)", "meaning": "Botão dedicado de especial no modo NEXUS: combine com direção (ex.: 6SP, 2SP, 4SP) ou ataque (ex.: SP+M). Overdrive: SP+D." },
     { "term": "236 / 214", "meaning": "Meia-lua para frente (↓↘→) e para trás (↓↙←). Ex.: 236P = Gun Flame do Sol." },
     { "term": "623", "meaning": "Movimento de Volcanic Viper ou Stun Dipper: frente, baixo, baixo+frente (→↓↘)." },
     { "term": "41236 / 632146", "meaning": "Meia-volta: de trás para frente por baixo, ou de frente para trás. Muitos Overdrives usam 632146." },
@@ -92,7 +123,7 @@
     { "term": "~", "meaning": "Continuação do mesmo especial: aperte o próximo botão logo depois. Ex.: 623H~6H = Sidewinder Ignited do Sol." },
     { "term": "[4]6 / [S]", "meaning": "Colchetes = segurar. [4]6 é carga: segure trás e depois aperte frente. [S] é segurar o botão S para a versão carregada." },
     { "term": "AA", "meaning": "Anti-aéreo: o combo começa acertando o rival que veio pulando." },
-    { "term": "RC (YRC, PRC, RRC)", "meaning": "Roman Cancel: três botões de ataque juntos, gasta 50% da Tensão. Amarelo, roxo ou vermelho conforme o momento em que sai." },
+    { "term": "RC (YRC, PRC, RRC)", "meaning": "Roman Cancel: três botões de ataque juntos (no NEXUS: L+M ou atalho), gasta 50% da Tensão. Amarelo, roxo ou vermelho conforme o momento em que sai." },
     { "term": "FD", "meaning": "Faultless Defense: defender apertando dois botões; empurra mais o rival e gasta Tensão." },
     { "term": "Burst", "meaning": "D + outro botão com a barra de Burst cheia: afasta o rival e quebra combos." },
     { "term": "CH / CL", "meaning": "CH = Counter Hit (acertar o rival no meio de um golpe dele). CL = Clean Hit, versão mais forte de alguns golpes." },

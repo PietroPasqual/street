@@ -107,9 +107,11 @@ pub fn TrainingPreview(initial_combo: Option<String>) -> impl IntoView {
             <section class="board preview" aria-label="Combo escolhido">
                 {move || {
                     let combo = current();
+                    let mode = s.control_mode();
+                    let modern = game.has_modern && mode == sf6_core::progress::ControlMode::Modern;
                     view! {
                         <h2 class="preview__name">{combo.name.clone()}</h2>
-                        <InputString input=combo.input.clone() large=true />
+                        <InputString input=combo.input_for(mode).to_string() large=true modern=modern />
                         <p class="preview__tip">{combo.tip.clone()}</p>
                     }
                 }}

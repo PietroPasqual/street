@@ -5,11 +5,14 @@ use sf6_core::progress::NotationMode;
 use crate::state::use_app;
 
 fn button_class(value: &str) -> String {
-    // botões do Strive que não são soco nem chute
+    // botões do Strive e dos modos simplificados (Moderno/NEXUS)
     let own = match value {
         "S" => Some("slash"),
         "H" => Some("heavy"),
         "D" => Some("dust"),
+        "SP" => Some("special"),
+        "L" => Some("kick cap--l"),
+        "M" => Some("punch cap--m"),
         _ => None,
     };
     if let Some(kind) = own {
@@ -85,11 +88,16 @@ fn render(t: &Token, numpad: bool) -> AnyView {
 }
 
 /// Mostra um comando como botões de fliperama: socos em magenta, chutes em ciano
-/// (no Strive, Slash, Heavy Slash e Dust têm cor própria).
+/// (no Strive, Slash, Heavy Slash e Dust têm cor própria; em Moderno/NEXUS, SP tem cor própria).
 #[component]
-pub fn InputString(#[prop(into)] input: String, #[prop(optional)] large: bool) -> impl IntoView {
+pub fn InputString(
+    #[prop(into)] input: String,
+    #[prop(optional)] large: bool,
+    #[prop(optional)] modern: bool,
+) -> impl IntoView {
     let s = use_app();
-    let tokens = tokenize_with(&input, s.notation());
+    let notation = if modern { s.current_game().modern_notation } else { s.notation() };
+    let tokens = tokenize_with(&input, notation);
     let numpad = move || s.progress.with(|p| p.notation == NotationMode::Numpad);
     view! {
         <span class=if large { "input input--large" } else { "input" }>

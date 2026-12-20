@@ -14,11 +14,27 @@ pub enum NotationMode {
     Numpad,
 }
 
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "lowercase")]
+pub enum ControlMode {
+    #[default]
+    Classic,
+    Modern,
+}
+
+impl ControlMode {
+    fn is_classic(&self) -> bool {
+        *self == ControlMode::Classic
+    }
+}
+
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Progress {
     pub learned: Vec<String>,
     pub notation: NotationMode,
+    #[serde(default, skip_serializing_if = "ControlMode::is_classic")]
+    pub control_mode: ControlMode,
     /// Último personagem aberto, para o "Continuar com…" do Início.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub last_character: Option<String>,
@@ -52,9 +68,14 @@ pub fn load_progress(raw: Option<&str>) -> Progress {
         Some("numpad") => NotationMode::Numpad,
         _ => return Progress::default(),
     };
+    let control_mode = match data.get("controlMode").and_then(Value::as_str) {
+        Some("modern") => ControlMode::Modern,
+        _ => ControlMode::Classic,
+    };
     Progress {
         learned,
         notation,
+        control_mode,
         last_character: non_empty(data.get("lastCharacter")),
         last_combo: non_empty(data.get("lastCombo")),
         level: data.get("level").and_then(|v| serde_json::from_value::<Level>(v.clone()).ok()),

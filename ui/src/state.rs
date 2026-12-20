@@ -4,7 +4,7 @@ use sf6_core::data::{Content, content_for};
 use sf6_core::games::{GAME_KEY, GAMES, Game};
 use sf6_core::notation::Notation;
 use sf6_core::progress::{
-    NotationMode, Progress, start_for, toggle_learned, with_last_character, with_last_combo, with_level,
+    ControlMode, NotationMode, Progress, start_for, toggle_learned, with_last_character, with_last_combo, with_level,
 };
 use sf6_core::quiz::Level;
 
@@ -69,6 +69,18 @@ impl AppState {
 
     pub fn set_notation(&self, notation: NotationMode) {
         self.progress.update(|p| p.notation = notation);
+    }
+
+    pub fn control_mode(&self) -> ControlMode {
+        if self.current_game().has_modern {
+            self.progress.with(|p| p.control_mode)
+        } else {
+            ControlMode::Classic
+        }
+    }
+
+    pub fn set_control_mode(&self, mode: ControlMode) {
+        self.progress.update(|p| p.control_mode = mode);
     }
 
     pub fn set_last_combo(&self, combo_id: &str) {

@@ -26,6 +26,16 @@ const GOAL: u32 = 10;
 const SIDE_GOAL: u32 = 5;
 const TICK_MS: u64 = 150;
 
+const DRILLS: [(&str, &str, &str); 7] = [
+    ("qcf", "Meia-lua para frente (236P)", "236P"),
+    ("dp", "Shoryuken / DP (623P)", "623P"),
+    ("qcb", "Meia-lua para trás (214K)", "214K"),
+    ("charge-bf", "Carga trás → frente ([4]6P)", "[4]6P"),
+    ("charge-du", "Carga baixo → cima ([2]8K)", "[2]8K"),
+    ("dd", "Baixo, baixo (22P)", "22P"),
+    ("spd", "Giro 360° (360P)", "360P"),
+];
+
 /// Bip curto via Web Audio API (sem feature extra no web-sys).
 fn play_beep(ok: bool) {
     let Some(win) = web_sys::window() else { return };
@@ -166,16 +176,28 @@ pub fn Training(initial_combo: Option<String>) -> impl IntoView {
     let hits_left = RwSignal::new(0u32);
     let sound_on = RwSignal::new(false);
     let both_sides = RwSignal::new(false);
+    let drill_mode = RwSignal::new(false);
+    let drill_idx = RwSignal::new(0usize);
     let recorder = StoredValue::new(Recorder::new(true));
     let counted = StoredValue::new(None::<f64>);
 
     let current = move || combo_of(character(&character_id.get()), &combo_id.get());
     let current_id = Memo::new(move |_| current().id.clone());
-    let steps = Memo::new(move |_| parse_combo(&current().input));
+    let steps = Memo::new(move |_| {
+        if drill_mode.get() {
+            parse_combo(DRILLS[drill_idx.get()].2)
+        } else {
+            parse_combo(&current().input)
+        }
+    });
     let verdict = Memo::new(move |_| steps.with(|st| entries.with(|en| judge(st, en, Some(clock.get())))));
 
-    // da próxima vez, o Treino abre neste combo
-    Effect::new(move |_| s.set_last_combo(&current_id.get()));
+    // da próxima vez, o Treino abre neste combo (só no modo de combos)
+    Effect::new(move |_| {
+        if !drill_mode.get() {
+            s.set_last_combo(&current_id.get());
+        }
+    });
 
     let restart = move || {
         recorder.update_value(Recorder::reset);
@@ -384,46 +406,100 @@ pub fn Training(initial_combo: Option<String>) -> impl IntoView {
             </header>
 
             <form class="filters training__pick" on:submit=|e| e.prevent_default()>
-                <label>
-                    <span>"Personagem"</span>
-                    <select on:change=move |e| {
-                        let next = character(&event_target_value(&e));
-                        character_id.set(next.id.clone());
-                        combo_id.set(by_difficulty(&next.combos)[0].id.clone());
-                        restart();
-                    }>
-                        <CharacterOptions
-                            characters=with_combos().collect()
-                            selected=Signal::derive(move || character(&character_id.get()).id.clone())
-                        />
-                    </select>
-                </label>
-                <label>
-                    <span>"Combo"</span>
-                    <select on:change=move |e| {
-                        combo_id.set(event_target_value(&e));
-                        restart();
-                    }>
-                        {move || {
-                            by_difficulty(&character(&character_id.get()).combos)
-                                .into_iter()
-                                .map(|c| {
-                                    let id = c.id.clone();
-                                    view! {
-                                        <option value=c.id.clone() prop:selected=move || current_id.get() == id>
-                                            {c.name.clone()}
-                                        </option>
+                <div class="segmented" role="group" aria-label="Modo de treino">
+                    <button
+                        type="button"
+                        aria-pressed=move || (!drill_mode.get()).to_string()
+                        on:click=move |_| {
+                            drill_mode.set(false);
+                            restart();
+                        }
+                    >
+                        "Combos"
+                    </button>
+                    <button
+                        type="button"
+                        aria-pressed=move || drill_mode.get().to_string()
+                        on:click=move |_| {
+                            drill_mode.set(true);
+                            restart();
+                        }
+                    >
+                        "Movimentos"
+                    </button>
+                </div>
+                {move || {
+                    if drill_mode.get() {
+                        view! {
+                            <label>
+                                <span>"Movimento"</span>
+                                <select on:change=move |e| {
+                                    if let Ok(i) = event_target_value(&e).parse::<usize>() {
+                                        drill_idx.set(i.min(DRILLS.len() - 1));
+                                        restart();
                                     }
-                                })
-                                .collect_view()
-                        }}
-                    </select>
-                </label>
-                <LadderNav
-                    character=Signal::derive(move || character(&character_id.get()))
-                    combo_id=current_id
-                    on_pick=move |id| go_to(id)
-                />
+                                }>
+                                    {DRILLS
+                                        .iter()
+                                        .enumerate()
+                                        .map(|(i, &(id, label, _))| {
+                                            view! {
+                                                <option value=i.to_string() prop:selected=move || drill_idx.get() == i data-id=id>
+                                                    {label}
+                                                </option>
+                                            }
+                                        })
+                                        .collect_view()}
+                                </select>
+                            </label>
+                        }
+                            .into_any()
+                    } else {
+                        view! {
+                            <label>
+                                <span>"Personagem"</span>
+                                <select on:change=move |e| {
+                                    let next = character(&event_target_value(&e));
+                                    character_id.set(next.id.clone());
+                                    combo_id.set(by_difficulty(&next.combos)[0].id.clone());
+                                    restart();
+                                }>
+                                    <CharacterOptions
+                                        characters=with_combos().collect()
+                                        selected=Signal::derive(move || character(&character_id.get()).id.clone())
+                                    />
+                                </select>
+                            </label>
+                            <label>
+                                <span>"Combo"</span>
+                                <select on:change=move |e| {
+                                    combo_id.set(event_target_value(&e));
+                                    restart();
+                                }>
+                                    {move || {
+                                        by_difficulty(&character(&character_id.get()).combos)
+                                            .into_iter()
+                                            .map(|c| {
+                                                let id = c.id.clone();
+                                                view! {
+                                                    <option value=c.id.clone() prop:selected=move || current_id.get() == id>
+                                                        {c.name.clone()}
+                                                    </option>
+                                                }
+                                            })
+                                            .collect_view()
+                                    }}
+                                </select>
+                            </label>
+                            <LadderNav
+                                character=Signal::derive(move || character(&character_id.get()))
+                                combo_id=current_id
+                                on_pick=move |id| go_to(id)
+                            />
+                        }
+                            .into_any()
+                    }
+                }}
             </form>
 
             <section class=move || format!("board board--{}", tone()) aria-label="Combo em treino">
@@ -477,7 +553,7 @@ pub fn Training(initial_combo: Option<String>) -> impl IntoView {
                 </div>
 
                 {move || {
-                    let is_modern = s.control_mode() == sf6_core::progress::ControlMode::Modern;
+                    let is_modern = !drill_mode.get() && s.control_mode() == sf6_core::progress::ControlMode::Modern;
                     is_modern.then(|| {
                         let combo = current();
                         view! {
@@ -539,6 +615,24 @@ pub fn Training(initial_combo: Option<String>) -> impl IntoView {
                             } else {
                                 format!("{GOAL} seguidos")
                             };
+                            if drill_mode.get() {
+                                let cur = drill_idx.get();
+                                let next_idx = (cur + 1) % DRILLS.len();
+                                return view! {
+                                    {format!("{goal_text}! Movimento limpo. ")}
+                                    <button
+                                        type="button"
+                                        class="btn btn--primary"
+                                        on:click=move |_| {
+                                            drill_idx.set(next_idx);
+                                            restart();
+                                        }
+                                    >
+                                        "Próximo movimento"
+                                    </button>
+                                }
+                                    .into_any();
+                            }
                             // o degrau seguinte da escada do lutador, se houver
                             let next = ladder_neighbors(&character(&character_id.get()).combos, &id).1.map(|c| c.id.clone());
                             if s.is_learned(&id) {

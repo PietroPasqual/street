@@ -23,7 +23,63 @@ use crate::state::use_app;
 use crate::storage;
 
 const GOAL: u32 = 10;
+const SIDE_GOAL: u32 = 5;
 const TICK_MS: u64 = 150;
+
+/// Bip curto via Web Audio API (sem feature extra no web-sys).
+fn play_beep(ok: bool) {
+    let Some(win) = web_sys::window() else { return };
+    let Ok(ctor) = js_sys::Reflect::get(&win, &"AudioContext".into())
+        .or_else(|_| js_sys::Reflect::get(&win, &"webkitAudioContext".into()))
+    else {
+        return;
+    };
+    let Ok(ctor) = wasm_bindgen::JsCast::dyn_into::<js_sys::Function>(ctor) else { return };
+    let Ok(ctx) = js_sys::Reflect::construct(&ctor, &js_sys::Array::new()) else { return };
+    let Ok(create_osc) = js_sys::Reflect::get(&ctx, &"createOscillator".into()) else { return };
+    let Ok(create_osc) = wasm_bindgen::JsCast::dyn_into::<js_sys::Function>(create_osc) else { return };
+    let Ok(osc) = create_osc.call0(&ctx) else { return };
+    let Ok(create_gain) = js_sys::Reflect::get(&ctx, &"createGain".into()) else { return };
+    let Ok(create_gain) = wasm_bindgen::JsCast::dyn_into::<js_sys::Function>(create_gain) else { return };
+    let Ok(gain) = create_gain.call0(&ctx) else { return };
+    if let Ok(freq) = js_sys::Reflect::get(&osc, &"frequency".into()) {
+        let _ = js_sys::Reflect::set(&freq, &"value".into(), &(if ok { 660.0 } else { 220.0 }).into());
+    }
+    if let Ok(g) = js_sys::Reflect::get(&gain, &"gain".into()) {
+        let _ = js_sys::Reflect::set(&g, &"value".into(), &0.08_f64.into());
+    }
+    let Ok(dest) = js_sys::Reflect::get(&ctx, &"destination".into()) else { return };
+    let _ = js_sys::Reflect::get(&osc, &"connect".into())
+        .ok()
+        .and_then(|f| wasm_bindgen::JsCast::dyn_into::<js_sys::Function>(f).ok())
+        .and_then(|f| f.call1(&osc, &gain).ok());
+    let _ = js_sys::Reflect::get(&gain, &"connect".into())
+        .ok()
+        .and_then(|f| wasm_bindgen::JsCast::dyn_into::<js_sys::Function>(f).ok())
+        .and_then(|f| f.call1(&gain, &dest).ok());
+    let now_t = js_sys::Reflect::get(&ctx, &"currentTime".into()).ok().and_then(|v| v.as_f64()).unwrap_or(0.0);
+    let _ = js_sys::Reflect::get(&osc, &"start".into())
+        .ok()
+        .and_then(|f| wasm_bindgen::JsCast::dyn_into::<js_sys::Function>(f).ok())
+        .and_then(|f| f.call1(&osc, &now_t.into()).ok());
+    let dur = if ok { 0.09 } else { 0.12 };
+    let _ = js_sys::Reflect::get(&osc, &"stop".into())
+        .ok()
+        .and_then(|f| wasm_bindgen::JsCast::dyn_into::<js_sys::Function>(f).ok())
+        .and_then(|f| f.call1(&osc, &(now_t + dur).into()).ok());
+}
+
+/// No modo faixa, mantém o passo atual visível na rolagem horizontal.
+fn scroll_current_step() {
+    let Some(doc) = web_sys::window().and_then(|w| w.document()) else { return };
+    let Ok(Some(el)) = doc.query_selector(".compact--strip .step--current") else { return };
+    let Ok(f) = js_sys::Reflect::get(&el, &"scrollIntoView".into()) else { return };
+    let Ok(f) = wasm_bindgen::JsCast::dyn_into::<js_sys::Function>(f) else { return };
+    let opts = js_sys::Object::new();
+    let _ = js_sys::Reflect::set(&opts, &"inline".into(), &"center".into());
+    let _ = js_sys::Reflect::set(&opts, &"block".into(), &"nearest".into());
+    let _ = f.call1(&el, &opts);
+}
 /// Quanto tempo o aviso da calibração (com o "Desfazer") fica na tela.
 const NOTICE_MS: u64 = 10_000;
 
@@ -104,6 +160,12 @@ pub fn Training(initial_combo: Option<String>) -> impl IntoView {
     let entries = RwSignal::new(Vec::<Entry>::new());
     let clock = RwSignal::new(now());
     let streak = RwSignal::new(0u32);
+    let hits = RwSignal::new(0u32);
+    let attempts = RwSignal::new(0u32);
+    let hits_right = RwSignal::new(0u32);
+    let hits_left = RwSignal::new(0u32);
+    let sound_on = RwSignal::new(false);
+    let both_sides = RwSignal::new(false);
     let recorder = StoredValue::new(Recorder::new(true));
     let counted = StoredValue::new(None::<f64>);
 
@@ -120,6 +182,10 @@ pub fn Training(initial_combo: Option<String>) -> impl IntoView {
         counted.set_value(None);
         entries.set(Vec::new());
         streak.set(0);
+        hits.set(0);
+        attempts.set(0);
+        hits_right.set(0);
+        hits_left.set(0);
     };
     let go_to = move |id: String| {
         combo_id.set(id);
@@ -234,7 +300,19 @@ pub fn Training(initial_combo: Option<String>) -> impl IntoView {
             }
             counted.set_value(Some(started));
             let ok = v.success;
+            attempts.update(|a| *a += 1);
+            if ok {
+                hits.update(|h| *h += 1);
+                if facing_right.get_untracked() {
+                    hits_right.update(|n| *n += 1);
+                } else {
+                    hits_left.update(|n| *n += 1);
+                }
+            }
             streak.update(|s| *s = if ok { *s + 1 } else { 0 });
+            if sound_on.get_untracked() {
+                play_beep(ok);
+            }
         });
     });
 
@@ -256,6 +334,11 @@ pub fn Training(initial_combo: Option<String>) -> impl IntoView {
             }
             Some(v.steps.iter().position(|x| x.status == StepStatus::Pending).unwrap_or(0))
         })
+    });
+    Effect::new(move |_| {
+        if current_step.get().is_some() {
+            scroll_current_step();
+        }
     });
 
     let status_key = Memo::new(move |_| verdict.with(|v| (v.started_at.map(f64::to_bits), v.done, paused.get())));
@@ -375,6 +458,21 @@ pub fn Training(initial_combo: Option<String>) -> impl IntoView {
                                 })
                                 .collect_view()}
                         </div>
+                        {move || {
+                            let a = attempts.get();
+                            let h = hits.get();
+                            let bs = both_sides.get();
+                            (a > 0 || bs).then(|| {
+                                let pct = if a > 0 { (h * 100) / a } else { 0 };
+                                view! {
+                                    <p class="board__stats">
+                                        {bs.then(|| format!("P1: {}/{SIDE_GOAL} · P2: {}/{SIDE_GOAL}", hits_right.get().min(SIDE_GOAL), hits_left.get().min(SIDE_GOAL)))}
+                                        {(bs && a > 0).then_some(" · ")}
+                                        {(a > 0).then(|| format!("{h}/{a} ({pct}%)"))}
+                                    </p>
+                                }
+                            })
+                        }}
                     </div>
                 </div>
 
@@ -426,15 +524,26 @@ pub fn Training(initial_combo: Option<String>) -> impl IntoView {
                     }}
                 </ol>
 
-                <Show when=move || { streak.get() >= GOAL }>
+                <Show when=move || {
+                    if both_sides.get() {
+                        hits_right.get() >= SIDE_GOAL && hits_left.get() >= SIDE_GOAL
+                    } else {
+                        streak.get() >= GOAL
+                    }
+                }>
                     <p class="board__goal">
                         {move || {
                             let id = current_id.get();
+                            let goal_text = if both_sides.get() {
+                                format!("{SIDE_GOAL} de cada lado")
+                            } else {
+                                format!("{GOAL} seguidos")
+                            };
                             // o degrau seguinte da escada do lutador, se houver
                             let next = ladder_neighbors(&character(&character_id.get()).combos, &id).1.map(|c| c.id.clone());
                             if s.is_learned(&id) {
                                 view! {
-                                    {format!("{GOAL} seguidos. Esse combo já está marcado como aprendido.")}
+                                    {format!("{goal_text}. Esse combo já está marcado como aprendido.")}
                                     {next
                                         .map(|n| {
                                             view! {
@@ -448,7 +557,7 @@ pub fn Training(initial_combo: Option<String>) -> impl IntoView {
                             } else {
                                 let mark = id.clone();
                                 view! {
-                                    {format!("{GOAL} seguidos! ")}
+                                    {format!("{goal_text}! ")}
                                     <button type="button" class="btn btn--primary" on:click=move |_| s.toggle(&mark)>
                                         "Marcar como aprendido"
                                     </button>
@@ -492,6 +601,22 @@ pub fn Training(initial_combo: Option<String>) -> impl IntoView {
                     >
                         {move || pause_key().map(|k| view! { <kbd class="btn__key">{k}</kbd> })}
                         "Pausar leitura"
+                    </button>
+                    <button
+                        type="button"
+                        class="btn btn--secondary"
+                        aria-pressed=move || both_sides.get().to_string()
+                        on:click=move |_| both_sides.update(|b| *b = !*b)
+                    >
+                        {format!("{SIDE_GOAL} de cada lado")}
+                    </button>
+                    <button
+                        type="button"
+                        class="btn btn--secondary"
+                        aria-pressed=move || sound_on.get().to_string()
+                        on:click=move |_| sound_on.update(|on| *on = !*on)
+                    >
+                        "Som"
                     </button>
                     <CompactButton />
                     <button type="button" class="link" on:click=move |_| restart()>"Zerar"</button>

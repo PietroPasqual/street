@@ -232,6 +232,21 @@ impl AppState {
         self.progress.update(|p| p.quiz_skipped = true);
     }
 
+    pub fn note_for(&self, character_id: &str) -> String {
+        self.progress.with(|p| p.notes.get(character_id).cloned().unwrap_or_default())
+    }
+
+    pub fn set_note(&self, character_id: &str, text: &str) {
+        self.progress.update(|p| {
+            let trimmed = text.trim();
+            if trimmed.is_empty() {
+                p.notes.remove(character_id);
+            } else {
+                p.notes.insert(character_id.to_string(), text.to_string());
+            }
+        });
+    }
+
     /// Jogo em uso; antes da escolha, o Street Fighter 6 (de onde vem o progresso de quem já usava o app).
     pub fn current_game(&self) -> &'static Game {
         self.game.get().unwrap_or(&GAMES[0])

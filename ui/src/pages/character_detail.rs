@@ -169,6 +169,19 @@ pub fn CharacterDetail(id: String) -> impl IntoView {
                 <h2>"Combos"</h2>
                 {combos}
             </section>
+
+            <section class="block">
+                <h2>"Minhas notas"</h2>
+                <label class="notes">
+                    <span class="sr">{format!("Anotações pessoais para {}", c.name)}</span>
+                    <textarea
+                        rows="4"
+                        placeholder="Anote ideias de matchup, okizeme, punições ou lembretes deste lutador..."
+                        prop:value=move || s.note_for(&c.id)
+                        on:input=move |e| s.set_note(&c.id, &event_target_value(&e))
+                    />
+                </label>
+            </section>
         </article>
     }
     .into_any()

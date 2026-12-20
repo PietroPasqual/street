@@ -30,6 +30,11 @@ fn keyboard_start(app: AppHandle, shell: State<'_, Shell>, codes: Vec<String>) -
 }
 
 #[tauri::command]
+fn keyboard_set_codes(shell: State<'_, Shell>, codes: Vec<String>) -> keyboard::StartResult {
+    lock(&shell.keyboard).set_codes(&codes)
+}
+
+#[tauri::command]
 fn keyboard_stop(shell: State<'_, Shell>) {
     lock(&shell.keyboard).stop();
 }
@@ -158,6 +163,7 @@ pub fn run() {
             legacy_storage,
             save_backup,
             keyboard_start,
+            keyboard_set_codes,
             keyboard_stop,
             set_compact,
             set_click_through,

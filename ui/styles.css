@@ -1039,6 +1039,19 @@ html.compact body { background: transparent; }
 .compact--strip .board__actions { display: contents; }
 .compact--strip .board__actions > :not(.hud) { display: none; }
 
+.notes textarea {
+  width: 100%;
+  min-height: 6rem;
+  padding: 0.75rem 0.9rem;
+  border: 1px solid var(--stroke-2);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  resize: vertical;
+}
+.notes textarea:focus-visible { outline: 2px solid var(--signal); outline-offset: 2px; }
+
 /* ---------- cartões ---------- */
 
 /* superfície padrão dos painéis; :where() deixa variantes como .board--ok trocarem a borda */

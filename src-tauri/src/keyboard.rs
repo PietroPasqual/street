@@ -95,6 +95,15 @@ impl Keyboard {
         StartResult { ok: true, error: None }
     }
 
+    /// Atualiza as teclas permitidas sem reiniciar o gancho de teclado do sistema.
+    pub fn set_codes(&mut self, codes: &[String]) -> StartResult {
+        if !sf6_core::bridge::valid_codes(codes) {
+            return StartResult { ok: false, error: Some("teclas inválidas".into()) };
+        }
+        self.filter.lock().unwrap_or_else(|e| e.into_inner()).set_allowed(codes);
+        StartResult { ok: true, error: None }
+    }
+
     pub fn stop(&mut self) {
         self.filter.lock().unwrap_or_else(|e| e.into_inner()).clear();
         if let Some(h) = self.backend.take() {

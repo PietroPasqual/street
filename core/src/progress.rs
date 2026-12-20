@@ -50,6 +50,9 @@ pub struct Progress {
     /// True quando a pessoa escolheu pular o quiz, para não reabrir toda vez que trocar de jogo.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub quiz_skipped: bool,
+    /// Notas livres de matchup/okizeme por lutador.
+    #[serde(default, skip_serializing_if = "std::collections::BTreeMap::is_empty")]
+    pub notes: std::collections::BTreeMap<String, String>,
 }
 
 /// Quantos mains cabem.
@@ -81,6 +84,15 @@ pub fn load_progress(raw: Option<&str>) -> Progress {
         Some("modern") => ControlMode::Modern,
         _ => ControlMode::Classic,
     };
+    let notes = data
+        .get("notes")
+        .and_then(Value::as_object)
+        .map(|obj| {
+            obj.iter()
+                .filter_map(|(k, v)| v.as_str().filter(|s| !s.is_empty()).map(|s| (k.clone(), s.to_string())))
+                .collect()
+        })
+        .unwrap_or_default();
     Progress {
         learned,
         notation,
@@ -103,6 +115,7 @@ pub fn load_progress(raw: Option<&str>) -> Progress {
             })
             .unwrap_or_default(),
         quiz_skipped: data.get("quizSkipped").and_then(Value::as_bool).unwrap_or(false),
+        notes,
     }
 }
 

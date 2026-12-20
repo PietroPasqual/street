@@ -1,6 +1,6 @@
 use std::collections::HashSet;
 
-use sf6_core::input::direction::numpad;
+use sf6_core::input::direction::{SocdMode, numpad, numpad_with_socd};
 use sf6_core::input::recorder::Recorder;
 use sf6_core::input::types::{Button, Control, Dir, Entry, InputEvent};
 
@@ -102,4 +102,16 @@ fn guarda_no_maximo_300_momentos() {
     }
     assert_eq!(r.entries().len(), 300);
     assert_eq!(r.entries()[0].t, 10000.0);
+}
+
+#[test]
+fn socd_neutro_sf6_cpt_resolve_cima_e_baixo_para_neutro() {
+    let held: HashSet<Dir> = [Dir::Up, Dir::Down].into_iter().collect();
+    assert_eq!(numpad_with_socd(&held, true, SocdMode::Neutral), 5);
+    assert_eq!(numpad_with_socd(&held, true, SocdMode::UpPriority), 8);
+    let mut r = Recorder::new(true);
+    r.set_socd(SocdMode::Neutral);
+    r.feed(&ev(0.0, Control::Down, true));
+    r.feed(&ev(10.0, Control::Up, true));
+    assert_eq!(r.entries().last().map(|x| x.dir), Some(5));
 }

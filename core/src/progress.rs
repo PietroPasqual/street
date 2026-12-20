@@ -47,6 +47,9 @@ pub struct Progress {
     /// Mains: até [`MAX_FAVORITES`] lutadores que sobem para o topo das listas, na ordem em que foram marcados.
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub favorites: Vec<String>,
+    /// True quando a pessoa escolheu pular o quiz, para não reabrir toda vez que trocar de jogo.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub quiz_skipped: bool,
 }
 
 /// Quantos mains cabem.
@@ -99,6 +102,7 @@ pub fn load_progress(raw: Option<&str>) -> Progress {
                 out
             })
             .unwrap_or_default(),
+        quiz_skipped: data.get("quizSkipped").and_then(Value::as_bool).unwrap_or(false),
     }
 }
 

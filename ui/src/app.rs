@@ -30,7 +30,10 @@ pub fn App() -> impl IntoView {
     let route = RwSignal::new((first, None));
     let main_ref = NodeRef::<Main>::new();
     let views = StoredValue::new(ViewMemory::default());
-    let state = AppState { progress, route, game, main_ref, views };
+    let learned_set = Memo::new(move |_| {
+        progress.with(|p| p.learned.iter().cloned().collect::<std::collections::HashSet<String>>())
+    });
+    let state = AppState { progress, learned_set, route, game, main_ref, views };
     provide_context(state);
 
     Effect::new(move |_| progress.with(|p| storage::set(progress_key(), &save_progress(p))));

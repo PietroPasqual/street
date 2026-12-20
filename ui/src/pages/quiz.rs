@@ -30,6 +30,15 @@ pub fn Quiz() -> impl IntoView {
         }
     };
 
+    let back = move |_| {
+        answers.update(|a| {
+            a.pop();
+        });
+        if let Some(h) = title.get_untracked() {
+            let _ = h.focus();
+        }
+    };
+
     let pips = (0..QUESTIONS.len())
         .map(|i| view! { <span class="quiz__pip" class:quiz__pip--on=move || i <= step()></span> })
         .collect_view();
@@ -64,6 +73,9 @@ pub fn Quiz() -> impl IntoView {
                             >
                                 "Começar"
                             </button>
+                            <button type="button" class="link" on:click=back>
+                                "Voltar"
+                            </button>
                         </div>
                     }
                         .into_any()
@@ -84,9 +96,21 @@ pub fn Quiz() -> impl IntoView {
                         .collect_view();
                     view! {
                         <ul class="quiz__answers">{options}</ul>
-                        <button type="button" class="link quiz__skip" on:click=move |_| s.go(PageId::Inicio, None)>
-                            "Pular"
-                        </button>
+                        <div class="quiz__actions">
+                            {(step() > 0).then(|| view! {
+                                <button type="button" class="link" on:click=back>"Voltar"</button>
+                            })}
+                            <button
+                                type="button"
+                                class="link quiz__skip"
+                                on:click=move |_| {
+                                    s.skip_quiz();
+                                    s.go(PageId::Inicio, None);
+                                }
+                            >
+                                "Pular"
+                            </button>
+                        </div>
                     }
                         .into_any()
                 }

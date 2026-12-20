@@ -1,6 +1,6 @@
 use std::collections::HashSet;
 
-use super::direction::numpad;
+use super::direction::{SocdMode, numpad_with_socd};
 use super::types::{Button, Dir, Entry, InputEvent};
 
 pub const SIMULTANEOUS_MS: f64 = 50.0;
@@ -13,16 +13,22 @@ pub struct Recorder {
     list: Vec<Entry>,
     last_dir: u8,
     facing_right: bool,
+    socd: SocdMode,
 }
 
 impl Recorder {
     pub fn new(facing_right: bool) -> Self {
-        Recorder { held: HashSet::new(), list: Vec::new(), last_dir: 5, facing_right }
+        Recorder { held: HashSet::new(), list: Vec::new(), last_dir: 5, facing_right, socd: SocdMode::UpPriority }
+    }
+
+    pub fn set_socd(&mut self, socd: SocdMode) {
+        self.socd = socd;
+        self.last_dir = numpad_with_socd(&self.held, self.facing_right, self.socd);
     }
 
     pub fn set_facing(&mut self, facing_right: bool) {
         self.facing_right = facing_right;
-        self.last_dir = numpad(&self.held, facing_right);
+        self.last_dir = numpad_with_socd(&self.held, self.facing_right, self.socd);
     }
 
     pub fn feed(&mut self, e: &InputEvent) {
@@ -46,7 +52,7 @@ impl Recorder {
         } else {
             self.held.remove(&dir);
         }
-        let now = numpad(&self.held, self.facing_right);
+        let now = numpad_with_socd(&self.held, self.facing_right, self.socd);
         let changed = now != self.last_dir;
         self.last_dir = now;
         changed

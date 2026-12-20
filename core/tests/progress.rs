@@ -1,17 +1,18 @@
 use serde_json::{Value, json};
 use sf6_core::progress::{
-    MAX_FAVORITES, NotationMode, PROGRESS_KEY, Progress, load_progress, save_progress, start_for, toggle_favorite,
-    toggle_learned, with_last_character, with_last_combo, with_level,
+    ControlMode, MAX_FAVORITES, NotationMode, PROGRESS_KEY, Progress, load_progress, save_progress, start_for,
+    toggle_favorite, toggle_learned, with_last_character, with_last_combo, with_level,
 };
 use sf6_core::quiz::Level;
 
 fn default() -> Progress {
-    Progress { notation: NotationMode::Arrows, ..Progress::default() }
+    Progress { notation: NotationMode::Arrows, control_mode: ControlMode::Classic, ..Progress::default() }
 }
 fn p(learned: &[&str], notation: NotationMode, last_character: Option<&str>, last_combo: Option<&str>) -> Progress {
     Progress {
         learned: learned.iter().map(|s| s.to_string()).collect(),
         notation,
+        control_mode: ControlMode::Classic,
         last_character: last_character.map(Into::into),
         last_combo: last_combo.map(Into::into),
         ..Progress::default()

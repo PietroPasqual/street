@@ -105,9 +105,11 @@ pub fn Controls() -> impl IntoView {
 
             {panel}
 
-            {(!content.control_types().is_empty()).then(|| view! {
+            {(!content.control_types().is_empty()).then(|| {
+                let heading = format!("Clássico ou {}?", use_app().current_game().modern_label);
+                view! {
             <section class="block">
-                <h2>"Clássico ou Moderno?"</h2>
+                <h2>{heading}</h2>
                 <div class="compare">
                     {content.control_types()
                         .iter()
@@ -124,7 +126,7 @@ pub fn Controls() -> impl IntoView {
                         .collect_view()}
                 </div>
             </section>
-            })}
+            }})}
 
             <section class="block">
                 <h2>"Como ler os comandos"</h2>

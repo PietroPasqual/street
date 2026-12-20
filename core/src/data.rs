@@ -81,6 +81,9 @@ pub struct Combo {
     pub id: String,
     pub name: String,
     pub input: String,
+    /// Versão simplificada do combo (Moderno no SF6, NEXUS no Strive).
+    #[serde(default)]
+    pub modern_input: Option<String>,
     pub difficulty: u8,
     pub resource: Resource,
     pub damage: Option<u32>,
@@ -92,6 +95,15 @@ pub struct Combo {
     /// Frase "Quando usar".
     #[serde(default)]
     pub when: Option<String>,
+}
+
+impl Combo {
+    pub fn input_for(&self, mode: crate::progress::ControlMode) -> &str {
+        match mode {
+            crate::progress::ControlMode::Modern => self.modern_input.as_deref().unwrap_or(&self.input),
+            crate::progress::ControlMode::Classic => &self.input,
+        }
+    }
 }
 
 #[derive(Clone, Debug, PartialEq, Deserialize)]

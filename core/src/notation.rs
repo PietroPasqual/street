@@ -50,10 +50,22 @@ pub const SF6: Notation = Notation {
     mechanics: &["SA1", "SA2", "SA3", "CA", "DRC", "DR", "DI", "DP", "OD", "PC", "TC", "j."],
 };
 
+/// Street Fighter 6 no controle Moderno: L, M, H, SP (Especial) e modificador Auto.
+pub const SF6_MODERN: Notation = Notation {
+    buttons: &["SP", "L", "M", "H"],
+    mechanics: &["Auto", "SA1", "SA2", "SA3", "CA", "DRC", "DR", "DI", "DP", "OD", "PC", "TC", "j."],
+};
+
 /// Guilty Gear -Strive-: P, K, S, H (Heavy Slash) e D (Dust), mais os Roman Cancels e os prefixos de posição.
 pub const GGST: Notation = Notation {
     buttons: &["P", "K", "S", "H", "D"],
     mechanics: &["YRC", "PRC", "RRC", "BRC", "RC", "FD", "WA", "DS", "IAD", "hjc", "jc", "j.", "c.", "f.", "dl.", "dc"],
+};
+
+/// Guilty Gear -Strive- no modo NEXUS (Ver. 2.04): L, M, H, SP (Especial) e D (Dust).
+pub const GGST_NEXUS: Notation = Notation {
+    buttons: &["SP", "L", "M", "H", "D"],
+    mechanics: &["YRC", "PRC", "RRC", "BRC", "RC", "FD", "DS", "IAD", "hjc", "jc", "j.", "c.", "f.", "dl.", "dc"],
 };
 
 fn first_of<'a>(s: &str, options: &[&'a str]) -> Option<&'a str> {

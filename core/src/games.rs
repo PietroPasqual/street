@@ -27,6 +27,11 @@ pub struct Game {
     /// Recursos que os combos deste jogo gastam, na ordem do filtro.
     pub resources: &'static [Resource],
     pub notation: &'static Notation,
+    /// O jogo tem esquema de controle simplificado (Moderno no SF6, NEXUS no Strive).
+    pub has_modern: bool,
+    /// Rótulo do controle simplificado (ex.: "Moderno", "NEXUS").
+    pub modern_label: &'static str,
+    pub modern_notation: &'static Notation,
     /// O Treino lê teclado, controle e hitbox neste jogo.
     pub reads_inputs: bool,
 }
@@ -39,12 +44,15 @@ pub const GAMES: [Game; 3] = [
         available: true,
         cover: "ryu",
         progress_key: "sf6guia:progress",
-        reference: "Street Fighter 6, Temporada 3",
+        reference: "Street Fighter 6, Temporada 4 (17/12/2026)",
         supers_title: "Super Arts",
         specials_suffix: " no controle Clássico",
         supers_note: "Gastam a barra de Super",
         resources: &[Resource::Nenhum, Resource::Drive, Resource::Super],
         notation: &notation::SF6,
+        has_modern: true,
+        modern_label: "Moderno",
+        modern_notation: &notation::SF6_MODERN,
         reads_inputs: true,
     },
     Game {
@@ -60,6 +68,9 @@ pub const GAMES: [Game; 3] = [
         supers_note: "",
         resources: &[],
         notation: &notation::SF6,
+        has_modern: false,
+        modern_label: "",
+        modern_notation: &notation::SF6,
         reads_inputs: false,
     },
     Game {
@@ -69,12 +80,15 @@ pub const GAMES: [Game; 3] = [
         available: true,
         cover: "sol",
         progress_key: "hitconfirm:progress:ggst",
-        reference: "Guilty Gear -Strive-, combos da wiki Dustloop (versão na página de cada lutador)",
+        reference: "Guilty Gear -Strive-, Ver. 2.04 (Battle 5.04) — combos da wiki Dustloop",
         supers_title: "Overdrives",
-        specials_suffix: "",
+        specials_suffix: " no controle Clássico",
         supers_note: "Gastam metade da Tensão",
         resources: &[Resource::Nenhum, Resource::Tension],
         notation: &notation::GGST,
+        has_modern: true,
+        modern_label: "NEXUS",
+        modern_notation: &notation::GGST_NEXUS,
         reads_inputs: false,
     },
 ];

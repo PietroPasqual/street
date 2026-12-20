@@ -178,10 +178,26 @@ fn ids_de_combo_do_strive_sao_unicos_e_vem_do_lutador() {
 #[test]
 fn guia_do_strive() {
     assert_eq!(ggst().devices().len(), 3);
-    assert!(ggst().control_types().is_empty());
+    assert_eq!(ggst().control_types().len(), 2);
+    assert_eq!(ggst().control_types()[0].name, "Clássico");
+    assert_eq!(ggst().control_types()[1].name, "NEXUS");
     assert!(ggst().glossary().iter().any(|g| g.term.contains("RC")));
+    assert!(ggst().glossary().iter().any(|g| g.term.contains("NEXUS")));
     for d in ggst().devices() {
         assert!(!d.layout.is_empty() && !d.settings.is_empty() && !d.tips.is_empty(), "{}", d.id);
+    }
+}
+
+#[test]
+fn todo_combo_tem_versao_classica_e_moderna() {
+    for game_id in ["sf6", "ggst"] {
+        let g = GAMES.iter().find(|x| x.id == game_id).unwrap();
+        assert!(g.has_modern, "{game_id}");
+        for c in content_for(game_id).all_combos() {
+            let m = c.combo.modern_input.as_deref().unwrap_or("");
+            assert!(!m.is_empty(), "{game_id}: {} sem modern_input", c.combo.id);
+            assert!(!tokenize_with(m, g.modern_notation).is_empty(), "{game_id}: {} modern inválido", c.combo.id);
+        }
     }
 }
 

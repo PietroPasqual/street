@@ -39,10 +39,12 @@ O Strive tem o mesmo guia do SF6, com o conteúdo dele:
 
 - **35 lutadores** com resumo, pontos fortes e fracos, especiais, Overdrives, golpes-chave e plano de jogo.
 - **274 combos**, todos tirados das tabelas de combos da wiki [Dustloop](https://www.dustloop.com/wiki/index.php?title=GGST)
-  e reescritos em português; combos com Burst (Wild Assault, BRC) ficam de fora. Cada lutador mostra a versão
-  do jogo em que os combos foram conferidos.
+  e reescritos em português; combos com Burst (Wild Assault, BRC) ficam de fora. Referência atualizada para a
+  **Ver. 2.04 (Battle 5.04, 11/12/2026)**.
 - Botões do Strive (P, K, S, H e D) com cores próprias, filtro de combos por **Tensão** e guias de teclado,
-  controle e hitbox sem a parte de Clássico ou Moderno, que não existe no Strive.
+  controle e hitbox com a comparação entre **Clássico** e **NEXUS** (controle simplificado da Ver. 2.04).
+- O menu lateral alterna todos os combos entre **Clássico** e o modo simplificado do jogo (**Moderno** no SF6,
+  **NEXUS** no Strive).
 - O progresso de cada jogo fica separado (`sf6guia:progress` e `hitconfirm:progress:ggst`); a preferência entre
   setas e números passa para o jogo novo na primeira vez.
 - O **Treino** do Strive, por enquanto, só mostra o combo escolhido em tamanho grande; a leitura dos comandos

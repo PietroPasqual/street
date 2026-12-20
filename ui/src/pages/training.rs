@@ -378,6 +378,25 @@ pub fn Training(initial_combo: Option<String>) -> impl IntoView {
                     </div>
                 </div>
 
+                {move || {
+                    let is_modern = s.control_mode() == sf6_core::progress::ControlMode::Modern;
+                    is_modern.then(|| {
+                        let combo = current();
+                        view! {
+                            <div class="training__modern">
+                                <p class="page__lede">
+                                    <strong>"Moderno: "</strong>
+                                    "A leitura automática abaixo ainda usa os botões Clássicos."
+                                </p>
+                                <InputString
+                                    input=combo.input_for(sf6_core::progress::ControlMode::Modern).to_string()
+                                    modern=true
+                                />
+                            </div>
+                        }
+                    })
+                }}
+
                 <ol class="steps" aria-label="Passos do combo">
                     {move || {
                         steps

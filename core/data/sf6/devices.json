@@ -242,7 +242,15 @@
   },
   {
    "term": "LP MP HP / LK MK HK",
-   "meaning": "Soco e chute leve, médio e pesado."
+   "meaning": "Soco e chute leve, médio e pesado no controle Clássico."
+  },
+  {
+   "term": "L / M / H (Moderno)",
+   "meaning": "Botões de ataque leve, médio e pesado no controle Moderno."
+  },
+  {
+   "term": "SP / Auto (Moderno)",
+   "meaning": "SP = especial simplificado (combine com direção: SP, 6SP, 4SP, 2SP; Super: SP+H). Auto = botão de assistência para versões OD (Auto+SP) e combos automáticos."
   },
   {
    "term": "PP / KK",

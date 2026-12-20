@@ -1,5 +1,6 @@
 use leptos::prelude::*;
 use sf6_core::data::{Character, Combo, difficulty_label, resource_label, situation_label};
+use sf6_core::progress::ControlMode;
 
 use crate::components::art::Face;
 use crate::components::input_string::InputString;
@@ -9,6 +10,8 @@ use crate::state::{PageId, use_app};
 pub fn ComboRow(combo: &'static Combo, #[prop(default = None)] character: Option<&'static Character>) -> impl IntoView {
     let s = use_app();
     let done = move || s.is_learned(&combo.id);
+    let game = s.current_game();
+    let is_modern = move || game.has_modern && s.control_mode() == ControlMode::Modern;
     view! {
         <li class=move || if done() { "combo combo--done" } else { "combo" } data-anchor=combo.id.clone()>
             <div class="combo__head">
@@ -41,9 +44,14 @@ pub fn ComboRow(combo: &'static Combo, #[prop(default = None)] character: Option
                     </button>
                 </div>
             </div>
-            <InputString input=combo.input.clone() />
+            {move || {
+                let modern = is_modern();
+                let mode = if modern { ControlMode::Modern } else { ControlMode::Classic };
+                view! { <InputString input=combo.input_for(mode).to_string() modern=modern /> }
+            }}
             <p class="combo__meta">
                 <span class=format!("diff diff--{}", combo.difficulty)>{difficulty_label(combo.difficulty)}</span>
+                {move || is_modern().then(|| view! { <span class="combo__mode">{game.modern_label}</span> })}
                 {combo.situation.map(|x| view! { <span class="combo__situation">{situation_label(x)}</span> })}
                 <span>{resource_label(combo.resource)}</span>
                 {combo.damage.map(|d| view! { <span>{format!("{d} de dano")}</span> })}

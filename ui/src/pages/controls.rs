@@ -60,7 +60,7 @@ pub fn Controls() -> impl IntoView {
             >
                 <p class="device__intro">{device.intro.clone()}</p>
 
-                <h2>"Layout recomendado"</h2>
+                <h2>{device.layout_title.clone().unwrap_or_else(|| "Layout recomendado".into())}</h2>
                 <ul class="keymap">
                     {device
                         .layout

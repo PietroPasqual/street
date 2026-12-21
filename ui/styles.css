@@ -187,6 +187,8 @@ nav { display: flex; flex-direction: column; gap: 2px; }
   /* o texto só para leitor de tela (.sr) fica preso aqui dentro; sem isso ele estica a janela e cria uma segunda rolagem */
   position: relative;
   overflow-y: auto;
+  /* quem acerta a posição ao voltar para uma lista é o app (state.rs); a âncora do navegador briga com ele */
+  overflow-anchor: none;
   outline: none;
   --ambient: var(--p1);
   background: radial-gradient(70rem 24rem at 30% -8rem, color-mix(in srgb, var(--ambient) 22%, transparent), transparent 72%) no-repeat, var(--bg);
@@ -325,7 +327,14 @@ nav { display: flex; flex-direction: column; gap: 2px; }
   margin-bottom: 4px;
 }
 .arrow { width: 1.4rem; height: 1.4rem; flex-shrink: 0; }
+/* Tekken: direção segurada (F maiúsculo) ganha um aro escuro por dentro, além do "Segure" no título */
+.cap--hold { box-shadow: inset 0 0 0 3px var(--bg), inset 0 -2px 0 #d2d8d5, 0 4px 0 #858d92; }
 .input--large .arrow { width: 3rem; height: 3rem; }
+/* meia-lua, meia-volta, Shoryuken e giro: um desenho só, um pouco maior que a seta solta */
+.motion { display: inline-flex; align-items: center; }
+.arrow--motion { width: 1.9rem; height: 1.9rem; margin-block: -0.25rem; }
+.input--large .arrow--motion { width: 3.6rem; height: 3.6rem; }
+.motion__times { margin-left: 0.1rem; font-size: 0.8em; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 /* botão de fliperama visto de cima: aro grosso + miolo.
@@ -492,6 +501,23 @@ nav { display: flex; flex-direction: column; gap: 2px; }
 .path__icon--combos { background: linear-gradient(135deg, color-mix(in srgb, var(--p1) 55%, var(--bg)) 50%, color-mix(in srgb, var(--p2) 50%, var(--bg)) 50%); }
 .path__title { font-weight: 600; font-size: 0.98rem; align-self: end; }
 .path__text { font-size: 0.85rem; color: var(--muted); align-self: start; }
+
+/* Próximas atualizações: duas manchetes no Início e a lista completa numa janela */
+.news { margin-top: auto; padding: 0.9rem 0.25rem 0; border-top: 1px solid var(--stroke); }
+.news .start__title { margin-bottom: 0.5rem; }
+.news__list { list-style: none; margin: 0 0 0.5rem; padding: 0 0.5rem; display: flex; flex-direction: column; gap: 0.45rem; }
+.news__item { display: flex; flex-direction: column; line-height: 1.3; }
+.news__when { color: var(--signal); font-size: 0.75rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; }
+.news__title { font-size: 0.92rem; }
+.news__more { margin-left: 0.5rem; font-size: 0.85rem; }
+.upcoming { width: min(44rem, calc(100vw - 2rem)); max-height: calc(100vh - 2rem); overflow: auto; }
+.upcoming__list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); gap: 0.75rem; }
+.upcoming__item { display: flex; flex-direction: column; gap: 0.3rem; padding: 0.9rem 1rem; border: 1px solid var(--stroke); border-left: 3px solid var(--signal); border-radius: 10px; background: var(--bg); }
+.upcoming__when { color: var(--signal); font-size: 0.8rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; }
+.upcoming__title { font-size: 1rem; }
+.upcoming__text { color: var(--muted); font-size: 0.9rem; }
+.upcoming__note { margin: 1rem 0 0; padding: 0.75rem 1rem; border: 1px dashed var(--warn); border-radius: 8px; font-size: 0.9rem; }
+.upcoming__note strong { color: var(--warn); }
 
 /* "Bons para começar": capas largas, como a fileira de destaques do Xbox */
 .features { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr)); gap: 1rem; }

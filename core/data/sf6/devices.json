@@ -3,8 +3,13 @@
   {
    "id": "teclado",
    "name": "Teclado",
-   "intro": "Jogar no teclado é como usar um hitbox: cada direção é uma tecla. É preciso e barato, desde que o teclado aceite várias teclas ao mesmo tempo.",
+   "intro": "Jogar no teclado é como usar um hitbox: cada direção é uma tecla. Estas são as teclas que o jogo traz de fábrica no controle Clássico; dá para trocar em Opções › Controles.",
+   "layoutTitle": "Teclas padrão do jogo (Clássico)",
    "layout": [
+    {
+     "key": "W",
+     "action": "Cima / pulo (↑)"
+    },
     {
      "key": "A",
      "action": "Trás (←)"
@@ -18,10 +23,6 @@
      "action": "Frente (→)"
     },
     {
-     "key": "Espaço",
-     "action": "Cima / pulo (↑) — com o polegar"
-    },
-    {
      "key": "U · I · O",
      "action": "LP · MP · HP"
     },
@@ -30,12 +31,20 @@
      "action": "LK · MK · HK"
     },
     {
-     "key": "P",
+     "key": "H",
+     "action": "Drive Parry (MP+MK)"
+    },
+    {
+     "key": "Y",
      "action": "Drive Impact (HP+HK)"
     },
     {
-     "key": "Ç (ou ;)",
-     "action": "Drive Parry (MP+MK)"
+     "key": "U + J",
+     "action": "Agarrão (LP+LK)"
+    },
+    {
+     "key": "Tab",
+     "action": "Pausa e menu"
     }
    ],
    "settings": [
@@ -55,54 +64,68 @@
      "why": "Veja a comparação abaixo."
     },
     {
-     "label": "Pulo no espaço",
-     "value": "Ligado",
-     "why": "O polegar pula enquanto os outros dedos seguram trás/baixo para defender."
+     "label": "Pulo no Espaço",
+     "value": "Opcional (o padrão é o W)",
+     "why": "Muita gente passa o pulo para o Espaço: o polegar pula enquanto os outros dedos seguram trás/baixo para defender."
     }
    ],
    "tips": [
     "Shoryuken (623) no teclado: frente, baixo, e aperte frente+baixo juntos antes do soco.",
     "Meia-lua (236): baixo, baixo+frente, frente — role os dedos de S para D.",
     "Para defender agachado, segure A+S ao mesmo tempo.",
+    "No controle Moderno as teclas mudam: U leve, J médio, K pesado, I especial, L assistência, O Drive Parry, Y Drive Impact e H agarrão.",
     "Configure as teclas dentro do jogo, não em programas externos, para evitar atraso."
    ]
   },
   {
    "id": "controle",
    "name": "Controle e Arcade Stick",
-   "intro": "Gamepad e arcade stick usam uma alavanca ou direcional. Prefira sempre o direcional digital (D-pad) no gamepad: ele é mais preciso que o analógico para comandos.",
+   "intro": "Estes são os botões de fábrica do controle no tipo Clássico. Em cada linha vem primeiro o botão do Xbox e, depois da barra, o do PlayStation. Dá para trocar tudo em Opções › Controles. Prefira o direcional digital (D-pad): ele é mais preciso que o analógico para comandos.",
+   "layoutTitle": "Botões padrão do jogo (Clássico)",
    "layout": [
     {
-     "key": "□ / X",
+     "key": "D-pad",
+     "action": "Movimento (mais preciso que o analógico)"
+    },
+    {
+     "key": "X / □",
      "action": "LP"
     },
     {
-     "key": "△ / Y",
+     "key": "Y / △",
      "action": "MP"
     },
     {
-     "key": "R1 / RB",
+     "key": "RB / R1",
      "action": "HP"
     },
     {
-     "key": "× / A",
+     "key": "A / ✕",
      "action": "LK"
     },
     {
-     "key": "○ / B",
+     "key": "B / ○",
      "action": "MK"
     },
     {
-     "key": "R2 / RT",
+     "key": "RT / R2",
      "action": "HK"
     },
     {
-     "key": "L1 / LB",
+     "key": "LB / L1",
      "action": "Drive Parry (MP+MK)"
     },
     {
-     "key": "L2 / LT",
+     "key": "LT / L2",
      "action": "Drive Impact (HP+HK)"
+    },
+    {
+     "key": "X + A / □ + ✕",
+     "action": "Agarrão (LP+LK)"
+    },
+    {
+     "key": "Menu / Options",
+     "action": "Pausa"
     }
    ],
    "settings": [
@@ -113,8 +136,8 @@
     },
     {
      "label": "Atalhos de Drive",
-     "value": "Parry e Impact em gatilhos/ombros",
-     "why": "Apertar dois botões ao mesmo tempo no gamepad é desconfortável."
+     "value": "Já vêm nos botões de ombro (LB/L1 e LT/L2)",
+     "why": "Apertar dois botões ao mesmo tempo no gamepad é desconfortável; deixe os atalhos onde estão."
     },
     {
      "label": "Vibração",
@@ -130,7 +153,9 @@
    "tips": [
     "No stick, segure a alavanca com a mão relaxada; força demais atrasa os comandos.",
     "Pratique meia-lua e Shoryuken no Training Mode com a exibição de inputs ligada.",
-    "Para cargas ([4]6), segure trás até o personagem piscar e solte para frente."
+    "Para cargas ([4]6), segure trás até o personagem piscar e solte para frente.",
+    "No tipo Moderno, o padrão de fábrica é X/□ ataque fraco, A/✕ médio, B/○ forte e Y/△ especial; LB/L1 faz Drive Impact e RT/R2 é o Assist.",
+    "Alguns guias trocam o Parry e o Impact de gatilho. Se o seu jogo estiver diferente, vale o que aparece em Opções › Controles."
    ]
   },
   {
@@ -300,5 +325,26 @@
    "term": "CH / PC",
    "meaning": "Counter Hit e Punish Counter: acertos que dão mais vantagem."
   }
- ]
+ ],
+ "upcoming": {
+  "checked": "17 de dezembro de 2026",
+  "items": [
+   {
+    "title": "Tifa (Final Fantasy VII)",
+    "when": "26 de janeiro de 2027",
+    "text": "Terceira lutadora do Ano 4, anunciada no The Game Awards. Chega como DLC (avulsa ou no passe do Ano 4)."
+   },
+   {
+    "title": "Bosch",
+    "when": "Primavera de 2027 (Hemisfério Norte)",
+    "text": "O segundo protagonista do World Tour fecha o Ano 4. Ainda sem data exata."
+   },
+   {
+    "title": "Yasmine e Arjun",
+    "when": "Já lançados (agosto e outubro de 2026)",
+    "text": "Os dois primeiros lutadores do Ano 4 já estão no jogo, mas ainda não têm combos no Hit Confirm."
+   }
+  ],
+  "note": "Lutador novo costuma vir junto com patch de balanceamento. Patches mudam dano, frames e rotas: depois de uma atualização, um combo deste guia pode deixar de sair ou dar menos dano. Os anúncios oficiais saem no site e nas redes da Capcom."
+ }
 }

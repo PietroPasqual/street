@@ -3,26 +3,31 @@
     {
       "id": "teclado",
       "name": "Teclado",
-      "intro": "No teclado cada direção é uma tecla, como num hitbox. O Strive tem cinco botões de ataque, então sobra dedo para os atalhos de Dash e Roman Cancel.",
+      "intro": "No teclado cada direção é uma tecla, como num hitbox. Estas são as teclas que o jogo traz de fábrica; dá para trocar em Button Settings.",
+      "layoutTitle": "Teclas padrão do jogo",
       "layout": [
+        { "key": "W", "action": "Cima / pulo (↑)" },
         { "key": "A", "action": "Trás (←)" },
         { "key": "S", "action": "Baixo (↓)" },
         { "key": "D", "action": "Frente (→)" },
-        { "key": "Espaço", "action": "Cima / pulo (↑) — com o polegar" },
-        { "key": "U · I · O", "action": "P · S · H" },
-        { "key": "J · K", "action": "K · D (Dust)" },
-        { "key": "L", "action": "Dash (atalho)" },
-        { "key": "Ç (ou ;)", "action": "Roman Cancel (atalho de três botões)" }
+        { "key": "J", "action": "P (Punch)" },
+        { "key": "U", "action": "K (Kick)" },
+        { "key": "I · O", "action": "S · H (Slash · Heavy Slash)" },
+        { "key": "L", "action": "D (Dust)" },
+        { "key": "Q", "action": "Dash" },
+        { "key": "Espaço", "action": "Voltar às posições (Treino)" },
+        { "key": "Enter", "action": "Pausa" }
       ],
       "settings": [
         { "label": "SOCD (direções opostas)", "value": "Esquerda + Direita = neutro · Cima + Baixo = cima", "why": "É o padrão aceito em torneios. Modos em que \"a última tecla vence\" costumam ser proibidos." },
         { "label": "Rollover (NKRO)", "value": "N-key rollover ou anti-ghosting", "why": "O Roman Cancel aperta três botões de uma vez; sem rollover ele pode falhar." },
-        { "label": "Atalho de Dash", "value": "Ligado", "why": "Correr apertando frente duas vezes (66) no teclado é lento; o atalho deixa o dash instantâneo." },
-        { "label": "Pulo no espaço", "value": "Ligado", "why": "O polegar pula enquanto os outros dedos seguram trás/baixo para defender." }
+        { "label": "Dash no Q", "value": "Ligado (já vem assim)", "why": "Correr apertando frente duas vezes (66) no teclado é lento; o Q dá o dash na hora." },
+        { "label": "Pulo no Espaço", "value": "Opcional (o padrão é o W)", "why": "O Espaço vem como voltar às posições no Treino; quem prefere pular com o polegar troca os dois." }
       ],
       "tips": [
         "Volcanic Viper e outros 623 no teclado: frente, baixo e frente+baixo juntos antes do botão.",
         "Meia-volta (41236 ou 632146): role os dedos de A para D passando por S, sem pressa.",
+        "Roman Cancel não tem tecla própria de fábrica: aperte J+U+I (três ataques, sem o D) ou crie um atalho em Button Settings.",
         "Faultless Defense: segure trás e aperte dois botões de ataque (não o D).",
         "Configure as teclas dentro do jogo, não em programas externos, para evitar atraso."
       ]
@@ -30,24 +35,26 @@
     {
       "id": "controle",
       "name": "Controle e Arcade Stick",
-      "intro": "No controle e no arcade stick, a disposição mais comum segue a do fliperama do Strive: P, S e H em cima, K e D embaixo.",
+      "intro": "Estes são os botões de fábrica do controle. Em cada linha vem primeiro o botão do Xbox e, depois da barra, o do PlayStation. Dash e Roman Cancel não vêm em botões próprios: crie os atalhos em Configurações de botões.",
+      "layoutTitle": "Botões padrão do jogo",
       "layout": [
-        { "key": "Analógico ou direcional", "action": "Movimento (o direcional costuma ser mais preciso para meias-luas)" },
-        { "key": "Linha de cima", "action": "P · S · H" },
-        { "key": "Linha de baixo", "action": "K · D" },
-        { "key": "Gatilho direito", "action": "Dash (atalho)" },
-        { "key": "Ombro direito", "action": "Roman Cancel (atalho)" },
-        { "key": "Gatilho esquerdo", "action": "Burst (atalho de D + botão)" }
+        { "key": "Direcional ou analógico", "action": "Movimento (o direcional costuma ser mais preciso para meias-luas)" },
+        { "key": "X / □", "action": "P (Punch)" },
+        { "key": "A / ✕", "action": "K (Kick)" },
+        { "key": "Y / △", "action": "S (Slash)" },
+        { "key": "B / ○", "action": "H (Heavy Slash)" },
+        { "key": "RB / R1", "action": "D (Dust)" }
       ],
       "settings": [
-        { "label": "Atalho de Roman Cancel", "value": "Num botão de ombro", "why": "Apertar três botões juntos no meio de um combo é difícil no controle; o atalho garante o RC." },
-        { "label": "Atalho de Dash", "value": "Num gatilho", "why": "Dash rápido ajuda a atacar e a fazer combos que pedem micro-dash." },
+        { "label": "Atalho de Roman Cancel", "value": "Num botão de ombro livre (LB / L1)", "why": "Apertar três botões juntos no meio de um combo é difícil no controle; o atalho garante o RC." },
+        { "label": "Atalho de Dash", "value": "Num gatilho (RT / R2)", "why": "Dash rápido ajuda a atacar e a fazer combos que pedem micro-dash." },
         { "label": "Zona morta do analógico", "value": "Baixa", "why": "Diagonais erradas atrapalham 236 e 214; com zona morta baixa o jogo lê o movimento mais cedo." },
         { "label": "Vibração", "value": "Desligada", "why": "Não ajuda a jogar e pode atrapalhar a precisão em combos longos." }
       ],
       "tips": [
+        "Sem atalho, o Roman Cancel sai com três botões de ataque que não sejam o D (por exemplo, P+K+S).",
+        "Desde a versão 2.04 existe o tipo de controle NEXUS, com golpes por comandos simples; o de antes virou CLASSIC. Os combos deste guia usam o CLASSIC.",
         "No arcade stick, pense em P, S e H como uma escada: muitos combos sobem de P para S para H.",
-        "Use o atalho de Roman Cancel até o movimento virar hábito; depois teste com três botões.",
         "Para Faultless Defense, segure trás e aperte P+K (ou o par que ficar mais confortável).",
         "Treine os especiais dos dois lados da tela: a meia-lua para a esquerda costuma ser a mais difícil."
       ]
@@ -127,6 +134,17 @@
     { "term": "FD", "meaning": "Faultless Defense: defender apertando dois botões; empurra mais o rival e gasta Tensão." },
     { "term": "Burst", "meaning": "D + outro botão com a barra de Burst cheia: afasta o rival e quebra combos." },
     { "term": "CH / CL", "meaning": "CH = Counter Hit (acertar o rival no meio de um golpe dele). CL = Clean Hit, versão mais forte de alguns golpes." },
-    { "term": "Wall break", "meaning": "Levar o rival contra a parede até ela quebrar: troca de tela e dá vantagem (Positive Bonus) a quem quebrou." }
-  ]
+    { "term": "Wall break", "meaning": "Levar o rival contra a parede até ela quebrar: troca de tela e dá vantagem (Positive Bonus) a quem quebrou." },
+    { "term": "WS", "meaning": "Wall Stick: o golpe gruda o rival na parede. Marca o ponto da rota em que a parede começa a quebrar." }
+  ],
+  "upcoming": {
+    "checked": "17 de dezembro de 2026",
+    "items": [
+      { "title": "Ragna the Bloodedge (BlazBlue)", "when": "Saiu em 11 de dezembro de 2026", "text": "Chegou na versão 2.04. Faz parte do passe da Temporada 5 (também vendido avulso) e já tem combos no Hit Confirm." },
+      { "title": "Tipo de controle NEXUS", "when": "Desde 11 de dezembro de 2026", "text": "Golpes por comandos simples e combos em sequência de botões. O controle de antes agora se chama CLASSIC; os combos deste guia usam ele." },
+      { "title": "Blazing Pass Duel 4", "when": "Até 18 de março de 2027", "text": "Passe de recompensas da temporada atual." },
+      { "title": "Próximos lutadores", "when": "Ainda sem anúncio", "text": "A Arc System Works ainda não anunciou quem vem depois do Ragna. As novidades saem no site oficial e no X do jogo." }
+    ],
+    "note": "A versão 2.04 também ajustou golpes de alguns lutadores. Patches mudam dano, frames e rotas: depois de uma atualização, um combo deste guia pode deixar de sair ou dar menos dano."
+  }
 }

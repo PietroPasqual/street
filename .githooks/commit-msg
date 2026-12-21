@@ -1,0 +1,18 @@
+#!/bin/sh
+# Regra do projeto: nenhum commit leva coautoria ou marca do Claude.
+# Tira as linhas de coautoria/sessão do Claude da mensagem e recusa commit com autor do Claude.
+# Ative uma vez por clone: git config core.hooksPath .githooks
+msg="$1"
+tmp="$msg.tmp"
+grep -v -i -E '^(Co-Authored-By:.*(claude|anthropic)|Claude-Session:|.*Generated with \[?Claude)' "$msg" > "$tmp"
+mv "$tmp" "$msg"
+author=$(git var GIT_AUTHOR_IDENT)
+committer=$(git var GIT_COMMITTER_IDENT)
+case "$author$committer" in
+  *anthropic.com*|*"Claude <"*)
+    echo "Commit recusado: autor ou committer é o Claude ($author)." >&2
+    echo "Use: git config user.name PietroPasqual && git config user.email 160974202+PietroPasqual@users.noreply.github.com" >&2
+    exit 1
+    ;;
+esac
+exit 0

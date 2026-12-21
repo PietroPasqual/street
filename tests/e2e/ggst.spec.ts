@@ -163,3 +163,13 @@ test('no navegador o treino do Strive não oferece janela compacta', async ({ pa
   await expect(page.getByText(/chega na próxima versão/)).toBeVisible();
   await expect(page.getByRole('button', { name: 'Janela compacta' })).toHaveCount(0);
 });
+
+test('início e controle do Guilty Gear -Strive-: novidades anunciadas e botões padrão', async ({ page }) => {
+  await page.goto('/');
+  const lista = page.getByRole('list', { name: 'Próximas atualizações do Guilty Gear -Strive-' });
+  await expect(lista.getByText('Tipo de controle NEXUS')).toBeVisible();
+  await page.getByRole('navigation').getByRole('button', { name: 'Controles', exact: true }).click();
+  await page.getByRole('tab', { name: 'Controle e Arcade Stick' }).click();
+  await expect(page.getByRole('heading', { name: 'Botões padrão do jogo' })).toBeVisible();
+  await expect(page.getByText('RB / R1', { exact: true })).toBeVisible();
+});

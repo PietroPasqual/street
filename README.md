@@ -1,46 +1,87 @@
 # Hit Confirm
 
-**Hit Confirm** é um aplicativo para PC de apoio ao **Street Fighter 6** e ao **Guilty Gear -Strive-**:
+**Hit Confirm** é um aplicativo para PC de apoio ao **Street Fighter 6**, ao **Tekken 8** e ao **Guilty Gear -Strive-**:
 configurações de teclado, controle e hitbox, guia dos personagens (especiais, supers, plano de jogo) e
 combos para treinar, com marcação de progresso, e uma tela de **Treino** que lê o seu teclado, controle
 ou hitbox enquanto você joga e mostra onde o combo quebrou (por enquanto, só no Street Fighter 6).
 Funciona offline.
 
-> Projeto de fã, gratuito e sem vínculo com a Capcom ou com a Arc System Works. Os retratos e rostos dos
+> Projeto de fã, gratuito e sem vínculo com a Capcom, a Bandai Namco ou a Arc System Works. Os retratos e rostos dos
 > lutadores do Street Fighter 6 (em `ui/art/sf6`) são arte oficial, © CAPCOM, obtida na wiki SuperCombo e
 > usada sem fins comerciais; se a Capcom pedir, elas saem do projeto. Os retratos e rostos dos lutadores do
 > Guilty Gear -Strive- (em `ui/art/ggst`) são arte oficial, © ARC SYSTEM WORKS, obtida na wiki Dustloop e
-> usada sem fins comerciais; se a dona pedir, elas saem do projeto. Todo o resto do visual é próprio. O nome vem do termo dos
+> usada sem fins comerciais; se a dona pedir, elas saem do projeto. Os retratos e rostos dos lutadores do
+> Tekken 8 (em `ui/art/tekken8`) são arte oficial, © Bandai Namco Entertainment Inc., obtida no site oficial
+> do jogo (tk8.tekken-official.jp) e usada sem fins comerciais; se a dona pedir, elas saem do projeto.
+> Todo o resto do visual é próprio. O nome vem do termo dos
 > jogos de luta para "confirmar que o golpe acertou antes de completar o combo", que é o que o Treino ajuda a praticar.
 
 ## Escolha de jogo e quiz de nível
 
-Na primeira abertura o app pergunta qual jogo você joga: **Street Fighter 6** ou **Guilty Gear -Strive-**;
-**Tekken 8** aparece como "em breve" (só o nome, sem arte). Depois vêm três
+Na primeira abertura o app pergunta qual jogo você joga: **Street Fighter 6**, **Tekken 8** ou
+**Guilty Gear -Strive-**. Depois vêm três
 perguntas rápidas que dão o seu nível (Iniciante, Intermediário ou Avançado). O nível só muda a fileira
 de lutadores sugeridos no Início ("Para o seu nível"); nada fica escondido. Dá para pular o quiz, refazê-lo
 ou trocar de jogo pelo menu. A escolha fica salva em `hitconfirm:jogo` e o nível junto do progresso.
 
+## Botões padrão e próximas atualizações
+
+A tela **Controles** mostra as teclas e os botões de fábrica de cada jogo. No teclado vêm as teclas padrão
+(no SF6, as do Clássico). No controle cada linha traz o botão do Xbox e, depois da barra, o do PlayStation
+(por exemplo, `RB / R1`). No SF6 as dicas também trazem o padrão do Moderno; no Strive, os atalhos de Dash e
+Roman Cancel aparecem como ajuste sugerido, porque não vêm de fábrica.
+
+O Início de cada jogo tem um quadro **Próximas atualizações** com os anúncios oficiais (lutadores, temporadas e
+patches) e a data em que foram conferidos; o botão "Ver novidades e o que muda nos combos" abre a lista completa
+e avisa que um patch pode mudar dano, frames e rotas. Os textos ficam em `upcoming`, no `devices.json` de cada jogo.
+
+## Setas e meias-luas
+
+O menu tem **Mostrar comandos em: Setas ou Números**. Nas setas, um movimento inteiro vira um desenho só:
+meia-lua (`236`, `214`), meia-volta (`41236`, `63214`), Shoryuken (`623`, `421`) e giro (`360`, `720`). O `qcf`
+e o `hcb` do Tekken também aparecem desenhados. `236236` mostra duas meias-luas, e direções soltas (`22`,
+carga `[4]6`) continuam em setas. Passar o mouse mostra o nome do movimento.
+
 ## Escada de combos
 
-Cada lutador, nos dois jogos, tem uma escada de 6 a 9 combos que sobe de **Fácil** a **Difícil**, com pelo
-menos dois de cada degrau (Fácil, Média e Difícil). São 201 combos no Street Fighter 6, tirados da wiki
-SuperCombo, e 274 no Strive, da Dustloop. O grau segue a marcação da wiki; onde a página marca menos de dois
-combos como difíceis (Manon, Dee Jay, Dhalsim, A.K.I., Alex, Asuka, Queen Dizzy) o lutador fica com o que a
-wiki tem. Na página do lutador a escada aparece em ordem.
+Cada lutador, nos três jogos, tem uma escada de 6 a 12 combos que sobe de **Fácil** a **Difícil**, com pelo
+menos dois de cada degrau (Fácil, Média e Difícil). São 305 combos no Street Fighter 6, tirados da wiki
+SuperCombo, 483 no Tekken 8, da Wavu Wiki, e 367 no Strive, da Dustloop. A meta é chegar a uns 12 por
+lutador (quatro de cada degrau); quando a página da wiki não tem mais rotas completas, o lutador fica com o
+que ela tem. No SF6 e no Strive o grau segue a marcação da wiki; onde a página marca menos de dois combos como
+difíceis (Manon, Dee Jay, Dhalsim, A.K.I., Alex, Asuka, Queen Dizzy) o lutador fica com o que a wiki tem. A Wavu
+não marca dificuldade, então no Tekken o grau é escolha nossa, pelo tamanho e pela execução da rota (Kunimitsu
+tem um só combo difícil). Na página do
+lutador a escada aparece em ordem.
 
 Todo combo também diz **quando usar**: uma etiqueta de situação (Confirmação, Punição, Anti-aéreo,
-Counter Hit, Canto ou Pulando) e uma frase curta, como "Quando o c.S pega um botão do rival". A lista de
+Counter Hit, Canto, Pulando ou, no Tekken, Parede) e uma frase curta, como "Quando o c.S pega um botão do rival". A lista de
 Combos filtra por situação, e a dica do card fica só com a execução.
+
+## Tekken 8
+
+O Tekken 8 tem o mesmo guia, adaptado ao jogo:
+
+- **43 lutadores** com resumo, pontos fortes e fracos, Heat Engagers, Rage Art e Heat Smash, golpes-chave e
+  plano de jogo.
+- **483 combos**, tirados das páginas de combos da [Wavu Wiki](https://wavu.wiki/t/Main_Page) e reescritos em
+  português. Cada lutador mostra o mês da página da Wavu em que os combos foram conferidos. A página do Panda
+  na Wavu tem um combo só; como os dois dividem o moveset, o Panda usa as rotas do Kuma.
+- Notação do Tekken: direções em letras (`df`, `b`, `uf`), botões 1 e 2 (socos) e 3 e 4 (chutes) com cores
+  próprias, direção em maiúscula para segurar (`F`, `B`) e `:` para golpes de frame exato (`df+1:4`). As
+  posturas e mecânicas (`FC.`, `WS`, `T!`, `H.`, `ZEN.`, `EWGF`…) estão no glossário.
+- Filtro de combos por **Heat** e pela situação **Parede**; guias de teclado, controle e hitbox com 1, 2, 3 e 4.
+- O progresso fica em `hitconfirm:progress:tekken8`.
+- O **Treino** do Tekken, como o do Strive, só mostra o combo escolhido em tamanho grande por enquanto.
 
 ## Guilty Gear -Strive-
 
 O Strive tem o mesmo guia do SF6, com o conteúdo dele:
 
 - **35 lutadores** com resumo, pontos fortes e fracos, especiais, Overdrives, golpes-chave e plano de jogo.
-- **274 combos**, todos tirados das tabelas de combos da wiki [Dustloop](https://www.dustloop.com/wiki/index.php?title=GGST)
+- **367 combos**, todos tirados das tabelas de combos da wiki [Dustloop](https://www.dustloop.com/wiki/index.php?title=GGST)
   e reescritos em português; combos com Burst (Wild Assault, BRC) ficam de fora. Referência atualizada para a
-  **Ver. 2.04 (Battle 5.04, 11/12/2026)**.
+  **Ver. 2.04 (Battle 5.04, 11/12/2026)**; cada lutador mostra a versão em que os combos foram conferidos.
 - Botões do Strive (P, K, S, H e D) com cores próprias, filtro de combos por **Tensão** e guias de teclado,
   controle e hitbox com a comparação entre **Clássico** e **NEXUS** (controle simplificado da Ver. 2.04).
 - O menu lateral alterna todos os combos entre **Clássico** e o modo simplificado do jogo (**Moderno** no SF6,
@@ -91,7 +132,7 @@ No Linux, instale antes as bibliotecas do WebKitGTK
    pode ficar por cima do jogo.
 2. No app, vá em **Treino**, escolha personagem e combo e clique em **Janela compacta**.
 3. Em **Calibrar teclas e botões**, deixe as mesmas teclas que você usa no jogo
-   (o padrão segue o guia de teclado do app: W/Espaço A S D, U I O socos, J K L chutes).
+   (o padrão é o mesmo do teclado do SF6 no Clássico: W A S D, U I O socos, J K L chutes; o Espaço também vale como cima).
 4. Faça o combo no Training Mode. Cada passo acende verde ou vermelho, com o motivo do erro
    (direção faltando, botão errado, demora entre golpes). Com 10 acertos seguidos, o app oferece
    marcar o combo como aprendido.

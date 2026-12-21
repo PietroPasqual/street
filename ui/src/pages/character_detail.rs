@@ -156,7 +156,7 @@ pub fn CharacterDetail(id: String) -> impl IntoView {
             </section>
 
             <section class="block">
-                <h2>"Golpes especiais"</h2>
+                <h2>{game.specials_title}</h2>
                 {move_table(&c.specials, format!("Especiais de {}{}", c.name, game.specials_suffix))}
             </section>
 

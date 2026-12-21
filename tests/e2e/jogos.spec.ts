@@ -9,19 +9,19 @@ test('primeira abertura mostra a escolha de jogo sem menu', async ({ page }) => 
   await expect(escolha(page)).toBeVisible();
   await expect(page.getByRole('navigation')).toHaveCount(0);
   const botoes = jogos(page).getByRole('button');
-  await expect(botoes).toHaveCount(2);
+  await expect(botoes).toHaveCount(3);
   await expect(botoes.first()).toHaveAccessibleName(/Street Fighter 6/);
-  await expect(botoes.nth(1)).toHaveAccessibleName(/Guilty Gear -Strive-/);
+  await expect(botoes.nth(1)).toHaveAccessibleName(/Tekken 8/);
+  await expect(botoes.nth(2)).toHaveAccessibleName(/Guilty Gear -Strive-/);
+  await expect(jogos(page).getByText('Em breve')).toHaveCount(0);
 });
 
-test('em breve não é clicável', async ({ page }) => {
+test('tekken 8 abre com 43 lutadores, só combos', async ({ page }) => {
   await page.goto('/');
-  await expect(jogos(page).getByText('Tekken 8')).toBeVisible();
-  await expect(jogos(page).getByText('Em breve')).toHaveCount(1);
-  await expect(page.getByRole('button', { name: /Tekken/ })).toHaveCount(0);
-  await jogos(page).getByText('Tekken 8').click();
-  await expect(escolha(page)).toBeVisible();
-  expect(await page.evaluate(() => localStorage.getItem('hitconfirm:jogo'))).toBeNull();
+  const tekken = jogos(page).getByRole('button', { name: /Tekken 8/ });
+  await expect(tekken).toContainText('43 lutadores e combos');
+  await tekken.click();
+  expect(await page.evaluate(() => localStorage.getItem('hitconfirm:jogo'))).toBe('tekken8');
 });
 
 test('atalhos não pulam a escolha', async ({ page }) => {
@@ -55,17 +55,8 @@ test('jogo salvo abre direto no início', async ({ page }) => {
   await expect(escolha(page)).toHaveCount(0);
 });
 
-test('jogo em breve salvo volta para a escolha', async ({ page }) => {
-  await page.addInitScript(() => localStorage.setItem('hitconfirm:jogo', 'tekken8'));
+test('jogo desconhecido salvo volta para a escolha', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('hitconfirm:jogo', 'tekken7'));
   await page.goto('/');
   await expect(escolha(page)).toBeVisible();
-});
-
-test('cartão em breve não reage ao mouse', async ({ page }) => {
-  await page.goto('/');
-  const art = page.locator('.game--soon .game__art').first();
-  const antes = await art.evaluate((el) => getComputedStyle(el).filter);
-  await art.hover();
-  await page.waitForTimeout(250);
-  expect(await art.evaluate((el) => getComputedStyle(el).filter)).toBe(antes);
 });

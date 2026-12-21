@@ -1,0 +1,640 @@
+{
+  "devices": [
+    {
+      "id": "teclado",
+      "name": "Teclado",
+      "intro": "No teclado cada direção é uma tecla, como num hitbox. O Tekken tem quatro botões, um para cada membro: 1 e 2 são os socos esquerdo e direito, 3 e 4 os chutes esquerdo e direito. Estas são as teclas que o jogo traz de fábrica; dá para trocar nas configurações de botões.",
+      "layoutTitle": "Teclas padrão do jogo",
+      "layout": [
+        {
+          "key": "W",
+          "action": "Cima (u)"
+        },
+        {
+          "key": "A",
+          "action": "Trás (b)"
+        },
+        {
+          "key": "S",
+          "action": "Baixo (d)"
+        },
+        {
+          "key": "D",
+          "action": "Frente (f)"
+        },
+        {
+          "key": "U · I",
+          "action": "1 · 2 (soco esquerdo · soco direito)"
+        },
+        {
+          "key": "J · K",
+          "action": "3 · 4 (chute esquerdo · chute direito)"
+        },
+        {
+          "key": "P",
+          "action": "Heat: Heat Burst e Heat Smash"
+        },
+        {
+          "key": "Ç (ou ;)",
+          "action": "Rage Art"
+        },
+        {
+          "key": "O",
+          "action": "Special Style (controle simplificado), liga e desliga"
+        }
+      ],
+      "settings": [
+        {
+          "label": "SOCD (direções opostas)",
+          "value": "Esquerda + Direita = neutro · Cima + Baixo = cima",
+          "why": "É o padrão aceito em torneios. Modos em que \"a última tecla vence\" costumam ser proibidos."
+        },
+        {
+          "label": "Rollover (NKRO)",
+          "value": "N-key rollover ou anti-ghosting",
+          "why": "No Tekken é comum apertar três ou quatro teclas juntas (d/f+1+2, 3+4); sem rollover alguma se perde."
+        },
+        {
+          "label": "Controle especial (Special Style)",
+          "value": "Desligado",
+          "why": "O modo simplificado troca os botões por golpes prontos; os combos deste guia usam o controle normal."
+        }
+      ],
+      "tips": [
+        "Crouch dash (f,n,d,df) no teclado: solte a frente antes de apertar baixo, depois baixo e frente juntos.",
+        "Passo lateral: toque cima ou baixo uma vez, sem segurar. Segurar faz andar de lado (ssl/ssr).",
+        "Golpe ao levantar (ws): segure baixo, solte e aperte o botão logo em seguida.",
+        "Agarrões no padrão do teclado: U+J (1+3) ou I+K (2+4).",
+        "Configure as teclas dentro do jogo, não em programas externos, para evitar atraso."
+      ]
+    },
+    {
+      "id": "controle",
+      "name": "Controle e Arcade Stick",
+      "intro": "Estes são os botões de fábrica. Em cada linha vem primeiro o botão do Xbox e, depois da barra, o do PlayStation. Os quatro botões de face seguem o desenho do corpo: em cima os socos (1 e 2), embaixo os chutes (3 e 4), com o lado esquerdo para o membro esquerdo.",
+      "layoutTitle": "Botões padrão do jogo",
+      "layout": [
+        {
+          "key": "Direcional",
+          "action": "Movimento (mais preciso que o analógico para crouch dash)"
+        },
+        {
+          "key": "X / □",
+          "action": "1 (soco esquerdo)"
+        },
+        {
+          "key": "Y / △",
+          "action": "2 (soco direito)"
+        },
+        {
+          "key": "A / ✕",
+          "action": "3 (chute esquerdo)"
+        },
+        {
+          "key": "B / ○",
+          "action": "4 (chute direito)"
+        },
+        {
+          "key": "RB / R1",
+          "action": "Heat (ativa o Heat; com ele ativo, Heat Smash)"
+        },
+        {
+          "key": "RT / R2",
+          "action": "Rage Art (com pouca vida)"
+        },
+        {
+          "key": "LB / L1",
+          "action": "Liga e desliga o Special Style"
+        },
+        {
+          "key": "Y + B / △ + ○",
+          "action": "Agarrão (2+4)"
+        },
+        {
+          "key": "X + A / □ + ✕",
+          "action": "Agarrão (1+3)"
+        }
+      ],
+      "settings": [
+        {
+          "label": "Atalhos de dois botões",
+          "value": "1+2 e 3+4 nos botões que sobrarem (LT/L2)",
+          "why": "Apertar dois botões de face juntos com o polegar é difícil; o atalho garante o frame exato."
+        },
+        {
+          "label": "Vibração",
+          "value": "Desligada",
+          "why": "Não muda o jogo, mas tira uma distração na hora de sentir o ritmo dos combos."
+        },
+        {
+          "label": "Controle especial (Special Style)",
+          "value": "Desligado",
+          "why": "Os combos deste guia usam o controle normal (Arcade Style)."
+        }
+      ],
+      "tips": [
+        "Use o direcional, não o analógico: o crouch dash e o EWGF ficam mais precisos.",
+        "No arcade stick, os socos ficam nos dois primeiros botões de cima e os chutes nos dois de baixo.",
+        "Para o passo lateral, toque cima ou baixo e volte ao neutro.",
+        "O Heat Burst também sai com 2+3 (Y + A / △ + ✕), além do RB / R1."
+      ]
+    },
+    {
+      "id": "hitbox",
+      "name": "Hitbox (leverless)",
+      "intro": "No hitbox cada direção é um botão. O crouch dash e o EWGF ficam rápidos e precisos, e os quatro botões do Tekken cabem com folga.",
+      "layout": [
+        {
+          "key": "Esquerda · Baixo · Direita",
+          "action": "Três botões na mão esquerda"
+        },
+        {
+          "key": "Cima",
+          "action": "Botão do polegar"
+        },
+        {
+          "key": "Linha de cima (mão direita)",
+          "action": "1 · 2"
+        },
+        {
+          "key": "Linha de baixo (mão direita)",
+          "action": "3 · 4"
+        },
+        {
+          "key": "Botões extras",
+          "action": "Heat Burst (2+3) e Rage Art (atalhos)"
+        }
+      ],
+      "settings": [
+        {
+          "label": "SOCD",
+          "value": "Esquerda + Direita = neutro · Cima + Baixo = cima",
+          "why": "É o padrão de torneio e o que a maioria dos hitboxes usa de fábrica."
+        },
+        {
+          "label": "Modo do hitbox",
+          "value": "Hitbox / teclado (não analógico)",
+          "why": "O modo digital dá a leitura mais rápida e sem zona morta."
+        },
+        {
+          "label": "Atalhos",
+          "value": "2+3 e Rage Art em botões extras",
+          "why": "Libera os dedos da mão direita para os golpes do combo."
+        }
+      ],
+      "tips": [
+        "EWGF no hitbox: frente, solte, baixo e baixo+frente com o 2 junto.",
+        "Para andar de lado, segure cima ou baixo com o polegar ou o dedo do meio.",
+        "Defender baixo é segurar trás+baixo: dois dedos da mão esquerda."
+      ]
+    }
+  ],
+  "controlTypes": [],
+  "glossary": [
+    {
+      "term": "1 2 3 4",
+      "meaning": "Os quatro botões do Tekken, um para cada membro: 1 = soco esquerdo, 2 = soco direito, 3 = chute esquerdo, 4 = chute direito. 1+2 é apertar os dois juntos."
+    },
+    {
+      "term": "f b u d / df db uf ub",
+      "meaning": "Direções com o lutador virado para a direita: f = frente, b = trás, u = cima, d = baixo; df é baixo e frente juntos (↘). Às vezes aparece d/f."
+    },
+    {
+      "term": "F B D DF UF (maiúsculas)",
+      "meaning": "Direção maiúscula é direção segurada. Ex.: f,F+2 = toque frente e aperte o 2 segurando frente."
+    },
+    {
+      "term": "n",
+      "meaning": "Neutro: solte o direcional. Ex.: f,n,d,df é o crouch dash dos Mishima."
+    },
+    {
+      "term": ", (vírgula)",
+      "meaning": "Uma coisa depois da outra. Em 1,2 o 2 sai logo depois do 1, na mesma sequência."
+    },
+    {
+      "term": "> (próximo golpe)",
+      "meaning": "Separa os golpes do combo: termine um e comece o próximo."
+    },
+    {
+      "term": "~ (emendado)",
+      "meaning": "Logo em seguida, sem pausa: b+3~F é o b+3 já segurando frente para entrar na postura."
+    },
+    {
+      "term": ": (just frame)",
+      "meaning": "O botão seguinte no frame exato. Ex.: df+1:4 só sai com o 4 no tempo certo."
+    },
+    {
+      "term": "T! (Tornado)",
+      "meaning": "O golpe que gira o rival no ar (Tornado). Cada combo só tem um, e ele dá espaço para mais golpes."
+    },
+    {
+      "term": "W! (parede)",
+      "meaning": "O rival bate e gruda na parede (wall splat): dá para continuar o combo."
+    },
+    {
+      "term": "HB! (Heat Burst)",
+      "meaning": "Heat Burst (2+3) no meio do combo: ativa o Heat e o rival fica no ar."
+    },
+    {
+      "term": "H. (Heat)",
+      "meaning": "Golpe ou versão que só sai com o Heat ativo. H.F é o Heat dash: depois de um Heat Engager, segure frente para avançar gastando Heat."
+    },
+    {
+      "term": "R. (Rage)",
+      "meaning": "Golpe que só sai em Rage, com pouca vida. R.df+1+2 é a Rage Art."
+    },
+    {
+      "term": "CH (counter hit)",
+      "meaning": "Counter: o golpe acerta o rival enquanto ele ataca. Muitos golpes só viram combo no counter."
+    },
+    {
+      "term": "ws WS (ao levantar)",
+      "meaning": "While standing: golpe que sai ao se levantar depois de estar agachado. Ex.: ws2 pune golpes baixos bloqueados."
+    },
+    {
+      "term": "iws (ws instantâneo)",
+      "meaning": "O golpe ws feito logo, sem ficar agachado antes: no ar, depois do dash."
+    },
+    {
+      "term": "wr (correndo)",
+      "meaning": "While running: golpe que sai depois de correr para frente (f,f,f)."
+    },
+    {
+      "term": "FC FC. (agachado)",
+      "meaning": "Full crouch: golpe feito com o lutador totalmente agachado."
+    },
+    {
+      "term": "BT BT. (costas viradas)",
+      "meaning": "Back turned: golpe feito de costas para o rival."
+    },
+    {
+      "term": "OTG OTG. (no chão)",
+      "meaning": "Golpe que acerta o rival caído no chão."
+    },
+    {
+      "term": "SS SS. ss (passo lateral)",
+      "meaning": "Sidestep: um toque para cima ou para baixo. ss2 é o 2 saindo do passo lateral."
+    },
+    {
+      "term": "SSL SSR ssl ssr",
+      "meaning": "Passo lateral para a esquerda (SSL, cima) ou para a direita (SSR, baixo) no meio do combo, para acertar o rival de lado."
+    },
+    {
+      "term": "dash ff microdash",
+      "meaning": "Avanço rápido: ff ou dash é tocar frente duas vezes; microdash é um avanço bem curto, só para ajustar a distância."
+    },
+    {
+      "term": "run",
+      "meaning": "Correr: f,f,f e continue segurando frente."
+    },
+    {
+      "term": "qcf qcb hcf",
+      "meaning": "Meia-lua: qcf é ↓↘→ (baixo para frente), qcb é ↓↙← (baixo para trás) e hcf é a meia-volta de trás para frente."
+    },
+    {
+      "term": "EWGF PEWGF DEWGF",
+      "meaning": "Electric Wind God Fist dos Mishima: f,n,d,df+2 com o 2 junto do df. PEWGF é o mais rápido possível; DEWGF é o do Devil Jin."
+    },
+    {
+      "term": "EWHF",
+      "meaning": "Electric Wind Hook Fist do Jin: a versão elétrica do Wind Hook Fist, feita no frame exato, que lança o rival."
+    },
+    {
+      "term": "CD CD. (crouch dash)",
+      "meaning": "Crouch dash: f,n,d,df. Também é o nome de posturas como o Wind God Step do Heihachi e o Beast Step do Armor King."
+    },
+    {
+      "term": "ALB ALB.",
+      "meaning": "Postura Quick Spin (Steve). ALB.2 é o 2 saindo da postura."
+    },
+    {
+      "term": "AOP AOP.",
+      "meaning": "Postura Phoenix (Xiaoyu). AOP.2 é o 2 saindo da postura."
+    },
+    {
+      "term": "AST AST.",
+      "meaning": "Postura AST do Roger Jr.. AST.2 é o 2 saindo da postura."
+    },
+    {
+      "term": "BAD BAD.",
+      "meaning": "Postura Bad Jaguar (Armor King). BAD.2 é o 2 saindo da postura."
+    },
+    {
+      "term": "BAL BAL.",
+      "meaning": "Postura Spinner Ball (Bob). BAL.2 é o 2 saindo da postura."
+    },
+    {
+      "term": "BAO BAO.",
+      "meaning": "Postura Baobab Mihira (Miary Zo). BAO.2 é o 2 saindo da postura."
+    },
+    {
+      "term": "BOK BOK.",
+      "meaning": "Postura Fo Bu (Leo). BOK.2 é o 2 saindo da postura."
+    },
+    {
+      "term": "CAT CAT.",
+      "meaning": "Postura Cat (Lidia). CAT.2 é o 2 saindo da postura."
+    },
+    {
+      "term": "CJM CJM.",
+      "meaning": "Postura Chaos Judgement (Anna). CJM.2 é o 2 saindo da postura."
+    },
+    {
+      "term": "CS CS.",
+      "meaning": "Postura Cormorant Step (Paul). CS.2 é o 2 saindo da postura."
+    },
+    {
+      "term": "DBT DBT.",
+      "meaning": "Postura Dual Boot (Alisa). DBT.2 é o 2 saindo da postura."
+    },
+    {
+      "term": "DCK DCK.",
+      "meaning": "Postura Ducking (Steve). DCK.2 é o 2 saindo da postura."
+    },
+    {
+      "term": "DEN DEN.",
+      "meaning": "Postura Dynamic Entry (Lars). DEN.2 é o 2 saindo da postura."
+    },
+    {
+      "term": "DES DES.",
+      "meaning": "Postura Destructive Form (Alisa). DES.2 é o 2 saindo da postura."
+    },
+    {
+      "term": "DEW DEW.",
+      "meaning": "Postura Dew Glide (Lili). DEW.2 é o 2 saindo da postura."
+    },
+    {
+      "term": "DPD DPD.",
+      "meaning": "Postura Deep Dive (Paul). DPD.2 é o 2 saindo da postura."
+    },
+    {
+      "term": "DSS DSS.",
+      "meaning": "Postura Dragon Charge (Law). DSS.2 é o 2 saindo da postura."
+    },
+    {
+      "term": "DST DST.",
+      "meaning": "Postura Destabilizer (Asuka). DST.2 é o 2 saindo da postura."
+    },
+    {
+      "term": "DVS DVS.",
+      "meaning": "Postura demoníaca do Jin, liberada no Heat. DVS.2 é o 2 saindo da postura."
+    },
+    {
+      "term": "EXD EXD.",
+      "meaning": "Postura Ducking (Steve). EXD.2 é o 2 saindo da postura."
+    },
+    {
+      "term": "FLK FLK.",
+      "meaning": "Postura Flicker Stance (Steve). FLK.2 é o 2 saindo da postura."
+    },
+    {
+      "term": "FLY FLY.",
+      "meaning": "Postura Fly (Devil Jin). FLY.2 é o 2 saindo da postura."
+    },
+    {
+      "term": "FUJ FUJ.",
+      "meaning": "Postura Fujin (Heihachi). FUJ.2 é o 2 saindo da postura."
+    },
+    {
+      "term": "GAR GAR.",
+      "meaning": "Postura GAR do Clive. GAR.2 é o 2 saindo da postura."
+    },
+    {
+      "term": "GEN GEN.",
+      "meaning": "Postura Genjitsu (Jun). GEN.2 é o 2 saindo da postura."
+    },
+    {
+      "term": "GMC GMC.",
+      "meaning": "Postura Gamma Charge (Jack-8). GMC.2 é o 2 saindo da postura."
+    },
+    {
+      "term": "GMH GMH.",
+      "meaning": "Postura Gamma Howl (Jack-8). GMH.2 é o 2 saindo da postura."
+    },
+    {
+      "term": "HAE HAE.",
+      "meaning": "Postura Heaven and Earth (Lidia). HAE.2 é o 2 saindo da postura."
+    },
+    {
+      "term": "HAM HAM.",
+      "meaning": "Postura Hammer Chance (Anna). HAM.2 é o 2 saindo da postura."
+    },
+    {
+      "term": "HBS HBS.",
+      "meaning": "Postura Hunting (Kuma e Panda). HBS.2 é o 2 saindo da postura."
+    },
+    {
+      "term": "HMS HMS.",
+      "meaning": "Postura Hitman Stance (Lee). HMS.2 é o 2 saindo da postura."
+    },
+    {
+      "term": "HRM HRM.",
+      "meaning": "Postura Hermit (Leroy). HRM.2 é o 2 saindo da postura."
+    },
+    {
+      "term": "HRS HRS.",
+      "meaning": "Postura Horse (Lidia). HRS.2 é o 2 saindo da postura."
+    },
+    {
+      "term": "HSP HSP.",
+      "meaning": "Postura Bananeira (Eddy). HSP.2 é o 2 saindo da postura."
+    },
+    {
+      "term": "HYP HYP.",
+      "meaning": "Postura Hypnotist (Xiaoyu). HYP.2 é o 2 saindo da postura."
+    },
+    {
+      "term": "IAI IAI.",
+      "meaning": "Postura Iai (Victor). IAI.2 é o 2 saindo da postura."
+    },
+    {
+      "term": "IZU IZU.",
+      "meaning": "Postura Izumo (Jun). IZU.2 é o 2 saindo da postura."
+    },
+    {
+      "term": "JGR JGR.",
+      "meaning": "Postura Jaguar Sprint (King). JGR.2 é o 2 saindo da postura."
+    },
+    {
+      "term": "KAT KAT.",
+      "meaning": "Postura Katon (Kunimitsu). KAT.2 é o 2 saindo da postura."
+    },
+    {
+      "term": "KIN KIN.",
+      "meaning": "Postura Kincho (Yoshimitsu). KIN.2 é o 2 saindo da postura."
+    },
+    {
+      "term": "KNK KNK.",
+      "meaning": "Postura Jin Ji Du Li (Leo). KNK.2 é o 2 saindo da postura."
+    },
+    {
+      "term": "KNP KNP.",
+      "meaning": "Postura Kenpo (Feng). KNP.2 é o 2 saindo da postura."
+    },
+    {
+      "term": "LEN LEN.",
+      "meaning": "Postura Limited Entry (Lars). LEN.2 é o 2 saindo da postura."
+    },
+    {
+      "term": "LFS LFS.",
+      "meaning": "Postura Left Flamingo Stance (Hwoarang). LFS.2 é o 2 saindo da postura."
+    },
+    {
+      "term": "LIB LIB.",
+      "meaning": "Postura Libertador (Azucena). LIB.2 é o 2 saindo da postura."
+    },
+    {
+      "term": "LNH LNH.",
+      "meaning": "Postura Lionheart (Steve). LNH.2 é o 2 saindo da postura."
+    },
+    {
+      "term": "LWV LWV.",
+      "meaning": "Postura Ducking Left (Steve). LWV.2 é o 2 saindo da postura."
+    },
+    {
+      "term": "MCR MCR.",
+      "meaning": "Postura Mourning Crow (Devil Jin). MCR.2 é o 2 saindo da postura."
+    },
+    {
+      "term": "MIA MIA.",
+      "meaning": "Postura Miare (Jun). MIA.2 é o 2 saindo da postura."
+    },
+    {
+      "term": "MNT MNT.",
+      "meaning": "Postura Mantis (Zafina). MNT.2 é o 2 saindo da postura."
+    },
+    {
+      "term": "MOR MOR.",
+      "meaning": "Postura Morengy Miroso (Miary Zo). MOR.2 é o 2 saindo da postura."
+    },
+    {
+      "term": "MS MS.",
+      "meaning": "Postura Mist Step (Lee). MS.2 é o 2 saindo da postura."
+    },
+    {
+      "term": "NSS NSS.",
+      "meaning": "Postura No Sword Stance (Yoshimitsu). NSS.2 é o 2 saindo da postura."
+    },
+    {
+      "term": "PAB PAB.",
+      "meaning": "Postura Peekaboo (Steve). PAB.2 é o 2 saindo da postura."
+    },
+    {
+      "term": "PHX PHX.",
+      "meaning": "Postura Phoenix Shift (Clive). PHX.2 é o 2 saindo da postura."
+    },
+    {
+      "term": "PRF PRF.",
+      "meaning": "Postura Perfumer (Victor). PRF.2 é o 2 saindo da postura."
+    },
+    {
+      "term": "RAB RAB.",
+      "meaning": "Postura Feisty Rabbit (Lili). RAB.2 é o 2 saindo da postura."
+    },
+    {
+      "term": "RAI RAI.",
+      "meaning": "Postura Raijin (Heihachi). RAI.2 é o 2 saindo da postura."
+    },
+    {
+      "term": "RFF RFF.",
+      "meaning": "Postura Right Foot Forward (Hwoarang). RFF.2 é o 2 saindo da postura."
+    },
+    {
+      "term": "RFS RFS.",
+      "meaning": "Postura Right Flamingo Stance (Hwoarang). RFS.2 é o 2 saindo da postura."
+    },
+    {
+      "term": "RLX RLX.",
+      "meaning": "Postura Negativa (Eddy). RLX.2 é o 2 saindo da postura."
+    },
+    {
+      "term": "ROC ROC.",
+      "meaning": "Postura Rocket Stance (Roger Jr.). ROC.2 é o 2 saindo da postura."
+    },
+    {
+      "term": "SCR SCR.",
+      "meaning": "Postura Scarecrow (Zafina). SCR.2 é o 2 saindo da postura."
+    },
+    {
+      "term": "SEN SEN.",
+      "meaning": "Postura Silent Entry (Lars) ou Sentai (Reina). SEN.2 é o 2 saindo da postura."
+    },
+    {
+      "term": "SET SET.",
+      "meaning": "Postura Setsunagake (Kunimitsu). SET.2 é o 2 saindo da postura."
+    },
+    {
+      "term": "SLS SLS.",
+      "meaning": "Postura Slither Step (Bryan). SLS.2 é o 2 saindo da postura."
+    },
+    {
+      "term": "SNK SNK.",
+      "meaning": "Postura Sneak (Dragunov) ou Stealth Step (Shaheen). SNK.2 é o 2 saindo da postura."
+    },
+    {
+      "term": "STC STC.",
+      "meaning": "Postura Shifting Clouds (Feng). STC.2 é o 2 saindo da postura."
+    },
+    {
+      "term": "SWA SWA.",
+      "meaning": "Postura Sway (Paul e Nina). SWA.2 é o 2 saindo da postura."
+    },
+    {
+      "term": "SWY SWY.",
+      "meaning": "Postura Sway (Steve). SWY.2 é o 2 saindo da postura."
+    },
+    {
+      "term": "SZN SZN.",
+      "meaning": "Postura Soulzone (Raven). SZN.2 é o 2 saindo da postura."
+    },
+    {
+      "term": "TOM TOM.",
+      "meaning": "Postura Pleasure Time (Anna). TOM.2 é o 2 saindo da postura."
+    },
+    {
+      "term": "TRT TRT.",
+      "meaning": "Postura Tarantula (Zafina). TRT.2 é o 2 saindo da postura."
+    },
+    {
+      "term": "UNS UNS.",
+      "meaning": "Postura Unsoku (Reina). UNS.2 é o 2 saindo da postura."
+    },
+    {
+      "term": "WAR WAR.",
+      "meaning": "Postura Warrior Instinct (Heihachi). WAR.2 é o 2 saindo da postura."
+    },
+    {
+      "term": "WOL WOL.",
+      "meaning": "Postura Wings of Light (Clive). WOL.2 é o 2 saindo da postura."
+    },
+    {
+      "term": "WRA WRA.",
+      "meaning": "Postura Heaven's Wrath (Reina). WRA.2 é o 2 saindo da postura."
+    },
+    {
+      "term": "ZEN ZEN.",
+      "meaning": "Postura Zenshin (Jin). ZEN.2 é o 2 saindo da postura."
+    }
+  ],
+  "upcoming": {
+    "checked": "17 de dezembro de 2026",
+    "items": [
+      {
+        "title": "Yujiro Hanma (Baki)",
+        "when": "Entre janeiro e março de 2027",
+        "text": "Último lutador do passe da Temporada 3. Chega junto com o cenário Subsea Lockdown."
+      },
+      {
+        "title": "Fim da Temporada 3",
+        "when": "Até 31 de março de 2027",
+        "text": "Todo o conteúdo do passe sai até essa data. A Temporada 4 ainda não foi anunciada."
+      },
+      {
+        "title": "Patch 3.03.01",
+        "when": "Saiu em 12 de novembro de 2026",
+        "text": "Corrigiu golpes que erravam sem querer em algumas situações. Não foi um patch de balanceamento."
+      }
+    ],
+    "note": "No Tekken, cada patch grande de balanceamento pode mudar dano, frames e o alcance dos golpes: um combo deste guia pode deixar de sair ou perder a parede. A página de cada lutador mostra a versão em que os combos foram conferidos."
+  }
+}

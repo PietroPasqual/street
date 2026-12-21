@@ -37,36 +37,148 @@ fn dir_to_arrow(dir: &str) -> String {
 
 const SEPS: [&str; 4] = [">", "xx", "~", ","];
 
+/// Como o jogo escreve direções e botões.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Style {
+    /// Direções em números do teclado numérico (`236`), botões em letras (`HP`, `S`).
+    Numpad,
+    /// Tekken: direções em letras (`f`, `d/f`, `F` segurado) e os quatro membros em números (`1` a `4`).
+    Tekken,
+}
+
 /// Botões e mecânicas de um jogo. As mecânicas (e prefixos como `j.`) aparecem como texto; a ordem importa:
 /// o primeiro que casar ganha, então os mais longos vêm antes.
 #[derive(Debug, PartialEq, Eq)]
 pub struct Notation {
+    pub style: Style,
     pub buttons: &'static [&'static str],
     pub mechanics: &'static [&'static str],
 }
 
 pub const SF6: Notation = Notation {
+    style: Style::Numpad,
     buttons: &["LP", "MP", "HP", "LK", "MK", "HK", "PPP", "KKK", "PP", "KK", "P", "K"],
     mechanics: &["SA1", "SA2", "SA3", "CA", "DRC", "DR", "DI", "DP", "OD", "PC", "TC", "j.", "dl."],
 };
 
 /// Street Fighter 6 no controle Moderno: L, M, H, SP (Especial) e modificador Auto.
 pub const SF6_MODERN: Notation = Notation {
+    style: Style::Numpad,
     buttons: &["SP", "L", "M", "H"],
     mechanics: &["Auto", "SA1", "SA2", "SA3", "CA", "DRC", "DR", "DI", "DP", "OD", "PC", "TC", "j.", "dl."],
 };
 
 /// Guilty Gear -Strive-: P, K, S, H (Heavy Slash) e D (Dust), mais os Roman Cancels e os prefixos de posição.
 pub const GGST: Notation = Notation {
+    style: Style::Numpad,
     buttons: &["P", "K", "S", "H", "D"],
     mechanics: &["YRC", "PRC", "RRC", "BRC", "RC", "FD", "WA", "DS", "IAD", "hjc", "jc", "j.", "c.", "f.", "dl.", "dc"],
 };
 
 /// Guilty Gear -Strive- no modo NEXUS (Ver. 2.04): L, M, H, SP (Especial) e D (Dust).
 pub const GGST_NEXUS: Notation = Notation {
+    style: Style::Numpad,
     buttons: &["SP", "L", "M", "H", "D"],
     mechanics: &["YRC", "PRC", "RRC", "BRC", "RC", "FD", "DS", "IAD", "hjc", "jc", "j.", "c.", "f.", "dl.", "dc"],
 };
+
+/// Tekken 8: 1 e 2 são os socos (esquerdo e direito), 3 e 4 os chutes; `+` junta botões apertados juntos.
+/// Mecânicas: levantando (ws), correndo (wr), passo lateral (ss, SSL, SSR), agachado (FC), Counter Hit (CH)
+/// e os marcadores de combo (T! Tornado, W! parede, H! Heat, FB! chão quebrado, B! Balcony).
+pub const TEKKEN: Notation = Notation {
+    style: Style::Tekken,
+    buttons: &[
+        "1+2+3+4", "1+2+3", "1+2+4", "1+3+4", "2+3+4", "1+2", "1+3", "1+4", "2+3", "2+4", "3+4", "1", "2", "3", "4",
+    ],
+    mechanics: &[
+        "HB!", "FB!", "WB!", "FH!", "WH!", "T!", "W!", "H!", "B!", "CH", "FC", "iWS", "WS", "ws", "WR", "wr", "SSL",
+        "SSR", "SS", "ssl", "ssr", "ss", "qcf", "qcb", "hcf", "hcb", "BT", "OTG",
+    ],
+};
+
+/// Direções do Tekken, das mais longas para as mais curtas. Maiúscula é segurada (`F` = segure para frente).
+const TEKKEN_DIRS: [(&str, &str); 26] = [
+    ("d/f", "↘"),
+    ("d/b", "↙"),
+    ("u/f", "↗"),
+    ("u/b", "↖"),
+    ("D/F", "↘"),
+    ("D/B", "↙"),
+    ("U/F", "↗"),
+    ("U/B", "↖"),
+    ("df", "↘"),
+    ("db", "↙"),
+    ("uf", "↗"),
+    ("ub", "↖"),
+    ("DF", "↘"),
+    ("DB", "↙"),
+    ("UF", "↗"),
+    ("UB", "↖"),
+    ("f", "→"),
+    ("b", "←"),
+    ("d", "↓"),
+    ("u", "↑"),
+    ("n", "N"),
+    ("F", "→"),
+    ("B", "←"),
+    ("D", "↓"),
+    ("U", "↑"),
+    ("N", "N"),
+];
+
+/// Uma direção do Tekken no começo de `s`, se ela não for o começo de uma palavra (`d` de `dash` não é baixo).
+fn tekken_dir(s: &str) -> Option<(&'static str, &'static str)> {
+    TEKKEN_DIRS
+        .iter()
+        .copied()
+        .find(|(d, _)| s.starts_with(d) && !s[d.len()..].starts_with(|c: char| c.is_ascii_alphabetic()))
+}
+
+/// Próximo pedaço na notação do Tekken. Palavras param no ponto (`ZEN.` e depois `u+1`).
+fn next_tekken_token(rest: &str, n: &Notation, after_dir: bool) -> (Token, usize) {
+    let tok = |kind, value: &str| Token { kind, value: value.to_string(), arrow: String::new() };
+    // `d/f+1`: o + entre a direção e o botão só junta os dois
+    if after_dir && rest.starts_with('+') {
+        return (tok(TokenKind::Sep, "+"), 1);
+    }
+    // `df+1:4`: o segundo botão no frame exato (just frame)
+    if rest.starts_with(':') {
+        return (tok(TokenKind::Sep, ":"), 1);
+    }
+    if let Some(s) = first_of(rest, &SEPS) {
+        return (tok(TokenKind::Sep, s), s.len());
+    }
+    let letters: usize = rest.chars().take_while(|c| c.is_ascii_alphabetic()).count();
+    // `ZEN.`, `FC.`, `H.`: postura ou estado antes do golpe, mesmo quando o nome também é mecânica
+    if letters > 0 && rest[letters..].starts_with('.') {
+        return (tok(TokenKind::Text, &rest[..=letters]), letters + 1);
+    }
+    // `WR` não pode comer o começo de `WRA`
+    let whole = |m: &str| {
+        !(m.ends_with(|c: char| c.is_ascii_alphabetic())
+            && rest[m.len()..].starts_with(|c: char| c.is_ascii_alphabetic()))
+    };
+    if let Some(m) = n.mechanics.iter().copied().find(|m| rest.starts_with(m) && whole(m)) {
+        return (tok(TokenKind::Text, m), m.len());
+    }
+    if let Some(b) = first_of(rest, n.buttons) {
+        return (tok(TokenKind::Button, b), b.len());
+    }
+    if let Some((d, arrow)) = tekken_dir(rest) {
+        return (Token { kind: TokenKind::Dir, value: d.into(), arrow: arrow.into() }, d.len());
+    }
+    let letters: usize = rest
+        .chars()
+        .take_while(|c| c.is_ascii_alphabetic() || ('\u{C0}'..='\u{FA}').contains(c))
+        .map(char::len_utf8)
+        .sum();
+    let n = match letters {
+        0 => rest.chars().next().map_or(0, char::len_utf8),
+        l if rest[l..].starts_with('.') => l + 1,
+        l => l,
+    };
+    (tok(TokenKind::Text, &rest[..n]), n)
+}
 
 fn first_of<'a>(s: &str, options: &[&'a str]) -> Option<&'a str> {
     options.iter().copied().find(|o| s.starts_with(o))
@@ -121,11 +233,25 @@ pub fn tokenize(input: &str) -> Vec<Token> {
 }
 
 pub fn tokenize_with(input: &str, notation: &Notation) -> Vec<Token> {
-    let mut tokens = Vec::new();
+    let mut tokens: Vec<Token> = Vec::new();
     let mut rest = input.trim();
     while !rest.is_empty() {
-        let (token, n) = next_token(rest, notation);
-        tokens.push(token);
+        let (token, n) = match notation.style {
+            Style::Numpad => next_token(rest, notation),
+            Style::Tekken => {
+                // o + também junta meia-lua (`qcf+1`) e golpes ao levantar (`ws+1`) ao botão
+                let after_dir = tokens.last().is_some_and(|t| {
+                    t.kind == TokenKind::Dir
+                        || (t.kind == TokenKind::Text
+                            && ["qcf", "qcb", "hcf", "hcb", "ws", "wr", "ss", "WS", "SS"].contains(&t.value.as_str()))
+                });
+                next_tekken_token(rest, notation, after_dir)
+            }
+        };
+        // o + que junta direção e botão não aparece
+        if !(token.kind == TokenKind::Sep && token.value == "+") {
+            tokens.push(token);
+        }
         rest = rest[n..].trim_start();
     }
     tokens
@@ -151,4 +277,130 @@ pub fn to_arrows_with(input: &str, notation: &Notation) -> String {
         glue = t.kind == TokenKind::Text && t.value.ends_with('.');
     }
     parts.join(" ")
+}
+
+/// Como desenhar um pedaço de direção no modo de setas: um movimento inteiro (meia-lua, meia-volta,
+/// Shoryuken, giro) vira um desenho só; o resto fica em setas soltas.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum Motion {
+    /// Movimento que gira de `from` até `to`, em graus da tela (0 = frente, 90 = baixo, 180 = trás, 270 = cima).
+    /// `clockwise` é o sentido em que o ângulo cresce (de frente para baixo).
+    Arc { from: u16, to: u16, clockwise: bool },
+    /// Shoryuken: frente, baixo, diagonal baixo-frente (`623`); `back` é o espelhado (`421`).
+    Dragon { back: bool },
+    /// Giro completo do 360 (`turns` = 1) ou do 720 (`turns` = 2).
+    Spin { turns: u8 },
+    /// Setas soltas (e o que não é direção, como os colchetes da carga).
+    Arrows(String),
+}
+
+/// Um pedaço desenhado e os números que ele representa (`236`, `[4]`...).
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct MotionPart {
+    pub motion: Motion,
+    pub digits: String,
+}
+
+/// Ângulo de tela de uma direção do numpad (0 = frente, 90 = baixo); o neutro e o resto não têm.
+pub fn heading(d: char) -> Option<u16> {
+    Some(match d {
+        '6' => 0,
+        '3' => 45,
+        '2' => 90,
+        '1' => 135,
+        '4' => 180,
+        '7' => 225,
+        '8' => 270,
+        '9' => 315,
+        _ => return None,
+    })
+}
+
+/// +1 se `b` vem 45° depois de `a` no sentido horário, -1 no anti-horário, 0 se não é vizinho.
+fn turn(a: char, b: char) -> i8 {
+    match (heading(a), heading(b)) {
+        (Some(x), Some(y)) => match (y + 360 - x) % 360 {
+            45 => 1,
+            315 => -1,
+            _ => 0,
+        },
+        _ => 0,
+    }
+}
+
+/// Nome do movimento, para a legenda e o leitor de tela.
+pub fn motion_name(digits: &str) -> Option<&'static str> {
+    Some(match digits {
+        "236" | "qcf" => "Meia-lua para frente",
+        "214" | "qcb" => "Meia-lua para trás",
+        "41236" | "hcf" => "Meia-volta para frente",
+        "63214" | "hcb" => "Meia-volta para trás",
+        "623" => "Shoryuken",
+        "421" => "Shoryuken para trás",
+        "360" => "Giro completo",
+        "720" => "Dois giros completos",
+        _ => return None,
+    })
+}
+
+/// Movimento escrito por extenso no Tekken (`qcf`, `hcb`...), com os números dele.
+pub fn word_motion(word: &str) -> Option<MotionPart> {
+    let digits = match word {
+        "qcf" => "236",
+        "qcb" => "214",
+        "hcf" => "41236",
+        "hcb" => "63214",
+        _ => return None,
+    };
+    motions(digits).into_iter().next().map(|p| MotionPart { digits: word.into(), ..p })
+}
+
+/// Separa uma direção do numpad em desenhos: `236236` vira duas meias-luas, `632146` uma meia-volta e uma seta.
+/// Só giros de 90° ou mais (três direções vizinhas seguidas, no mesmo sentido) viram desenho.
+pub fn motions(value: &str) -> Vec<MotionPart> {
+    let mut parts: Vec<MotionPart> = Vec::new();
+    let push_arrows = |parts: &mut Vec<MotionPart>, digits: &str| {
+        let arrows = dir_to_arrow(digits);
+        match parts.last_mut() {
+            Some(MotionPart { motion: Motion::Arrows(a), digits: d }) => {
+                a.push_str(&arrows);
+                d.push_str(digits);
+            }
+            _ => parts.push(MotionPart { motion: Motion::Arrows(arrows), digits: digits.into() }),
+        }
+    };
+    let spin = match value {
+        "360" => Some(1),
+        "720" => Some(2),
+        _ => None,
+    };
+    if let Some(turns) = spin {
+        return vec![MotionPart { motion: Motion::Spin { turns }, digits: value.into() }];
+    }
+    let chars: Vec<char> = value.chars().collect();
+    let mut i = 0;
+    while i < chars.len() {
+        let rest: String = chars[i..].iter().collect();
+        if rest.starts_with("623") || rest.starts_with("421") {
+            let back = rest.starts_with("421");
+            parts.push(MotionPart { motion: Motion::Dragon { back }, digits: rest[..3].into() });
+            i += 3;
+            continue;
+        }
+        let dir = if i + 1 < chars.len() { turn(chars[i], chars[i + 1]) } else { 0 };
+        let mut j = i + 1;
+        while dir != 0 && j < chars.len() && turn(chars[j - 1], chars[j]) == dir {
+            j += 1;
+        }
+        if j - i >= 3 {
+            let (from, to) = (heading(chars[i]).unwrap_or(0), heading(chars[j - 1]).unwrap_or(0));
+            let digits: String = chars[i..j].iter().collect();
+            parts.push(MotionPart { motion: Motion::Arc { from, to, clockwise: dir > 0 }, digits });
+            i = j;
+        } else {
+            push_arrows(&mut parts, &chars[i].to_string());
+            i += 1;
+        }
+    }
+    parts
 }

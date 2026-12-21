@@ -1,4 +1,4 @@
-use sf6_core::notation::{GGST, SF6, Token, TokenKind, to_arrows, to_arrows_with, tokenize, tokenize_with};
+use sf6_core::notation::{GGST, SF6, TEKKEN, Token, TokenKind, to_arrows, to_arrows_with, tokenize, tokenize_with};
 
 fn dir(v: &str, a: &str) -> Token {
     Token { kind: TokenKind::Dir, value: v.into(), arrow: a.into() }
@@ -111,5 +111,113 @@ fn notacao_do_strive() {
 fn notacao_do_sf6_nao_muda() {
     for input in ["2MK xx 236HP", "5LP > DR 5MP", "j.HK, 2HP xx SA3"] {
         assert_eq!(tokenize(input), tokenize_with(input, &SF6), "{input}");
+    }
+}
+
+#[test]
+fn tekken_direcao_em_letras_e_botao_em_numero() {
+    assert_eq!(tokenize_with("df+1", &TEKKEN), vec![dir("df", "↘"), button("1")]);
+    assert_eq!(tokenize_with("d/f+1", &TEKKEN), vec![dir("d/f", "↘"), button("1")]);
+    assert_eq!(tokenize_with("d+3+4", &TEKKEN), vec![dir("d", "↓"), button("3+4")]);
+    assert_eq!(tokenize_with("1+2", &TEKKEN), vec![button("1+2")]);
+}
+
+#[test]
+fn tekken_cadeias_e_movimentos() {
+    assert_eq!(tokenize_with("1,2", &TEKKEN), vec![button("1"), sep(","), button("2")]);
+    assert_eq!(
+        tokenize_with("f,F+2", &TEKKEN),
+        vec![dir("f", "→"), sep(","), dir("F", "→"), button("2")],
+        "F maiúsculo é segurar para frente"
+    );
+    assert_eq!(
+        tokenize_with("f,n,d,df+2", &TEKKEN),
+        vec![dir("f", "→"), sep(","), dir("n", "N"), sep(","), dir("d", "↓"), sep(","), dir("df", "↘"), button("2")]
+    );
+    assert_eq!(
+        tokenize_with("df+1:4", &TEKKEN),
+        vec![dir("df", "↘"), button("1"), sep(":"), button("4")],
+        "dois-pontos é o just frame"
+    );
+}
+
+#[test]
+fn tekken_mecanicas_e_posturas_viram_texto() {
+    assert_eq!(tokenize_with("ws2", &TEKKEN), vec![text("ws"), button("2")]);
+    assert_eq!(tokenize_with("CH f+4", &TEKKEN), vec![text("CH"), dir("f", "→"), button("4")]);
+    assert_eq!(tokenize_with("ZEN.u+1 T!", &TEKKEN), vec![text("ZEN."), dir("u", "↑"), button("1"), text("T!")]);
+    // "dash" não é d + "ash"
+    assert_eq!(tokenize_with("dash b+3", &TEKKEN), vec![text("dash"), dir("b", "←"), button("3")]);
+    // postura com nome de mecânica e mecânica dentro de um nome maior
+    assert_eq!(tokenize_with("FC.df+1", &TEKKEN), vec![text("FC."), dir("df", "↘"), button("1")]);
+    assert_eq!(tokenize_with("WRA.1", &TEKKEN), vec![text("WRA."), button("1")]);
+    assert_eq!(tokenize_with("qcf+1", &TEKKEN), vec![text("qcf"), button("1")]);
+}
+
+#[test]
+fn tekken_combo_inteiro_em_setas() {
+    assert_eq!(to_arrows_with("d/f+1 > b+3~F > ZEN.1,3 T!", &TEKKEN), "↘ 1 > ← 3 ~ → > ZEN.1 , 3 T!");
+}
+
+#[test]
+fn numeros_no_tekken_sao_botoes_e_no_sf6_continuam_direcoes() {
+    assert_eq!(tokenize_with("2", &TEKKEN), vec![button("2")]);
+    assert_eq!(tokenize("2"), vec![dir("2", "↓")]);
+}
+
+mod desenhos {
+    use sf6_core::notation::{Motion, MotionPart, motion_name, motions, word_motion};
+
+    fn arc(from: u16, to: u16, clockwise: bool, d: &str) -> MotionPart {
+        MotionPart { motion: Motion::Arc { from, to, clockwise }, digits: d.into() }
+    }
+    fn setas(a: &str, d: &str) -> MotionPart {
+        MotionPart { motion: Motion::Arrows(a.into()), digits: d.into() }
+    }
+
+    #[test]
+    fn meia_lua_vira_um_desenho_so() {
+        assert_eq!(motions("236"), vec![arc(90, 0, false, "236")]);
+        assert_eq!(motions("214"), vec![arc(90, 180, true, "214")]);
+        assert_eq!(motion_name("236"), Some("Meia-lua para frente"));
+    }
+
+    #[test]
+    fn meia_volta_e_shoryuken() {
+        assert_eq!(motions("41236"), vec![arc(180, 0, false, "41236")]);
+        assert_eq!(motions("63214"), vec![arc(0, 180, true, "63214")]);
+        assert_eq!(motions("623"), vec![MotionPart { motion: Motion::Dragon { back: false }, digits: "623".into() }]);
+        assert_eq!(motions("421"), vec![MotionPart { motion: Motion::Dragon { back: true }, digits: "421".into() }]);
+    }
+
+    #[test]
+    fn super_de_duas_meias_luas_e_meia_volta_com_seta() {
+        assert_eq!(motions("236236"), vec![arc(90, 0, false, "236"), arc(90, 0, false, "236")]);
+        assert_eq!(motions("632146"), vec![arc(0, 180, true, "63214"), setas("→", "6")]);
+    }
+
+    #[test]
+    fn direcoes_soltas_e_carga_continuam_em_setas() {
+        assert_eq!(motions("2"), vec![setas("↓", "2")]);
+        assert_eq!(motions("22"), vec![setas("↓↓", "22")]);
+        assert_eq!(motions("66"), vec![setas("→→", "66")]);
+        assert_eq!(motions("[4]6"), vec![setas("[←]→", "[4]6")]);
+        assert_eq!(motions("23"), vec![setas("↓↘", "23")]);
+    }
+
+    #[test]
+    fn giro_e_meia_lua_por_extenso() {
+        assert_eq!(motions("360"), vec![MotionPart { motion: Motion::Spin { turns: 1 }, digits: "360".into() }]);
+        assert_eq!(motions("720"), vec![MotionPart { motion: Motion::Spin { turns: 2 }, digits: "720".into() }]);
+        assert_eq!(word_motion("qcf"), Some(arc(90, 0, false, "qcf")));
+        assert_eq!(word_motion("hcb"), Some(arc(0, 180, true, "hcb")));
+        assert_eq!(word_motion("ws"), None);
+    }
+
+    #[test]
+    fn nunca_quebra() {
+        for s in ["", "5", "[", "[4", "55", "9999", "12369874", "]"] {
+            let _ = motions(s);
+        }
     }
 }

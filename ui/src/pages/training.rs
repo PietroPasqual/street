@@ -550,7 +550,7 @@ pub fn Training(initial_combo: Option<String>) -> impl IntoView {
                             let h = hits.get();
                             let bs = both_sides.get();
                             (a > 0 || bs).then(|| {
-                                let pct = if a > 0 { (h * 100) / a } else { 0 };
+                                let pct = (h * 100).checked_div(a).unwrap_or(0);
                                 view! {
                                     <p class="board__stats">
                                         {bs.then(|| format!("P1: {}/{SIDE_GOAL} · P2: {}/{SIDE_GOAL}", hits_right.get().min(SIDE_GOAL), hits_left.get().min(SIDE_GOAL)))}

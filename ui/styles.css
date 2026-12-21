@@ -85,7 +85,7 @@ button { cursor: pointer; }
 
 /* ---------- estrutura ---------- */
 
-.shell { display: grid; grid-template-columns: 14.5rem 1fr; height: 100%; }
+.shell { display: grid; grid-template-columns: 14.5rem 1fr; grid-template-rows: minmax(0, 1fr); height: 100%; }
 
 .sidebar {
   display: flex;
@@ -94,6 +94,9 @@ button { cursor: pointer; }
   padding: 1.25rem 0.75rem;
   background: var(--rail);
   border-right: 1px solid var(--stroke);
+  /* se a lista da barra passar da altura da janela (Strive tem mais itens), ela rola sozinha em vez de empurrar a janela */
+  min-height: 0;
+  overflow-y: auto;
 }
 
 .brand { display: flex; align-items: center; gap: 0.65rem; padding: 0 0.5rem; }

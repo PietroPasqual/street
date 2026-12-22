@@ -50,8 +50,8 @@
    "settings": [
     {
      "label": "SOCD (direções opostas)",
-     "value": "Esquerda + Direita = neutro · Cima + Baixo = cima",
-     "why": "É o padrão aceito em torneios. Modos em que \"a última tecla vence\" (como Snap Tap) costumam ser proibidos em competições."
+     "value": "Esquerda + Direita = neutro · Cima + Baixo = neutro",
+     "why": "É assim que o próprio jogo resolve. Modos em que \"a última tecla vence\" (como Snap Tap) costumam ser proibidos em competições."
     },
     {
      "label": "Rollover (NKRO)",
@@ -191,8 +191,8 @@
    "settings": [
     {
      "label": "SOCD (direções opostas)",
-     "value": "Esquerda + Direita = neutro · Cima + Baixo = cima",
-     "why": "É o padrão aceito em torneios. Modos em que \"a última tecla vence\" (como Snap Tap) costumam ser proibidos em competições."
+     "value": "Esquerda + Direita = neutro · Cima + Baixo = neutro",
+     "why": "É assim que o próprio jogo resolve. Modos em que \"a última tecla vence\" (como Snap Tap) costumam ser proibidos em competições."
     },
     {
      "label": "Modo de entrada",

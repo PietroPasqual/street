@@ -467,6 +467,16 @@ pub fn slug(s: &str) -> String {
     out
 }
 
+/// As iniciais que tomam o lugar do retrato: "Sol Badguy" → "SB", "Ryu" → "RY".
+pub fn monogram(name: &str) -> String {
+    let mut words = name.split(|c: char| !c.is_alphanumeric()).filter(|w| !w.is_empty());
+    let first = words.next().unwrap_or_default();
+    let start = first.chars().take(1);
+    let next: String =
+        words.next().map_or_else(|| first.chars().skip(1).take(1).collect(), |w| w.chars().take(1).collect());
+    start.chain(next.chars()).flat_map(char::to_uppercase).collect()
+}
+
 /// Para a busca: sem acento, sem pontos, espaços e hífens, em minúsculas ("E. Honda" → "ehonda").
 pub fn normalize(s: &str) -> String {
     s.chars()

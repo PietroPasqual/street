@@ -275,6 +275,19 @@ nav { display: flex; flex-direction: column; gap: 2px; }
   .feature:hover .feature__art { transform: scale(1.02); }
 }
 
+/* ---------- iniciais no lugar do retrato ---------- */
+
+/* o tamanho e o lugar são os da classe do retrato; as letras crescem com a caixa */
+.monogram { display: grid; place-items: center; overflow: hidden; container-type: size; }
+.monogram__text {
+  font: 900 min(calc(128cqw / var(--letters)), 72cqh) / 1 var(--display);
+  color: color-mix(in srgb, var(--fighter) 35%, var(--white));
+}
+
+.tile__portrait.monogram { height: 52%; }
+/* atrás do nome, as letras são escuras: ele continua legível por cima */
+.feature__portrait .monogram__text { color: rgb(0 0 0 / 0.34); }
+
 /* ---------- escolha de jogo (tela cheia, sem menu) ---------- */
 
 /* cada cartão leva o data-game do próprio jogo: a luz, a textura e o traço são os do tema dele */

@@ -1,16 +1,16 @@
 # Hit Confirm
 
-Aplicativo desktop gratuito e offline de apoio para **Street Fighter 6**, **Tekken 8** e **Guilty Gear -Strive-**: guias de personagens, escada de combos com marcação de progresso, referências de controle e uma tela de **Treino** com leitura em tempo real de teclado, controle ou hitbox (disponível no Street Fighter 6) enquanto você joga.
+Aplicativo desktop gratuito e offline de apoio para **Street Fighter 6**, **Tekken 8** e **Guilty Gear -Strive-**: guias de personagens, escada de combos com marcação de progresso, referências de controle e uma tela de **Treino** com leitura em tempo real de teclado, controle ou hitbox enquanto você joga.
 
-> **Aviso de projeto independente de fã:** o Hit Confirm é um projeto gratuito, sem fins comerciais e sem vínculo, patrocínio ou endosso da Capcom, da Bandai Namco Entertainment ou da Arc System Works. Todas as marcas e personagens pertencem aos seus respectivos titulares. Os retratos e ícones em `ui/art/` são imagens oficiais obtidas nas wikis da comunidade (SuperCombo e Dustloop) e no site oficial do Tekken 8 apenas para fins informativos e sem fins lucrativos; caso qualquer detentor de direitos solicite, os arquivos serão removidos imediatamente. Todo o código, a identidade visual e a interface são próprios. O nome vem do termo dos jogos de luta para *confirmar que o golpe acertou antes de completar o combo*.
+> **Aviso de projeto independente de fã:** o Hit Confirm é um projeto gratuito, sem fins comerciais e sem vínculo, patrocínio ou endosso da Capcom, da Bandai Namco Entertainment ou da Arc System Works. Todas as marcas e personagens pertencem aos seus respectivos titulares. Os retratos e ícones em `ui/art/` são imagens oficiais obtidas nas wikis da comunidade (SuperCombo e Dustloop) e no site oficial do Tekken 8 apenas para fins informativos e sem fins lucrativos; caso qualquer detentor de direitos solicite, os arquivos serão removidos imediatamente (o app já tem uma [forma sem arte oficial](#forma-sem-arte-oficial)). Todo o código, a identidade visual e a interface são próprios. O nome vem do termo dos jogos de luta para *confirmar que o golpe acertou antes de completar o combo*.
 
 ## Visão geral por jogo
 
 | Jogo | Elenco e combos | Modo simplificado | Treino com leitura de inputs | Referência de dados |
 | :--- | :--- | :--- | :--- | :--- |
 | **Street Fighter 6** | 30 lutadores · 305 combos | Clássico e Moderno | Sim (teclado, XInput, Gamepad, simulação de frames e janela compacta) | Temporada 4 (SuperCombo, dez/2026) |
-| **Tekken 8** | 43 lutadores · 483 combos | Padrão Tekken (`1 2 3 4`) | Em breve (exibe o combo ampliado) | Wavu Wiki (versão por lutador) |
-| **Guilty Gear -Strive-** | 35 lutadores · 367 combos | Clássico e NEXUS | Em breve (exibe o combo ampliado) | Ver. 2.04 / Battle 5.04 (Dustloop) |
+| **Tekken 8** | 43 lutadores · 483 combos | Padrão Tekken (`1 2 3 4`) | Sim (os mesmos aparelhos, com just frames; sem simulação de frames) | Wavu Wiki (versão por lutador) |
+| **Guilty Gear -Strive-** | 35 lutadores · 367 combos | Clássico e NEXUS | Sim (gatlings, especiais e Roman Cancel; sem simulação de frames) | Ver. 2.04 / Battle 5.04 (Dustloop) |
 
 ## Começo rápido
 
@@ -49,7 +49,7 @@ Os números vêm da wiki [SuperCombo](https://wiki.supercombo.gg) e vão dentro 
 - **Identidade Arena 2.0:** temas dedicados por jogo (ciano/âmbar no SF6, violeta/ouro no Tekken 8, carmesim/laranja no Strive) em `ui/styles/tokens.css`, com contraste verificado automaticamente por `core/tests/theme.rs` e suporte a alto contraste do Windows (`forced-colors`).
 - **Disciplina de GPU:** animações contínuas pausam após 3 segundos sem comando (`idle`) e podem ser desativadas completamente via **Desempenho máximo** ou pela preferência de movimento reduzido do sistema.
 
-## Treino com leitura de inputs (Street Fighter 6)
+## Treino com leitura de inputs
 
 ### Janela compacta, cliques passam e atalhos
 
@@ -70,7 +70,8 @@ A janela compacta fica sempre por cima do jogo sem roubar foco, revela os botõe
 | `F9` | Zera a conta da sessão atual ou, na Luta, descarta a gravação (não apaga o histórico diário) |
 | `F10` | **Pegou no jogo:** aceita e salva o tempo da última tentativa |
 | `Ctrl+Shift+H` | Devolve os cliques à janela compacta quando *Cliques passam* está ligado (atalho global fixo) |
-| `H`, `Y` | Atalhos padrão de Drive Parry (`MP+MK`) e Drive Impact (`HP+HK`) |
+| `H`, `Y` | No SF6: Drive Parry (`MP+MK`) e Drive Impact (`HP+HK`) |
+| `P`, `Ç` | No Tekken 8: Heat (`2+3`) e Rage Art |
 
 Com exceção de `Ctrl+Shift+H`, todos os atalhos podem ser recalibrados para teclado ou controle. Como o jogo também recebe o aperto, prefira teclas ou botões sem função durante a partida.
 
@@ -95,8 +96,11 @@ A gravação é de um combo por vez: para trocar, encerre ou descarte (`F9`). A 
 
 ### Como o juiz e a simulação funcionam
 
-- **Simulação frame a frame:** usa `core/data/sf6/frames.json` (buffer de 4 frames, Counter Hit, Punish Counter e Drive Rush) para diferenciar **Cedo demais** (*o jogo ignora e permite apertar de novo*), **Tarde demais** (*o rival defende ou a janela de cancelamento fechou*) e **Na beirada** (*passa com aviso*). Onde não há frame data confirmado (ar, após Super/Drive Impact, pulo ou corrida), o app não reprova por timing e compara com o seu próprio ritmo após 5 acertos.
-- **Fidelidade aos comandos:** janela de `30 ms` para botões simultâneos (`PP`, `KK`), filtro de *double-tap* (`120 ms`), consumo único de movimentos (`236` já usado não vale para o golpe seguinte), atalhos de Shoryuken (`323`/`636`, `121`/`414`), medição de tempo de carga por lutador, regra de Drive Rush Cancel (falha com trás segurado; aviso com baixo segurado) e **SOCD Neutral** (padrão SF6/CPT: cima + baixo = neutro, alterável para *Cima vence* na calibração).
+- **Simulação frame a frame (só no SF6):** usa `core/data/sf6/frames.json` (buffer de 4 frames, Counter Hit, Punish Counter e Drive Rush) para diferenciar **Cedo demais** (*o jogo ignora e permite apertar de novo*), **Tarde demais** (*o rival defende ou a janela de cancelamento fechou*) e **Na beirada** (*passa com aviso*). Onde não há frame data confirmado (ar, após Super/Drive Impact, pulo ou corrida), o app não reprova por timing e compara com o seu próprio ritmo após 5 acertos.
+- **Fidelidade aos comandos (SF6):** janela de `30 ms` para botões simultâneos (`PP`, `KK`), filtro de *double-tap* (`120 ms`), consumo único de movimentos (`236` já usado não vale para o golpe seguinte), atalhos de Shoryuken (`323`/`636`, `121`/`414`), medição de tempo de carga por lutador, regra de Drive Rush Cancel (falha com trás segurado; aviso com baixo segurado) e **SOCD Neutral** (padrão SF6/CPT: cima + baixo = neutro, alterável para *Cima vence* na calibração).
+- **Tekken 8:** confere o botão exato (`1+2` é outro golpe), a direção no aperto, `ws`/`iws`/`wr`/`ss` e os movimentos. Os *just frames* são medidos quando a [Wavu Wiki](https://wavu.wiki) dá uma janela que os comandos mostram: o elétrico (`df` e `2` no mesmo frame), `df+3:4`, `OTG.d+4:1`, `FC.df+1:4`, `f:b+2` e `f,f,F:2+4`. Nos outros o app confere a ordem e avisa.
+- **Guilty Gear -Strive-:** confere gatlings, especiais, Overdrives (com os atalhos `6246` e `426`), sequências (`5HH`), a ordem dos golpes de carga e o Roman Cancel (três botões de ataque, sem o `D`). Cima + baixo = cima, como no jogo.
+- **Cedo ou tarde no Tekken e no Strive:** o app não tem os frames destes jogos; fora dos just frames, o tempo é comparado só com o seu próprio ritmo, depois de 5 acertos ou do `F10`.
 - **Painel ao vivo e áudio opcional:** exibe a alavanca e os botões pressionados em tempo real com os frames desde o golpe anterior; o botão **Som** ativa três timbres curtos via Web Audio API (passo certo, combo fechado e erro). No modo Luta nada toca.
 
 ## Fair play, privacidade e limites técnicos
@@ -105,8 +109,8 @@ A gravação é de um combo por vez: para trocar, encerre ou descarte (`F9`). A 
 - **Leitura global restrita:** no desktop, o hook de teclado só fica ativo enquanto você está na tela de **Treino** e filtra exclusivamente as teclas calibradas. Ao sair da tela (ou recarregar com `F5`), o leitor desliga. (Antivírus podem gerar falso positivo em executáveis não assinados com captura global de teclado.)
 - **Offline por padrão:** nenhuma telemetria é enviada. A única conexão opcional é uma consulta diária à API pública do GitHub Releases para avisar sobre novas versões — sem download automático e desativável via `Ctrl+K` (*"aviso de versão nova"*).
 - **Limitações conhecidas:**
-  - **Tekken 8 e Guilty Gear -Strive-:** ainda não possuem leitura de inputs no Treino (apenas exibição ampliada do combo).
-  - **DualSense / DualShock 4 no Windows:** a leitura em segundo plano usa XInput (controles Xbox e hitboxes compatíveis). Controles DirectInput/PlayStation no Windows dependem da API de gamepad da janela (ou de uma camada XInput como Steam Input / DS4Windows) para funcionar com o jogo em foco.
+  - **Tekken 8 e Guilty Gear -Strive-:** corridas, pulos, posturas soltas, quanto tempo um golpe é segurado e o tempo de carga do Strive não são conferidos. **Confirmação** não existe no Tekken, porque a notação não diz o que cancela.
+  - **DualSense, DualShock 4 e DirectInput no Windows:** lidos em segundo plano pelos relatórios HID do próprio controle, só leitura, sem driver. Num controle genérico, os botões seguem a ordem do aparelho: calibre antes de usar. Se um programa como o HidHide esconde o controle, o app também não o vê.
   - **Condições de partida:** estados internos do jogo (Counter Hit, Punish Counter, distância) aparecem tracejados como *"não verificado"*, pois o app não lê a memória do jogo.
 
 ## Dados salvos, backup e migração do SF6 Guia
@@ -121,9 +125,10 @@ Quem usava a versão anterior (**SF6 Guia**, em Electron ou Rust) mantém automa
 | `hitconfirm:progress:ggst` | Progresso, nível e notas do Guilty Gear -Strive- | Sim |
 | `hitconfirm:historico` | Histórico diário de Treino e Luta + tempos confirmados (`F10`) | Sim |
 | `hitconfirm:diario` | Diário das lutas (as 100 mais novas) | Sim |
-| `sf6guia:bindings` | Calibração de teclas, botões e atalhos | Sim |
-| `hitconfirm:hud` | Modo, opacidade, desempenho máximo e posição da janela compacta | Sim |
-| `hitconfirm:socd` | Regra SOCD escolhida (`neutral` ou `up`) | Sim |
+| `sf6guia:bindings` | Calibração de teclas, botões e atalhos do SF6 | Sim |
+| `hitconfirm:bindings:tekken8`, `hitconfirm:bindings:ggst` | A calibração dos outros jogos | Sim |
+| `hitconfirm:hud` | Modo, opacidade, desempenho máximo, iniciais no lugar dos retratos e posição da janela compacta | Sim |
+| `hitconfirm:socd`, `hitconfirm:socd:tekken8`, `hitconfirm:socd:ggst` | Regra SOCD escolhida em cada jogo (`neutral` ou `up`) | Sim |
 | `hitconfirm:fichas` | Fichas de matchup: lembretes, respostas e replays | Sim |
 | `hitconfirm:combos` | Os combos que você escreveu ou importou | Sim |
 | `hitconfirm:zona-morta` | Zona morta da alavanca | Sim |
@@ -136,9 +141,9 @@ Quem usava a versão anterior (**SF6 Guia**, em Electron ou Rust) mantém automa
 
 Todo o projeto é escrito em Rust:
 
-- `core/` (`sf6-core`) — dados dos jogos (`core/data/`), notação, filtros, progresso, backup, simulação (`sim.rs`), juiz (`judge.rs`), modo Luta (`fight.rs`), revisão (`review.rs`), diário (`diary.rs`), frame data (`moves.rs`, `quiz.rs`), fichas (`sheets.rs`) e combos próprios (`own_combos.rs`), sem dependência de interface.
+- `core/` (`sf6-core`) — dados dos jogos (`core/data/`), notação, filtros, progresso, backup, simulação (`sim.rs`), juiz do SF6 (`judge.rs`), do Tekken e do Strive (`route.rs`, com os parsers em `tekken.rs` e `strive.rs` e os botões em `layout.rs`), modo Luta (`fight.rs`), revisão (`review.rs`), diário (`diary.rs`), frame data (`moves.rs`, `quiz.rs`), fichas (`sheets.rs`) e combos próprios (`own_combos.rs`), sem dependência de interface.
 - `ui/` (`sf6-ui`) — frontend em [Leptos](https://leptos.dev) compilado para WebAssembly via [Trunk](https://trunkrs.dev).
-- `src-tauri/` (`sf6-guia`) — casca desktop em [Tauri 2](https://tauri.app) (WebView2 no Windows / WebKitGTK no Linux), captura global de teclado (`WH_KEYBOARD_LL` no Windows, `rdev` no Linux/macOS), leitura de controles (`XInput` / `gilrs`) e janela compacta.
+- `src-tauri/` (`sf6-guia`) — casca desktop em [Tauri 2](https://tauri.app) (WebView2 no Windows / WebKitGTK no Linux), captura global de teclado (`WH_KEYBOARD_LL` no Windows, `rdev` no Linux/macOS), leitura de controles (`XInput` e HID no Windows, `gilrs` no resto) e janela compacta.
 
 > **Nota sobre nomes internos:** os pacotes `sf6-core`, `sf6-ui`, `sf6-guia` e o identificador `br.sf6guia.app` em `src-tauri/tauri.conf.json` mantêm o prefixo original de propósito para preservar o diretório de dados e a migração automática de quem instalou o antigo *SF6 Guia*.
 
@@ -157,6 +162,15 @@ No Linux (Ubuntu/Debian), instale antes as dependências do WebKitGTK e perifér
 
 ```bash
 sudo apt-get install -y libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev libxdo-dev libudev-dev libxtst-dev libevdev-dev
+```
+
+### Forma sem arte oficial
+
+No app, `Ctrl+K` > **Mostrar iniciais no lugar dos retratos** troca toda a arte oficial pelas iniciais na cor do lutador. Para gerar um instalador que nem leva os arquivos de `ui/art/`:
+
+```bash
+cargo tauri build --config src-tauri/tauri.sem-arte.conf.json
+trunk build --release --config ui/Trunk.sem-arte.toml   # só a interface
 ```
 
 ### Testes

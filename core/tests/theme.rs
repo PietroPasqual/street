@@ -326,7 +326,7 @@ fn todo_token_usado_existe() {
         TOKENS.contains(&needle)
             || SHEETS.iter().any(|(_, css)| css.contains(&needle) || css.contains(&format!("@property --{name} ")))
     };
-    let from_markup = ["at", "fighter", "ambient", "i", "len", "d", "v", "n"];
+    let from_markup = ["at", "fighter", "ambient", "i", "len", "letters", "d", "v", "n"];
     for (file, css) in SHEETS.iter().chain([&("tokens.css", TOKENS)]) {
         for (at, _) in css.match_indices("var(--") {
             let name: String = css[at + 6..].chars().take_while(|c| c.is_ascii_alphanumeric() || *c == '-').collect();

@@ -10,7 +10,7 @@ use sf6_core::progress::{ControlMode, NotationMode};
 use wasm_bindgen::JsCast;
 
 use crate::bridge;
-use crate::components::art::Face;
+use crate::components::art::{Face, OFFICIAL_ART};
 use crate::components::icon::{Icon, IconName};
 use crate::components::input_string::InputString;
 use crate::components::sidebar::icon_for;
@@ -38,6 +38,8 @@ enum Action {
     Notation(NotationMode),
     Control(ControlMode),
     Calm(bool),
+    /// As iniciais no lugar dos retratos oficiais.
+    Monogram(bool),
     /// Liga ou desliga o aviso de versão nova.
     Updates(bool),
     Notes,
@@ -114,6 +116,12 @@ fn groups(s: AppState) -> Vec<Group> {
         "",
         Action::Calm(!calm),
     ));
+    if OFFICIAL_ART {
+        let plain = s.hud.with(|h| h.monogram);
+        let label = if plain { "Mostrar os retratos dos lutadores" } else { "Mostrar iniciais no lugar dos retratos" };
+        let aliases = "arte oficial imagem foto monograma rosto";
+        settings.push(entry(label, aliases, "", Action::Monogram(!plain)));
+    }
     if bridge::available() {
         let on = s.updates.with(|u| !u.off);
         let verb = if on { "Desligar" } else { "Ligar" };
@@ -246,6 +254,10 @@ fn perform(s: AppState, action: Action, typed: String) {
             s.hud.update(|h| h.calm = on);
             let state = if on { "ligado: sem brilho e sem movimento" } else { "desligado" };
             s.toasts.done(format!("Desempenho máximo {state}"), None);
+        }
+        Action::Monogram(on) => {
+            s.hud.update(|h| h.monogram = on);
+            s.toasts.done(if on { "Iniciais no lugar dos retratos" } else { "Retratos de volta" }, None);
         }
         Action::Updates(on) => {
             update::turn(s, on);
@@ -391,7 +403,9 @@ pub fn CommandPalette() -> impl IntoView {
             Action::Frames(_) => icon(icon_for(PageId::Frames)),
             Action::Game(_) => icon(IconName::Pad),
             Action::Notes => icon(IconName::Note),
-            Action::Notation(_) | Action::Control(_) | Action::Calm(_) | Action::Updates(_) => icon(IconName::Swap),
+            Action::Notation(_) | Action::Control(_) | Action::Calm(_) | Action::Monogram(_) | Action::Updates(_) => {
+                icon(IconName::Swap)
+            }
             Action::Search => icon(IconName::Search),
         };
         let command = match e.action {

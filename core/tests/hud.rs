@@ -19,7 +19,14 @@ fn sem_nada_salvo_ou_com_valor_estragado_vira_o_padrao() {
 
 #[test]
 fn guarda_e_le_de_volta() {
-    let p = HudPrefs { mode: Mode::Fight, opacity: 85, calm: true, train_at: at(10, 20), fight_at: at(-300, 5) };
+    let p = HudPrefs {
+        mode: Mode::Fight,
+        opacity: 85,
+        calm: true,
+        monogram: true,
+        train_at: at(10, 20),
+        fight_at: at(-300, 5),
+    };
     assert_eq!(load_hud(Some(&save_hud(&p))), p);
     assert_eq!(save_hud(&HudPrefs { opacity: 0, ..HudPrefs::default() }), r#"{"mode":"train","opacity":75}"#);
 }

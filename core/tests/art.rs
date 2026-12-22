@@ -2,7 +2,7 @@
 use std::collections::BTreeSet;
 use std::path::PathBuf;
 
-use sf6_core::data::content_for;
+use sf6_core::data::{content_for, monogram};
 
 const GAMES: [&str; 3] = ["sf6", "ggst", "tekken8"];
 
@@ -42,5 +42,27 @@ fn imagens_sao_webp_e_leves() {
             assert!(bytes.starts_with(b"RIFF") && &bytes[8..12] == b"WEBP", "{kind}/{name} não é WebP");
             assert!(bytes.len() <= max, "{kind}/{name}: {} bytes", bytes.len());
         }
+    }
+}
+
+#[test]
+fn a_forma_sem_arte_e_a_mesma_pagina_sem_os_retratos() {
+    let page = |name: &str| {
+        let text = std::fs::read_to_string(art("..").join(name)).unwrap();
+        text.lines().map(str::trim_end).map(str::to_owned).collect::<Vec<_>>()
+    };
+    let is_art = |l: &String| l.contains(r#"href="art""#);
+    let (full, plain) = (page("index.html"), page("sem-arte.html"));
+    assert_eq!(full.iter().filter(|l| is_art(l)).count(), 1);
+    assert_eq!(full.into_iter().filter(|l| !is_art(l)).collect::<Vec<_>>(), plain);
+}
+
+#[test]
+fn todo_lutador_tem_iniciais() {
+    for (name, want) in [("Ryu", "RY"), ("Chun-Li", "CL"), ("E. Honda", "EH"), ("Sol Badguy", "SB"), ("Jack-8", "J8")] {
+        assert_eq!(monogram(name), want);
+    }
+    for c in GAMES.iter().flat_map(|g| content_for(g).characters()) {
+        assert_eq!(monogram(&c.name).chars().count(), 2, "{}", c.name);
     }
 }

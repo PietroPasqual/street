@@ -28,6 +28,7 @@ jobs:
       - run: cargo fmt --all --check
       - run: cargo clippy --workspace --all-targets -- -D warnings
       - run: cargo clippy -p sf6-ui --target wasm32-unknown-unknown -- -D warnings
+      - run: cargo clippy -p sf6-ui --target wasm32-unknown-unknown --features sem-arte -- -D warnings
       - run: cargo test --workspace
       - uses: taiki-e/install-action@v2
         with:

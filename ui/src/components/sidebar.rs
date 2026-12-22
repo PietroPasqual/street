@@ -14,6 +14,7 @@ pub fn icon_for(page: PageId) -> IconName {
         PageId::Combos => IconName::Combos,
         PageId::Treino => IconName::Target,
         PageId::Frames => IconName::Rhythm,
+        PageId::Fichas => IconName::Note,
     }
 }
 
@@ -21,7 +22,7 @@ pub fn icon_for(page: PageId) -> IconName {
 pub fn Sidebar() -> impl IntoView {
     let s = use_app();
     let active = move || match s.page() {
-        PageId::Personagem => PageId::Personagens,
+        PageId::Personagem | PageId::Fichas => PageId::Personagens,
         p => p,
     };
     let level = move || s.progress.with(|p| p.level);

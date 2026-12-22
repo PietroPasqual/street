@@ -32,14 +32,14 @@ pub fn filter_combos<'a>(
 }
 
 /// Combos do mais fácil ao mais difícil, mantendo a ordem original dentro de cada dificuldade.
-pub fn by_difficulty(combos: &[Combo]) -> Vec<&Combo> {
-    let mut list: Vec<&Combo> = combos.iter().collect();
+pub fn by_difficulty<'a>(combos: impl IntoIterator<Item = &'a Combo>) -> Vec<&'a Combo> {
+    let mut list: Vec<&Combo> = combos.into_iter().collect();
     list.sort_by_key(|c| c.difficulty);
     list
 }
 
 /// A escada do lutador ([`by_difficulty`]), inteira ou só com os combos de uma situação.
-pub fn ladder(combos: &[Combo], situation: Option<Situation>) -> Vec<&Combo> {
+pub fn ladder<'a>(combos: impl IntoIterator<Item = &'a Combo>, situation: Option<Situation>) -> Vec<&'a Combo> {
     let mut list = by_difficulty(combos);
     list.retain(|c| situation.is_none_or(|s| c.situation == Some(s)));
     list

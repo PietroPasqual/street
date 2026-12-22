@@ -1,6 +1,6 @@
 use leptos::html::Main;
 use leptos::prelude::*;
-use sf6_core::data::{Character, Content, content_for};
+use sf6_core::data::{Character, Combo, Content, content_for};
 use sf6_core::diary::Diary;
 use sf6_core::filters::by_difficulty;
 use sf6_core::games::{GAME_KEY, GAMES, Game};
@@ -8,6 +8,7 @@ use sf6_core::history::History;
 use sf6_core::hud::HudPrefs;
 use sf6_core::moves::has_frames;
 use sf6_core::notation::Notation;
+use sf6_core::own_combos::{OWN_KEY, OwnCombos, is_own};
 use sf6_core::progress::{
     ControlMode, MAX_FAVORITES, NotationMode, Progress, start_for, toggle_favorite, toggle_learned,
     with_last_character, with_last_combo, with_level,
@@ -15,6 +16,7 @@ use sf6_core::progress::{
 use sf6_core::quiz::Level;
 use sf6_core::review::FightLog;
 use sf6_core::session::Session;
+use sf6_core::sheets::{Pair, SHEETS_KEY, Sheet, Sheets};
 use sf6_core::version::Updates;
 use wasm_bindgen::JsCast;
 use web_sys::{Element, HtmlElement};
@@ -32,11 +34,16 @@ pub enum PageId {
     Treino,
     /// Tabela de frames, punição, okizeme e quiz. O alvo da rota é a aba.
     Frames,
+    /// Ficha de matchup, sem lugar no menu. O alvo da rota é "meu-lutador/rival"; sem rival, a ficha geral.
+    Fichas,
     /// Escolha do jogo de luta (tela cheia, sem menu).
     Jogos,
     /// Quiz de nível (tela cheia, sem menu).
     Quiz,
 }
+
+/// O armazenamento do navegador não aceitou.
+const NO_ROOM: &str = "Não deu para guardar: o armazenamento do app está cheio ou bloqueado.";
 
 /// Telas do menu, na ordem dos atalhos 1–6. A última só existe nos jogos com tabela de frames.
 const NAV_ITEMS: [(PageId, &str); 6] = [
@@ -183,6 +190,10 @@ pub struct AppState {
     /// A última luta gravada, enquanto a pessoa não fecha a revisão. Sair do Treino não a perde.
     pub review: RwSignal<Option<Recording>>,
     pub diary: RwSignal<Diary>,
+    /// Os combos que a pessoa escreveu.
+    pub own: RwSignal<OwnCombos>,
+    /// Fichas de matchup; `None` até alguma tela precisar delas.
+    pub sheets: RwSignal<Option<Sheets>>,
     /// A última versão publicada que o app viu.
     pub updates: RwSignal<Updates>,
 }
@@ -238,16 +249,105 @@ impl AppState {
 
     pub fn toggle(&self, combo_id: &str) {
         self.progress.update(|p| *p = toggle_learned(p, combo_id));
-        let content = content_for(self.game.get_untracked().unwrap_or(&GAMES[0]).id);
-        let Some(row) = content.all_combos().iter().find(|c| c.combo.id == combo_id) else { return };
-        let Some(fighter) = content.get_character(&row.character_id) else { return };
+        let Some((fighter, combo)) = untrack(|| self.find_combo(combo_id)) else { return };
         let (now, done) = self.progress.with_untracked(|p| {
             let learned = |id: &str| p.learned.iter().any(|x| x == id);
             (learned(combo_id), fighter.combos.iter().filter(|c| learned(&c.id)).count())
         });
         let what = if now { "aprendido" } else { "voltou para os que faltam" };
-        let count = format!("{}: {done} de {} combos aprendidos", fighter.name, fighter.combos.len());
-        self.toasts.done(format!("{}: {what}", row.combo.name), Some(count));
+        // os próprios não entram na conta do lutador
+        let count = (!is_own(combo_id))
+            .then(|| format!("{}: {done} de {} combos aprendidos", fighter.name, fighter.combos.len()));
+        self.toasts.done(format!("{}: {what}", combo.name), count);
+    }
+
+    /// O combo e de quem ele é, do app ou escrito pela pessoa, no jogo em uso.
+    pub fn find_combo(&self, id: &str) -> Option<(&'static Character, &'static Combo)> {
+        let content = self.content();
+        if is_own(id) {
+            let game = self.current_game().id;
+            return self.own.with(|own| {
+                let (fighter, combo) = own.find(game, id)?;
+                Some((content.get_character(fighter)?, combo))
+            });
+        }
+        content.characters().iter().find_map(|c| Some((c, c.combos.iter().find(|x| x.id == id)?)))
+    }
+
+    /// Os combos que a pessoa escreveu para um lutador.
+    pub fn own_combos_of(&self, fighter: &'static Character) -> Vec<&'static Combo> {
+        self.own.with(|own| own.of(self.current_game().id, &fighter.id))
+    }
+
+    /// Os combos de um lutador: os do app e, depois, os da pessoa.
+    pub fn combos_of(&self, fighter: &'static Character) -> Vec<&'static Combo> {
+        fighter.combos.iter().chain(self.own_combos_of(fighter)).collect()
+    }
+
+    /// Muda os combos próprios e guarda. Sem espaço no armazenamento, nada muda.
+    pub fn change_own<T>(&self, change: impl FnOnce(&mut OwnCombos) -> Result<T, String>) -> Result<T, String> {
+        let mut own = self.own.get_untracked();
+        let out = change(&mut own)?;
+        if !storage::try_set(OWN_KEY, &own.save()) {
+            return Err(NO_ROOM.to_owned());
+        }
+        self.own.set(own);
+        Ok(out)
+    }
+
+    /// Lê as fichas guardadas, se nenhuma tela precisou delas ainda.
+    pub fn load_sheets(&self) {
+        if self.sheets.with_untracked(Option::is_none) {
+            self.sheets.set(Some(Sheets::load(storage::get(SHEETS_KEY).as_deref())));
+        }
+    }
+
+    pub fn sheet(&self, pair: &Pair) -> Sheet {
+        self.sheets.with(|s| s.as_ref().map(|s| s.open(pair)).unwrap_or_default())
+    }
+
+    /// Os pares com ficha no jogo em uso, com os lutadores que ainda existem. Sem rival, a ficha geral.
+    pub fn sheet_pairs(&self) -> Vec<(&'static Character, Option<&'static Character>)> {
+        let content = self.content();
+        let pairs = self.sheets.with(|s| s.as_ref().map(|s| s.pairs(self.current_game().id)).unwrap_or_default());
+        pairs
+            .iter()
+            .filter_map(|p| {
+                let rival = content.get_character(&p.rival);
+                (p.rival.is_empty() || rival.is_some()).then_some((content.get_character(&p.me)?, rival))
+            })
+            .collect()
+    }
+
+    /// Muda uma ficha e guarda. Sem espaço, nada muda.
+    pub fn change_sheet(&self, pair: &Pair, change: impl FnOnce(&mut Sheet)) -> Result<(), String> {
+        self.load_sheets();
+        let mut sheets = self.sheets.get_untracked().unwrap_or_default();
+        let mut sheet = sheets.open(pair);
+        change(&mut sheet);
+        if !sheets.put(pair, sheet) {
+            return Err("Você chegou ao limite de fichas. Apague uma que não usa.".to_owned());
+        }
+        if !storage::try_set(SHEETS_KEY, &sheets.save()) {
+            return Err(NO_ROOM.to_owned());
+        }
+        self.sheets.set(Some(sheets));
+        Ok(())
+    }
+
+    pub fn open_sheet(&self, me: &'static Character, rival: Option<&'static Character>) {
+        let rival = rival.map_or("", |r| r.id.as_str());
+        self.go(PageId::Fichas, Some(format!("{}/{rival}", me.id)));
+    }
+
+    /// Com quem a pessoa enfrenta este rival: o primeiro main, senão o lutador do último combo treinado ou o de uma
+    /// ficha que ela já escreveu. A tela da ficha deixa trocar.
+    pub fn me_against(&self, rival: &Character) -> &'static Character {
+        let last = self.progress.with(|p| p.last_combo.clone()).and_then(|id| self.find_combo(&id)).map(|x| x.0);
+        let written = self.sheet_pairs().into_iter().map(|x| x.0);
+        let known = self.mains().into_iter().chain(last).chain(written).chain([self.my_fighter()]);
+        let mut all = known.chain(self.content().characters());
+        all.find(|c| c.id != rival.id).unwrap_or_else(|| self.my_fighter())
     }
 
     pub fn is_main(&self, character_id: &str) -> bool {

@@ -115,12 +115,34 @@ fn pads_stop(shell: State<'_, Shell>) {
     lock(&shell.pads).stop();
 }
 
-/// Grava o backup na pasta Downloads (ou Documentos, ou a pasta do usuário) e devolve o caminho.
+/// A zona morta das alavancas. Só guarda o número: não acorda a leitura.
+#[tauri::command]
+fn pads_set_deadzone(shell: State<'_, Shell>, value: f64) {
+    lock(&shell.pads).set_deadzone(value);
+}
+
+/// A pasta Downloads (ou Documentos, ou a pasta do usuário).
+fn downloads(app: &AppHandle) -> Result<std::path::PathBuf, String> {
+    let p = app.path();
+    p.download_dir().or_else(|_| p.document_dir()).or_else(|_| p.home_dir()).map_err(|e| e.to_string())
+}
+
+/// Grava o backup na pasta Downloads e devolve o caminho.
 #[tauri::command(async)]
 fn save_backup(app: AppHandle, date: String, contents: String) -> Result<String, String> {
-    let p = app.path();
-    let dir = p.download_dir().or_else(|_| p.document_dir()).or_else(|_| p.home_dir()).map_err(|e| e.to_string())?;
-    backup::save(&dir, &date, &contents).map(|path| path.display().to_string())
+    backup::save(&downloads(&app)?, &date, &contents).map(|path| path.display().to_string())
+}
+
+/// Grava os combos de um lutador na pasta Downloads e devolve o caminho.
+#[tauri::command(async)]
+fn save_combos(app: AppHandle, fighter: String, contents: String) -> Result<String, String> {
+    backup::save_combos(&downloads(&app)?, &fighter, &contents).map(|path| path.display().to_string())
+}
+
+/// Abre um vídeo do YouTube no navegador da pessoa. O endereço é montado aqui, a partir do id.
+#[tauri::command(async)]
+fn open_video(id: String, at: Option<u32>) -> Result<(), String> {
+    releases::open_video(&id, at)
 }
 
 /// Abre a página de downloads no navegador da pessoa.
@@ -190,6 +212,7 @@ pub fn run() {
         .invoke_handler(tauri::generate_handler![
             legacy_storage,
             save_backup,
+            save_combos,
             keyboard_start,
             keyboard_set_codes,
             keyboard_stop,
@@ -198,7 +221,9 @@ pub fn run() {
             set_click_through,
             pads_start,
             pads_stop,
-            open_releases
+            pads_set_deadzone,
+            open_releases,
+            open_video
         ])
         .run(tauri::generate_context!())
         .expect("falha ao abrir o Hit Confirm");

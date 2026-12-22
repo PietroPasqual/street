@@ -3,7 +3,7 @@ use std::time::Duration;
 
 use sf6_core::hud::{Mode, Monitor, Place};
 use sf6_guia_lib::keyboard::Filter;
-use sf6_guia_lib::pads::{Pad, Pads, XINPUT_NAME, xinput_pad};
+use sf6_guia_lib::pads::{Pad, Pads, XINPUT_NAME, Zone, calm, xinput_pad};
 use sf6_guia_lib::window::{Bounds, CompactState, Frame, toggle_compact};
 
 fn codes(list: &[&str]) -> Vec<String> {
@@ -109,6 +109,50 @@ fn xinput_no_mapeamento_padrao() {
     assert_eq!(p.axes[0], 0.0);
     assert_eq!(p.axes[1], -1.0);
     assert_eq!(p.axes[3], 1.0);
+}
+
+#[test]
+fn a_zona_morta_configurada_vale_para_as_alavancas() {
+    let zone = Zone::default();
+    assert_eq!(zone.get(), 0.15);
+    // 20% de drift na horizontal
+    let drift = || vec![xinput_pad(0, 0, 0, [6553, 0, 0, 0])];
+    assert!((drift()[0].axes[0] - 0.2).abs() < 0.001);
+    assert!(calm(drift(), zone.get())[0].axes[0] > 0.0);
+    zone.set(0.25);
+    assert_eq!(calm(drift(), zone.get())[0].axes, [0.0; 4]);
+    // zero mostra a alavanca crua, para o teste de drift
+    zone.set(0.0);
+    assert!(calm(drift(), zone.get())[0].axes[0] > 0.0);
+    // nada fora dos limites entra
+    zone.set(f64::NAN);
+    assert_eq!(zone.get(), 0.0);
+    zone.set(7.0);
+    assert_eq!(zone.get(), 0.8);
+}
+
+#[test]
+fn trocar_a_zona_morta_nao_acorda_a_leitura() {
+    let pads = Pads::default();
+    pads.set_deadzone(0.4);
+    assert_eq!(pads.threads_started(), 0);
+}
+
+#[test]
+fn video_so_abre_com_id_de_video() {
+    for bad in ["", "https://exemplo.com", "dQw4w9WgXc&", "-x"] {
+        assert!(sf6_guia_lib::releases::open_video(bad, None).is_err(), "{bad}");
+    }
+}
+
+#[test]
+fn arquivo_de_combos_leva_o_nome_do_lutador() {
+    use sf6_guia_lib::backup::combos_path;
+    let dir = std::path::Path::new("/tmp/x");
+    assert_eq!(combos_path(dir, "m-bison", |_| false), dir.join("hit-confirm-combos-m-bison.json"));
+    for bad in ["../../etc/x", "", "A", "a/b", "a\\b"] {
+        assert_eq!(combos_path(dir, bad, |_| false), dir.join("hit-confirm-combos.json"), "{bad}");
+    }
 }
 
 #[test]

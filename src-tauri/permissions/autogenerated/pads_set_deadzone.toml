@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-pads-set-deadzone"
+description = "Enables the pads_set_deadzone command without any pre-configured scope."
+commands.allow = ["pads_set_deadzone"]
+
+[[permission]]
+identifier = "deny-pads-set-deadzone"
+description = "Denies the pads_set_deadzone command without any pre-configured scope."
+commands.deny = ["pads_set_deadzone"]

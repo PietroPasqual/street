@@ -184,15 +184,15 @@ pub fn Home() -> impl IntoView {
         .with_untracked(|h| h.stale(today()))
         .into_iter()
         .filter_map(|x| {
-            let row = content.all_combos().iter().find(|c| c.combo.id == x.combo_id)?;
-            Some((x, row, content.get_character(&row.character_id)?))
+            let (fighter, combo) = untrack(|| s.find_combo(&x.combo_id))?;
+            Some((x, combo, fighter))
         })
         .take(REVIEW)
         .collect();
     let review_block = (!stale.is_empty()).then(|| {
         let items = stale
             .into_iter()
-            .map(|(x, row, fighter)| {
+            .map(|(x, combo, fighter)| {
                 let rate = x.tally.rate().unwrap_or(0);
                 view! {
                     <li>
@@ -201,7 +201,7 @@ pub fn Home() -> impl IntoView {
                             class="revisit__item"
                             on:click=move |_| s.go(PageId::Treino, Some(x.combo_id.clone()))
                         >
-                            <span class="revisit__name">{row.combo.name.clone()}</span>
+                            <span class="revisit__name">{combo.name.clone()}</span>
                             <span class="revisit__text">
                                 {format!("{}, parado há {} dias. {rate}% de acerto até aqui.", fighter.name, x.days)}
                             </span>

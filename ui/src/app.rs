@@ -5,6 +5,7 @@ use sf6_core::diary::{DIARY_KEY, load_diary, save_diary};
 use sf6_core::games::{GAME_KEY, GAMES, load_game};
 use sf6_core::history::{HISTORY_KEY, load_history, save_history};
 use sf6_core::hud::{HUD_KEY, load_hud, save_hud};
+use sf6_core::own_combos::{OWN_KEY, OwnCombos};
 use sf6_core::progress::{load_progress, save_progress};
 use sf6_core::version::{UPDATE_KEY, Updates};
 use wasm_bindgen::JsCast;
@@ -15,7 +16,7 @@ use crate::components::sidebar::Sidebar;
 use crate::components::toasts::{ToastStack, Toasts};
 use crate::pages::{
     character_detail::CharacterDetail, characters::Characters, combos::Combos, controls::Controls, frame_lab::FrameLab,
-    games::Games, home::Home, quiz::Quiz, training::Training, training_preview::TrainingPreview,
+    games::Games, home::Home, matchup::Matchup, quiz::Quiz, training::Training, training_preview::TrainingPreview,
 };
 use crate::state::{AppState, CombosView, PageId, ViewMemory};
 use crate::storage;
@@ -67,6 +68,8 @@ pub fn App() -> impl IntoView {
         history: RwSignal::new(load_history(storage::get(HISTORY_KEY).as_deref())),
         review: RwSignal::new(None),
         diary: RwSignal::new(load_diary(storage::get(DIARY_KEY).as_deref())),
+        own: RwSignal::new(OwnCombos::load(storage::get(OWN_KEY).as_deref())),
+        sheets: RwSignal::new(None),
         updates: RwSignal::new(Updates::load(storage::get(UPDATE_KEY).as_deref())),
     };
     provide_context(state);
@@ -174,6 +177,7 @@ pub fn App() -> impl IntoView {
                         },
                         PageId::Combos => view! { <Combos initial_character=target /> }.into_any(),
                         PageId::Frames => view! { <FrameLab tab=target /> }.into_any(),
+                        PageId::Fichas => view! { <Matchup pair=target /> }.into_any(),
                         PageId::Jogos => view! { <Games /> }.into_any(),
                         PageId::Quiz => view! { <Quiz /> }.into_any(),
                         PageId::Treino => {

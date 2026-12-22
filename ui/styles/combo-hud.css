@@ -448,6 +448,9 @@
 .calibrate__table th { width: 10rem; }
 .look__calm { margin-bottom: 1rem; }
 .calibrate .look__calm + .link { display: block; }
+.calibrate__stick { margin-bottom: 1.5rem; }
+.calibrate__stick .btn { margin-top: 0.75rem; }
+.calibrate__drift { min-height: 1.5em; margin: 0.6rem 0; }
 .calibrate__socd { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.75rem; margin-bottom: 1rem; }
 
 /* ---------- cartões ---------- */

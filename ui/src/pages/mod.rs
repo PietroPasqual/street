@@ -5,6 +5,7 @@ pub mod controls;
 pub mod frame_lab;
 pub mod games;
 pub mod home;
+pub mod matchup;
 pub mod quiz;
 pub mod training;
 pub mod training_preview;

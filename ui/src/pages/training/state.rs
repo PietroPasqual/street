@@ -1,9 +1,12 @@
 //! O que o Treino conhece antes de qualquer aperto: o que dá para treinar, com que nome, e os combos de cada lutador.
-use sf6_core::data::{Character, Combo, characters, get_combo};
+use leptos::prelude::untrack;
+use sf6_core::data::{Character, Combo, characters};
 use sf6_core::filters::by_difficulty;
 use sf6_core::input::bindings::{Binding, Bindings, binding_label};
 use sf6_core::input::judge::StepStatus;
 use sf6_core::input::types::Control;
+
+use crate::state::AppState;
 
 pub const DRILLS: [(&str, &str, &str); 7] = [
     ("qcf", "Meia-lua para frente (236P)", "236P"),
@@ -32,12 +35,14 @@ pub fn character(id: &str) -> &'static Character {
     with_combos().find(|c| c.id == id).or_else(|| with_combos().next()).expect("há personagens com combos")
 }
 
-pub fn combo_of(ch: &'static Character, id: &str) -> &'static Combo {
-    ch.combos.iter().find(|c| c.id == id).unwrap_or(by_difficulty(&ch.combos)[0])
+pub fn combo_of(s: AppState, ch: &'static Character, id: &str) -> &'static Combo {
+    let found = s.find_combo(id).filter(|(who, _)| who.id == ch.id).map(|(_, combo)| combo);
+    found.unwrap_or_else(|| by_difficulty(&ch.combos)[0])
 }
 
-pub fn find_combo(id: Option<&str>) -> (String, String) {
-    if let Some((fighter, combo)) = id.and_then(get_combo) {
+/// Lutador e combo onde o Treino abre: o pedido, se existir; senão o primeiro.
+pub fn first_combo(s: AppState, id: Option<&str>) -> (String, String) {
+    if let Some((fighter, combo)) = id.and_then(|id| untrack(|| s.find_combo(id))) {
         return (fighter.id.clone(), combo.id.clone());
     }
     let first = character("");

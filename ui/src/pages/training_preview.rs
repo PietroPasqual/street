@@ -9,7 +9,7 @@ use crate::components::icon::IconName;
 use crate::components::input_string::InputString;
 use crate::components::ladder_nav::LadderNav;
 use crate::components::notes::NotesButton;
-use crate::state::{InView, use_app};
+use crate::state::{AppState, InView, use_app};
 
 fn with_combos(content: &'static Content) -> impl Iterator<Item = &'static Character> {
     content.characters().iter().filter(|c| !c.combos.is_empty())
@@ -22,16 +22,15 @@ fn character(content: &'static Content, id: &str) -> &'static Character {
         .expect("há personagens com combos")
 }
 
-fn combo_of(ch: &'static Character, id: &str) -> &'static Combo {
-    ch.combos.iter().find(|c| c.id == id).unwrap_or(by_difficulty(&ch.combos)[0])
+fn combo_of(s: AppState, ch: &'static Character, id: &str) -> &'static Combo {
+    let found = s.find_combo(id).filter(|(who, _)| who.id == ch.id).map(|(_, combo)| combo);
+    found.unwrap_or_else(|| by_difficulty(&ch.combos)[0])
 }
 
 /// Lutador e combo onde o Treino abre: o pedido, se for deste jogo; senão o primeiro.
-fn find_combo(content: &'static Content, id: Option<&str>) -> (String, String) {
-    for c in with_combos(content) {
-        if let Some(combo) = c.combos.iter().find(|x| Some(x.id.as_str()) == id) {
-            return (c.id.clone(), combo.id.clone());
-        }
+fn first_combo(s: AppState, content: &'static Content, id: Option<&str>) -> (String, String) {
+    if let Some((fighter, combo)) = id.and_then(|id| untrack(|| s.find_combo(id))) {
+        return (fighter.id.clone(), combo.id.clone());
     }
     let first = character(content, "");
     (first.id.clone(), by_difficulty(&first.combos)[0].id.clone())
@@ -43,17 +42,16 @@ pub fn TrainingPreview(initial_combo: Option<String>) -> impl IntoView {
     let s = use_app();
     let content = s.content();
     let game = s.current_game();
-    let (first_char, first_combo) = find_combo(content, initial_combo.as_deref());
+    let (first_char, first_combo) = first_combo(s, content, initial_combo.as_deref());
     let character_id = RwSignal::new(first_char);
     let combo_id = RwSignal::new(first_combo);
 
-    let current = move || combo_of(character(content, &character_id.get()), &combo_id.get());
+    let current = move || combo_of(s, character(content, &character_id.get()), &combo_id.get());
     let current_id = Memo::new(move |_| current().id.clone());
     let compact = Compact::new(Mode::Train.into());
     let next_combo = move || {
-        let combos = &character(content, &character_id.get_untracked()).combos;
-        let next =
-            ladder_neighbors(&by_difficulty(combos), &current_id.get_untracked()).1.unwrap_or(by_difficulty(combos)[0]);
+        let combos = by_difficulty(untrack(|| s.combos_of(character(content, &character_id.get()))));
+        let next = ladder_neighbors(&combos, &current_id.get_untracked()).1.unwrap_or(combos[0]);
         combo_id.set(next.id.clone());
     };
     let learned = move || s.is_learned(&current_id.get());
@@ -97,7 +95,7 @@ pub fn TrainingPreview(initial_combo: Option<String>) -> impl IntoView {
                     <span>"Combo"</span>
                     <select on:change=move |e| combo_id.set(event_target_value(&e))>
                         {move || {
-                            by_difficulty(&character(content, &character_id.get()).combos)
+                            by_difficulty(s.combos_of(character(content, &character_id.get())))
                                 .into_iter()
                                 .map(|c| {
                                     let id = c.id.clone();
@@ -112,7 +110,7 @@ pub fn TrainingPreview(initial_combo: Option<String>) -> impl IntoView {
                     </select>
                 </label>
                 <LadderNav
-                    ladder=Signal::derive(move || by_difficulty(&character(content, &character_id.get()).combos))
+                    ladder=Signal::derive(move || by_difficulty(s.combos_of(character(content, &character_id.get()))))
                     combo_id=current_id
                     on_pick=move |id| combo_id.set(id)
                 />

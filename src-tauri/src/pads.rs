@@ -7,10 +7,11 @@
 //! Uma thread só para o app todo: ligar e desligar (cada visita ao Treino) só acorda e põe para dormir.
 
 use std::sync::Arc;
-use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::thread::Thread;
 
 use serde::Serialize;
+use sf6_core::input::deadzone::{DEADZONE_DEFAULT, DEADZONE_MAX, apply_deadzone};
 
 const BUTTONS: usize = 17;
 
@@ -29,7 +30,7 @@ pub struct Pad {
 }
 
 /// Um controle XInput no mapeamento padrão. `sticks` = [LX, LY, RX, RY] como o XInput entrega
-/// (Y positivo para cima); no padrão do navegador, Y positivo é para baixo.
+/// (Y positivo para cima); no padrão do navegador, Y positivo é para baixo. Sem zona morta.
 pub fn xinput_pad(buttons: u16, left_trigger: u8, right_trigger: u8, sticks: [i16; 4]) -> Pad {
     const BITS: [(u16, usize); 14] = [
         (0x1000, 0),  // A
@@ -53,19 +54,45 @@ pub fn xinput_pad(buttons: u16, left_trigger: u8, right_trigger: u8, sticks: [i1
     }
     out[6] = left_trigger > TRIGGER_THRESHOLD;
     out[7] = right_trigger > TRIGGER_THRESHOLD;
-    const XINPUT_AXIS_DEADZONE: f64 = 0.15;
-    let norm = |v: i16| {
-        let n = (f64::from(v) / 32767.0).clamp(-1.0, 1.0);
-        if n.abs() < XINPUT_AXIS_DEADZONE { 0.0 } else { n }
-    };
+    let norm = |v: i16| (f64::from(v) / 32767.0).clamp(-1.0, 1.0);
     let axes = vec![norm(sticks[0]), -norm(sticks[1]), norm(sticks[2]), -norm(sticks[3])];
     Pad { name: XINPUT_NAME.to_owned(), buttons: out, axes }
+}
+
+/// A zona morta em uso, trocada com a leitura andando.
+#[derive(Clone)]
+pub struct Zone(Arc<AtomicU64>);
+
+impl Default for Zone {
+    fn default() -> Self {
+        Zone(Arc::new(AtomicU64::new(DEADZONE_DEFAULT.to_bits())))
+    }
+}
+
+impl Zone {
+    /// Zero vale (o teste de drift lê a alavanca crua); o que não é número fica de fora.
+    pub fn set(&self, v: f64) {
+        if v.is_finite() {
+            self.0.store(v.clamp(0.0, DEADZONE_MAX).to_bits(), Ordering::Relaxed);
+        }
+    }
+
+    pub fn get(&self) -> f64 {
+        f64::from_bits(self.0.load(Ordering::Relaxed))
+    }
+}
+
+/// Aplica a zona morta às alavancas de cada controle.
+pub fn calm(mut pads: Vec<Pad>, zone: f64) -> Vec<Pad> {
+    pads.iter_mut().for_each(|p| apply_deadzone(&mut p.axes, zone));
+    pads
 }
 
 /// Liga e desliga a leitura; a thread é criada na primeira vez e reaproveitada.
 #[derive(Default)]
 pub struct Pads {
     active: Arc<AtomicBool>,
+    zone: Zone,
     worker: Option<Thread>,
     started: usize,
 }
@@ -78,10 +105,10 @@ impl Pads {
         match &self.worker {
             Some(t) => t.unpark(),
             None => {
-                let active = self.active.clone();
+                let (active, zone) = (self.active.clone(), self.zone.clone());
                 let handle = std::thread::Builder::new()
                     .name("controles".into())
-                    .spawn(move || backend::run(&active, &sink))
+                    .spawn(move || backend::run(&active, &zone, &sink))
                     .expect("thread dos controles");
                 self.worker = Some(handle.thread().clone());
                 self.started += 1;
@@ -92,6 +119,11 @@ impl Pads {
     /// Para de ler; a thread dorme até o próximo `start`.
     pub fn stop(&mut self) {
         self.active.store(false, Ordering::SeqCst);
+    }
+
+    /// Vale já para o próximo retrato.
+    pub fn set_deadzone(&self, v: f64) {
+        self.zone.set(v);
     }
 
     /// Quantas threads de leitura já foram criadas (sempre 0 ou 1).
@@ -114,13 +146,13 @@ mod backend {
 
     use windows_sys::Win32::UI::Input::XboxController::{XINPUT_STATE, XInputGetState};
 
-    use super::{Pad, wait_active, xinput_pad};
+    use super::{Pad, Zone, calm, wait_active, xinput_pad};
 
     const POLL: Duration = Duration::from_millis(4);
     /// Perguntar por um controle desconectado é caro no XInput: os vazios só de segundo em segundo.
     const PROBE: Duration = Duration::from_secs(1);
 
-    pub fn run(active: &AtomicBool, sink: &dyn Fn(&[Pad])) {
+    pub fn run(active: &AtomicBool, zone: &Zone, sink: &dyn Fn(&[Pad])) {
         loop {
             wait_active(active);
             let mut connected = [false; 4];
@@ -149,6 +181,7 @@ mod backend {
                         ));
                     }
                 }
+                let pads = calm(pads, zone.get());
                 if last.as_ref() != Some(&pads) {
                     sink(&pads);
                     last = Some(pads);
@@ -209,7 +242,7 @@ mod backend {
 
     use gilrs::{Axis, Button, Gilrs, GilrsBuilder};
 
-    use super::{BUTTONS, Pad, axis_index, button_index, wait_active};
+    use super::{BUTTONS, Pad, Zone, axis_index, button_index, calm, wait_active};
 
     const BUTTON_LIST: [Button; BUTTONS] = [
         Button::South,
@@ -252,7 +285,7 @@ mod backend {
             .collect()
     }
 
-    pub fn run(active: &AtomicBool, sink: &dyn Fn(&[Pad])) {
+    pub fn run(active: &AtomicBool, zone: &Zone, sink: &dyn Fn(&[Pad])) {
         // gatilho conta com pouco curso, como no navegador (o padrão do gilrs pede 75%)
         let Ok(mut g) = GilrsBuilder::new().set_axis_to_btn(0.12, 0.1).build() else {
             // sem suporte a controle nesta máquina: a interface segue com a API do navegador
@@ -261,14 +294,18 @@ mod backend {
         loop {
             wait_active(active);
             let mut last: Option<Vec<Pad>> = None;
+            let mut last_zone = zone.get();
             while active.load(Ordering::SeqCst) {
                 let got = g.next_event_blocking(Some(Duration::from_millis(250))).is_some();
                 // junta o que chegou de uma vez antes de mandar
                 while g.next_event().is_some() {}
-                if !got && last.is_some() {
+                // com outra zona morta, a alavanca parada também muda de valor
+                let zone = zone.get();
+                if !got && last.is_some() && zone == last_zone {
                     continue;
                 }
-                let now = snapshot(&g);
+                last_zone = zone;
+                let now = calm(snapshot(&g), zone);
                 if last.as_ref() != Some(&now) {
                     sink(&now);
                     last = Some(now);

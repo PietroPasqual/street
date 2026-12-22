@@ -1,7 +1,7 @@
 //! Depois da luta: o que mais quebrou, momento a momento, e o diário das lutas.
 use leptos::html::Section;
 use leptos::prelude::*;
-use sf6_core::data::{Character, Combo, characters, get_character, get_combo};
+use sf6_core::data::{Character, Combo, characters, get_character};
 use sf6_core::diary::{FightNote, FightResult, TAGS};
 use sf6_core::history::date_label;
 use sf6_core::hud::Mode;
@@ -246,7 +246,7 @@ pub fn FightDiary() -> impl IntoView {
     // a luta que a pessoa pediu para apagar, à espera do segundo clique
     let asking = RwSignal::new(None::<usize>);
     let row = move |i: usize, n: &FightNote| {
-        let combo = get_combo(&n.combo).map_or_else(
+        let combo = s.find_combo(&n.combo).map_or_else(
             || "Combo que não existe mais".to_owned(),
             |(fighter, combo)| format!("{}: {}", fighter.name, combo.name),
         );

@@ -28,6 +28,20 @@ Aplicativo desktop gratuito e offline de apoio para **Street Fighter 6**, **Tekk
 - **Notação flexível:** o menu alterna entre **Setas** e **Números**. No modo Setas, movimentos completos viram um símbolo único — meia-lua (`236`, `214`), meia-volta (`41236`, `63214`), Shoryuken (`623`, `421`), giro (`360`, `720`) e comandos `qcf`/`hcb` do Tekken — com o nome do movimento ao passar o mouse.
 - **Botões padrão e próximas atualizações:** a tela **Controles** traz os padrões de fábrica para teclado, controle (Xbox / PlayStation, ex.: `RB / R1`) e hitbox, incluindo dicas do Moderno (SF6) e atalhos sugeridos de Dash e Roman Cancel (Strive). O quadro **Próximas atualizações** no Início resume anúncios oficiais de temporadas e patches (em `upcoming`, no `devices.json` de cada jogo).
 
+### Frames, punição e quiz (Street Fighter 6)
+
+- **Tabela de golpes:** início, ativo, recuperação e vantagem de cada golpe, com o que mudou no último patch destacado ao lado do valor antigo.
+- **O que pune:** escolha o golpe do rival, ou digite a desvantagem, e veja os golpes e combos que chegam a tempo.
+- **Okizeme:** a partir da vantagem da queda, o que fazer para o próximo golpe já estar ativo quando o rival levanta.
+- **Plus, Safe ou Punível?:** um quiz de um golpe por vez, com a explicação na resposta.
+
+Os números vêm da wiki [SuperCombo](https://wiki.supercombo.gg) e vão dentro do app: nada é consultado durante o uso.
+
+### Fichas de matchup, replays e os seus combos
+
+- **Fichas de matchup:** lembretes para reler antes da luta, a sua resposta a cada golpe do rival e replays (código do CFN ou link do YouTube com o momento). Abrem com `Ctrl+K` (*"contra ken"*) ou pela página do lutador. É você quem escolhe o rival: o app não olha o jogo.
+- **Meus combos:** na página do lutador, escreva as suas rotas, treine e troque com outras pessoas num arquivo JSON. O app confere cada combo do arquivo antes de aceitar.
+
 ### Busca rápida, notas e visual Arena 2.0
 
 - **Paleta de comandos (`Ctrl+K`):** busca instantânea por lutadores, golpes, mecânicas (*Drive Rush*, *Punish Counter*, *Tornado*, *Roman Cancel*), telas, ajustes e troca de jogo sem tirar a mão do teclado. No Treino, se o `Ctrl` estiver calibrado como botão de jogo, ele continua funcionando como golpe.
@@ -76,6 +90,7 @@ A gravação é de um combo por vez: para trocar, encerre ou descarte (`F9`). A 
 - **Resumo da sessão e gargalo:** compara acerto entre P1 e P2 e aponta automaticamente o passo onde o combo mais quebra a partir de 3 tentativas (ex.: *"Passo 2: 33% de acerto no lado P2"*).
 - **Ritmo e metrônomo (`F3`):** exibe as linhas **Ritmo** e **Você** com espera estimada em frames (`frames.json` da SuperCombo ou seu último acerto confirmado com `F10`) e modo **Mais devagar** (metade da velocidade).
 - **Trecho, Misturar e Confirmação:** **Trecho** isola 2 golpes (incluindo o passo gargalo) sem afetar o histórico; **Misturar os que já sei** alterna combos aprendidos; **Confirmação** treina a reação (*Acertou* vs. *Defendeu*) medindo seu tempo de resposta em frames.
+- **Zona morta e teste de drift:** na calibração, meça se a alavanca se mexe sozinha e ajuste a zona morta de 5% a 80%.
 - **Histórico e revisão:** salva acertos diários de Treino e Luta e destaca combos parados há 7 dias ou mais em **Para revisar** no Início. Tudo fica armazenado localmente e entra no arquivo de backup.
 
 ### Como o juiz e a simulação funcionam
@@ -109,6 +124,9 @@ Quem usava a versão anterior (**SF6 Guia**, em Electron ou Rust) mantém automa
 | `sf6guia:bindings` | Calibração de teclas, botões e atalhos | Sim |
 | `hitconfirm:hud` | Modo, opacidade, desempenho máximo e posição da janela compacta | Sim |
 | `hitconfirm:socd` | Regra SOCD escolhida (`neutral` ou `up`) | Sim |
+| `hitconfirm:fichas` | Fichas de matchup: lembretes, respostas e replays | Sim |
+| `hitconfirm:combos` | Os combos que você escreveu ou importou | Sim |
+| `hitconfirm:zona-morta` | Zona morta da alavanca | Sim |
 | `hitconfirm:versao` | Preferência e última data de checagem de nova versão | Não |
 | `sf6guia:importado` | Marca interna de migração concluída do Electron | Não |
 
@@ -118,7 +136,7 @@ Quem usava a versão anterior (**SF6 Guia**, em Electron ou Rust) mantém automa
 
 Todo o projeto é escrito em Rust:
 
-- `core/` (`sf6-core`) — dados dos jogos (`core/data/`), notação, filtros, progresso, backup, simulação (`sim.rs`), juiz (`judge.rs`), modo Luta (`fight.rs`), revisão (`review.rs`) e diário (`diary.rs`), sem dependência de interface.
+- `core/` (`sf6-core`) — dados dos jogos (`core/data/`), notação, filtros, progresso, backup, simulação (`sim.rs`), juiz (`judge.rs`), modo Luta (`fight.rs`), revisão (`review.rs`), diário (`diary.rs`), frame data (`moves.rs`, `quiz.rs`), fichas (`sheets.rs`) e combos próprios (`own_combos.rs`), sem dependência de interface.
 - `ui/` (`sf6-ui`) — frontend em [Leptos](https://leptos.dev) compilado para WebAssembly via [Trunk](https://trunkrs.dev).
 - `src-tauri/` (`sf6-guia`) — casca desktop em [Tauri 2](https://tauri.app) (WebView2 no Windows / WebKitGTK no Linux), captura global de teclado (`WH_KEYBOARD_LL` no Windows, `rdev` no Linux/macOS), leitura de controles (`XInput` / `gilrs`) e janela compacta.
 
@@ -152,6 +170,10 @@ npm ci && xvfb-run -a npx playwright test       # interface no navegador (Playwr
 cargo build -p sf6-guia --release --features tauri/custom-protocol
 xvfb-run -a node tests/desktop/desktop.mjs      # app desktop real (requer tauri-driver)
 ```
+
+### Dados da wiki
+
+`tools/golpes.py` baixa as páginas de frame data da SuperCombo e gera `core/data/sf6/moves.json`, comparando com a versão anterior ao patch. Só roda quando alguém quer atualizar os dados; o app não o usa.
 
 ### Build e publicação (Windows)
 

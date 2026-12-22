@@ -129,6 +129,9 @@ impl Combo {
             return None;
         }
         Some(match self.modern_missing.as_slice() {
+            [] if crate::own_combos::is_own(&self.id) => {
+                format!("Você não escreveu a versão {label}. Os botões acima são do Clássico.")
+            }
             [] => format!("Ainda sem versão {label} conferida. Os botões acima são do Clássico."),
             [one] => format!("Só sai no Clássico: o {label} não tem o {one}."),
             [rest @ .., last] => format!("Só sai no Clássico: o {label} não tem o {} nem o {last}.", rest.join(", o ")),

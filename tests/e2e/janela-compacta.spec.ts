@@ -229,7 +229,7 @@ test('o fundo da janela compacta se ajusta na calibração e não mexe no resto 
   const fundo = page.getByRole('slider', { name: 'Fundo da janela compacta' });
   await expect(fundo).toHaveValue('92');
   await fundo.fill('80');
-  await expect(page.locator('.look__value')).toHaveText('80%');
+  await expect(page.locator('.look', { hasText: 'Fundo' }).locator('.look__value')).toHaveText('80%');
   await page.getByRole('button', { name: 'Janela compacta', exact: true }).click();
   await page.setViewportSize(TAMANHO.Treino);
   await expect(page.locator('html')).toHaveCSS('--hud-alpha', '0.80');

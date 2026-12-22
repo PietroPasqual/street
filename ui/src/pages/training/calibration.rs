@@ -6,15 +6,22 @@ use sf6_core::input::bindings::{
     BINDINGS_KEY, Binding, Bindings, CONTROLS, binding_label, binding_owners, default_bindings, load_bindings,
     save_bindings, set_binding,
 };
+use sf6_core::input::deadzone::{
+    DEADZONE_KEY, DEADZONE_MAX, DEADZONE_MIN, DEADZONE_STEP, DRIFT_MS, Drift, DriftTest, clamp_deadzone, load_deadzone,
+    percent, save_deadzone,
+};
 use sf6_core::input::direction::SocdMode;
 use sf6_core::input::types::Control;
 
 use super::state::control_label;
 use crate::components::compact_button::CompactLook;
+use crate::input::Sticks;
 use crate::storage;
 
 /// Quanto tempo o aviso da calibração (com o "Desfazer") fica na tela.
 const NOTICE_MS: u64 = 10_000;
+/// Antes de medir o drift, o tempo de a leitura sem zona morta chegar.
+const DRIFT_WARMUP_MS: u64 = 500;
 
 /// Aviso da calibração, com as ligações de antes para o "Desfazer".
 #[derive(Clone)]
@@ -39,6 +46,7 @@ pub struct Calibration {
     pub bindings: RwSignal<Bindings>,
     /// O controle que espera uma tecla ou um botão.
     pub waiting: RwSignal<Option<Control>>,
+    pub sticks: Sticks,
     notice: RwSignal<Option<Notice>>,
     seq: StoredValue<u32>,
 }
@@ -48,6 +56,11 @@ impl Calibration {
         Calibration {
             bindings: RwSignal::new(load_bindings(storage::get(BINDINGS_KEY).as_deref())),
             waiting: RwSignal::new(None),
+            sticks: Sticks {
+                zone: RwSignal::new(load_deadzone(storage::get(DEADZONE_KEY).as_deref())),
+                testing: RwSignal::new(false),
+                drift: StoredValue::new(None),
+            },
             notice: RwSignal::new(None),
             seq: StoredValue::new(0),
         }
@@ -115,6 +128,86 @@ impl Calibration {
             }
         }
         waiting.set(None);
+    }
+}
+
+/// A zona morta da alavanca e o teste que diz se ela se mexe sozinha. Só lê o controle.
+#[component]
+fn StickPanel(sticks: Sticks) -> impl IntoView {
+    let Sticks { zone, testing, drift } = sticks;
+    let result = RwSignal::new(None::<Drift>);
+    let pick = move |v: f64| {
+        let v = clamp_deadzone(v);
+        zone.set(v);
+        storage::set(DEADZONE_KEY, &save_deadzone(v));
+    };
+    // a pessoa pode sair do Treino no meio do teste
+    let finish = move || {
+        let Some(test) = drift.try_update_value(Option::take) else { return };
+        let _ = testing.try_set(false);
+        let _ = result.try_set(Some(test.unwrap_or_default().result()));
+    };
+    let start = move |_| {
+        result.set(None);
+        testing.set(true);
+        set_timeout(
+            move || {
+                if drift.try_set_value(Some(DriftTest::default())).is_none() {
+                    set_timeout(finish, Duration::from_millis(DRIFT_MS));
+                }
+            },
+            Duration::from_millis(DRIFT_WARMUP_MS),
+        );
+    };
+    let step = |v: f64| (v * 100.0).round().to_string();
+    view! {
+        <div class="calibrate__stick">
+            <label class="look">
+                <span>"Zona morta da alavanca"</span>
+                <input
+                    type="range"
+                    min=step(DEADZONE_MIN)
+                    max=step(DEADZONE_MAX)
+                    step=step(DEADZONE_STEP)
+                    disabled=move || testing.get()
+                    prop:value=move || step(zone.get())
+                    on:input=move |e| {
+                        if let Ok(v) = event_target_value(&e).parse::<f64>() {
+                            pick(v / 100.0);
+                        }
+                    }
+                />
+                <output class="look__value">{move || percent(zone.get())}</output>
+            </label>
+            <p class="calibrate__intro">
+                "Quanto a alavanca pode sair do centro sem contar. O Treino só lê uma direção depois da metade do curso; acima de 50%, a zona morta passa a mandar."
+            </p>
+            <button
+                type="button"
+                class="btn btn--secondary btn--small"
+                aria-disabled=move || testing.get().to_string()
+                on:click=move |e| if !testing.get_untracked() { start(e) }
+            >
+                {move || if testing.get() { "Testando..." } else { "Testar o drift" }}
+            </button>
+            <p class="calibrate__drift" role="status">
+                {move || {
+                    if testing.get() {
+                        "Solte a alavanca e não encoste no controle por 4 segundos.".to_owned()
+                    } else {
+                        result.get().map(|r| r.words(zone.get())).unwrap_or_default()
+                    }
+                }}
+            </p>
+            {move || {
+                let better = result.get()?.offer(zone.get())?;
+                Some(view! {
+                    <button type="button" class="btn btn--secondary btn--small" on:click=move |_| pick(better)>
+                        {format!("Usar {}", percent(better))}
+                    </button>
+                })
+            }}
+        </div>
     }
 }
 
@@ -212,6 +305,7 @@ pub fn CalibrationPanel(
                         .collect_view()}
                 </select>
             </label>
+            <StickPanel sticks=calibration.sticks />
             <CompactLook />
             <button type="button" class="link" on:click=move |_| calibration.restore()>"Restaurar o padrão"</button>
         </details>

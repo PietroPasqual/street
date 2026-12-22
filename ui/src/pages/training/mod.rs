@@ -11,7 +11,7 @@ use std::time::Duration;
 use leptos::html;
 use leptos::prelude::*;
 use sf6_core::confirm::{Outcome, Round, Score, decision, review, signal_after, time_to_decide};
-use sf6_core::data::{Character, Combo, Situation, get_combo, situation_label};
+use sf6_core::data::{Character, Combo, Situation, situation_label};
 use sf6_core::filters::{by_difficulty, ladder, ladder_neighbors};
 use sf6_core::history::{Pace, Tempo, pace, simulated, timed};
 use sf6_core::hud::Mode;
@@ -68,7 +68,7 @@ const SWAP_MS: u64 = 900;
 #[component]
 pub fn Training(initial_combo: Option<String>) -> impl IntoView {
     let s = use_app();
-    let (first_char, first_combo) = find_combo(initial_combo.as_deref());
+    let (first_char, first_combo) = first_combo(s, initial_combo.as_deref());
     let character_id = RwSignal::new(first_char);
     let combo_id = RwSignal::new(first_combo);
     // só os combos de uma situação; sem ela, a escada inteira
@@ -108,11 +108,11 @@ pub fn Training(initial_combo: Option<String>) -> impl IntoView {
     // na luta nada soa, com o som ligado ou não
     let sound_on = Memo::new(move |_| sound.get() && !fighting.get());
 
-    let current = move || combo_of(character(&character_id.get()), &combo_id.get());
+    let current = move || combo_of(s, character(&character_id.get()), &combo_id.get());
     let current_id = Memo::new(move |_| current().id.clone());
     // no treino de confirmação só entram os combos que têm um cancelamento para decidir
     let rungs_of = move |fighter: &'static Character, situation: Option<Situation>| {
-        let mut list = ladder(&fighter.combos, situation);
+        let mut list = ladder(s.combos_of(fighter), situation);
         if kind.get() == Kind::Confirm {
             list.retain(|c| decision(&parse_combo_for(fighter, &c.input)).is_some());
         }
@@ -649,7 +649,7 @@ pub fn Training(initial_combo: Option<String>) -> impl IntoView {
         }
     });
     let on_capture = Rc::new(move |b: Option<Binding>| calibration.capture(b));
-    let inputs = use_inputs(bindings, calibration.waiting, on_event, on_capture);
+    let inputs = use_inputs(bindings, calibration.waiting, calibration.sticks, on_event, on_capture);
 
     // relógio para perceber quando o próximo golpe não veio a tempo — só durante uma tentativa em andamento
     let running = Memo::new(move |_| {
@@ -993,7 +993,7 @@ pub fn Training(initial_combo: Option<String>) -> impl IntoView {
 
             {move || {
                 let done = s.review.get().filter(|_| !fighting.get())?;
-                let (fighter, combo) = get_combo(&done.combo_id)?;
+                let (fighter, combo) = s.find_combo(&done.combo_id)?;
                 let own_beats = move |i: usize| {
                     let st = parse_combo_for(fighter, &combo.input);
                     let tempo = s.history.with_untracked(|h| h.practice(&combo.id)?.tempo(st.len()));

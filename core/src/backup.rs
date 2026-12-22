@@ -6,8 +6,11 @@ use crate::diary::{DIARY_KEY, load_diary};
 use crate::games::{GAME_KEY, GAMES, load_game};
 use crate::history::{HISTORY_KEY, load_history};
 use crate::input::bindings::BINDINGS_KEY;
+use crate::input::deadzone::{DEADZONE_KEY, load_deadzone, percent};
 use crate::input::direction::{SOCD_KEY, SocdMode};
+use crate::own_combos::{OWN_KEY, OwnCombos};
 use crate::progress::load_progress;
+use crate::sheets::{SHEETS_KEY, Sheets};
 
 pub const BACKUP_APP: &str = "hit-confirm";
 pub const BACKUP_VERSION: u64 = 1;
@@ -21,7 +24,7 @@ pub fn backup_keys() -> Vec<&'static str> {
             keys.push(g.progress_key);
         }
     }
-    keys.extend([HISTORY_KEY, DIARY_KEY, BINDINGS_KEY, HUD_KEY, SOCD_KEY]);
+    keys.extend([HISTORY_KEY, DIARY_KEY, SHEETS_KEY, OWN_KEY, BINDINGS_KEY, DEADZONE_KEY, HUD_KEY, SOCD_KEY]);
     keys
 }
 
@@ -72,6 +75,14 @@ impl Backup {
             } else if *key == DIARY_KEY {
                 let n = load_diary(Some(raw)).notes().len();
                 out.push(format!("Diário: {n} {}", if n == 1 { "luta" } else { "lutas" }));
+            } else if *key == SHEETS_KEY {
+                let n = Sheets::load(Some(raw)).len();
+                out.push(format!("Matchups: {n} {}", if n == 1 { "ficha" } else { "fichas" }));
+            } else if *key == OWN_KEY {
+                let n = OwnCombos::load(Some(raw)).len();
+                out.push(format!("Seus combos: {n} {}", if n == 1 { "rota" } else { "rotas" }));
+            } else if *key == DEADZONE_KEY {
+                out.push(format!("Zona morta da alavanca: {}", percent(load_deadzone(Some(raw)))));
             } else if *key == BINDINGS_KEY {
                 out.push("Calibração de teclas e botões".to_owned());
             } else if *key == HUD_KEY {

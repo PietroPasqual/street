@@ -61,7 +61,7 @@ test('página do personagem mostra especiais e combos, e a notação alterna', a
   await expect(shoryuken.locator('.motion[title="Shoryuken"]')).toBeVisible();
   await page.getByRole('group', { name: 'Mostrar comandos em' }).getByRole('button', { name: 'Números' }).click();
   await expect(hadoken).toContainText('236');
-  await expect(page.getByRole('heading', { name: 'Combos' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Combos', exact: true })).toBeVisible();
 });
 
 test('marcar combo como aprendido persiste após recarregar', async ({ page }) => {

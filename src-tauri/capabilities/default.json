@@ -7,6 +7,7 @@
     "core:event:default",
     "allow-legacy-storage",
     "allow-save-backup",
+    "allow-save-combos",
     "allow-keyboard-start",
     "allow-keyboard-set-codes",
     "allow-keyboard-stop",
@@ -15,6 +16,8 @@
     "allow-set-click-through",
     "allow-pads-start",
     "allow-pads-stop",
-    "allow-open-releases"
+    "allow-pads-set-deadzone",
+    "allow-open-releases",
+    "allow-open-video"
   ]
 }

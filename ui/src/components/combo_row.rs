@@ -8,7 +8,7 @@ use wasm_bindgen_futures::{JsFuture, spawn_local};
 
 use crate::components::art::Face;
 use crate::components::input_string::InputString;
-use crate::state::{PageId, use_app};
+use crate::state::{AppState, PageId, use_app};
 
 fn write_clipboard_promise(text: &str) -> Option<js_sys::Promise> {
     let win = web_sys::window()?;
@@ -20,15 +20,34 @@ fn write_clipboard_promise(text: &str) -> Option<js_sys::Promise> {
     res.dyn_into::<js_sys::Promise>().ok()
 }
 
+/// Copia um texto e avisa.
+pub fn copy(s: AppState, text: String, done: &'static str) {
+    let failed = move || s.toasts.failed("Não deu para copiar. Selecione o texto na tela e use Ctrl+C.");
+    let Some(promise) = write_clipboard_promise(&text) else { return failed() };
+    spawn_local(async move {
+        if JsFuture::from(promise).await.is_ok() {
+            s.toasts.done(done, Some(text));
+        } else {
+            failed();
+        }
+    });
+}
+
 #[component]
-pub fn ComboRow(combo: &'static Combo, #[prop(default = None)] character: Option<&'static Character>) -> impl IntoView {
+pub fn ComboRow(
+    combo: &'static Combo,
+    #[prop(default = None)] character: Option<&'static Character>,
+    /// Botões a mais, depois dos de sempre.
+    #[prop(optional, into)]
+    extra: Option<ViewFn>,
+) -> impl IntoView {
     let s = use_app();
     let done = move || s.is_learned(&combo.id);
     let game = s.current_game();
     // sem versão nesse controle, o combo continua nos botões do Clássico
     let is_modern = move || combo.is_modern_in(s.control_mode());
     let patched: &'static [String] = if has_frames(game.id) { combo_changes(&combo.id) } else { &[] };
-    let copy = move |_| {
+    let on_copy = move |_| {
         let modern = is_modern();
         let mode = if modern { ControlMode::Modern } else { ControlMode::Classic };
         let notation = if modern { game.modern_notation } else { game.notation };
@@ -37,15 +56,7 @@ pub fn ComboRow(combo: &'static Combo, #[prop(default = None)] character: Option
             NotationMode::Arrows => to_arrows_with(raw, notation),
             NotationMode::Numpad => raw.to_string(),
         };
-        let failed = move || s.toasts.failed("Não deu para copiar. Selecione o comando na tela e use Ctrl+C.");
-        let Some(promise) = write_clipboard_promise(&text) else { return failed() };
-        spawn_local(async move {
-            if JsFuture::from(promise).await.is_ok() {
-                s.toasts.done("Combo copiado", Some(text));
-            } else {
-                failed();
-            }
-        });
+        copy(s, text, "Combo copiado");
     };
     view! {
         <li class=move || if done() { "combo combo--done" } else { "combo" } data-anchor=combo.id.clone()>
@@ -65,7 +76,7 @@ pub fn ComboRow(combo: &'static Combo, #[prop(default = None)] character: Option
                     <button
                         type="button"
                         class="btn btn--secondary btn--small"
-                        on:click=copy
+                        on:click=on_copy
                     >
                         "Copiar"
                     </button>
@@ -84,6 +95,7 @@ pub fn ComboRow(combo: &'static Combo, #[prop(default = None)] character: Option
                     >
                         {move || if done() { "Aprendido" } else { "Marcar como aprendido" }}
                     </button>
+                    {extra.map(|extra| extra.run())}
                 </div>
             </div>
             {move || {
@@ -119,7 +131,7 @@ pub fn ComboRow(combo: &'static Combo, #[prop(default = None)] character: Option
                 </p>
             })}
             {combo.when.clone().map(|w| view! { <p class="combo__when"><strong>"Quando usar: "</strong>{w}</p> })}
-            <p class="combo__tip">{combo.tip.clone()}</p>
+            {(!combo.tip.is_empty()).then(|| view! { <p class="combo__tip">{combo.tip.clone()}</p> })}
         </li>
     }
 }

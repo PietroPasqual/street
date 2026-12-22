@@ -1,7 +1,7 @@
 use leptos::ev::{KeyboardEvent, MouseEvent};
 use leptos::html::{Dialog, Div, Input};
 use leptos::prelude::*;
-use sf6_core::data::{Character, Move};
+use sf6_core::data::{Character, Combo, Move};
 use sf6_core::games::{GAMES, Game};
 use sf6_core::mechanics::{Mechanic, mechanics_for};
 use sf6_core::moves::has_frames;
@@ -28,6 +28,10 @@ enum Action {
     Fighter(&'static Character),
     Move(&'static Character, &'static Move),
     Mechanic(&'static Mechanic),
+    /// Ficha de matchup: o meu lutador e o rival.
+    Sheet(&'static Character, Option<&'static Character>),
+    /// Um combo escrito pela pessoa: abre no Treino.
+    Own(&'static Combo),
     Page(PageId),
     Frames(Tab),
     Game(&'static Game),
@@ -133,6 +137,28 @@ fn groups(s: AppState) -> Vec<Group> {
         .filter(|g| g.available && g.id != game.id)
         .map(|g| entry(format!("Trocar para {}", g.name), format!("{} jogo", g.short), "", Action::Game(g)));
 
+    // as fichas que já existem primeiro, depois um "contra" para cada rival
+    s.load_sheets();
+    let sheet_entry = |me: &'static Character, rival: Option<&'static Character>| {
+        let label = rival.map_or_else(|| format!("Ficha de {}", me.name), |r| format!("Contra {}", r.name));
+        let aliases = format!("ficha matchup vs {}", rival.map_or("", |r| r.name.as_str()));
+        entry(label, aliases, format!("com {}", me.name), Action::Sheet(me, rival))
+    };
+    let known = s.sheet_pairs();
+    let mut sheets: Vec<Entry> = known.iter().map(|&(me, rival)| sheet_entry(me, rival)).collect();
+    sheets.extend(content.characters().iter().filter_map(|rival| {
+        let me = s.me_against(rival);
+        let listed = known.iter().any(|(a, b)| a.id == me.id && b.is_some_and(|b| b.id == rival.id));
+        (!listed).then(|| sheet_entry(me, Some(rival)))
+    }));
+    let own = s.own.with(|own| {
+        let of = |(who, combo): (&str, &'static Combo)| {
+            let who = content.get_character(who)?.name.clone();
+            Some(entry(combo.name.clone(), who.clone(), who, Action::Own(combo)))
+        };
+        own.in_game(game.id).into_iter().filter_map(of).collect::<Vec<_>>()
+    });
+
     let group = |title, entries: Vec<Entry>, at_rest: usize, max, min_letters| Group {
         title,
         at_rest: at_rest.min(entries.len()),
@@ -142,6 +168,7 @@ fn groups(s: AppState) -> Vec<Group> {
     };
     let mut screens: Vec<Entry> =
         s.nav_items().iter().map(|&(page, label)| entry(label, "ir tela", "", Action::Page(page))).collect();
+    screens.push(entry("Fichas de matchup", "ir tela rival contra lembretes", "", Action::Page(PageId::Fichas)));
     if has_frames(game.id) {
         screens.extend(Tab::ALL.map(|t| entry(t.title(), t.aliases(), "", Action::Frames(t))));
     }
@@ -157,9 +184,11 @@ fn groups(s: AppState) -> Vec<Group> {
             1,
         ),
         group("Combos por mecânica", mechanics.collect(), 9, 9, 1),
+        group("Meus combos", own, 0, 5, 1),
         group("Golpes", moves.collect(), 0, 6, 2),
+        group("Fichas de matchup", sheets, 0, 4, 2),
         group("Ajustes", settings, 9, 9, 1),
-        group("Telas", screens, 10, 10, 1),
+        group("Telas", screens, 11, 11, 1),
         group("Jogos", games.collect(), 9, 9, 1),
     ]
 }
@@ -198,6 +227,8 @@ fn perform(s: AppState, action: Action, typed: String) {
         }
         Action::Search => s.show_combos(CombosView { query: typed, ..CombosView::default() }),
         Action::Page(page) => s.go(page, None),
+        Action::Sheet(me, rival) => s.open_sheet(me, rival),
+        Action::Own(combo) => s.go(PageId::Treino, Some(combo.id.clone())),
         Action::Frames(tab) => s.go(PageId::Frames, Some(tab.id().to_owned())),
         Action::Game(game) => s.choose_game(game),
         Action::Notation(mode) => {
@@ -354,7 +385,8 @@ pub fn CommandPalette() -> impl IntoView {
         let icon = |name| view! { <Icon name=name /> }.into_any();
         let icon = match e.action {
             Action::Fighter(c) | Action::Move(c, _) => face(c),
-            Action::Mechanic(_) => icon(IconName::Combos),
+            Action::Mechanic(_) | Action::Own(_) => icon(IconName::Combos),
+            Action::Sheet(me, rival) => face(rival.unwrap_or(me)),
             Action::Page(page) => icon(icon_for(page)),
             Action::Frames(_) => icon(icon_for(PageId::Frames)),
             Action::Game(_) => icon(IconName::Pad),

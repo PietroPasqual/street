@@ -89,3 +89,66 @@ test('sair do Treino antes de o aviso vencer não derruba o app', async ({ page 
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Combos');
   expect(erros).toEqual([]);
 });
+
+test('teste de drift: mede a alavanca solta e oferece a zona morta que cobre', async ({ page }) => {
+  await open(page);
+  const painel = page.locator('.calibrate__stick');
+  const zona = painel.getByLabel('Zona morta da alavanca');
+  await expect(zona).toHaveValue('15');
+  await setPad(page, pad([], [0.24, 0, 0, 0]));
+  await painel.getByRole('button', { name: 'Testar o drift' }).click();
+  await expect(painel.locator('.calibrate__drift')).toContainText('Solte a alavanca');
+  await expect(painel.locator('.calibrate__drift')).toContainText('Drift de 24%, acima da zona morta de 15%', { timeout: 8000 });
+  await painel.getByRole('button', { name: 'Usar 30%' }).click();
+  await expect(zona).toHaveValue('30');
+  await expect(painel.locator('.calibrate__drift')).toContainText('coberto');
+  expect(await page.evaluate(() => localStorage.getItem('hitconfirm:zona-morta'))).toBe('{"deadzone":0.3}');
+});
+
+test('a zona morta grande segura uma alavanca presa', async ({ page }) => {
+  await open(page);
+  const monitor = page.getByTestId('monitor');
+  await page.getByLabel('Zona morta da alavanca').fill('70');
+  await setPad(page, pad([], [0.6, 0, 0, 0]));
+  await setPad(page, pad([3], [0.6, 0, 0, 0]));
+  await expect(monitor).toContainText('botão 3');
+  await setPad(page, pad([], [0.9, 0, 0, 0]));
+  await expect(monitor).toContainText('eixo 0: +0.90');
+});
+
+test('no app desktop, a casca recebe a zona morta, e zero só durante o teste', async ({ page }) => {
+  await page.addInitScript(() => {
+    const w = window as unknown as { __TAURI__: unknown; __zones: number[] };
+    w.__zones = [];
+    w.__TAURI__ = {
+      core: {
+        invoke: async (cmd: string, args: { value: number }) => {
+          if (cmd === 'pads_set_deadzone') w.__zones.push(args.value);
+          return cmd === 'legacy_storage' ? { progress: null, bindings: null } : null;
+        },
+      },
+      event: { listen: async () => () => undefined },
+    };
+  });
+  await open(page);
+  const painel = page.locator('.calibrate__stick');
+  await painel.getByRole('button', { name: 'Testar o drift' }).click();
+  await expect(painel.locator('.calibrate__drift')).toContainText('Nenhuma alavanca respondeu', { timeout: 8000 });
+  expect(await page.evaluate(() => (window as unknown as { __zones: number[] }).__zones)).toEqual([0.15, 0, 0.15]);
+});
+
+test('sair do Treino no meio do teste de drift não derruba o app', async ({ page }) => {
+  const erros: string[] = [];
+  page.on('pageerror', (e) => erros.push(e.message));
+  page.on('console', (m) => m.type() === 'error' && erros.push(m.text()));
+  await open(page);
+  await setPad(page, pad([], [0.24, 0, 0, 0]));
+  await page.getByRole('button', { name: 'Testar o drift' }).click();
+  await page.waitForTimeout(800);
+  await page.getByRole('navigation').getByRole('button', { name: 'Início', exact: true }).click();
+  await page.waitForTimeout(4500);
+  await page.getByRole('navigation').getByRole('button', { name: 'Treino', exact: true }).click();
+  await page.getByText('Calibrar teclas e botões').click();
+  await expect(page.getByRole('button', { name: 'Testar o drift' })).toBeVisible();
+  expect(erros).toEqual([]);
+});

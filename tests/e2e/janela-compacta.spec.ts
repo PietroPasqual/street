@@ -1,4 +1,5 @@
 import { expect, test, type Locator, type Page } from './fixtures';
+import { poke } from './teclas';
 
 // A casca desktop é imitada: cada comando fica anotado em __calls, e "hud:click-through" pode ser
 // disparado pelo teste como se o atalho global tivesse sido apertado.
@@ -55,17 +56,6 @@ const compactar = async (page: Page, nome: 'Treino' | 'Luta' = 'Treino') => {
   await expect(hud(page)).toBeVisible();
 };
 
-const poke = async (page: Page, { certo = true, frente = 'd', espera = 80 } = {}) => {
-  const k = page.keyboard;
-  await k.down('s');
-  await k.press('k');
-  await page.waitForTimeout(espera);
-  if (!certo) await k.up('s');
-  await k.down(frente);
-  if (certo) await k.up('s');
-  await k.press('o');
-  await k.up(frente);
-};
 
 const hud = (page: Page) => page.getByTestId('hud');
 const barra = (page: Page) => page.getByRole('toolbar', { name: 'Opções da janela compacta' });

@@ -1,4 +1,5 @@
 import { expect, test, type Page } from './fixtures';
+import { poke, tocar, toque, type Toque } from './teclas';
 
 const open = async (page: Page) => {
   await page.goto('/');
@@ -24,11 +25,9 @@ test('o passo da vez fica destacado e anda com o combo', async ({ page }) => {
   await expect(steps(page).nth(1)).toHaveAttribute('aria-current', 'step');
   await expect(steps(page).nth(0)).not.toHaveClass(/step--current/);
 
-  await page.waitForTimeout(80);
-  await k.down('d');
   await k.up('s');
-  await k.press('o');
-  await k.up('d');
+  await expect(page.getByRole('status')).toContainText('Errou');
+  await poke(page);
   await expect(page.getByRole('status')).toContainText('Acertou');
   // tentativa terminada: nenhum passo é "o da vez"
   await expect(page.locator('.step--current')).toHaveCount(0);
@@ -58,22 +57,12 @@ test('o histórico mostra o intervalo em frames e as direções antes do aperto'
 
 test('dois botões juntos aparecem os dois no histórico, mesmo chegando um depois do outro', async ({ page }) => {
   await open(page);
-  await page.keyboard.down('u');
-  await page.keyboard.down('i');
-  await page.keyboard.up('u');
-  await page.keyboard.up('i');
+  await tocar(page, [[0, 'u', true], [3, 'i', true], [40, 'u', false], [43, 'i', false]]);
   await expect(log(page)).toHaveCount(1);
   await expect(log(page).first()).toContainText(/LP\s*MP/);
 });
 
 /** Aperta e solta, com tempo para o app separar um golpe do seguinte. */
-const golpe = async (page: Page, tecla: string, espera = 90) => {
-  await page.keyboard.down(tecla);
-  await page.waitForTimeout(30);
-  await page.keyboard.up(tecla);
-  await page.waitForTimeout(espera);
-};
-
 const abrirCombo = async (page: Page, lutador: string, combo: string) => {
   await open(page);
   await page.getByLabel('Personagem').selectOption({ label: lutador });
@@ -82,55 +71,51 @@ const abrirCombo = async (page: Page, lutador: string, combo: string) => {
 
 test('Drive Rush conta: sai com a tecla de Parry, e sem ele o combo não passa', async ({ page }) => {
   await abrirCombo(page, 'Ryu', 'Rasteira com Drive Rush');
-  const k = page.keyboard;
   // 2MK, 5LK > 214MK: igual nas duas tentativas; só o Drive Rush muda
-  const resto = async () => {
-    await k.down('s');
-    await golpe(page, 'k');
-    await k.up('s');
-    // o 5LK espera o 2MK acabar: dentro do Drive Rush, uns 680 ms do aperto ao aperto
-    await page.waitForTimeout(540);
-    await golpe(page, 'j');
-    await k.down('s');
-    await k.down('a');
-    await k.up('s');
-    await k.press('k');
-    await k.up('a');
-  };
-  await resto();
+  const resto = (t: number): Toque[] => [
+    [t, 's', true],
+    ...toque(t + 20, 'k'),
+    [t + 50, 's', false],
+    // o 5LK espera o 2MK acabar
+    ...toque(t + 700, 'j'),
+    [t + 820, 's', true],
+    [t + 845, 'a', true],
+    [t + 870, 's', false],
+    ...toque(t + 895, 'k'),
+    [t + 930, 'a', false],
+  ];
+  await tocar(page, resto(0));
   await expect(page.getByRole('status')).not.toContainText('Acertou');
 
   await page.waitForTimeout(1200);
-  await k.down('h');
-  await page.waitForTimeout(40);
-  await golpe(page, 'd', 30);
-  await golpe(page, 'd', 30);
-  await k.up('h');
-  await resto();
+  await tocar(page, [
+    [0, 'h', true],
+    ...toque(40, 'd'),
+    ...toque(100, 'd'),
+    [160, 'h', false],
+    ...resto(200),
+  ]);
   await expect(page.getByRole('status')).toContainText('Acertou');
   await expect(steps(page).nth(0)).toHaveAttribute('data-status', 'ok');
 });
 
 test('combo aéreo: o primeiro golpe precisa do pulo', async ({ page }) => {
   await abrirCombo(page, 'Cammy', 'Pulo básico');
-  const k = page.keyboard;
-  // 5HP > 236HK, igual nas duas tentativas
-  const chao = async () => {
-    await golpe(page, 'o', 120);
-    await k.down('s');
-    await k.down('d');
-    await k.up('s');
-    await k.press('l');
-    await k.up('d');
-  };
+  // j.HP e, no chão, 5HP > 236HK: igual nas duas tentativas
+  const golpes = (t: number): Toque[] => [
+    ...toque(t, 'o'),
+    ...toque(t + 330, 'o'),
+    [t + 460, 's', true],
+    [t + 480, 'd', true],
+    [t + 500, 's', false],
+    ...toque(t + 520, 'l'),
+    [t + 555, 'd', false],
+  ];
   // j.HP sem pular
-  await golpe(page, 'o', 300);
-  await chao();
+  await tocar(page, golpes(0));
   await expect(page.getByRole('status')).not.toContainText('Acertou');
 
   await page.waitForTimeout(1200);
-  await golpe(page, 'w', 350);
-  await golpe(page, 'o', 300);
-  await chao();
+  await tocar(page, [...toque(0, 'w'), ...golpes(380)]);
   await expect(page.getByRole('status')).toContainText('Acertou');
 });

@@ -6,6 +6,8 @@ const paleta = (page: Page) => page.getByRole('dialog', { name: 'Buscar em tudo'
 const campo = (page: Page) => page.getByRole('combobox', { name: 'Buscar em tudo' });
 const buscar = async (page: Page, texto: string) => {
   await page.getByRole('button', { name: 'Buscar em tudo' }).waitFor();
+  // com a busca anterior ainda fechando, o atalho fecharia em vez de abrir
+  await expect(paleta(page)).toHaveCount(0);
   await page.keyboard.press('Control+k');
   await expect(campo(page)).toBeFocused();
   await page.keyboard.type(texto);

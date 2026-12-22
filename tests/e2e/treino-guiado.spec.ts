@@ -1,5 +1,5 @@
 import { expect, test, type Page } from './fixtures';
-import { tocar, toque } from './teclas';
+import { poke, tocar, toque, type Toque } from './teclas';
 
 const POKE = { label: 'Poke com Hadoken' }; // 2MK > 236HP
 const HISTORICO = 'hitconfirm:historico';
@@ -27,19 +27,6 @@ const golpe = async (page: Page) => {
   await page.keyboard.down('s');
   await page.keyboard.press('k');
   await page.keyboard.up('s');
-};
-const hadoken = async (page: Page) => {
-  const k = page.keyboard;
-  await k.down('s');
-  await k.down('d');
-  await k.up('s');
-  await k.press('o');
-  await k.up('d');
-};
-const poke = async (page: Page, espera = 150) => {
-  await golpe(page);
-  await page.waitForTimeout(espera);
-  await hadoken(page);
 };
 
 test.describe('ritmo', () => {
@@ -186,14 +173,7 @@ test.describe('confirmação', () => {
     await comecar(page, 0.1);
     await expect(page.getByText(/há cerca de \d+f para decidir\. É pouco para reagir/)).toBeVisible();
     // o sinal vem em 8 frames, e o 2MK aceita cancelar até 21
-    const feito = tocar(page, [
-      [0, 's', true],
-      ...toque(20, 'k'),
-      [280, 'd', true],
-      [295, 's', false],
-      ...toque(315, 'o'),
-      [350, 'd', false],
-    ]);
+    const feito = poke(page, { espera: 295 });
     await expect(page.getByTestId('call')).toContainText('Acertou');
     await feito;
     await expect(status(page)).toHaveText(/^Confirmou! Reação de \d+f$/);
@@ -212,10 +192,9 @@ test.describe('confirmação', () => {
     await expect(page.getByTestId('streak')).toHaveText('1');
 
     await page.waitForTimeout(200);
-    await golpe(page);
-    await expect(status(page)).toHaveText('Defendeu: segure!');
-    await page.waitForTimeout(130);
-    await hadoken(page);
+    const feito = poke(page, { espera: 295 });
+    await expect(page.getByTestId('call')).toContainText('Defendeu');
+    await feito;
     await expect(status(page)).toHaveText('Soltou na defesa: era para segurar');
     await expect(passos(page).nth(1)).toHaveAttribute('data-status', 'fail');
     await expect(placar(page).nth(1)).toHaveText('1 de 2');
@@ -235,16 +214,8 @@ test.describe('confirmação', () => {
 test.describe('direção no Drive Rush que corta um golpe', () => {
   // 5HP > DRC, ...
   const rush = async (page: Page, direcao: string) => {
-    const k = page.keyboard;
-    await k.press('o');
-    await k.down(direcao);
-    await page.waitForTimeout(150);
-    await k.down('i');
-    await k.down('k');
-    await k.up('i');
-    await k.up('k');
-    await page.waitForTimeout(60);
-    await k.up(direcao);
+    const juntos: Toque[] = [[200, 'i', true], [203, 'k', true], [225, 'i', false], [228, 'k', false]];
+    await tocar(page, [...toque(0, 'o'), [50, direcao, true], ...juntos, [300, direcao, false]]);
   };
 
   test('com trás segurado não sai, e o app diz por quê', async ({ page }) => {

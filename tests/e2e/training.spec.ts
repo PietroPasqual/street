@@ -1,4 +1,5 @@
 import { expect, test, type Page } from './fixtures';
+import { poke } from './teclas';
 
 // No navegador não há ponte Electron: o teclado vem dos eventos da página, com as teclas padrão
 // (W/Espaço A S D para direções, U I O = LP MP HP, J K L = LK MK HK, F2 lado, F4 pausa).
@@ -15,16 +16,7 @@ const open = async (page: Page) => {
 const steps = (page: Page) => page.getByRole('list', { name: 'Passos do combo' }).getByRole('listitem');
 
 /** 2MK > 236HP olhando para a direita, com uma tecla de HP escolhível, no ritmo de uma pessoa. */
-async function pokeHadoken(page: Page, hp = 'o', forward = 'd') {
-  const k = page.keyboard;
-  await k.down('s');
-  await k.press('k');
-  await page.waitForTimeout(80); // apertos a menos de 50 ms contam como simultâneos
-  await k.down(forward);
-  await k.up('s');
-  await k.press(hp);
-  await k.up(forward);
-}
+const pokeHadoken = (page: Page, soco = 'o', frente = 'd') => poke(page, { soco, frente });
 
 test('acerta o combo e conta a sequência', async ({ page }) => {
   await open(page);

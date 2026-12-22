@@ -1,5 +1,5 @@
 import { expect, test, type Page } from './fixtures';
-import { tocar, toque } from './teclas';
+import { poke, tocar, toque } from './teclas';
 
 const open = async (page: Page, combo = 'Poke com Hadoken') => {
   await page.goto('/');
@@ -34,19 +34,19 @@ test('o painel acende o que está apertado e apaga ao soltar, até na pausa', as
 
 test('golpe de dois botões no teclado conta um acerto só, sem passar por erro', async ({ page }) => {
   await open(page, 'Confirmação no 6HK'); // 6HK > 214KK
-  const k = page.keyboard;
-  await k.down('d');
-  await k.press('l');
-  await k.up('d');
-  await page.waitForTimeout(80);
-  await k.down('s');
-  await k.down('a');
-  await k.up('s');
-  await k.down('j');
-  await k.down('k');
-  await k.up('j');
-  await k.up('k');
-  await k.up('a');
+  await tocar(page, [
+    [0, 'd', true],
+    ...toque(20, 'l'),
+    [50, 'd', false],
+    [130, 's', true],
+    [155, 'a', true],
+    [180, 's', false],
+    [205, 'j', true],
+    [208, 'k', true],
+    [235, 'j', false],
+    [240, 'k', false],
+    [250, 'a', false],
+  ]);
   await expect(page.getByRole('status')).toContainText('Acertou');
   await expect(page.getByTestId('streak')).toHaveText('1');
   await expect(page.locator('.board__stats')).toHaveText('1/1 (100%)');
@@ -63,19 +63,10 @@ test('recomeçar o combo no meio conta o erro e já lê a tentativa nova', async
 
 test('esbarrar num botão com o golpe correndo não recomeça; sem o golpe certo, é ele o motivo', async ({ page }) => {
   await open(page);
-  const k = page.keyboard;
-  await k.down('s');
-  await k.press('k');
-  await page.waitForTimeout(150);
-  await k.press('k');
+  await tocar(page, [[0, 's', true], ...toque(20, 'k'), ...toque(200, 'k'), [240, 's', false]]);
   await expect(page.getByRole('status')).toContainText('Errou: Botão errado: esperado HP, veio MK');
   await expect(page.locator('.board__stats')).toHaveText('0/1 (0%)');
-  await k.press('k');
-  await page.waitForTimeout(80);
-  await k.down('d');
-  await k.up('s');
-  await k.press('o');
-  await k.up('d');
+  await poke(page);
   await expect(page.getByRole('status')).toContainText('Acertou');
   await expect(page.locator('.board__stats')).toHaveText('1/2 (50%)');
   await expect(steps(page).nth(1).locator('.step__time')).toHaveText(/^\d+f$/);

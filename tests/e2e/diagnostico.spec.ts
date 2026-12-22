@@ -1,4 +1,5 @@
 import { expect, test, type Page } from './fixtures';
+import { poke } from './teclas';
 
 const abrir = async (page: Page) => {
   await page.goto('/');
@@ -10,13 +11,7 @@ const resumo = (page: Page) => page.getByRole('region', { name: 'Resumo da sessÃ
 const colunas = (page: Page) => page.getByRole('list', { name: 'Acerto por passo' }).getByRole('listitem');
 /** 2MK > 236HP; com `soco` errado, quebra no segundo passo. */
 const tentar = async (page: Page, frente = 'd', soco = 'o') => {
-  await page.keyboard.down('s');
-  await page.keyboard.press('k');
-  await page.waitForTimeout(80);
-  await page.keyboard.down(frente);
-  await page.keyboard.up('s');
-  await page.keyboard.press(soco);
-  await page.keyboard.up(frente);
+  await poke(page, { frente, soco });
   await expect(page.getByRole('status')).toContainText(soco === 'o' ? 'Acertou' : 'Errou');
   await page.waitForTimeout(150);
 };

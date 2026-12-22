@@ -1,4 +1,6 @@
 //! Estatística de uma sessão de treino num combo: de que lado da tela ele sai e em que passo ele quebra.
+use serde::{Deserialize, Serialize};
+
 use crate::input::combo::Step;
 use crate::input::judge::Attempt;
 
@@ -28,14 +30,14 @@ impl Side {
 }
 
 /// Acertos em tentativas.
-#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Tally {
     pub attempts: u32,
     pub hits: u32,
 }
 
 impl Tally {
-    fn count(&mut self, hit: bool) {
+    pub(crate) fn count(&mut self, hit: bool) {
         self.attempts += 1;
         self.hits += u32::from(hit);
     }

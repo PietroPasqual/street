@@ -60,6 +60,7 @@ pub enum Control {
     Hide,
     Next,
     Reset,
+    Confirm,
 }
 
 impl Control {
@@ -83,6 +84,7 @@ impl Control {
             Control::Hide => "hide",
             Control::Next => "next",
             Control::Reset => "reset",
+            Control::Confirm => "confirm",
         }
     }
 

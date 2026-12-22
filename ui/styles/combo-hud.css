@@ -257,6 +257,7 @@
 .step--ok .step__status { color: var(--good); }
 .step--fail .step__status { color: var(--bad); }
 .step__reason { font-size: 0.875rem; line-height: 1.35; }
+.step__pace { font-size: 0.875rem; line-height: 1.35; color: var(--warn); }
 .step__meta { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 0.6rem; }
 .step__meta:empty { display: none; }
 .step__time { font-size: 0.875rem; font-variant-numeric: tabular-nums; }
@@ -316,6 +317,19 @@
 .session__numbers summary { cursor: pointer; color: var(--muted); font-size: 0.875rem; font-weight: 600; }
 .session__numbers .moves { max-width: 34rem; margin-top: 0.75rem; font-size: 0.9rem; font-variant-numeric: tabular-nums; }
 .session__numbers .moves td { color: var(--soft); font-size: inherit; }
+
+/* um dia de treino por coluna; só o último traz o número, os outros estão na dica e na tabela */
+.history__line { margin: 0.9rem 0 0; max-width: 68ch; color: var(--muted); font-size: 0.95rem; }
+.history__line .link { margin-left: 0.6rem; }
+.days { list-style: none; margin: 1.1rem 0 0; padding: 0; display: flex; gap: 0.25rem; }
+.days__item { width: 3rem; display: flex; flex-direction: column; gap: 0.35rem; align-items: center; }
+.days__plot { display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 0.2rem; width: 100%; height: 6.5rem; border-bottom: 1px solid var(--line-strong); }
+.days__bar { width: 1.4rem; height: max(2px, calc(var(--v) * 0.05rem)); border-radius: 4px 4px 0 0; background: var(--muted); }
+.days__value { visibility: hidden; font-size: 0.85rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.days__item:last-child .days__value, .days__item:hover .days__value { visibility: visible; }
+.days__item:last-child .days__bar { background: var(--accent); }
+.days__date { color: var(--muted); font-size: 0.8rem; font-variant-numeric: tabular-nums; }
+@container session (max-width: 46rem) { .days__item:nth-last-child(n + 8) { display: none; } }
 
 /* a barra nasce reta no eixo e termina arredondada: a ponta redonda de trás fica fora do desenho */
 .bar { flex: 1; min-width: 0; height: 0.8rem; }
@@ -463,6 +477,7 @@ html.compact { --hud-alpha: 1; background: transparent; }
 .hud__line { margin: 0; height: 1.5rem; line-height: 1.5rem; font-size: 1rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .hud__line--name { font-weight: 400; color: var(--soft); }
 .hud__line--ok, .hud__flash--ok { color: var(--good-soft); }
+.hud__line--warn { color: var(--warn); }
 .hud__line--fail, .hud__flash--fail { color: var(--bad-soft); }
 
 /* Luta: uma linha fina com o combo e a conta; o resultado toma o lugar do combo por 2 segundos */

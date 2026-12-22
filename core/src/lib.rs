@@ -4,6 +4,7 @@ pub mod bridge;
 pub mod data;
 pub mod filters;
 pub mod games;
+pub mod history;
 pub mod hud;
 pub mod input;
 pub mod keymap;

@@ -119,7 +119,7 @@ pub fn BackupDialog() -> impl IntoView {
         <dialog class="backup" node_ref=dialog aria-labelledby="backup-title">
             <h2 id="backup-title">"Backup"</h2>
             <p class="backup__lede">
-                "O Hit Confirm guarda tudo só neste computador. O backup junta num arquivo o jogo escolhido, o progresso de cada jogo e a calibração, para levar a outro PC ou guardar antes de formatar."
+                "O Hit Confirm guarda tudo só neste computador. O backup junta num arquivo o jogo escolhido, o progresso de cada jogo, o histórico de treino e a calibração, para levar a outro PC ou guardar antes de formatar."
             </p>
             <div class="backup__row">
                 <button type="button" class="btn btn--primary btn--small" on:click=export>"Exportar backup"</button>

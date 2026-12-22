@@ -19,7 +19,7 @@ fn percent(t: Tally) -> String {
     t.rate().map_or_else(|| "–".to_owned(), |r| format!("{r}%"))
 }
 
-fn fraction(t: Tally) -> String {
+pub fn fraction(t: Tally) -> String {
     if t.attempts == 0 { "–".to_owned() } else { format!("{}/{} ({})", t.hits, t.attempts, percent(t)) }
 }
 
@@ -27,7 +27,7 @@ fn fraction(t: Tally) -> String {
 const EVERY: [Option<Side>; 3] = [Some(Side::P1), Some(Side::P2), None];
 
 /// "7 acertos em 10 tentativas".
-fn in_words(t: Tally) -> String {
+pub fn in_words(t: Tally) -> String {
     let hits = if t.hits == 1 { "acerto" } else { "acertos" };
     let attempts = if t.attempts == 1 { "tentativa" } else { "tentativas" };
     format!("{} {hits} em {} {attempts}", t.hits, t.attempts)

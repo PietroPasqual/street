@@ -5,6 +5,7 @@ use std::time::Duration;
 use leptos::prelude::*;
 use sf6_core::data::{Character, Combo, Situation, characters, situation_label};
 use sf6_core::filters::{by_difficulty, ladder, ladder_neighbors};
+use sf6_core::history::{Pace, Tempo, pace, timed};
 use sf6_core::hud::Mode;
 use sf6_core::input::bindings::{
     BINDINGS_KEY, Binding, Bindings, CONTROLS, binding_label, binding_owners, default_bindings, load_bindings,
@@ -13,7 +14,7 @@ use sf6_core::input::bindings::{
 use sf6_core::input::combo::{parse_combo, parse_combo_for};
 use sf6_core::input::direction::{SOCD_KEY, SocdMode};
 use sf6_core::input::fight::judge_fight;
-use sf6_core::input::judge::{StepStatus, judge, short_reason};
+use sf6_core::input::judge::{Break, StepStatus, judge, short_reason};
 use sf6_core::input::log::frames;
 use sf6_core::input::recorder::{Recorder, SIMULTANEOUS_MS};
 use sf6_core::input::types::{Control, Entry, InputEvent};
@@ -29,6 +30,7 @@ use crate::components::input_string::InputString;
 use crate::components::ladder_nav::LadderNav;
 use crate::components::live_input::LiveInput;
 use crate::components::notes::NotesButton;
+use crate::components::practice_history::PracticeHistory;
 use crate::components::rolling_number::RollingNumber;
 use crate::components::setup_guide::SetupGuide;
 use crate::components::step_accuracy_chart::StepAccuracyChart;
@@ -36,7 +38,7 @@ use crate::components::training_hud::HudSteps;
 use crate::components::versus_bar::{GOAL, SIDE_GOAL, VersusBar};
 use crate::idle::Idle;
 use crate::input::{now, use_inputs};
-use crate::state::{Drawer, InView, use_app};
+use crate::state::{Drawer, InView, today, use_app};
 use crate::storage;
 
 const TICK_MS: u64 = 150;
@@ -118,6 +120,7 @@ fn control_label(c: Control) -> &'static str {
         Control::Hide => "Esconder janela compacta",
         Control::Next => "Próximo combo",
         Control::Reset => "Zerar",
+        Control::Confirm => "Pegou no jogo",
         other => other.id(),
     }
 }
@@ -172,6 +175,10 @@ pub fn Training(initial_combo: Option<String>) -> impl IntoView {
     // tempos do último acerto, para comparar o ritmo da tentativa seguinte
     let reference = RwSignal::new(Vec::<Option<f64>>::new());
     let last_hit = StoredValue::new(None::<Vec<Option<f64>>>);
+    // o ritmo que diz se um golpe saiu cedo ou tarde; fica parado enquanto uma tentativa está na tela
+    let tempo = RwSignal::new(None::<Tempo>);
+    // "Pegou no jogo" acabou de valer: a janela compacta diz, porque nela não há avisos
+    let saved = RwSignal::new(false);
     let counted = StoredValue::new(None::<f64>);
     // passos certos que já soaram nesta tentativa
     let sounded = StoredValue::new((None::<f64>, 0usize));
@@ -212,6 +219,35 @@ pub fn Training(initial_combo: Option<String>) -> impl IntoView {
     let hits_of = move |side: Side| Memo::new(move |_| session.with(|x| x.side(side).tally.hits));
     let (p1_hits, p2_hits) = (hits_of(Side::P1), hits_of(Side::P2));
 
+    let practice = Memo::new(move |_| {
+        s.history.with(|h| h.practice(&current_id.get()).cloned()).filter(|_| !drill_mode.get()).unwrap_or_default()
+    });
+    let refresh_tempo = move || {
+        let next = untrack(|| practice.with(|p| p.tempo(steps.with(Vec::len))));
+        if tempo.with_untracked(|t| *t != next) {
+            tempo.set(next);
+        }
+    };
+    let has_timed = Memo::new(move |_| !drill_mode.get() && steps.with(|st| (0..st.len()).any(|i| timed(st, i))));
+    // quem saiu cedo ou tarde nesta tentativa, por passo
+    let paces = Memo::new(move |_| {
+        let one = |st: &[_], t: &Tempo, i: usize, gap: Option<f64>| {
+            pace(gap?, t.gaps.get(i).copied().flatten()?).filter(|_| timed(st, i))
+        };
+        tempo.with(|t| {
+            let Some(t) = t else { return Vec::new() };
+            steps.with(|st| verdict.with(|v| v.steps.iter().enumerate().map(|(i, x)| one(st, t, i, x.gap)).collect()))
+        })
+    });
+    let confirmed = move || tempo.with(|t| t.as_ref().is_some_and(|t| t.confirmed));
+    // o primeiro golpe fora do ritmo: é dele que os seguintes costumam vir atrás
+    let off_beat = Memo::new(move |_| {
+        let first = paces.with(|p: &Vec<Option<Pace>>| p.iter().enumerate().find_map(|(i, p)| Some((i, (*p)?))));
+        first.map(|(i, p)| p.text_at(i, confirmed()))
+    });
+    // o golpe seguinte não veio: um golpe cedo ou tarde antes dele explica melhor que "demorou demais"
+    let never_came = move || verdict.with(|v| v.finished.last().and_then(|a| a.broke) == Some(Break::Missing));
+
     // da próxima vez, o Treino abre neste combo (só no modo de combos)
     Effect::new(move |_| {
         if !drill_mode.get() {
@@ -237,6 +273,7 @@ pub fn Training(initial_combo: Option<String>) -> impl IntoView {
         reference.set(Vec::new());
         last_hit.set_value(None);
         flash.set(None);
+        refresh_tempo();
     };
     // zera a conta do modo que está à vista
     let reset = move || {
@@ -281,6 +318,28 @@ pub fn Training(initial_combo: Option<String>) -> impl IntoView {
         if let Some(first) = rungs.first().filter(|_| !rungs.iter().any(|c| c.id == current_id.get_untracked())) {
             go_to(first.id.clone());
         }
+    };
+    // a pessoa viu o combo pegar: o tempo do último acerto vira a referência
+    let confirm_hit = move || {
+        if fighting.get_untracked() || drill_mode.get_untracked() {
+            return;
+        }
+        if !has_timed.get_untracked() {
+            return s.toasts.failed("Neste combo, apertar cedo não derruba: não há tempo para guardar.");
+        }
+        if total.get_untracked().hits == 0 {
+            return s.toasts.failed("Acerte o combo primeiro e depois confirme.");
+        }
+        s.history.update(|h| {
+            h.confirm(&current_id.get_untracked());
+        });
+        refresh_tempo();
+        saved.set(true);
+        s.toasts.done("Tempo guardado", Some("Cedo e tarde agora são medidos por esse acerto.".to_owned()));
+    };
+    let forget_confirmed = move |()| {
+        s.history.update(|h| h.forget_confirmed(&current_id.get_untracked()));
+        refresh_tempo();
     };
     let switch_mode = move |to: Mode| s.hud.update(|h| h.mode = to);
     // na luta a leitura é gravada como quem olha para a direita: o juiz descobre o lado sozinho
@@ -341,6 +400,7 @@ pub fn Training(initial_combo: Option<String>) -> impl IntoView {
             Control::Hide => Some(&move || compact.toggle_hidden()),
             Control::Next => Some(&next_combo),
             Control::Reset => Some(&reset),
+            Control::Confirm => Some(&confirm_hit),
             _ => None,
         };
         if let Some(action) = action {
@@ -445,6 +505,12 @@ pub fn Training(initial_combo: Option<String>) -> impl IntoView {
             let last_counted = counted.get_value();
             let fresh = f.attempts.iter().filter(|a| last_counted.is_none_or(|t| a.attempt.started_at > t));
             fight_session.update(|x| fresh.clone().for_each(|a| x.record(a.side, &a.attempt)));
+            if !drill_mode.get_untracked() && fresh.clone().next().is_some() {
+                let id = current_id.get_untracked();
+                s.history.update(|h| {
+                    fresh.clone().for_each(|a| h.record(&id, today(), Mode::Fight, a.attempt.success, 0));
+                });
+            }
             let Some(last) = fresh.max_by(|a, b| a.attempt.started_at.total_cmp(&b.attempt.started_at)) else {
                 return;
             };
@@ -479,6 +545,16 @@ pub fn Training(initial_combo: Option<String>) -> impl IntoView {
                 let ok = a.success;
                 session.update(|x| x.record(Side::facing(facing_right.get_untracked()), &a));
                 streak.update(|s| *s = if ok { *s + 1 } else { 0 });
+                if !drill_mode.get_untracked() {
+                    let id = current_id.get_untracked();
+                    s.history.update(|h| {
+                        h.record(&id, today(), Mode::Train, ok, streak.get_untracked());
+                        // os tempos na tela são os da tentativa mais nova
+                        if ok && v.started_at == Some(a.started_at) {
+                            h.hit(&id, &v.steps.iter().map(|s| s.gap).collect::<Vec<_>>());
+                        }
+                    });
+                }
                 cue = Some(if ok { Tone::Combo } else { Tone::Miss });
             }
             let right = v.steps.iter().filter(|x| x.status == StepStatus::Ok).count();
@@ -492,8 +568,10 @@ pub fn Training(initial_combo: Option<String>) -> impl IntoView {
             {
                 arcade_audio::play(tone);
             }
+            saved.set(false);
             // só ao começar outra tentativa o acerto anterior vira a referência
             if !v.success {
+                refresh_tempo();
                 if let Some(gaps) = last_hit.get_value() {
                     reference.set(gaps);
                     last_hit.set_value(None);
@@ -556,14 +634,19 @@ pub fn Training(initial_combo: Option<String>) -> impl IntoView {
             } else if v.started_at.is_none() {
                 "Faça o combo.".to_owned()
             } else if v.done && v.success {
-                "Acertou!".to_owned()
+                off_beat.get().map_or_else(|| "Acertou!".to_owned(), |text| format!("Acertou! {text}."))
             } else if v.done {
                 let reason = v.steps.iter().find(|s| s.status == StepStatus::Fail).and_then(|s| s.reason.clone());
-                format!("Errou: {}", reason.unwrap_or_else(|| "tente de novo.".to_owned()))
+                let reason = reason.unwrap_or_else(|| "tente de novo.".to_owned());
+                match off_beat.get().filter(|_| never_came()) {
+                    Some(text) => format!("Errou: {}. {text}.", reason.trim_end_matches('.')),
+                    None => format!("Errou: {reason}"),
+                }
             } else {
-                match &v.restarted_after {
-                    Some(why) => format!("Recomeçou. Antes: {why}"),
-                    None => "Continue…".to_owned(),
+                match (off_beat.get(), &v.restarted_after) {
+                    (Some(text), _) => text,
+                    (None, Some(why)) => format!("Recomeçou. Antes: {why}"),
+                    (None, None) => "Continue…".to_owned(),
                 }
             }
         })
@@ -602,11 +685,18 @@ pub fn Training(initial_combo: Option<String>) -> impl IntoView {
         verdict.with(|v| {
             if paused.get() {
                 ("paused", "Leitura pausada".to_owned())
+            } else if saved.get() {
+                ("ok", "Tempo guardado".to_owned())
             } else if v.done && v.success {
-                ("ok", if won.get() { "Acertou! Combo dominado" } else { "Acertou!" }.to_owned())
+                match off_beat.get().filter(|_| !won.get()) {
+                    Some(text) => ("warn", format!("Acertou! {text}")),
+                    None => ("ok", if won.get() { "Acertou! Combo dominado" } else { "Acertou!" }.to_owned()),
+                }
             } else if v.done {
                 let why = v.steps.iter().find_map(|s| s.reason.as_deref()).unwrap_or("Tente de novo");
-                ("fail", fits(why))
+                ("fail", off_beat.get().filter(|_| never_came()).unwrap_or_else(|| fits(why)))
+            } else if let Some(text) = off_beat.get() {
+                ("warn", text)
             } else if let Some(why) = &v.restarted_after {
                 ("fail", fits(&format!("Antes: {why}")))
             } else {
@@ -912,16 +1002,26 @@ pub fn Training(initial_combo: Option<String>) -> impl IntoView {
                                             }}
                                             {move || {
                                                 let gap = verdict.with(|v| v.steps.get(i).and_then(|x| x.gap))?;
-                                                let before = reference.with(|r| r.get(i).copied().flatten());
+                                                let usual = tempo.with(|t| t.as_ref().and_then(|t| t.gaps.get(i).copied().flatten()));
+                                                let before = usual
+                                                    .map(|ms| format!(" · seu tempo {}f", frames(ms)))
+                                                    .or_else(|| {
+                                                        let last = reference.with(|r| r.get(i).copied().flatten())?;
+                                                        Some(format!(" · no acerto {}f", frames(last)))
+                                                    });
                                                 Some(view! {
                                                     <span class="step__time" title="Frames desde o golpe anterior">
                                                         {format!("{}f", frames(gap))}
-                                                        {before.map(|b| view! { <span class="step__ref">{format!(" · no acerto {}f", frames(b))}</span> })}
+                                                        {before.map(|b| view! { <span class="step__ref">{b}</span> })}
                                                     </span>
                                                 })
                                             }}
                                         </div>
                                         {move || reason().map(|r| view! { <span class="step__reason">{r}</span> })}
+                                        {move || {
+                                            let off = paces.with(|p| p.get(i).copied().flatten())?;
+                                            Some(view! { <span class="step__pace">{off.text(confirmed())}</span> })
+                                        }}
                                     </li>
                                 }
                             })
@@ -1040,6 +1140,17 @@ pub fn Training(initial_combo: Option<String>) -> impl IntoView {
                     >
                         "Som"
                     </button>
+                    <Show when=move || has_timed.get() && !fighting.get()>
+                        <button
+                            type="button"
+                            class="btn btn--secondary"
+                            title="Guarda o tempo do último acerto: cedo e tarde passam a ser medidos por ele"
+                            on:click=move |_| confirm_hit()
+                        >
+                            {move || key_of(Control::Confirm).map(|k| view! { <kbd class="btn__key">{k}</kbd> })}
+                            "Pegou no jogo"
+                        </button>
+                    </Show>
                     <CompactButton compact=compact />
                     <NotesButton />
                     <button
@@ -1068,6 +1179,14 @@ pub fn Training(initial_combo: Option<String>) -> impl IntoView {
             </div>
 
             <StepAccuracyChart session=shown steps=steps mode=mode />
+            <Show when=move || !drill_mode.get()>
+                <PracticeHistory
+                    practice=practice
+                    steps=steps
+                    key=Signal::derive(move || key_of(Control::Confirm))
+                    on_forget=forget_confirmed
+                />
+            </Show>
 
             <p class="sources">
                 {move || {
@@ -1189,6 +1308,13 @@ pub fn Training(initial_combo: Option<String>) -> impl IntoView {
                         icon=IconName::Reset
                         on_click=move |()| reset()
                     />
+                    <Show when=move || has_timed.get() && !fighting.get()>
+                        <HudButton
+                            label=Signal::derive(move || with_key("Pegou no jogo", key_of(Control::Confirm)))
+                            icon=IconName::Target
+                            on_click=move |()| confirm_hit()
+                        />
+                    </Show>
                     <HudButton label="Som" icon=IconName::Sound pressed=sound_on on_click=move |()| toggle_sound() />
                 }
             >

@@ -56,6 +56,16 @@ test('o histórico mostra o intervalo em frames e as direções antes do aperto'
   await expect(log(page).nth(1).getByTestId('trail')).toHaveCount(0);
 });
 
+test('dois botões juntos aparecem os dois no histórico, mesmo chegando um depois do outro', async ({ page }) => {
+  await open(page);
+  await page.keyboard.down('u');
+  await page.keyboard.down('i');
+  await page.keyboard.up('u');
+  await page.keyboard.up('i');
+  await expect(log(page)).toHaveCount(1);
+  await expect(log(page).first()).toContainText(/LP\s*MP/);
+});
+
 /** Aperta e solta, com tempo para o app separar um golpe do seguinte. */
 const golpe = async (page: Page, tecla: string, espera = 90) => {
   await page.keyboard.down(tecla);

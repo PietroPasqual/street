@@ -110,7 +110,7 @@ botão, com um desenho diferente para cancelar, linkar e emendar. As cores ficam
 
 O movimento fica no que está sendo treinado: um feixe corre no passo da vez, os contadores rolam e a barra P1 ↔ P2
 acende a cada acerto. Depois de 3 segundos sem comando o feixe para. Com o movimento reduzido do sistema, ou com
-**Desempenho máximo** ligado (na busca ou na janela compacta), nada se mexe.
+**Desempenho máximo** ligado (na busca ou em Calibrar teclas e botões), nada se mexe.
 
 ## Como é feito
 
@@ -165,6 +165,7 @@ onde você o deixou. A transparência e o **Desempenho máximo** ficam em Calibr
 | F7 | Esconde a janela compacta, sem parar a leitura |
 | F8 | Próximo combo |
 | F9 | Zera a conta |
+| F10 | Pegou no jogo: o tempo do último acerto vira a referência de cedo e tarde |
 | H, Y | Drive Parry (MP+MK) e Drive Impact (HP+HK) num botão só |
 
 Todas podem ser recalibradas, também para um botão do controle. O jogo recebe o mesmo aperto, então escolha para os
@@ -182,7 +183,18 @@ vêm de guias da comunidade ([1](https://note.com/pinogane/n/n651caa6c902e?hl=en
 
 O **Resumo da sessão** compara o acerto dos dois lados da tela e mostra, passo a passo, onde o combo quebra. Com três
 tentativas num passo ele já aponta o **gargalo**, com o lado: "Passo 2: 33% de acerto no lado P2". "Zerar" ou trocar
-de combo começa outra conta; nada disso fica salvo.
+de combo começa outra conta.
+
+### Cedo, tarde e histórico
+
+Um golpe apertado cedo demais não sai no jogo, mas o app não vê a tela. Então ele compara com o seu próprio ritmo e avisa
+a partir de 5 frames de diferença: "Passo 2 cedo: 7f antes do seu costume". O ritmo vem dos seus últimos acertos (a partir
+de 5) ou, melhor, de um acerto que você viu pegar e confirmou em **Pegou no jogo** (F10). É só um aviso: a tentativa
+continua valendo. Ele aparece nos golpes escritos depois de vírgula, que esperam o anterior acabar; em cancelamentos, como
+`2MK > 236HP`, apertar cedo não derruba o combo.
+
+O **Histórico deste combo** guarda por dia os acertos do Treino e da Luta e a melhor série, e "Zerar" não o apaga. Combos
+parados há uma semana ou mais aparecem no Início, em **Para revisar**. Tudo fica só neste computador e entra no backup.
 
 O botão **Som** liga três sons curtos: clique no passo certo, acorde no combo fechado e um grave no erro.
 

@@ -3,6 +3,7 @@
 use serde_json::{Map, Value, json};
 
 use crate::games::{GAME_KEY, GAMES, load_game};
+use crate::history::{HISTORY_KEY, load_history};
 use crate::input::bindings::BINDINGS_KEY;
 use crate::input::direction::SOCD_KEY;
 use crate::progress::load_progress;
@@ -19,7 +20,7 @@ pub fn backup_keys() -> Vec<&'static str> {
             keys.push(g.progress_key);
         }
     }
-    keys.extend([BINDINGS_KEY, HUD_KEY, SOCD_KEY]);
+    keys.extend([HISTORY_KEY, BINDINGS_KEY, HUD_KEY, SOCD_KEY]);
     keys
 }
 
@@ -64,6 +65,9 @@ impl Backup {
                     let notes = if notes_n == 1 { "1 nota".to_owned() } else { format!("{notes_n} notas") };
                     out.push(format!("{}: {combos}, {notes}", g.name));
                 }
+            } else if *key == HISTORY_KEY {
+                let n = load_history(Some(raw)).len();
+                out.push(format!("Histórico de treino: {n} {}", if n == 1 { "combo" } else { "combos" }));
             } else if *key == BINDINGS_KEY {
                 out.push("Calibração de teclas e botões".to_owned());
             } else if *key == HUD_KEY {

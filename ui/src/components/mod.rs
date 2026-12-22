@@ -13,6 +13,7 @@ pub mod ladder_nav;
 pub mod live_input;
 pub mod main_button;
 pub mod notes;
+pub mod practice_history;
 pub mod rolling_number;
 pub mod setup_guide;
 pub mod sidebar;

@@ -6,7 +6,7 @@ use sf6_core::filters::featured_in;
 use crate::components::art::Portrait;
 use crate::components::icon::{Icon, IconName};
 use crate::components::input_string::InputString;
-use crate::state::{PageId, use_app};
+use crate::state::{PageId, today, use_app};
 
 /// Os quatro apertos do Hadoken, acesos um por um como no jogo.
 const SEQUENCE: [&str; 4] = ["2", "3", "6", "P"];
@@ -16,6 +16,9 @@ const FEATURED: usize = 4;
 
 /// Quantas novidades do jogo cabem no Início; o resto fica na janela "Ver novidades".
 const NEWS_ON_HOME: usize = 2;
+
+/// Combos parados que cabem em "Para revisar".
+const REVIEW: usize = 3;
 
 fn combos_label(n: usize) -> String {
     if n == 1 { "1 combo para treinar".to_owned() } else { format!("{n} combos para treinar") }
@@ -175,6 +178,46 @@ pub fn Home() -> impl IntoView {
         }
     });
 
+    // combos treinados que ficaram parados: um toque abre o Treino neles
+    let stale: Vec<_> = s
+        .history
+        .with_untracked(|h| h.stale(today()))
+        .into_iter()
+        .filter_map(|x| {
+            let row = content.all_combos().iter().find(|c| c.combo.id == x.combo_id)?;
+            Some((x, row, content.get_character(&row.character_id)?))
+        })
+        .take(REVIEW)
+        .collect();
+    let review_block = (!stale.is_empty()).then(|| {
+        let items = stale
+            .into_iter()
+            .map(|(x, row, fighter)| {
+                let rate = x.tally.rate().unwrap_or(0);
+                view! {
+                    <li>
+                        <button
+                            type="button"
+                            class="revisit__item"
+                            on:click=move |_| s.go(PageId::Treino, Some(x.combo_id.clone()))
+                        >
+                            <span class="revisit__name">{row.combo.name.clone()}</span>
+                            <span class="revisit__text">
+                                {format!("{}, parado há {} dias. {rate}% de acerto até aqui.", fighter.name, x.days)}
+                            </span>
+                        </button>
+                    </li>
+                }
+            })
+            .collect_view();
+        view! {
+            <section class="block" aria-labelledby="revisit-title">
+                <h2 id="revisit-title">"Para revisar"</h2>
+                <ul class="revisit" aria-label="Para revisar">{items}</ul>
+            </section>
+        }
+    });
+
     // o que o jogo já anunciou: lutadores, temporadas e patches que podem mexer nos combos
     let upcoming = content.upcoming();
     let upcoming_title = format!("Próximas atualizações do {}", s.current_game().name);
@@ -277,6 +320,8 @@ pub fn Home() -> impl IntoView {
                     </div>
                 </section>
             </div>
+
+            {review_block}
 
             {mains_block}
 

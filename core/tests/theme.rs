@@ -262,6 +262,23 @@ fn o_nome_e_o_contador_do_elenco_ficam_legiveis_sobre_qualquer_retrato() {
 }
 
 #[test]
+fn a_janela_compacta_fica_legivel_sobre_qualquer_cena_do_jogo() {
+    use sf6_core::hud::MIN_OPACITY;
+    let [r, g, b] = [0, 1, 2].map(|i| {
+        let hud = declared(block(":root"), "hud-rgb").unwrap();
+        hud.split(' ').nth(i).unwrap().parse::<u8>().unwrap()
+    });
+    // o pior caso: fundo no mínimo permitido, por cima de uma tela toda branca
+    let behind = mix(&format!("#{r:02x}{g:02x}{b:02x}"), "#ffffff", f64::from(MIN_OPACITY) / 100.0);
+    for game in GAMES {
+        for token in ["text", "soft", "good-soft", "bad-soft"] {
+            let fg = hex(game, token);
+            assert!(contrast(&fg, &behind) >= 4.5, "--{token} em {game} sobre {behind}");
+        }
+    }
+}
+
+#[test]
 fn canais_rgb_batem_com_a_cor() {
     for game in GAMES {
         for name in ["accent", "accent-2", "accent-3", "side-1", "side-2", "good", "bad", "warn"] {

@@ -7,6 +7,7 @@ fn main() {
         "keyboard_set_codes",
         "keyboard_stop",
         "set_compact",
+        "drag_compact",
         "set_click_through",
         "pads_start",
         "pads_stop",

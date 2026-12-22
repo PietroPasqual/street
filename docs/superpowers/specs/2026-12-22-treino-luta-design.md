@@ -1,6 +1,6 @@
 # Janela compacta com Treino e Luta, e leitura mais fiel
 
-Estado: aguardando aprovação do dono do projeto. Nada foi implementado.
+Estado: aprovado pelo dono do projeto em 22/12/2026. Plano em `docs/superpowers/plans/2026-12-22-treino-luta.md`.
 
 ## Por quê
 
@@ -106,9 +106,17 @@ A tela normal do Treino continua igual e ganha o mesmo botão Treino / Luta. O m
 - Regras de contagem, lado automático, tempos e posição ficam em `core/`, com testes, sem depender do Windows.
 - O juiz usa um relógio só e continua sem ler nada do jogo.
 
+## Acrescentado em 22/12/2026, a pedido do dono
+
+- **Drive Rush, golpe aéreo, Super e Drive Impact contam em qualquer ponto do combo**, não só no fim. Quem usa um botão
+  só para Drive Parry ou Drive Impact pode calibrá-lo (H e Y por padrão).
+- **Treino por situação:** filtro de situação no Treino e um guia do Modo de Treinamento, deduzido do combo (situação,
+  counter, barras que ele gasta), em `core/src/setup.rs`. Nome de opção sem fonte não vai entre aspas.
+- A opacidade e o Desempenho máximo saíram da barra da janela para a calibração.
+
 ## Fora deste trabalho
 
-Drive Rush, Super e golpe aéreo no meio do combo; aviso de movimento lento; conflito entre `236` e `623`; leitura no
+Aviso de movimento lento; conflito entre `236` e `623`; leitura no
 controle Moderno; troca automática de modo; leitura de comandos no Tekken 8 e no Strive.
 
 ## Como conferir

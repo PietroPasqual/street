@@ -55,3 +55,70 @@ test('o histórico mostra o intervalo em frames e as direções antes do aperto'
   // o primeiro aperto saiu na mesma direção que estava segurada: sem rastro
   await expect(log(page).nth(1).getByTestId('trail')).toHaveCount(0);
 });
+
+/** Aperta e solta, com tempo para o app separar um golpe do seguinte. */
+const golpe = async (page: Page, tecla: string, espera = 90) => {
+  await page.keyboard.down(tecla);
+  await page.waitForTimeout(30);
+  await page.keyboard.up(tecla);
+  await page.waitForTimeout(espera);
+};
+
+const abrirCombo = async (page: Page, lutador: string, combo: string) => {
+  await open(page);
+  await page.getByLabel('Personagem').selectOption({ label: lutador });
+  await page.getByRole('combobox', { name: 'Combo', exact: true }).selectOption({ label: combo });
+};
+
+test('Drive Rush conta: sai com a tecla de Parry, e sem ele o combo não passa', async ({ page }) => {
+  await abrirCombo(page, 'Ryu', 'Rasteira com Drive Rush');
+  const k = page.keyboard;
+  // 2MK, 5LK > 214MK: igual nas duas tentativas; só o Drive Rush muda
+  const resto = async () => {
+    await k.down('s');
+    await golpe(page, 'k');
+    await k.up('s');
+    await golpe(page, 'j');
+    await k.down('s');
+    await k.down('a');
+    await k.up('s');
+    await k.press('k');
+    await k.up('a');
+  };
+  await resto();
+  await expect(page.getByRole('status')).not.toContainText('Acertou');
+
+  await page.waitForTimeout(1200);
+  await k.down('h');
+  await page.waitForTimeout(40);
+  await golpe(page, 'd', 30);
+  await golpe(page, 'd', 30);
+  await k.up('h');
+  await resto();
+  await expect(page.getByRole('status')).toContainText('Acertou');
+  await expect(steps(page).nth(0)).toHaveAttribute('data-status', 'ok');
+});
+
+test('combo aéreo: o primeiro golpe precisa do pulo', async ({ page }) => {
+  await abrirCombo(page, 'Cammy', 'Pulo básico');
+  const k = page.keyboard;
+  // 5HP > 236HK, igual nas duas tentativas
+  const chao = async () => {
+    await golpe(page, 'o', 120);
+    await k.down('s');
+    await k.down('d');
+    await k.up('s');
+    await k.press('l');
+    await k.up('d');
+  };
+  // j.HP sem pular
+  await golpe(page, 'o', 300);
+  await chao();
+  await expect(page.getByRole('status')).not.toContainText('Acertou');
+
+  await page.waitForTimeout(1200);
+  await golpe(page, 'w', 350);
+  await golpe(page, 'o', 300);
+  await chao();
+  await expect(page.getByRole('status')).toContainText('Acertou');
+});

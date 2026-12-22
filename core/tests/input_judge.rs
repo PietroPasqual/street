@@ -24,15 +24,16 @@ fn cria_um_passo_por_golpe() {
 }
 
 #[test]
-fn marca_mecanicas_como_nao_verificaveis() {
-    let steps: Vec<(String, bool)> = parse_combo("5MP > DR 5HP").into_iter().map(|s| (s.label, s.verifiable)).collect();
-    assert_eq!(steps, [("5MP".to_string(), true), ("DR".to_string(), false), ("5HP".to_string(), true)]);
+fn marca_condicoes_da_luta_como_nao_verificaveis() {
+    let steps: Vec<(String, bool)> =
+        parse_combo("5MP > HJC 5HP").into_iter().map(|s| (s.label, s.verifiable)).collect();
+    assert_eq!(steps, [("5MP".to_string(), true), ("HJC".to_string(), false), ("5HP".to_string(), true)]);
 }
 
 #[test]
-fn golpe_aereo_nao_e_verificavel() {
+fn golpe_aereo_e_verificavel() {
     let s = &parse_combo("j.HP, 5HK")[0];
-    assert_eq!((s.label.as_str(), s.verifiable), ("j.HP", false));
+    assert_eq!((s.label.as_str(), s.verifiable), ("j.HP", true));
 }
 
 #[test]
@@ -41,7 +42,7 @@ fn direcao_do_pulo_fica_antes_do_golpe_aereo() {
         parse_combo("PC DI, 8 j.HK, 236KK").into_iter().map(|s| (s.label, s.verifiable)).collect();
     let labels: Vec<&str> = steps.iter().map(|(l, _)| l.as_str()).collect();
     assert_eq!(labels, ["PC", "DI", "8", "j.HK", "236KK"]);
-    assert!(!steps[2].1 && !steps[3].1, "pulo e golpe aéreo seguem sem julgamento");
+    assert!(!steps[2].1 && steps[3].1, "o pulo é conferido junto do golpe aéreo");
 }
 
 #[test]
@@ -117,7 +118,7 @@ fn valida_carga() {
     assert!(judge(&boom, &[d(0.0, 4), d(700.0, 6), p(720.0, 6, &[LP])], None).success);
     let curto = judge(&boom, &[d(0.0, 4), d(200.0, 6), p(220.0, 6, &[LP])], None);
     assert_eq!(curto.steps[0].status, Fail);
-    assert_eq!(curto.steps[0].reason.as_deref(), Some("Carga curta: segure ← por mais tempo (200 ms)."));
+    assert_eq!(curto.steps[0].reason.as_deref(), Some("Carga curta em ←: 12 de 40 frames."));
 }
 
 #[test]
@@ -128,13 +129,13 @@ fn exige_dois_socos_para_pp() {
 }
 
 #[test]
-fn pula_passos_nao_verificaveis_e_segue_avaliando() {
+fn confere_o_drive_rush_no_meio_do_combo() {
     let v = judge(
         &parse_combo("5MP > DR 5HP"),
         &[p(0.0, 5, &[MP]), p(80.0, 5, &[MP, MK]), d(100.0, 6), d(180.0, 5), p(300.0, 5, &[HP])],
         None,
     );
-    assert_eq!(statuses(&v), [Ok, Skip, Ok]);
+    assert_eq!(statuses(&v), [Ok, Ok, Ok]);
     assert!(v.success);
 }
 
@@ -164,7 +165,7 @@ fn todo_combo_do_app_tem_ao_menos_um_passo_verificavel() {
 
 #[test]
 fn combo_sem_passo_verificavel_fica_todo_nao_verificado() {
-    let v = judge(&parse_combo("DR SA3"), &[], None);
+    let v = judge(&parse_combo("PC HJC"), &[], None);
     assert_eq!(statuses(&v), [Skip, Skip]);
     assert!(v.done && !v.success);
 }
@@ -244,7 +245,7 @@ fn a_carga_para_baixo_solta_na_diagonal_para_cima_tambem_vale() {
         (5.0, C::Up, DN),
         (10.0, C::LK, DN),
     ]);
-    assert_eq!(statuses(&judge(&parse_combo("2LK 2LP > [2]8LK"), &e, None)), [Ok, Ok, Ok]);
+    assert_eq!(statuses(&judge(&parse_combo("2LK 2LP, [2]8LK"), &e, None)), [Ok, Ok, Ok]);
 }
 
 #[test]
@@ -268,9 +269,9 @@ fn lp_e_mp_juntos_com_mudanca_de_direcao_no_meio_ainda_contam_como_pp() {
 }
 
 #[test]
-fn super_art_por_comando_aparece_como_nao_verificado() {
+fn super_art_por_comando_e_conferido() {
     let s = &parse_combo("6HP > 236236P")[1];
-    assert_eq!((s.label.as_str(), s.verifiable), ("236236P", false));
+    assert_eq!((s.label.as_str(), s.verifiable), ("236236P", true));
 }
 
 #[test]
@@ -307,7 +308,7 @@ fn o_mp_mk_do_drive_rush_cancel_nao_conta_como_o_golpe_seguinte() {
         ],
         None,
     );
-    assert_eq!(statuses(&v), [Ok, Skip, Ok, Ok]);
+    assert_eq!(statuses(&v), [Ok, Ok, Ok, Ok]);
 }
 
 #[test]
@@ -326,7 +327,7 @@ fn depois_do_drive_rush_um_passo_generico_p_nao_e_confundido_com_o_mp_mk() {
         ],
         None,
     );
-    assert_eq!(statuses(&v), [Ok, Skip, Ok]);
+    assert_eq!(statuses(&v), [Ok, Ok, Ok]);
 }
 
 #[test]
@@ -444,7 +445,7 @@ fn golpe_em_pe_nao_sai_pulando() {
 #[test]
 fn cada_golpe_certo_traz_o_tempo_desde_o_anterior() {
     let v = judge(&parse_combo("5MP > DR 5HP"), &[p(0.0, 5, &[MP]), p(80.0, 5, &[MP, MK]), p(300.0, 5, &[HP])], None);
-    assert_eq!(v.steps.iter().map(|s| s.gap).collect::<Vec<_>>(), [None, None, Some(300.0)]);
+    assert_eq!(v.steps.iter().map(|s| s.gap).collect::<Vec<_>>(), [None, Some(80.0), Some(220.0)]);
 }
 
 #[test]
@@ -498,12 +499,10 @@ fn passo_que_o_leitor_nao_confere_diz_por_que() {
     let why =
         |input: &str| -> Vec<Option<&'static str>> { parse_combo(input).iter().map(|s| s.unread_reason()).collect() };
     assert_eq!(why("2MK > 236P"), [None, None]);
-    let mixed = why("DI, 8 j.HK, 236236P, 5MP");
+    let mixed = why("PC DI, 8 j.HK, 236236P, 5MP");
     assert!(mixed[0].unwrap().contains("mecânica ou condição"));
-    assert!(mixed[1].unwrap().contains("direção solta"));
-    assert!(mixed[2].unwrap().contains("golpe no ar"));
-    assert!(mixed[3].unwrap().contains("Super por comando"));
-    assert_eq!(mixed[4], None);
+    assert!(mixed[2].unwrap().contains("direção solta"));
+    assert_eq!([mixed[1], mixed[3], mixed[4], mixed[5]], [None; 4]);
 }
 
 #[test]

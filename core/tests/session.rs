@@ -3,10 +3,10 @@ use sf6_core::input::judge::Attempt;
 use sf6_core::session::{Bottleneck, MIN_SAMPLE, Session, Side, Tally};
 
 fn hit() -> Attempt {
-    Attempt { started_at: 0.0, success: true, failed_step: None }
+    Attempt { success: true, ..Attempt::default() }
 }
 fn miss(step: usize) -> Attempt {
-    Attempt { started_at: 0.0, success: false, failed_step: Some(step) }
+    Attempt { failed_step: Some(step), ..Attempt::default() }
 }
 fn tally(hits: u32, attempts: u32) -> Tally {
     Tally { attempts, hits }
@@ -35,7 +35,7 @@ fn a_quebra_conta_acerto_antes_erro_nela_e_nada_depois() {
 
 #[test]
 fn passo_nao_conferido_fica_de_fora_da_conta() {
-    let mut s = Session::new(&parse_combo("5MP > DR 5HP"));
+    let mut s = Session::new(&parse_combo("5MP > HJC 5HP"));
     s.record(Side::P1, &hit());
     assert_eq!([0, 1, 2].map(|i| s.step(i, Side::P1)), [tally(1, 1), tally(0, 0), tally(1, 1)]);
 }
@@ -61,7 +61,7 @@ fn o_gargalo_e_o_passo_com_a_menor_taxa_e_diz_o_lado() {
     for a in [miss(3), miss(3), hit()] {
         s.record(Side::P2, &a);
     }
-    assert_eq!(s.bottleneck(), Some(Bottleneck { step: 3, side: Side::P2, rate: 33 }));
+    assert_eq!(s.bottleneck(), Some(Bottleneck { step: 3, side: Some(Side::P2), rate: 33 }));
 }
 
 #[test]
@@ -71,7 +71,7 @@ fn poucas_tentativas_ou_nenhum_erro_nao_apontam_gargalo() {
     s.record(Side::P1, &miss(1));
     assert_eq!((s.bottleneck(), s.missing()), (None, 1));
     s.record(Side::P1, &miss(1));
-    assert_eq!(s.bottleneck(), Some(Bottleneck { step: 1, side: Side::P1, rate: 0 }));
+    assert_eq!(s.bottleneck(), Some(Bottleneck { step: 1, side: Some(Side::P1), rate: 0 }));
 
     let mut perfeito = Session::new(&parse_combo("2MK > 236P"));
     for _ in 0..5 {
@@ -98,4 +98,16 @@ fn taxa_arredonda_para_baixo_para_100_ser_so_sem_erro() {
     assert_eq!(tally(199, 200).rate(), Some(99));
     assert_eq!(tally(200, 200).rate(), Some(100));
     assert_eq!(tally(2, 3).rate(), Some(66));
+}
+
+#[test]
+fn tentativa_sem_lado_entra_no_total_e_no_gargalo() {
+    let mut s = Session::new(&parse_combo("5LP, 5MP"));
+    for a in [hit(), miss(1), miss(1), miss(1)] {
+        s.record(None, &a);
+    }
+    assert_eq!((s.total(), s.unsided()), (tally(1, 4), tally(1, 4)));
+    assert_eq!(s.side(Side::P1).tally, tally(0, 0));
+    assert_eq!(s.bottleneck(), Some(Bottleneck { step: 1, side: None, rate: 25 }));
+    assert_eq!(s.missing(), 0);
 }

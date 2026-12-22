@@ -56,8 +56,8 @@ impl Recorder {
             }
             return;
         }
-        if let (Some(button), true) = (e.control.button(), e.down) {
-            self.press(button, e.t);
+        if e.down {
+            e.control.buttons().iter().for_each(|&button| self.press(button, e.t));
         }
     }
 

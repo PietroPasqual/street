@@ -112,16 +112,6 @@ test('soltar uma direção durante a pausa não a deixa presa', async ({ page })
   await expect(steps(page).nth(0)).toContainText('Direção errada');
 });
 
-test('placar cabe na janela compacta', async ({ page }) => {
-  await open(page);
-  await page.setViewportSize({ width: 620, height: 340 });
-  await page.evaluate(() => document.documentElement.classList.add('compact'));
-  for (const el of [page.getByRole('status'), page.getByTestId('streak'), steps(page).first()]) {
-    const box = await el.boundingBox();
-    expect(box && box.y + box.height).toBeLessThanOrEqual(340);
-  }
-});
-
 test('o botão Treinar da lista de combos abre o treino daquele combo', async ({ page }) => {
   await page.goto('/');
   await page.getByRole('navigation').getByRole('button', { name: 'Combos', exact: true }).click();

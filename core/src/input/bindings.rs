@@ -29,7 +29,9 @@ impl Binding {
 }
 
 pub const BINDINGS_KEY: &str = "sf6guia:bindings";
-pub const CONTROLS: [Control; 12] = [
+/// Quantos controles a calibração tem.
+const COUNT: usize = 18;
+pub const CONTROLS: [Control; COUNT] = [
     Control::Up,
     Control::Down,
     Control::Left,
@@ -40,9 +42,18 @@ pub const CONTROLS: [Control; 12] = [
     Control::LK,
     Control::MK,
     Control::HK,
+    Control::Parry,
+    Control::Impact,
     Control::Side,
     Control::Pause,
+    Control::Mode,
+    Control::Hide,
+    Control::Next,
+    Control::Reset,
 ];
+/// Os que chegaram depois: quem já tem calibração salva ganha o padrão deles, menos o que já usa em outra coisa.
+const ADDED: [Control; 6] =
+    [Control::Parry, Control::Impact, Control::Mode, Control::Hide, Control::Next, Control::Reset];
 const AXIS_DEADZONE: f64 = 0.5;
 /// Quanto da inclinação cabe a cada eixo para ele contar (seno de 22,5°): divide o círculo em oito
 /// fatias iguais. Olhando cada eixo sozinho, a diagonal ficava com metade do espaço das retas.
@@ -66,7 +77,7 @@ fn index_of(c: Control) -> usize {
 /// Ligações por controle. `None` = controle sem nada salvo (a chave não aparece no JSON).
 #[derive(Clone, Debug, PartialEq, Eq, Default)]
 pub struct Bindings {
-    lists: [Option<Vec<Binding>>; 12],
+    lists: [Option<Vec<Binding>>; COUNT],
 }
 
 impl Bindings {
@@ -105,6 +116,14 @@ pub fn default_bindings() -> Bindings {
     // sem botão de controle: View/Start do controle resetam a posição e abrem o menu no SF6
     b.set(Control::Side, vec![key("F2")]);
     b.set(Control::Pause, vec![key("F4")]);
+    // os atalhos de dois botões que o jogo já traz nos ombros e no teclado
+    b.set(Control::Parry, vec![key("KeyH"), btn(4)]);
+    b.set(Control::Impact, vec![key("KeyY"), btn(6)]);
+    // no controle todo botão já faz algo no jogo: estes ficam só no teclado até a pessoa calibrar
+    b.set(Control::Mode, vec![key("F6")]);
+    b.set(Control::Hide, vec![key("F7")]);
+    b.set(Control::Next, vec![key("F8")]);
+    b.set(Control::Reset, vec![key("F9")]);
     b
 }
 
@@ -132,6 +151,17 @@ pub fn load_bindings(raw: Option<&str>) -> Bindings {
     }
     if any_invalid && !any_valid {
         return default_bindings();
+    }
+    for c in ADDED {
+        if out.lists[index_of(c)].is_none() {
+            let free: Vec<Binding> = defaults
+                .get(c)
+                .iter()
+                .filter(|&x| !CONTROLS.iter().any(|&other| out.get(other).contains(x)))
+                .cloned()
+                .collect();
+            out.set(c, free);
+        }
     }
     out
 }

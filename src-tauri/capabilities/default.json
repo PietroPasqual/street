@@ -11,6 +11,7 @@
     "allow-keyboard-set-codes",
     "allow-keyboard-stop",
     "allow-set-compact",
+    "allow-drag-compact",
     "allow-set-click-through",
     "allow-pads-start",
     "allow-pads-stop"

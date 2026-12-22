@@ -149,9 +149,36 @@ No Linux, instale antes as bibliotecas do WebKitGTK
    (direção faltando, botão errado, demora entre golpes). Com 10 acertos seguidos, o app oferece
    marcar o combo como aprendido.
 
-Atalhos: **F2** troca o lado da tela (o combo é sempre lido com o personagem olhando para a frente)
-e **F4** pausa a leitura. A tecla aparece dentro do próprio botão e acende quando ele está ligado.
-Os dois podem ser recalibrados.
+A janela compacta tem dois modos, trocados no botão **Treino / Luta** ou com **F6**:
+- **Treino** (560 × 110): o passo da vez ampliado, os seguintes, quantos seguidos e uma linha com o motivo do erro.
+- **Luta** (360 × 44): o combo e a conta, como "3 de 5". Golpe solto não conta: a tentativa só vale quando você passa
+  do primeiro golpe. O lado da tela sai dos seus comandos, sem F2. O resultado fica aceso por 2 segundos.
+
+Os botões da janela só aparecem com o mouse em cima, e qualquer outra parte dela serve para arrastar. Cada modo reabre
+onde você o deixou. A transparência e o **Desempenho máximo** ficam em Calibrar teclas e botões.
+
+| Tecla | O que faz |
+|---|---|
+| F2 | Troca o lado da tela (só no Treino) |
+| F4 | Pausa a leitura |
+| F6 | Treino / Luta |
+| F7 | Esconde a janela compacta, sem parar a leitura |
+| F8 | Próximo combo |
+| F9 | Zera a conta |
+| H, Y | Drive Parry (MP+MK) e Drive Impact (HP+HK) num botão só |
+
+Todas podem ser recalibradas, também para um botão do controle. O jogo recebe o mesmo aperto, então escolha para os
+atalhos um botão que não faça nada nele.
+
+### Treinar por situação
+
+No Treino, **Situação** deixa na lista só os combos de punição, canto, anti-aéreo e assim por diante. No Street Fighter 6,
+**Como deixar o jogo para treinar** diz as opções do Modo de Treinamento para o combo aberto, em duas partes: primeiro a
+execução, com o boneco parado, e depois a decisão, com o boneco variando. Os nomes em português vêm do
+[manual da Capcom](https://game.capcom.com/manual/SF6/pt-br/ps5/page/8/6). O manual não descreve as opções do boneco: essas
+vêm de guias da comunidade ([1](https://note.com/pinogane/n/n651caa6c902e?hl=en),
+[2](https://note.com/rokujokazuma/n/nfc9210d3577e?hl=en),
+[3](https://clip.dor.gg/en/blog/street-fighter-6-training-mode)) e aparecem com o nome em inglês entre aspas.
 
 O **Resumo da sessão** compara o acerto dos dois lados da tela e mostra, passo a passo, onde o combo quebra. Com três
 tentativas num passo ele já aponta o **gargalo**, com o lado: "Passo 2: 33% de acerto no lado P2". "Zerar" ou trocar
@@ -168,6 +195,10 @@ Como o juiz lê:
 - Cada movimento vale para um golpe só: um `236` já usado, mesmo na tentativa anterior, não serve para o seguinte.
 - Se você erra e já recomeça do primeiro golpe, a tentativa quebrada conta e a nova é lida desde o começo.
 - Depois de especial, pulo, Drive Impact ou Super, dá mais tempo para o próximo golpe, por causa da animação.
+- Cancelar um golpe tem limite, do aperto ao aperto: 24 frames no fraco, 30 no médio e 36 no forte. Na dúvida, aprova.
+- Drive Rush (depois do Parry ou cancelando um golpe), Drive Impact, Super e golpe no ar contam em qualquer ponto do
+  combo. Sem um deles, a tentativa falha: "Faltou o Drive Rush".
+- Golpe de carga diz quanto você segurou: "Carga curta em ←: 20 de 45 frames."
 - Cima e baixo juntos dão neutro, como no SF6. Dá para trocar para "Cima vence" na calibração.
 
 O que ele lê e o que não lê:
@@ -176,8 +207,8 @@ O que ele lê e o que não lê:
   Ao sair da tela, a leitura desliga. Antivírus podem estranhar esse tipo de leitura de teclado.
 - Controles e hitboxes do tipo XInput (Xbox e compatíveis) são lidos mesmo com o jogo em foco.
   Outros controles (DualShock, DualSense) são lidos pela API de gamepad da janela.
-- Passos como Drive Rush, Drive Impact, Super Arts e golpes no ar aparecem tracejados como
-  "não verificado": o app não consegue julgar esses com segurança. O aviso no canto do passo explica o motivo.
+- Condições da luta (Counter Hit, Punish Counter) e direções soltas, como uma corrida, aparecem tracejadas como
+  "não verificado". O aviso no canto do passo explica o motivo.
 
 ## Vindo da versão anterior
 

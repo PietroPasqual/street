@@ -14,4 +14,5 @@ pub mod palette;
 pub mod progress;
 pub mod quiz;
 pub mod session;
+pub mod setup;
 pub mod tones;

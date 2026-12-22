@@ -41,6 +41,8 @@
   --good-fill-hover: #11855a;
   --bad: #ff8a73;
   --bad-rgb: 255 138 115;
+  /* erro escrito por cima do jogo, na janela compacta translúcida */
+  --bad-soft: #ffc4b8;
   --warn: #ffc93d;
   --warn-rgb: 255 201 61;
 

@@ -21,7 +21,7 @@ fn set(c: &[Control]) -> BTreeSet<Control> {
 #[test]
 fn chave_do_app() {
     assert_eq!(BINDINGS_KEY, "sf6guia:bindings");
-    assert_eq!(CONTROLS.len(), 12);
+    assert_eq!(CONTROLS.len(), 18);
 }
 
 #[test]
@@ -59,7 +59,10 @@ fn le_a_calibracao_salva_pela_versao_anterior() {
     assert!(b.get(Control::Side).is_empty());
     assert!(b.get(Control::HP).is_empty());
     let saved: Value = serde_json::from_str(&save_bindings(&b)).unwrap();
-    assert_eq!(saved, serde_json::from_str::<Value>(old).unwrap());
+    // o que já estava salvo volta igual; só os controles novos entram com o padrão
+    for (control, list) in serde_json::from_str::<Value>(old).unwrap().as_object().unwrap() {
+        assert_eq!(&saved[control], list);
+    }
 }
 
 #[test]
@@ -247,4 +250,39 @@ fn o_analogico_divide_o_circulo_em_oito_fatias_iguais() {
     assert_eq!(at(65.0), set(&[Control::Right, Control::Down]));
     assert_eq!(at(70.0), set(&[Control::Down]));
     assert!(pad_controls(Some(&pad(&[], &[0.3, 0.3], 17)), &b).is_empty(), "inclinação fraca não conta");
+}
+
+#[test]
+fn calibracao_antiga_ganha_os_controles_novos_sem_perder_teclas() {
+    // salva por uma versão sem Parry, Impact e os atalhos novos; F6 e o LB já faziam outra coisa
+    let raw = r#"{"LP":[{"kind":"key","code":"F6"},{"kind":"pad","index":4}],"side":[{"kind":"key","code":"F2"}]}"#;
+    let b = load_bindings(Some(raw));
+    assert_eq!(b.get(Control::LP).len(), 2);
+    assert!(b.get(Control::Mode).is_empty(), "F6 continua sendo o LP");
+    assert_eq!(b.get(Control::Parry), [key("KeyH")]);
+    assert_eq!(b.get(Control::Hide), [key("F7")]);
+    assert_eq!(b.get(Control::Next), [key("F8")]);
+    assert_eq!(b.get(Control::Reset), [key("F9")]);
+    // quem apagou um atalho novo de propósito não o recebe de volta
+    let cleared = load_bindings(Some(&save_bindings(&set_binding(&b, Control::HP, key("F7")))));
+    assert!(cleared.get(Control::Hide).is_empty());
+}
+
+#[test]
+fn atalhos_do_app_nao_tem_botao_de_controle_por_padrao() {
+    let b = default_bindings();
+    for c in [Control::Mode, Control::Hide, Control::Next, Control::Reset] {
+        assert!(b.get(c).iter().all(|x| matches!(x, Binding::Key { .. })), "{c:?}");
+    }
+}
+
+#[test]
+fn parry_e_impact_apertam_dois_botoes_de_uma_vez() {
+    use sf6_core::input::recorder::Recorder;
+    use sf6_core::input::types::Button;
+    let mut r = Recorder::new(true);
+    r.feed(&InputEvent { t: 0.0, control: Control::Parry, down: true });
+    r.feed(&InputEvent { t: 500.0, control: Control::Impact, down: true });
+    let presses: Vec<_> = r.entries().iter().map(|e| e.press.clone()).collect();
+    assert_eq!(presses, [vec![Button::MP, Button::MK], vec![Button::HP, Button::HK]]);
 }

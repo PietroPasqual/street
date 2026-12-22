@@ -196,7 +196,8 @@
     "damage": 3070,
     "situation": "confirmacao",
     "when": "No meio da tela, quando o 6HP acerta e há Drive para o Donkey Kick OD.",
-    "tip": "O 6HP empurra o Ryu para a frente, então o 2MP liga sem esforço."
+    "tip": "O 6HP empurra o Ryu para a frente, então o 2MP liga sem esforço.",
+    "modern_input": "Auto+H, Auto+M > Auto+2SP, 4H > 6SP"
    },
    {
     "id": "ryu-overhead-depois-do-parry",
@@ -207,7 +208,8 @@
     "damage": 2000,
     "situation": "confirmacao",
     "when": "Depois de um Parry: corra com Drive Rush e ataque por cima com o 6MP.",
-    "tip": "Misture com o DR 2MK: um acerta por cima, o outro por baixo."
+    "tip": "Misture com o DR 2MK: um acerta por cima, o outro por baixo.",
+    "modern_input": "PC DR 6M, 5M > 4SP"
    },
    {
     "id": "ryu-6hk-com-tatsumaki",
@@ -218,7 +220,8 @@
     "damage": 1700,
     "situation": "confirmacao",
     "when": "Quando o 6HK acerta de perto: confirme e cancele no Tatsumaki sem gastar Drive.",
-    "tip": "O 6HK passa por cima de golpes baixos; cancele só se vir o acerto."
+    "tip": "O 6HK passa por cima de golpes baixos; cancele só se vir o acerto.",
+    "modern_input": "6H > SP"
    },
    {
     "id": "ryu-punicao-maxima-no-canto",
@@ -229,7 +232,8 @@
     "damage": 6704,
     "situation": "canto",
     "when": "Rival no canto, ao punir com Drive e Super cheios: a rota de mais dano.",
-    "tip": "Rota longa: treine em partes antes de usar em partida."
+    "tip": "Rota longa: treine em partes antes de usar em partida.",
+    "modern_missing": ["4HP"]
    }
   ],
   "patch": "Temporada 4 (17/12/2026)"
@@ -403,7 +407,8 @@
     "damage": 1490,
     "situation": "confirmacao",
     "when": "Na pressão de perto, quando os golpes leves acertam.",
-    "tip": "Se os leves forem bloqueados, pare antes do Shoryuken."
+    "tip": "Se os leves forem bloqueados, pare antes do Shoryuken.",
+    "modern_input": "2L ~ 2L ~ 5L > 623H"
    },
    {
     "id": "ken-5mp-com-tatsumaki-leve",
@@ -414,7 +419,8 @@
     "damage": 2340,
     "situation": "confirmacao",
     "when": "Quando o 5MP acerta, de preferência perto do canto.",
-    "tip": "Dá mais dano que a corrida com Shoryuken e não gasta Drive."
+    "tip": "Dá mais dano que a corrida com Shoryuken e não gasta Drive.",
+    "modern_input": "Auto+M > 214L, 6SP"
    },
    {
     "id": "ken-5mp-com-corrida-od",
@@ -425,7 +431,8 @@
     "damage": 2300,
     "situation": "confirmacao",
     "when": "Quando o 5MP acerta: corra com a corrida OD e termine no Shoryuken.",
-    "tip": "Mais difícil de confirmar que o 5MP~HP, mas dá mais dano."
+    "tip": "Mais difícil de confirmar que o 5MP~HP, mas dá mais dano.",
+    "modern_input": "Auto+M > M+H~6SP"
    },
    {
     "id": "ken-jinrai-medio-perto-do-canto",
@@ -436,7 +443,8 @@
     "damage": 2600,
     "situation": "canto",
     "when": "Perto do canto, quando o 5MP~HP acerta.",
-    "tip": "Funciona mais longe do canto que a versão leve, com execução mais apertada."
+    "tip": "Funciona mais longe do canto que a versão leve, com execução mais apertada.",
+    "modern_input": "Auto+M~M > 2SP~SP, 623H"
    },
    {
     "id": "ken-jinrai-od-com-corrida",
@@ -447,7 +455,8 @@
     "damage": 2750,
     "situation": "confirmacao",
     "when": "Quando o 5MP~HP acerta e há Drive: muito dano no meio da tela.",
-    "tip": "A janela do 6HK atrasado é de 3 frames; se errar, o Shoryuken final erra."
+    "tip": "A janela do 6HK atrasado é de 3 frames; se errar, o Shoryuken final erra.",
+    "modern_input": "Auto+M~M > Auto+2SP~dl.SP, M+H~6SP"
    },
    {
     "id": "ken-drive-impact-no-canto-com-super",
@@ -458,7 +467,8 @@
     "damage": 5245,
     "situation": "canto",
     "when": "Rival grudado na parede depois do Drive Impact, com Drive e Super de nível 1.",
-    "tip": "Os atrasos são tranquilos, mas são muitos: é fácil se perder."
+    "tip": "Os atrasos são tranquilos, mas são muitos: é fácil se perder.",
+    "modern_input": "DI, 2H > Auto+2SP~dl.SP, Auto+2SP~dl.SP, M+H~6SP > 2SP+H"
    }
   ],
   "patch": "Temporada 4 (17/12/2026)"
@@ -622,7 +632,8 @@
     "resource": "drive",
     "situation": "punicao",
     "when": "Depois de um Drive Impact de Punish Counter.",
-    "tip": "Fácil e consistente; comece a segurar para baixo durante o 214P~MK."
+    "tip": "Fácil e consistente; comece a segurar para baixo durante o 214P~MK.",
+    "modern_missing": ["5HK"]
    },
    {
     "id": "chun-li-drive-impact-na-parede",
@@ -632,7 +643,8 @@
     "resource": "drive",
     "situation": "canto",
     "when": "Rival grudado na parede depois do Drive Impact.",
-    "tip": "Final básico com queda; o 236HK aceita várias extensões."
+    "tip": "Final básico com queda; o 236HK aceita várias extensões.",
+    "modern_input": "DI, 4H > 236H, 6SP"
    },
    {
     "id": "chun-li-hazanshu-od-sobre-bola-de-fogo",
@@ -642,7 +654,8 @@
     "resource": "drive",
     "situation": "punicao",
     "when": "Quando o Hazanshu OD passa por cima de uma bola de fogo e acerta.",
-    "tip": "O 22HK é o final mais consistente e que mais rende aqui."
+    "tip": "O 22HK é o final mais consistente e que mais rende aqui.",
+    "modern_input": "Auto+2SP, 6SP"
    }
   ],
   "patch": "Temporada 4 (17/12/2026)"
@@ -798,7 +811,8 @@
     "resource": "nenhum",
     "situation": "confirmacao",
     "when": "Quando o 5MP acerta, mesmo no alcance máximo.",
-    "tip": "Terminar no Sonic Boom deixa o Guile com vantagem para continuar."
+    "tip": "Terminar no Sonic Boom deixa o Guile com vantagem para continuar.",
+    "modern_input": "Auto+H~H > [4]6H"
    },
    {
     "id": "guile-chute-alto-com-flash-kick",
@@ -808,7 +822,8 @@
     "resource": "nenhum",
     "situation": "punicao",
     "when": "Para punir rival em pé: o combo sem recurso de mais dano.",
-    "tip": "Erra em rival agachado; segure para baixo antes do 3HK."
+    "tip": "Erra em rival agachado; segure para baixo antes do 3HK.",
+    "modern_missing": ["3HK"]
    },
    {
     "id": "guile-drive-rush-no-meio-do-combo",
@@ -819,7 +834,8 @@
     "damage": 2856,
     "situation": "confirmacao",
     "when": "Quando o 5MP acerta e há 3 barras de Drive.",
-    "tip": "Não use o alvo 2MP~2MP no meio: ele derruba o combo."
+    "tip": "Não use o alvo 2MP~2MP no meio: ele derruba o combo.",
+    "modern_input": "Auto+H, Auto+M > DR, Auto+M, Auto+H, Auto+M > [2]8H"
    },
    {
     "id": "guile-dois-drive-rush-com-super-3",
@@ -830,7 +846,8 @@
     "damage": 5275,
     "situation": "confirmacao",
     "when": "Quando o 5MP acerta, com Drive e Super cheios: para fechar o round.",
-    "tip": "Gasta quase tudo; use só quando o dano mata."
+    "tip": "Gasta quase tudo; use só quando o dano mata.",
+    "modern_missing": ["5HP"]
    }
   ],
   "patch": "Temporada 4 (17/12/2026)"
@@ -995,7 +1012,8 @@
     "damage": 1490,
     "situation": "confirmacao",
     "when": "Quando o 5MP pega o rival errando um golpe de longe.",
-    "tip": "O 5MP é ótimo para punir golpes que erraram."
+    "tip": "O 5MP é ótimo para punir golpes que erraram.",
+    "modern_input": "5M~M~M~M"
    },
    {
     "id": "luke-6hp-no-canto",
@@ -1006,7 +1024,8 @@
     "damage": 2360,
     "situation": "canto",
     "when": "Rival no canto, quando o 6HP~HP acerta.",
-    "tip": "Versão de canto: o 623LP pega o rival no ar."
+    "tip": "Versão de canto: o 623LP pega o rival no ar.",
+    "modern_input": "6H~H > SP, 623L"
    }
   ],
   "patch": "Temporada 4 (17/12/2026)"
@@ -1179,7 +1198,8 @@
     "damage": 1674,
     "situation": "confirmacao",
     "when": "Quando o 5MP acerta: liga fácil e deixa um pulo seguro.",
-    "tip": "Se o rival estiver longe, o 5LK pode errar."
+    "tip": "Se o rival estiver longe, o 5LK pode errar.",
+    "modern_missing": ["5LK"]
    },
    {
     "id": "jamie-leves-com-alvo",
@@ -1190,7 +1210,8 @@
     "damage": 1544,
     "situation": "confirmacao",
     "when": "Na pressão de perto, quando o 2LP acerta.",
-    "tip": "Bom para tirar um pouco mais de dano depois do Drive Rush."
+    "tip": "Bom para tirar um pouco mais de dano depois do Drive Rush.",
+    "modern_input": "2L, 5L~L~L > 623L"
    },
    {
     "id": "jamie-2hp-com-super-2",
@@ -1201,7 +1222,8 @@
     "damage": 3414,
     "situation": "confirmacao",
     "when": "Quando o 2HP acerta: rota econômica e segura no bloqueio.",
-    "tip": "Dá para confirmar antes do Super, e o rival fica no chão."
+    "tip": "Dá para confirmar antes do Super, e o rival fica no chão.",
+    "modern_input": "2H > Auto+SP > 4SP+H, 2H > 214H~6H"
    },
    {
     "id": "jamie-drive-impact-no-canto",
@@ -1212,7 +1234,8 @@
     "damage": 3427,
     "situation": "canto",
     "when": "Rival grudado na parede depois do Drive Impact, com a barra de Drive cheia.",
-    "tip": "Gasta todo o Drive: use quando o dano decide."
+    "tip": "Gasta todo o Drive: use quando o dano decide.",
+    "modern_input": "DI, 2H > 214L+M, 5H > DR 2H > 214L+M, 6SP"
    },
    {
     "id": "jamie-rota-a-partir-do-ar",
@@ -1223,7 +1246,8 @@
     "damage": 3412,
     "situation": "pulo",
     "when": "Quando o j.214KK acerta: o maior dano a partir de um golpe no ar.",
-    "tip": "O 2HP depois do Drive Rush precisa de tempo manual."
+    "tip": "O 2HP depois do Drive Rush precisa de tempo manual.",
+    "modern_input": "Auto+j.SP, 214L+M > 4SP+H, DR Auto+H > DR dl.2H > 214H~6L"
    },
    {
     "id": "jamie-punicao-de-mais-de-5000",
@@ -1234,7 +1258,8 @@
     "damage": 5079,
     "situation": "punicao",
     "when": "Para punir golpes muito inseguros, como uma reversão bloqueada.",
-    "tip": "Gasta Drive e Super; o ritmo dos Drive Rush é o que mais exige."
+    "tip": "Gasta Drive e Super; o ritmo dos Drive Rush é o que mais exige.",
+    "modern_input": "DR 5H, 2H > Auto+2SP > 4SP+H, 2H > DR 5M, 2H > DR 5M, 2H > 214H~6L"
    }
   ],
   "patch": "Temporada 4 (17/12/2026)"
@@ -1410,7 +1435,8 @@
     "damage": 1646,
     "situation": "confirmacao",
     "when": "Quando o 2MK acerta: liga no 5LK e derruba.",
-    "tip": "O 2MK deixa vantagem no bloqueio, então dá tempo de ver o acerto."
+    "tip": "O 2MK deixa vantagem no bloqueio, então dá tempo de ver o acerto.",
+    "modern_missing": ["5LK"]
    },
    {
     "id": "kimberly-drive-impact-com-corrida",
@@ -1421,7 +1447,8 @@
     "damage": 2322,
     "situation": "punicao",
     "when": "Depois de um Drive Impact de Punish Counter: leva o rival longe.",
-    "tip": "Não gasta Drive além do próprio Drive Impact."
+    "tip": "Não gasta Drive além do próprio Drive Impact.",
+    "modern_input": "PC DI, Auto+H, 5M~M > 6SP~2M"
    },
    {
     "id": "kimberly-overhead-que-liga",
@@ -1432,7 +1459,8 @@
     "damage": 1682,
     "situation": "confirmacao",
     "when": "Quando o 4HK acerta por cima, colado no rival.",
-    "tip": "A Kimberly precisa estar perto para o 2LP ligar."
+    "tip": "A Kimberly precisa estar perto para o 2LP ligar.",
+    "modern_input": "4H, 2L > 4SP"
    },
    {
     "id": "kimberly-counter-hit-no-2mk",
@@ -1443,7 +1471,8 @@
     "damage": 2069,
     "situation": "counter",
     "when": "De perto, quando o 2MK entra de Counter Hit.",
-    "tip": "O 214HK erra em quase todo rival agachado."
+    "tip": "O 214HK erra em quase todo rival agachado.",
+    "modern_missing": ["5LK"]
    },
    {
     "id": "kimberly-drive-impact-com-drive-rush",
@@ -1454,7 +1483,8 @@
     "damage": 2627,
     "situation": "punicao",
     "when": "Depois de um Drive Impact de Punish Counter: bom dano e leva ao canto.",
-    "tip": "Corra assim que o 236HP terminar."
+    "tip": "Corra assim que o 236HP terminar.",
+    "modern_input": "PC DI, 2H > 236H, DR 5L~L~2L~L, SP"
    }
   ],
   "patch": "Temporada 4 (17/12/2026)"
@@ -1620,7 +1650,8 @@
     "damage": 2630,
     "situation": "pulo",
     "when": "Quando o j.HK acerta chegando pelo alto.",
-    "tip": "Estrutura básica de golpe pesado: dá para trocar o final."
+    "tip": "Estrutura básica de golpe pesado: dá para trocar o final.",
+    "modern_input": "Auto+j.H, Auto+H > 214H, 6SP"
    },
    {
     "id": "juri-drive-impact-com-5hp",
@@ -1631,7 +1662,8 @@
     "damage": 2490,
     "situation": "punicao",
     "when": "Depois de um Drive Impact de Punish Counter ou na parede.",
-    "tip": "Funciona também em Drive Impact bloqueado."
+    "tip": "Funciona também em Drive Impact bloqueado.",
+    "modern_input": "PC DI, Auto+H > 214H, 6SP"
    },
    {
     "id": "juri-punicao-com-super-3",
@@ -1642,7 +1674,8 @@
     "damage": 5000,
     "situation": "punicao",
     "when": "Para punir uma reversão bloqueada com o Super 3 cheio.",
-    "tip": "Cancele direto no 236HK antes do Super."
+    "tip": "Cancele direto no 236HK antes do Super.",
+    "modern_input": "PC 6H > 236H > 2SP+H"
    }
   ],
   "patch": "Temporada 4 (17/12/2026)"
@@ -1802,7 +1835,8 @@
     "damage": 2720,
     "situation": "pulo",
     "when": "Quando o j.HK acerta chegando pelo alto.",
-    "tip": "O dano depende do nível da medalha."
+    "tip": "O dano depende do nível da medalha.",
+    "modern_missing": ["236MP"]
    },
    {
     "id": "manon-leves-com-renverse-od",
@@ -1813,7 +1847,8 @@
     "damage": 1950,
     "situation": "confirmacao",
     "when": "Quando os leves acertam e há 1 barra de Drive.",
-    "tip": "O 214MK final pega o rival ainda no ar."
+    "tip": "O 214MK final pega o rival ainda no ar.",
+    "modern_input": "2L > 2L > Auto+6SP, 214M"
    },
    {
     "id": "manon-punicao-com-pulo-seguro",
@@ -1824,7 +1859,8 @@
     "damage": 2960,
     "situation": "punicao",
     "when": "Para punir golpes de 6 frames perto do canto.",
-    "tip": "Dá para terminar no 236MP para ganhar medalha."
+    "tip": "Dá para terminar no 236MP para ganhar medalha.",
+    "modern_missing": ["236MP"]
    },
    {
     "id": "manon-punicao-maxima",
@@ -1835,7 +1871,8 @@
     "damage": 6165,
     "situation": "punicao",
     "when": "Para punir com 5 barras de Drive e o Super 3 cheio.",
-    "tip": "O dano é o do Critical Art; treine os dois Drive Rush."
+    "tip": "O dano é o do Critical Art; treine os dois Drive Rush.",
+    "modern_missing": ["2MP"]
    }
   ],
   "patch": "Temporada 4 (17/12/2026)"
@@ -1998,7 +2035,8 @@
     "damage": 2420,
     "situation": "confirmacao",
     "when": "Quando o alvo 5MP~MP acerta.",
-    "tip": "Combo direto: aperte o especial assim que o segundo golpe sair."
+    "tip": "Combo direto: aperte o especial assim que o segundo golpe sair.",
+    "modern_input": "Auto+M~M > 236M"
    },
    {
     "id": "marisa-4hp-ate-o-outro-lado-da-tela",
@@ -2009,7 +2047,8 @@
     "damage": 3020,
     "situation": "confirmacao",
     "when": "Quando o 4HP acerta: leva o rival longe sem gastar nada.",
-    "tip": "Depois de um dash, a Marisa fica com +16."
+    "tip": "Depois de um dash, a Marisa fica com +16.",
+    "modern_input": "4H > 214H~6L, 1SP"
    },
    {
     "id": "marisa-6hk-no-canto",
@@ -2020,7 +2059,8 @@
     "damage": 4240,
     "situation": "canto",
     "when": "Rival no canto, quando o 6HK acerta e há Drive.",
-    "tip": "Termina com muito dano e um pulo seguro."
+    "tip": "Termina com muito dano e um pulo seguro.",
+    "modern_input": "6H > Auto+2SP, 4H > 4SP"
    },
    {
     "id": "marisa-4hp-com-super-3",
@@ -2031,7 +2071,8 @@
     "damage": 5020,
     "situation": "confirmacao",
     "when": "Quando o 4HP acerta e o Super 3 está cheio.",
-    "tip": "Cancele o 236LK direto no Super."
+    "tip": "Cancele o 236LK direto no Super.",
+    "modern_input": "4H > 214H~6L, 1SP > 2SP+H"
    }
   ],
   "patch": "Temporada 4 (17/12/2026)"
@@ -2213,7 +2254,8 @@
     "damage": 2900,
     "situation": "canto",
     "when": "Rival no canto, quando o 6HK acerta e joga o rival para cima.",
-    "tip": "Combo básico de canto do JP."
+    "tip": "Combo básico de canto do JP.",
+    "modern_input": "6H > 3SP, Auto+H > 22L"
    },
    {
     "id": "jp-amnesia-od-contra-agarrao",
@@ -2223,7 +2265,8 @@
     "resource": "drive",
     "situation": "punicao",
     "when": "De costas para o canto, quando o Amnesia OD pega uma tentativa de agarrão.",
-    "tip": "Dá para ir para o Super 3 a partir do 22HP."
+    "tip": "Dá para ir para o Super 3 a partir do 22HP.",
+    "modern_input": "Auto+6SP, PC Auto+M > 214H, 5H, 22H, 236M, 22H"
    },
    {
     "id": "jp-amnesia-od-contra-agarrao-especial",
@@ -2233,7 +2276,8 @@
     "resource": "drive",
     "situation": "punicao",
     "when": "De costas para o canto, depois de contra-atacar um agarrão especial com o Amnesia OD.",
-    "tip": "Os dois 22HP precisam sair no tempo do rival ainda no ar."
+    "tip": "Os dois 22HP precisam sair no tempo do rival ainda no ar.",
+    "modern_input": "Auto+6SP, PC 6H > 214H, 236M, 22H, 236M, 22H"
    }
   ],
   "patch": "Temporada 4 (17/12/2026)"
@@ -2397,7 +2441,8 @@
     "damage": 1790,
     "situation": "confirmacao",
     "when": "Quando os leves acertam de perto.",
-    "tip": "Segure para a frente durante o PPP para pegar mais golpes."
+    "tip": "Segure para a frente durante o PPP para pegar mais golpes.",
+    "modern_input": "Auto+L > 2L > 5L > Auto+2SP"
    },
    {
     "id": "zangief-6hk-com-lariat",
@@ -2408,7 +2453,8 @@
     "damage": 3480,
     "situation": "punicao",
     "when": "Para punir com o 6HK em Punish Counter.",
-    "tip": "O PPP no fim dá 3560 e uma queda melhor."
+    "tip": "O PPP no fim dá 3560 e uma queda melhor.",
+    "modern_input": "6H, 3M > 2SP"
    },
    {
     "id": "zangief-drive-rush-depois-do-2hp",
@@ -2419,7 +2465,8 @@
     "damage": 3165,
     "situation": "punicao",
     "when": "Para punir com o 2HP: leva o rival longe e deixa boa vantagem.",
-    "tip": "Gastar no Lariat OD ou no Super dá mais dano."
+    "tip": "Gastar no Lariat OD ou no Super dá mais dano.",
+    "modern_input": "2H, DR 6M, 3M > 2SP"
    },
    {
     "id": "zangief-maior-dano-no-chao",
@@ -2430,7 +2477,8 @@
     "damage": 6355,
     "situation": "punicao",
     "when": "Para punir com Drive e o Super 3 cheios: o combo de mais dano do Zangief.",
-    "tip": "Gasta quase todo o Drive, mas ele volta durante o Super."
+    "tip": "Gasta quase todo o Drive, mas ele volta durante o Super.",
+    "modern_input": "DR Auto+H, Auto+H, 3M > DR 2M 3M, Auto+2SP > 2SP+H"
    }
   ],
   "patch": "Temporada 4 (17/12/2026)"
@@ -2608,7 +2656,8 @@
     "damage": 3530,
     "situation": "punicao",
     "when": "Quando o Greatest Sobat (Super 2) pega o rival de Punish Counter.",
-    "tip": "O 5HP liga direto depois do Super."
+    "tip": "O 5HP liga direto depois do Super.",
+    "modern_missing": ["5HP"]
    },
    {
     "id": "dee-jay-pulo-com-dois-up-kicks",
@@ -2619,7 +2668,8 @@
     "damage": 3510,
     "situation": "canto",
     "when": "Rival no canto, quando o j.HP acerta chegando pelo alto.",
-    "tip": "Só no canto: o Up Kick médio deixa o pesado pegar no ar."
+    "tip": "Só no canto: o Up Kick médio deixa o pesado pegar no ar.",
+    "modern_input": "j.H, 2H, Auto+M > [2]8M, [2]SP"
    },
    {
     "id": "dee-jay-sunrise-heel-sem-recurso",
@@ -2630,7 +2680,8 @@
     "damage": 2620,
     "situation": "confirmacao",
     "when": "Quando o 6MK acerta um rival em pé.",
-    "tip": "Não funciona em rival agachado."
+    "tip": "Não funciona em rival agachado.",
+    "modern_input": "6M ~ Auto+M > 214L"
    }
   ],
   "patch": "Temporada 4 (17/12/2026)"
@@ -2808,7 +2859,8 @@
     "damage": 2400,
     "situation": "pulo",
     "when": "Quando o j.HP acerta chegando pelo alto.",
-    "tip": "O j.HK alcança de mais longe, mas o j.HP pega mais fácil."
+    "tip": "O j.HK alcança de mais longe, mas o j.HP pega mais fácil.",
+    "modern_input": "Auto+j.H, Auto+H > 236H"
    },
    {
     "id": "cammy-punish-counter-no-canto",
@@ -2819,7 +2871,8 @@
     "damage": 3327,
     "situation": "canto",
     "when": "Rival no canto, ao punir com o 2HP.",
-    "tip": "Dá para trocar o 623HK pelo Super 1 ou 3."
+    "tip": "Dá para trocar o 623HK pelo Super 1 ou 3.",
+    "modern_input": "PC 2H, 4H, DR Auto+H > SP, 623H"
    },
    {
     "id": "cammy-punicao-com-5lk",
@@ -2830,7 +2883,8 @@
     "damage": 2220,
     "situation": "punicao",
     "when": "Para punir golpes de -5 ou -6 que empurram o rival para longe.",
-    "tip": "Um pouco caro em Drive, mas garante a punição."
+    "tip": "Um pouco caro em Drive, mas garante a punição.",
+    "modern_missing": ["5LK"]
    },
    {
     "id": "cammy-punicao-com-super-3",
@@ -2841,7 +2895,8 @@
     "damage": 5400,
     "situation": "punicao",
     "when": "Para punir com 2 barras de Drive e o Super 3 cheio.",
-    "tip": "Muito dano sem gastar o Drive todo."
+    "tip": "Muito dano sem gastar o Drive todo.",
+    "modern_input": "PC 2H, Auto+H > DR 4H, DR Auto+H > 214L, 236L, 2SP+H"
    }
   ],
   "patch": "Temporada 4 (17/12/2026)"
@@ -3017,7 +3072,8 @@
     "damage": 2100,
     "situation": "confirmacao",
     "when": "Quando o 4HP acerta.",
-    "tip": "O 214HP não liga depois do 2HP ou do 5HP sem Counter Hit ou Drive Rush."
+    "tip": "O 214HP não liga depois do 2HP ou do 5HP sem Counter Hit ou Drive Rush.",
+    "modern_input": "4H > 214H"
    },
    {
     "id": "lily-punicao-com-sequencia-do-6hp",
@@ -3028,7 +3084,8 @@
     "damage": 2940,
     "situation": "punicao",
     "when": "Para punir com o 5HP em Punish Counter.",
-    "tip": "Dá mais Super e Drive do que cancelar num especial."
+    "tip": "Dá mais Super e Drive do que cancelar num especial.",
+    "modern_input": "PC 5H, 6H~H~H"
    },
    {
     "id": "lily-punicao-com-tomahawk-buster",
@@ -3039,7 +3096,8 @@
     "damage": 3240,
     "situation": "punicao",
     "when": "Para punir de perto com o 5HP em Punish Counter.",
-    "tip": "O 360LP rende menos que um combo comum."
+    "tip": "O 360LP rende menos que um combo comum.",
+    "modern_input": "PC 5H, SP"
    }
   ],
   "patch": "Temporada 4 (17/12/2026)"
@@ -3220,7 +3278,8 @@
     "damage": 3420,
     "situation": "punicao",
     "when": "No meio da tela, ao punir com o 5HP: muito consistente.",
-    "tip": "Dá para cancelar o 5HP nas Mãos OD bem tarde."
+    "tip": "Dá para cancelar o 5HP nas Mãos OD bem tarde.",
+    "modern_input": "PC 5H 214H 2L 2L [2]9H"
    },
    {
     "id": "e-honda-punicao-no-canto-com-super-2",
@@ -3231,7 +3290,8 @@
     "damage": 5580,
     "situation": "canto",
     "when": "Rival no canto, ao punir com o 5HP e com o Super 2 cheio.",
-    "tip": "Segure para trás desde o 5HP para ter a carga do Headbutt."
+    "tip": "Segure para trás desde o 5HP para ter a carga do Headbutt.",
+    "modern_input": "PC 5H 4H [4]6H 2SP+H"
    },
    {
     "id": "e-honda-sumo-lift-com-super-1",
@@ -3242,7 +3302,8 @@
     "damage": 4114,
     "situation": "canto",
     "when": "Rival no canto, ao punir com o 5HP e com Drive e Super 1.",
-    "tip": "O Drive Rush precisa sair logo depois do primeiro 5HP."
+    "tip": "O Drive Rush precisa sair logo depois do primeiro 5HP.",
+    "modern_input": "PC 5H DR 5H 6SP~2L 214H SP+H"
    },
    {
     "id": "e-honda-dois-drive-rush-com-super-2",
@@ -3253,7 +3314,8 @@
     "damage": 5869,
     "situation": "canto",
     "when": "Rival no canto, ao punir com Drive e o Super 2 cheios.",
-    "tip": "Carregue o Headbutt médio durante a animação das Mãos OD."
+    "tip": "Carregue o Headbutt médio durante a animação das Mãos OD.",
+    "modern_input": "PC 5H DR 5H 6SP~2L DR 5H Auto+SP [4]SP 2SP+H"
    },
    {
     "id": "e-honda-sumo-lift-od-sem-super",
@@ -3264,7 +3326,8 @@
     "damage": 4256,
     "situation": "canto",
     "when": "Rival no canto, ao punir com o 5HP e com Drive.",
-    "tip": "Atrase o segundo 5HP depois do Drive Rush."
+    "tip": "Atrase o segundo 5HP depois do Drive Rush.",
+    "modern_input": "PC 5H DR 5H Auto+6SP~2L DR dl.5H 22L 214H [4]6H"
    }
   ],
   "patch": "Temporada 4 (17/12/2026)"
@@ -3445,7 +3508,8 @@
     "damage": 1540,
     "situation": "confirmacao",
     "when": "Quando o 4MK acerta: seguro no bloqueio e pega quem aperta botão.",
-    "tip": "Mais uma sequência do que um combo; serve de armadilha."
+    "tip": "Mais uma sequência do que um combo; serve de armadilha.",
+    "modern_input": "4M, 5L > SP"
    },
    {
     "id": "blanka-4mk-com-shout-of-earth-od",
@@ -3456,7 +3520,8 @@
     "damage": 2980,
     "situation": "confirmacao",
     "when": "Quando o 4MK acerta e há 2 barras de Drive.",
-    "tip": "Segure para baixo logo depois do 63214KK para carregar o [2]8HK."
+    "tip": "Segure para baixo logo depois do 63214KK para carregar o [2]8HK.",
+    "modern_input": "4M, 5M > Auto+6SP, [2]8H"
    },
    {
     "id": "blanka-2mp-de-longe-com-super-2",
@@ -3467,7 +3532,8 @@
     "damage": 4400,
     "situation": "confirmacao",
     "when": "Quando o 2MP acerta de longe e o Super 2 está cheio.",
-    "tip": "Ótimo retorno para um golpe de alcance."
+    "tip": "Ótimo retorno para um golpe de alcance.",
+    "modern_missing": ["2MP"]
    },
    {
     "id": "blanka-rolling-od-com-rolling-no-ar",
@@ -3478,7 +3544,8 @@
     "damage": 2830,
     "situation": "confirmacao",
     "when": "Quando o 4MK acerta e há Drive.",
-    "tip": "Carregue para trás no ar logo depois do j.4MP."
+    "tip": "Carregue para trás no ar logo depois do j.4MP.",
+    "modern_input": "4M, 1M > Auto+4SP, j.4M > j.[4]SP"
    },
    {
     "id": "blanka-tres-drive-rush-com-super-2",
@@ -3489,7 +3556,8 @@
     "damage": 5846,
     "situation": "punicao",
     "when": "Para punir com Drive e o Super 2 cheios: o dano máximo sem truques.",
-    "tip": "Cada Drive Rush precisa sair logo depois do 5HP."
+    "tip": "Cada Drive Rush precisa sair logo depois do 5HP.",
+    "modern_input": "DR 5H, Auto+H > DR 5H, Auto+H > DR 5H, Auto+H > 2M+H~L, [2]8M > 2SP+H"
    }
   ],
   "patch": "Temporada 4 (17/12/2026)"
@@ -3986,7 +4054,8 @@
     "damage": 2785,
     "situation": "anti_aereo",
     "when": "Quando o 5HK pega o rival no ar em Punish Counter.",
-    "tip": "Gasta 2 barras de Drive."
+    "tip": "Gasta 2 barras de Drive.",
+    "modern_input": "PC Auto+H, Auto+2SP, 236M, 236L"
    },
    {
     "id": "aki-punish-counter-no-5hk-sem-drive",
@@ -3996,7 +4065,8 @@
     "resource": "nenhum",
     "situation": "punicao",
     "when": "Para punir com o 5HK, sem gastar recurso.",
-    "tip": "Os leves ligam porque o 214HK deixa o rival parado."
+    "tip": "Os leves ligam porque o 214HK deixa o rival parado.",
+    "modern_input": "PC Auto+H > 3SP, 2L > 2L > 2L > 6SP"
    }
   ],
   "patch": "Temporada 4 (17/12/2026)"
@@ -4172,7 +4242,8 @@
     "damage": 2910,
     "situation": "pulo",
     "when": "Quando o j.HP acerta chegando pelo alto.",
-    "tip": "O 5HK erra em rival agachado ou se o j.HP pegar alto demais."
+    "tip": "O 5HK erra em rival agachado ou se o j.HP pegar alto demais.",
+    "modern_input": "Auto+j.H, 5H, Auto+M~M > 4SP"
    },
    {
     "id": "ed-psycho-cannon-simples",
@@ -4183,7 +4254,8 @@
     "damage": 4460,
     "situation": "confirmacao",
     "when": "Quando o 5HP acerta e há Super 1: fácil e leva o rival longe.",
-    "tip": "Ande um pouco depois do 6HP para caber mais um golpe."
+    "tip": "Ande um pouco depois do 6HP para caber mais um golpe.",
+    "modern_input": "Auto+H > Auto+4SP > 4SP+H~4, 623H, 6H, 623H"
    },
    {
     "id": "ed-psycho-cannon-ate-a-parede",
@@ -4194,7 +4266,8 @@
     "damage": 4445,
     "situation": "confirmacao",
     "when": "Quando o 5HP acerta e há Super 1: troca um pouco de dano por distância.",
-    "tip": "Mais apertado que a versão simples, mas leva o rival até a parede."
+    "tip": "Mais apertado que a versão simples, mas leva o rival até a parede.",
+    "modern_input": "Auto+H > Auto+4SP > 4SP+H~4, 623H, M+H~dl.6L, M+H~dl.6L, 623H"
    },
    {
     "id": "ed-psycho-cannon-com-dash",
@@ -4205,7 +4278,8 @@
     "damage": 4875,
     "situation": "confirmacao",
     "when": "No meio da tela, quando o 5HP acerta e há Super 1.",
-    "tip": "Atrase o 214HP em 7 a 8 frames e o primeiro 623HP um pouco."
+    "tip": "Atrase o 214HP em 7 a 8 frames e o primeiro 623HP um pouco.",
+    "modern_input": "Auto+H > Auto+4SP > 4SP+H~4, 4SP, 623H, dash, 623H, 623H"
    },
    {
     "id": "ed-psycho-cannon-em-lutador-grande",
@@ -4216,7 +4290,8 @@
     "damage": 4860,
     "situation": "confirmacao",
     "when": "No meio da tela, contra lutadores grandes, quando o 5HP acerta.",
-    "tip": "Só o atraso normal de 7 a 8 frames no 214HP."
+    "tip": "Só o atraso normal de 7 a 8 frames no 214HP.",
+    "modern_input": "Auto+H > Auto+4SP > 4SP+H~4, 4SP, 623H, 6H, 6H, 623H"
    }
   ],
   "patch": "Temporada 4 (17/12/2026)"
@@ -4420,7 +4495,8 @@
     "damage": 2540,
     "situation": "confirmacao",
     "when": "Quando o 2MP acerta de perto.",
-    "tip": "O alvo erra no alcance máximo."
+    "tip": "O alvo erra no alcance máximo.",
+    "modern_missing": ["2MP"]
    },
    {
     "id": "akuma-punicao-de-shoryuken",
@@ -4431,7 +4507,8 @@
     "damage": 3800,
     "situation": "punicao",
     "when": "Para punir um Shoryuken no meio da tela, com 2 barras de Drive.",
-    "tip": "Muito dano por pouco Drive."
+    "tip": "Muito dano por pouco Drive.",
+    "modern_input": "PC 3SP, 4H > 214L+M, 214H"
    },
    {
     "id": "akuma-drive-impact-na-parede",
@@ -4442,7 +4519,8 @@
     "damage": 2970,
     "situation": "canto",
     "when": "Rival grudado na parede depois do Drive Impact.",
-    "tip": "O melhor dano sem gastar mais Drive."
+    "tip": "O melhor dano sem gastar mais Drive.",
+    "modern_input": "DI, 2H > 236L, 214H"
    }
   ],
   "patch": "Temporada 4 (17/12/2026)"
@@ -4799,7 +4877,8 @@
     "damage": 2160,
     "situation": "confirmacao",
     "when": "Quando o 5HP acerta: leva o rival longe.",
-    "tip": "Deixa +44 de vantagem na queda."
+    "tip": "Deixa +44 de vantagem na queda.",
+    "modern_input": "Auto+H > 3SP > 214H"
    },
    {
     "id": "terry-ligacoes-do-5mk",
@@ -4810,7 +4889,8 @@
     "damage": 2240,
     "situation": "confirmacao",
     "when": "Quando o 5MK acerta.",
-    "tip": "Os links são apertados; deixa +30 na queda."
+    "tip": "Os links são apertados; deixa +30 na queda.",
+    "modern_missing": ["5MK", "5LK"]
    },
    {
     "id": "terry-tudo-no-meio-da-tela",
@@ -4821,7 +4901,8 @@
     "damage": 5560,
     "situation": "confirmacao",
     "when": "No meio da tela, com Drive e Super cheios: o combo que gasta tudo.",
-    "tip": "Atrase o Power Wave para o DR 2MP ligar."
+    "tip": "Atrase o Power Wave para o DR 2MP ligar.",
+    "modern_input": "Auto+H > 3SP > dl.236H, DR Auto+M > DR Auto+H, DR 5L > 2SP, 4SP+H~L+M~L+M"
    },
    {
     "id": "terry-punicao-de-reversao-no-canto",
@@ -4832,7 +4913,8 @@
     "damage": 6230,
     "situation": "canto",
     "when": "Rival no canto, ao punir uma reversão com Drive e Super cheios.",
-    "tip": "Comece com DR 5HP para usar depois de um Drive Impact."
+    "tip": "Comece com DR 5HP para usar depois de um Drive Impact.",
+    "modern_input": "Auto+H > 236H, 2H > DR 2H > 3SP > 236H, DR 2H > 2SP, 4SP+H~L+M~L+M"
    }
   ],
   "patch": "Temporada 4 (17/12/2026)"
@@ -5010,7 +5092,8 @@
     "damage": 1570,
     "situation": "confirmacao",
     "when": "De perto, quando o alvo de 5LK acerta.",
-    "tip": "Deixa um pulo seguro no meio da tela se o espaço for certo."
+    "tip": "Deixa um pulo seguro no meio da tela se o espaço for certo.",
+    "modern_input": "5L~L~L > j.SP"
    },
    {
     "id": "mai-alvo-leve-com-drive",
@@ -5021,7 +5104,8 @@
     "damage": 2290,
     "situation": "confirmacao",
     "when": "Quando o alvo de 5LK acerta e há Drive para gastar.",
-    "tip": "Troque o final para mudar a vantagem na queda."
+    "tip": "Troque o final para mudar a vantagem na queda.",
+    "modern_input": "5L~L~L > Auto+j.SP, 623H"
    },
    {
     "id": "mai-alvo-leve-com-super-1",
@@ -5032,7 +5116,8 @@
     "damage": 2690,
     "situation": "canto",
     "when": "Perto do canto, quando o alvo de 5LK acerta e há Super 1.",
-    "tip": "Ótimo para ganhar carga do Kachousen perto do canto."
+    "tip": "Ótimo para ganhar carga do Kachousen perto do canto.",
+    "modern_input": "5L~L~L > Auto+j.SP, SP+H"
    }
   ],
   "patch": "Temporada 4 (17/12/2026)"
@@ -5197,7 +5282,8 @@
     "damage": 1820,
     "situation": "counter",
     "when": "Bem de perto, quando o 2LP entra de Counter Hit.",
-    "tip": "O 5MK é curto; funciona bem depois do rolamento."
+    "tip": "O 5MK é curto; funciona bem depois do rolamento.",
+    "modern_input": "CH 2L, Auto+H~H > 236H"
    },
    {
     "id": "elena-5lk-com-drive-rush",
@@ -5208,7 +5294,8 @@
     "damage": 1996,
     "situation": "confirmacao",
     "when": "Quando o 5LK acerta e há Drive.",
-    "tip": "Dá para trocar o 5LK por 2LP no começo."
+    "tip": "Dá para trocar o 5LK por 2LP no começo.",
+    "modern_input": "5L > DRC, 2L, 2H > 214H, 236M"
    },
    {
     "id": "elena-punish-counter-no-2mp",
@@ -5219,7 +5306,8 @@
     "damage": 2980,
     "situation": "punicao",
     "when": "Quando o 2MP pega o rival em Punish Counter.",
-    "tip": "É a base de punição com o 2MP; o 236MK final pode variar."
+    "tip": "É a base de punição com o 2MP; o 236MK final pode variar.",
+    "modern_input": "PC Auto+M > Auto+2SP~6M, 236M"
    },
    {
     "id": "elena-quatro-golpes-leves",
@@ -5230,7 +5318,8 @@
     "damage": 1380,
     "situation": "confirmacao",
     "when": "Na pressão de perto, quando os leves acertam.",
-    "tip": "Confirme antes do 5LK: se bloquearem, pare."
+    "tip": "Confirme antes do 5LK: se bloquearem, pare.",
+    "modern_input": "2L, 2L, 2L, 5L > 623H"
    }
   ],
   "review": true,
@@ -5419,7 +5508,8 @@
     "damage": 1760,
     "situation": "punicao",
     "when": "Para punir de longe: o 5LK tem bom alcance.",
-    "tip": "Consistente para punir golpes que erraram."
+    "tip": "Consistente para punir golpes que erraram.",
+    "modern_input": "PC 5L > 623H"
    },
    {
     "id": "sagat-counter-hit-no-2lp",
@@ -5430,7 +5520,8 @@
     "damage": 1960,
     "situation": "counter",
     "when": "Quando o 2LP entra de Counter Hit.",
-    "tip": "Mais dano que o final de joelhada, com opção de gastar mais."
+    "tip": "Mais dano que o final de joelhada, com opção de gastar mais.",
+    "modern_input": "CH 2L, Auto+M > 623H"
    },
    {
     "id": "sagat-2mp-no-canto",
@@ -5441,7 +5532,8 @@
     "damage": 2560,
     "situation": "canto",
     "when": "Rival no canto e em pé, quando o 2MP acerta.",
-    "tip": "Só funciona em rival em pé."
+    "tip": "Só funciona em rival em pé.",
+    "modern_input": "Auto+M > 4SP~6M, 6SP"
    },
    {
     "id": "sagat-counter-hit-no-5mp-com-drive",
@@ -5452,7 +5544,8 @@
     "damage": 3412,
     "situation": "counter",
     "when": "Quando o 5MP entra de Counter Hit e há 1 barra de Drive.",
-    "tip": "Mais dano e leva o rival ao canto."
+    "tip": "Mais dano e leva o rival ao canto.",
+    "modern_missing": ["5MP"]
    }
   ],
   "patch": "Temporada 4 (17/12/2026)"
@@ -5627,7 +5720,8 @@
     "damage": 2340,
     "situation": "confirmacao",
     "when": "Quando o 5MP acerta e há Drive.",
-    "tip": "Permite cancelar no Super 3 para mais dano."
+    "tip": "Permite cancelar no Super 3 para mais dano.",
+    "modern_missing": ["5MP"]
    },
    {
     "id": "c-viper-2hp-com-pulo-seguro",
@@ -5638,7 +5732,8 @@
     "damage": 2610,
     "situation": "confirmacao",
     "when": "Quando o 2HP acerta, no canto ou se o rival levantar para trás.",
-    "tip": "Monta um pulo seguro com o High Jump."
+    "tip": "Monta um pulo seguro com o High Jump.",
+    "modern_input": "2H > 1SP > HJC~j.M > j.SP"
    },
    {
     "id": "c-viper-drive-impact-com-seismo",
@@ -5649,7 +5744,8 @@
     "damage": 3280,
     "situation": "punicao",
     "when": "Depois de um Drive Impact de Punish Counter.",
-    "tip": "É o combo de base da Viper depois do Drive Impact."
+    "tip": "É o combo de base da Viper depois do Drive Impact.",
+    "modern_input": "PC DI, 2H > 1SP > HJC~j.236H, 6SP > 6L+M"
    },
    {
     "id": "c-viper-seismo-od-sem-super",
@@ -5660,7 +5756,8 @@
     "damage": 3090,
     "situation": "confirmacao",
     "when": "Quando o 5MP acerta e há Drive: muito dano sem Super.",
-    "tip": "Rende menos vantagem na queda, mas mais dano."
+    "tip": "Rende menos vantagem na queda, mas mais dano.",
+    "modern_missing": ["5MP", "5HK"]
    }
   ],
   "review": true,
@@ -5817,7 +5914,8 @@
     "damage": 1000,
     "situation": "confirmacao",
     "when": "Quando os leves acertam de perto.",
-    "tip": "Bem colado, dá para pôr mais um 2LP ou 5LP."
+    "tip": "Bem colado, dá para pôr mais um 2LP ou 5LP.",
+    "modern_input": "2L ~ 2L > 236L"
    }
   ],
   "review": true,
@@ -5990,7 +6088,8 @@
     "damage": 1380,
     "situation": "confirmacao",
     "when": "Quando o 5LP acerta de perto.",
-    "tip": "Ligação simples entre dois golpes leves."
+    "tip": "Ligação simples entre dois golpes leves.",
+    "modern_input": "Auto+L, 5L > 236M"
    },
    {
     "id": "ingrid-5mk-com-sun-shot",
@@ -6001,7 +6100,8 @@
     "damage": 2180,
     "situation": "confirmacao",
     "when": "Quando o 5MK acerta.",
-    "tip": "Combo direto, sem gastar Drive."
+    "tip": "Combo direto, sem gastar Drive.",
+    "modern_input": "5M > 3SP > 6L+M+H"
    },
    {
     "id": "ingrid-alvo-do-5mp-com-corrida",
@@ -6012,7 +6112,8 @@
     "damage": 3640,
     "situation": "confirmacao",
     "when": "Quando o alvo do 5MP acerta e há Drive.",
-    "tip": "Corra logo depois do 214PP."
+    "tip": "Corra logo depois do 214PP.",
+    "modern_input": "Auto+H~H > Auto+2SP, 66 4H~H, 236M"
    },
    {
     "id": "ingrid-2hp-com-sun-shot-od",
@@ -6023,7 +6124,8 @@
     "damage": 3510,
     "situation": "confirmacao",
     "when": "Quando o 2HP acerta e há Drive.",
-    "tip": "No canto, troque o j.214LP pelo j.214MP para mais dano."
+    "tip": "No canto, troque o j.214LP pelo j.214MP para mais dano.",
+    "modern_input": "2H > Auto+2SP, 66 236H > j.4SP"
    },
    {
     "id": "ingrid-2mp-no-canto",
@@ -6034,7 +6136,8 @@
     "damage": 4250,
     "situation": "canto",
     "when": "Rival no canto, quando o 2MP acerta e há Drive.",
-    "tip": "O dash precisa sair logo depois do 214PP."
+    "tip": "O dash precisa sair logo depois do 214PP.",
+    "modern_input": "Auto+M > Auto+2SP, 66 4H~H > 2SP, 236M"
    },
    {
     "id": "ingrid-dois-sun-shot-od-com-super-3",
@@ -6045,7 +6148,8 @@
     "damage": 7376,
     "situation": "confirmacao",
     "when": "Quando o 6HP acerta, com Drive e o Super 3 cheios: dano enorme.",
-    "tip": "Atrase o segundo 2HP depois do Drive Rush."
+    "tip": "Atrase o segundo 2HP depois do Drive Rush.",
+    "modern_input": "6H > Auto+j.SP, 6H > Auto+j.SP, DR 2H, DR dl.2H > 2SP > 2SP+H"
    }
   ],
   "review": true,

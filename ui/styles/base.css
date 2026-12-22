@@ -202,3 +202,35 @@ input[type='search']:focus-visible, select:focus-visible { outline: none; border
 .settings th { width: 14rem; font-weight: 600; color: var(--muted); }
 .settings td strong { display: block; }
 .settings td span { display: block; color: var(--muted); font-size: 0.875rem; margin-top: 0.15rem; }
+
+/* ---------- papel ---------- */
+
+/* imprimir ou salvar em PDF: só o conteúdo da tela, em tinta escura no papel branco */
+@media print {
+  :root:root {
+    --bg-canvas: white;
+    --bg-surface: white;
+    --bg-elevated: white;
+    --bg-control: white;
+    --text: black;
+    --soft: rgb(40 40 40);
+    --muted: rgb(80 80 80);
+    --line: rgb(190 190 190);
+    --line-strong: rgb(150 150 150);
+    --line-field: rgb(120 120 120);
+    --link: black;
+    --good: rgb(0 100 60);
+    --warn: rgb(120 75 0);
+    --bad: rgb(160 30 10);
+    color-scheme: light;
+  }
+  html, body, #root, .shell.shell, .main.main { display: block; height: auto; overflow: visible; background: none; }
+  .main.main::before, .main.main::after { display: none; }
+  .sidebar.sidebar, .drawer-slot, .toasts, .filters.filters, .back, .page button { display: none; }
+  .ribbon.ribbon { box-shadow: none; }
+  .ribbon__scroll.ribbon__scroll { overflow: visible; mask-image: none; }
+  .combo.combo { content-visibility: visible; break-inside: avoid; }
+  tr, .rung__head { break-inside: avoid; }
+  /* a cor da tecla é a informação: vai para o papel mesmo sem "imprimir fundos" */
+  .cap { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+}

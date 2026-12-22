@@ -160,6 +160,7 @@
 .combo__when { font-size: 0.9rem; }
 .combo__when strong { font-weight: 600; }
 .combo__tip { font-size: 0.9rem; }
+.combo__gap { font-size: 0.9rem; color: var(--warn); }
 .combo__actions { display: flex; gap: 0.5rem; flex-shrink: 0; }
 
 /* ---------- treino ---------- */

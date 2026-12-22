@@ -207,7 +207,8 @@
     "damage": 168,
     "situation": "counter",
     "when": "Quando o 6H pega o rival apertando botão de perto (Counter Hit).",
-    "tip": "Carregue o último 214S só um pouco, para o 5K ainda alcançar."
+    "tip": "Carregue o último 214S só um pouco, para o 5K ainda alcançar.",
+    "modern_input": "CH 6H, 6M > 2SP+M, 5L > 6M > 2[SP+M]"
    },
    {
     "id": "sol-5h-com-fafnir-e-roman-cancel",
@@ -218,7 +219,8 @@
     "damage": 202,
     "situation": "confirmacao",
     "when": "Quando o 5H acerta e há 50% de Tensão: o RRC transforma o Fafnir em combo.",
-    "tip": "Dê um micro-dash antes de carregar o 5[D], senão o c.S não alcança."
+    "tip": "Dê um micro-dash antes de carregar o 5[D], senão o c.S não alcança.",
+    "modern_input": "5H > SP+L > RRC, 665[D], c.M > 2H > 2SP"
    },
    {
     "id": "sol-volcanic-viper-duplo",
@@ -229,7 +231,8 @@
     "damage": 293,
     "situation": "confirmacao",
     "when": "Colado no rival, quando o c.S acerta e há 50% de Tensão: um dos maiores danos do Sol.",
-    "tip": "O Volcanic Viper precisa do Clean Hit (CL). Espere o Sol pousar depois do RRC."
+    "tip": "O Volcanic Viper precisa do Clean Hit (CL). Espere o Sol pousar depois do RRC.",
+    "modern_input": "c.M > CL 6SP > 22RRC, 665[D], c.M > CL 6SP"
    },
    {
     "id": "sol-anti-aereo-no-canto-com-fafnir",
@@ -240,7 +243,8 @@
     "damage": 234,
     "situation": "canto",
     "when": "Rival no canto, quando o 6P pega um pulo dele de Counter Hit.",
-    "tip": "Atrase o primeiro Fafnir para pegar o Clean Hit; o último quebra a parede."
+    "tip": "Atrase o primeiro Fafnir para pegar o Clean Hit; o último quebra a parede.",
+    "modern_input": "AA CH 6L > 4SP+L, c.M > 6M > dl. CL SP+L, 2L > 6M > SP+L, WS SP+L"
    }
   ]
  },
@@ -444,7 +448,8 @@
     "damage": 236,
     "situation": "canto",
     "when": "Rival no canto, quando o 2H acerta: o Stun Edge segura ele para o resto.",
-    "tip": "O WS marca o rival grudado na parede; o 214S final quebra a parede."
+    "tip": "O WS marca o rival grudado na parede; o 214S final quebra a parede.",
+    "modern_input": "2H > 4SP, 6H > 6SP+L, c.M > 6H WS > 4SP"
    },
    {
     "id": "ky-5k-de-counter-hit",
@@ -455,7 +460,8 @@
     "damage": 95,
     "situation": "counter",
     "when": "Quando o 5K entra de Counter Hit ou acerta bem no fim dele (meaty).",
-    "tip": "O c.S só liga depois de um 5K de counter ou meaty; no acerto normal, pare."
+    "tip": "O c.S só liga depois de um 5K de counter ou meaty; no acerto normal, pare.",
+    "modern_input": "5L, c.M > 5H > 2SP"
    },
    {
     "id": "ky-anti-aereo-2h-no-canto",
@@ -466,7 +472,8 @@
     "damage": 244,
     "situation": "canto",
     "when": "Rival no canto, quando o 2H pega um pulo dele.",
-    "tip": "Atrase o 214S e o segundo 623H; o Stun Edge final quebra a parede."
+    "tip": "Atrase o 214S e o segundo 623H; o Stun Edge final quebra a parede.",
+    "modern_input": "AA 2H dl.4SP, 6H > 6SP+L, c.M > 6H > dl.6SP+L, WS 4SP"
    }
   ]
  },
@@ -1504,7 +1511,8 @@
     "damage": 71,
     "situation": "confirmacao",
     "when": "Quando o 6P acerta, também como anti-aéreo ou Counter Hit: derruba direto.",
-    "tip": "O 236S sai logo depois do 6P; não precisa de pausa."
+    "tip": "O 236S sai logo depois do 6P; não precisa de pausa.",
+    "modern_input": "6L > 6SP"
    },
    {
     "id": "faust-5hh-no-canto",
@@ -1526,7 +1534,8 @@
     "damage": 262,
     "situation": "anti_aereo",
     "when": "Quando o c.S pega o rival no pulo de Counter Hit: o maior dano do Faust sem Tensão.",
-    "tip": "Segure o P nos 236[P]; o 6H final quebra a parede."
+    "tip": "Segure o P nos 236[P]; o 6H final quebra a parede.",
+    "modern_input": "CH AA c.M > 6H > 2SP, c.M > 6H > [SP], 5L > 6H > [SP] WS 6H"
    },
    {
     "id": "faust-5hh-no-canto-com-41236k",
@@ -1736,7 +1745,8 @@
     "damage": 218,
     "situation": "confirmacao",
     "when": "Quando o Dust carregado acerta: a rota no ar com mais dano.",
-    "tip": "Aperte 8 logo depois do Dust para pular atrás do rival."
+    "tip": "Aperte 8 logo depois do Dust para pular atrás do rival.",
+    "modern_input": "5[D]8 > j.H > j.D > j.H > j.D, j.D, j.DD"
    }
   ]
  },
@@ -1924,7 +1934,8 @@
     "damage": 106,
     "situation": "anti_aereo",
     "when": "Quando o 2H pega um pulo alto do rival: carrega o rival e deixa a Eddie em jogo.",
-    "tip": "Só funciona contra pulo alto; atrase o dash no ar."
+    "tip": "Só funciona contra pulo alto; atrase o dash no ar.",
+    "modern_input": "AA 2H > 2SP+L, 5L > jc, j.D > dl. j.66 > j.D"
    },
    {
     "id": "zato-counter-hit-no-214s-no-canto",
@@ -2340,7 +2351,8 @@
     "damage": 100,
     "situation": "counter",
     "when": "Quando o 2D pega o rival apertando botão de longe (Counter Hit).",
-    "tip": "O dash depois do 2D tem que sair na hora; segure o S no fim."
+    "tip": "O dash depois do 2D tem que sair na hora; segure o S no fim.",
+    "modern_input": "CH 2D > 66 > 2L > 4[SP]"
    },
    {
     "id": "leo-dust-com-roman-cancel-no-canto",
@@ -2351,7 +2363,8 @@
     "damage": 168,
     "situation": "canto",
     "when": "Rival no canto e com pouca vida, quando o 5D acerta e há 50% de Tensão.",
-    "tip": "Atrase os 2S para o 5H seguinte ligar."
+    "tip": "Atrase os 2S para o 5H seguinte ligar.",
+    "modern_input": "5D > 66RRC > SP+L > 66 c.M > 5H > dl. 2M > 5H > dl. 2M > 4[SP] > WS > 4SP+L"
    },
    {
     "id": "leo-super-com-roman-cancel",
@@ -2362,7 +2375,8 @@
     "damage": 286,
     "situation": "punicao",
     "when": "Quando o Overdrive de reversão acerta e sobram 50% de Tensão: dano enorme.",
-    "tip": "Faça o RRC no último golpe do Overdrive e atrase o dash."
+    "tip": "Faça o RRC no último golpe do Overdrive e atrase o dash.",
+    "modern_input": "SP+D 66RRC > dl. 66 > c.M > 5H > dl. f.M > 5H > dl. 2M > 5H > 4[SP] > WS > 4SP+L"
    }
   ]
  },
@@ -2552,7 +2566,8 @@
     "damage": 197,
     "situation": "anti_aereo",
     "when": "Quando o 2H pega um pulo do rival de Counter Hit.",
-    "tip": "Funciona com o rival na altura de um pulo rápido para frente ou mais alto."
+    "tip": "Funciona com o rival na altura de um pulo rápido para frente ou mais alto.",
+    "modern_input": "CH AA 2H > 6SP > 5L > 6H"
    },
    {
     "id": "nagoriyuki-anti-aereo-6p",
@@ -2563,7 +2578,8 @@
     "damage": 178,
     "situation": "anti_aereo",
     "when": "Quando o 6P pega o rival no pulo ou de Counter Hit.",
-    "tip": "Perto do canto o rival gruda na parede depois do f.SSS."
+    "tip": "Perto do canto o rival gruda na parede depois do f.SSS.",
+    "modern_input": "AA 6L > 2SP > 6SP > c.M > f.MMM WS > 6H"
    },
    {
     "id": "nagoriyuki-counter-hit-no-6h",
@@ -2585,7 +2601,8 @@
     "damage": 265,
     "situation": "canto",
     "when": "Rival no canto, quando o c.S entra de Counter Hit.",
-    "tip": "Não funciona contra todo o elenco; treine o ritmo dos dois Dust."
+    "tip": "Não funciona contra todo o elenco; treine o ritmo dos dois Dust.",
+    "modern_input": "CH c.M > 5[D] > 5L > 2SP > 6SP > c.M > 5[D] > c.M > 6H WS > 6H"
    }
   ]
  },
@@ -4981,7 +4998,8 @@
     "damage": 121,
     "situation": "confirmacao",
     "when": "Quando o f.S acerta e há 50% de Tensão: ativa o Overdrive e segue o combo.",
-    "tip": "A emenda do 5K é apertada."
+    "tip": "A emenda do 5K é apertada.",
+    "modern_input": "f.M > 2H > 4SP+D, 5L > 4SP"
    },
    {
     "id": "bedman-counter-hit-no-236h-no-canto",
@@ -4992,7 +5010,8 @@
     "damage": 148,
     "situation": "canto",
     "when": "Rival no canto, quando o 236H entra de Counter Hit na ponta.",
-    "tip": "Na ponta do golpe o combo rende menos; perto rende mais."
+    "tip": "Na ponta do golpe o combo rende menos; perto rende mais.",
+    "modern_input": "CH 4SP 66 2M > 5H > 4SP"
    },
    {
     "id": "bedman-6h-no-canto-com-roman-cancel",
@@ -5003,7 +5022,8 @@
     "damage": 212,
     "situation": "canto",
     "when": "Perto do canto, quando o 6H acerta e há 50% de Tensão.",
-    "tip": "Longe do canto, o primeiro 5H precisa fazer o rival quicar na parede."
+    "tip": "Longe do canto, o primeiro 5H precisa fazer o rival quicar na parede.",
+    "modern_input": "6H > 4SP > 5H > 6SP > 66RRC > c.M > 6H > 4SP WS > 5H"
    },
    {
     "id": "bedman-5h-no-canto-sem-tensao",
@@ -5014,7 +5034,8 @@
     "damage": 222,
     "situation": "canto",
     "when": "Rival no canto, quando o 5H acerta.",
-    "tip": "Bom dano sem gastar Tensão."
+    "tip": "Bom dano sem gastar Tensão.",
+    "modern_input": "5H > 2SP+L, c.M > 5H > 4SP, 5H > 4SP > WS > 66 > 5H"
    }
   ]
  },
@@ -5180,7 +5201,8 @@
     "damage": 179,
     "situation": "canto",
     "when": "Perto do canto, quando o 2H entra de Counter Hit: quebra a parede sem gastar mana.",
-    "tip": "Pule cancelando o c.S e dê o dash no ar logo depois do primeiro j.K."
+    "tip": "Pule cancelando o c.S e dê o dash no ar logo depois do primeiro j.K.",
+    "modern_input": "CH 2H > c.M > jc j.L > adc j.L > c.M > 2H > 5L 6H"
    }
   ]
  },
@@ -7366,7 +7388,8 @@
     "damage": 280,
     "situation": "canto",
     "when": "De costas para o canto, quando o c.S acerta e há 100% de Tensão.",
-    "tip": "Vários tempos exatos; treine em partes."
+    "tip": "Vários tempos exatos; treine em partes.",
+    "modern_input": "c.M > 3M > 4SP+L, 66 c.M > 3M > 4SP+D, f.M > 2SP~SP > 4SP~dl.SP > 4SP+L > 4SP+D"
    }
   ]
  }

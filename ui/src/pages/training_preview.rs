@@ -122,10 +122,14 @@ pub fn TrainingPreview(initial_combo: Option<String>) -> impl IntoView {
                 {move || {
                     let combo = current();
                     let mode = s.control_mode();
-                    let modern = game.has_modern && mode == sf6_core::progress::ControlMode::Modern;
+                    let modern = combo.is_modern_in(mode);
                     view! {
                         <h2 class="preview__name">{combo.name.clone()}</h2>
                         <InputString input=combo.input_for(mode).to_string() large=true modern=modern />
+                        {(mode == sf6_core::progress::ControlMode::Modern)
+                            .then(|| combo.modern_gap(game.modern_label))
+                            .flatten()
+                            .map(|gap| view! { <p class="combo__gap">{gap}</p> })}
                         <p class="preview__tip">{combo.tip.clone()}</p>
                     }
                 }}
@@ -155,7 +159,7 @@ pub fn TrainingPreview(initial_combo: Option<String>) -> impl IntoView {
                     {move || {
                         let combo = current();
                         let mode = s.control_mode();
-                        let modern = game.has_modern && mode == sf6_core::progress::ControlMode::Modern;
+                        let modern = combo.is_modern_in(mode);
                         view! {
                             <div class="hud__row hud__row--text">
                                 <InputString input=combo.input_for(mode).to_string() modern=modern />

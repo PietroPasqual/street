@@ -24,7 +24,8 @@ pub fn ComboRow(combo: &'static Combo, #[prop(default = None)] character: Option
     let s = use_app();
     let done = move || s.is_learned(&combo.id);
     let game = s.current_game();
-    let is_modern = move || game.has_modern && s.control_mode() == ControlMode::Modern;
+    // sem versão nesse controle, o combo continua nos botões do Clássico
+    let is_modern = move || combo.is_modern_in(s.control_mode());
     let copy = move |_| {
         let modern = is_modern();
         let mode = if modern { ControlMode::Modern } else { ControlMode::Classic };
@@ -96,13 +97,19 @@ pub fn ComboRow(combo: &'static Combo, #[prop(default = None)] character: Option
             }}
             <p class="combo__meta">
                 <span class=format!("diff diff--{}", combo.difficulty)>{difficulty_label(combo.difficulty)}</span>
-                {move || (is_modern() && combo.modern_input.is_some()).then(|| view! { <span class="combo__mode">{game.modern_label}</span> })}
+                {move || is_modern().then(|| view! { <span class="combo__mode">{game.modern_label}</span> })}
                 {combo.situation.map(|x| view! { <span class="combo__situation">{situation_label(x)}</span> })}
                 <span>{resource_label(combo.resource)}</span>
                 {combo.damage.map(|d| view! { <span>{format!("{d} de dano")}</span> })}
                 {(combo.position.as_deref() == Some("canto")).then(|| view! { <span>"Só no canto"</span> })}
                 {combo.review.unwrap_or(false).then(|| view! { <span class="review">"Revisar no Training Mode"</span> })}
             </p>
+            {move || {
+                (s.control_mode() == ControlMode::Modern)
+                    .then(|| combo.modern_gap(game.modern_label))
+                    .flatten()
+                    .map(|gap| view! { <p class="combo__gap">{gap}</p> })
+            }}
             {combo.when.clone().map(|w| view! { <p class="combo__when"><strong>"Quando usar: "</strong>{w}</p> })}
             <p class="combo__tip">{combo.tip.clone()}</p>
         </li>

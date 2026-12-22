@@ -94,6 +94,9 @@ pub struct Combo {
     /// Versão simplificada do combo (Moderno no SF6, NEXUS no Strive).
     #[serde(default)]
     pub modern_input: Option<String>,
+    /// Golpes que o controle simplificado não tem: com eles, o combo só sai no Clássico.
+    #[serde(default)]
+    pub modern_missing: Vec<String>,
     pub difficulty: u8,
     pub resource: Resource,
     pub damage: Option<u32>,
@@ -113,6 +116,23 @@ impl Combo {
             crate::progress::ControlMode::Modern => self.modern_input.as_deref().unwrap_or(&self.input),
             crate::progress::ControlMode::Classic => &self.input,
         }
+    }
+
+    /// Está escrito nos botões do controle simplificado? Sem versão nele, o combo aparece no Clássico.
+    pub fn is_modern_in(&self, mode: crate::progress::ControlMode) -> bool {
+        mode == crate::progress::ControlMode::Modern && self.modern_input.is_some()
+    }
+
+    /// Por que o combo não tem versão no controle simplificado (`label`: "Moderno", "NEXUS").
+    pub fn modern_gap(&self, label: &str) -> Option<String> {
+        if self.modern_input.is_some() {
+            return None;
+        }
+        Some(match self.modern_missing.as_slice() {
+            [] => format!("Ainda sem versão {label} conferida. Os botões acima são do Clássico."),
+            [one] => format!("Só sai no Clássico: o {label} não tem o {one}."),
+            [rest @ .., last] => format!("Só sai no Clássico: o {label} não tem o {} nem o {last}.", rest.join(", o ")),
+        })
     }
 }
 

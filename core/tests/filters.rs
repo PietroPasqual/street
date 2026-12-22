@@ -13,6 +13,7 @@ fn c(id: &str, character: &str, difficulty: u8, resource: Resource) -> ComboWith
             name: id.into(),
             input: "5LP".into(),
             modern_input: None,
+            modern_missing: vec![],
             difficulty,
             resource,
             damage: None,

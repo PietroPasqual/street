@@ -1258,10 +1258,13 @@ pub fn Training(initial_combo: Option<String>) -> impl IntoView {
                                     <strong>"Moderno: "</strong>
                                     "A leitura automática abaixo ainda usa os botões Clássicos."
                                 </p>
-                                <InputString
-                                    input=combo.input_for(sf6_core::progress::ControlMode::Modern).to_string()
-                                    modern=true
-                                />
+                                {match combo.modern_gap(s.current_game().modern_label) {
+                                    Some(gap) => view! { <p class="combo__gap">{gap}</p> }.into_any(),
+                                    None => {
+                                        let input = combo.input_for(sf6_core::progress::ControlMode::Modern).to_string();
+                                        view! { <InputString input=input modern=true /> }.into_any()
+                                    }
+                                }}
                             </div>
                         }
                     })

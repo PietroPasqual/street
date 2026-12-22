@@ -334,3 +334,13 @@ fn todo_token_usado_existe() {
         }
     }
 }
+
+/// Sem animação presa à rolagem (WebKitGTK), o esmaecido das pontas da fita ficaria parado no lado errado.
+#[test]
+fn a_ponta_esmaecida_da_fita_so_vale_onde_ha_animacao_por_rolagem() {
+    let css = SHEETS.iter().find(|(name, _)| *name == "signature.css").unwrap().1;
+    let guard = css.find("@supports (animation-timeline: scroll(self inline))").expect("a guarda do @supports");
+    let masks: Vec<usize> = css.match_indices("var(--fade-l), black").map(|(at, _)| at).collect();
+    assert_eq!(masks.len(), 1);
+    assert!(masks[0] > guard && css[guard..masks[0]].matches('}').count() == 0, "a máscara fica dentro do @supports");
+}

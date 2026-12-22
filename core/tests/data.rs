@@ -202,9 +202,14 @@ fn todo_combo_tem_versao_classica_e_moderna() {
             let key = format!("{game_id}:{}", c.combo.id);
             let pendente = pendentes.iter().any(|p| *p == key);
             if m.is_empty() {
-                assert!(pendente, "{key} sem modern_input");
+                // ou falta golpe nesse controle, ou a wiki ainda não diz o comando
+                assert!(pendente != !c.combo.modern_missing.is_empty(), "{key} sem modern_input e sem motivo");
+                for golpe in &c.combo.modern_missing {
+                    assert!(c.combo.input.contains(golpe.as_str()), "{key}: {golpe} não está no combo");
+                }
                 continue;
             }
+            assert!(c.combo.modern_missing.is_empty(), "{key} tem versão e diz que não tem");
             assert!(!pendente, "{key} já tem modern_input: tire da lista de pendentes");
             assert!(!tokenize_with(m, g.modern_notation).is_empty(), "{game_id}: {} modern inválido", c.combo.id);
         }
@@ -551,4 +556,43 @@ fn cada_jogo_explica_os_sinais_de_ligacao_no_glossario() {
             assert!(text.contains(sign), "{game} não explica {sign}: {text}");
         }
     }
+}
+
+/// Os botões do Clássico não aparecem na versão simplificada: `LP`, `236P`, `5K`, `c.S`...
+#[test]
+fn versao_simplificada_nao_tem_botao_do_classico() {
+    for g in GAMES.iter().filter(|g| g.has_modern) {
+        for c in content_for(g.id).all_combos() {
+            let Some(m) = &c.combo.modern_input else { continue };
+            for t in tokenize_with(m, g.modern_notation).iter().filter(|t| t.kind == TokenKind::Text) {
+                let word = t.value.as_str();
+                let classic = g.notation.buttons.contains(&word)
+                    || (word.len() > 1 && word.chars().all(|x| "LMHPKS".contains(x)))
+                    || ["P", "K", "S"].contains(&word);
+                assert!(!classic, "{}: \"{m}\" tem o botão {word}", c.combo.id);
+            }
+        }
+    }
+}
+
+#[test]
+fn sem_versao_no_controle_o_combo_diz_por_que_e_fica_no_classico() {
+    use sf6_core::progress::ControlMode::{Classic, Modern};
+    let find = |game: &str, id: &str| {
+        content_for(game).all_combos().iter().find(|c| c.combo.id == id).map(|c| &c.combo).unwrap()
+    };
+    let com = find("sf6", "ryu-6hk-com-tatsumaki");
+    assert_eq!((com.input_for(Modern), com.is_modern_in(Modern), com.is_modern_in(Classic)), ("6H > SP", true, false));
+    assert_eq!(com.modern_gap("Moderno"), None);
+    let sem = characters().iter().flat_map(|c| &c.combos).filter(|c| !c.modern_missing.is_empty()).collect::<Vec<_>>();
+    assert_eq!(sem.len(), 18);
+    for c in &sem {
+        assert_eq!(c.input_for(Modern), c.input);
+        assert!(!c.is_modern_in(Modern));
+        assert!(c.modern_gap("Moderno").unwrap().starts_with("Só sai no Clássico: o Moderno não tem o "));
+    }
+    let dois = sem.iter().find(|c| c.modern_missing.len() == 2).unwrap();
+    assert!(dois.modern_gap("Moderno").unwrap().contains(" nem o "));
+    let ggst = content_for("ggst").all_combos().iter().find(|c| c.combo.modern_input.is_none()).unwrap();
+    assert!(ggst.combo.modern_gap("NEXUS").unwrap().contains("sem versão NEXUS"));
 }

@@ -121,7 +121,13 @@ pub fn ComboRow(combo: &'static Combo, #[prop(default = None)] character: Option
             {move || {
                 let modern = is_modern();
                 let mode = if modern { ControlMode::Modern } else { ControlMode::Classic };
-                view! { <InputString input=combo.input_for(mode).to_string() modern=modern /> }
+                view! {
+                    <div class="ribbon">
+                        <div class="ribbon__scroll">
+                            <InputString input=combo.input_for(mode).to_string() modern=modern />
+                        </div>
+                    </div>
+                }
             }}
             <p class="combo__meta">
                 <span class=format!("diff diff--{}", combo.difficulty)>{difficulty_label(combo.difficulty)}</span>

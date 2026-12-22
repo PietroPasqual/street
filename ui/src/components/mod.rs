@@ -10,3 +10,5 @@ pub mod ladder_nav;
 pub mod live_input;
 pub mod main_button;
 pub mod sidebar;
+pub mod stage;
+pub mod switches;

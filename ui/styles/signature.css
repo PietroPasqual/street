@@ -1,0 +1,144 @@
+@property --fade-l { syntax: '<length>'; inherits: false; initial-value: 0px; }
+@property --fade-r { syntax: '<length>'; inherits: false; initial-value: 0px; }
+
+/* ---------- fita que continua fora da tela ---------- */
+
+/* a ponta que ainda tem golpe esmaece; a animação é presa à rolagem da própria fita, nada se move sozinho */
+@keyframes ribbon-edges {
+  0% { --fade-l: 0px; --fade-r: 2.75rem; }
+  12% { --fade-l: 2.75rem; }
+  88% { --fade-r: 2.75rem; }
+  100% { --fade-l: 2.75rem; --fade-r: 0px; }
+}
+@container combo (max-width: 44rem) {
+  .ribbon__scroll {
+    scrollbar-width: auto;
+    mask-image: linear-gradient(90deg, transparent, black var(--fade-l), black calc(100% - var(--fade-r)), transparent);
+    animation: ribbon-edges linear both;
+    animation-timeline: scroll(self inline);
+  }
+  .ribbon__scroll::-webkit-scrollbar { height: 4px; }
+  .ribbon__scroll::-webkit-scrollbar-thumb { border-radius: 2px; background: transparent; }
+  .combo:is(:hover, :focus-within) .ribbon__scroll::-webkit-scrollbar-thumb { background: var(--line-field); }
+}
+
+/* ---------- vidro canelado e metal ---------- */
+
+.stage__glass { background: var(--flute); }
+
+.segmented--metal button[aria-pressed='true']::before {
+  background:
+    linear-gradient(90deg, transparent 3px, var(--accent) 3px 6px, transparent 6px) no-repeat,
+    linear-gradient(105deg, transparent 18%, rgb(255 255 255 / 0.3) 34%, transparent 47%, rgb(255 255 255 / 0.12) 62%, transparent 76%) 30% 0 / 220% 100%,
+    var(--bg-control);
+}
+
+/* ---------- acerto e erro ---------- */
+
+/* a sequência é apertada tecla por tecla, segura acesa e apaga junta, em laço lento (só transform/opacity: leve para a CPU) */
+@keyframes light {
+  0% { opacity: 0.35; transform: none; }
+  4% { opacity: 1; transform: translateY(6px); }
+  11% { transform: none; }
+  62% { opacity: 1; }
+  78%, 100% { opacity: 0.35; }
+}
+
+/* acerto: um respingo de tinta atrás do "Combo completo!", como os respingos de spray do SF6 */
+.board--ok .board__status::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  left: -1.2rem;
+  top: 62%;
+  width: 13rem;
+  height: 4.4rem;
+  transform: translateY(-50%) rotate(-3deg);
+  transform-origin: left center;
+  background: linear-gradient(90deg, rgb(var(--side-1-rgb) / var(--splat)), rgb(var(--side-2-rgb) / var(--splat)));
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 220 80'%3E%3Cpath d='M226.6 40.0Q226.6 40.0 207.7 42.7Q188.7 45.5 188.1 48.5Q187.5 51.5 190.0 58.7Q192.6 65.9 175.7 62.9Q158.9 60.0 149.3 61.1Q139.7 62.2 131.5 70.4Q123.3 78.6 111.5 71.3Q99.7 64.0 90.7 62.5Q81.8 61.0 62.0 67.9Q42.2 74.7 46.2 64.8Q50.1 55.0 44.5 52.8Q38.9 50.5 16.6 50.3Q-5.6 50.1 7.3 45.0Q20.2 40.0 25.9 37.3Q31.6 34.5 20.3 27.9Q9.0 21.3 26.8 22.5Q44.7 23.7 51.4 21.2Q58.1 18.8 62.3 9.1Q66.4 -0.6 83.1 7.9Q99.8 16.4 110.4 15.3Q121.1 14.3 135.0 9.0Q148.9 3.8 155.1 11.4Q161.2 19.0 166.6 21.7Q172.0 24.5 190.7 23.0Q209.3 21.6 198.8 28.1Q188.3 34.5 207.4 37.3Z'/%3E%3Ccircle cx='214' cy='14' r='5.0'/%3E%3Ccircle cx='8' cy='70' r='3.5'/%3E%3Ccircle cx='200' cy='74' r='3.0'/%3E%3Ccircle cx='22' cy='8' r='2.5'/%3E%3Ccircle cx='170' cy='4' r='2.0'/%3E%3C/svg%3E") center / contain no-repeat;
+  pointer-events: none;
+}
+@keyframes splat { from { scale: 0.35; opacity: 0; } }
+@keyframes hit {
+  0% { transform: scale(1.25); opacity: 0; }
+  60% { transform: scale(0.97); opacity: 1; }
+  100% { transform: none; }
+}
+@keyframes miss {
+  0%, 100% { transform: none; }
+  25% { transform: translateX(-5px); }
+  50% { transform: translateX(4px); }
+  75% { transform: translateX(-2px); }
+}
+@keyframes press { from { transform: translateY(3px); box-shadow: 0 0 0 transparent; } }
+
+@media (prefers-reduced-motion: no-preference) {
+  .hero__step { animation: light 3.2s ease-out 3; animation-delay: calc(var(--i) * 0.16s); }
+  .board--ok .board__status::before { animation: splat 280ms var(--ease-out); }
+  .board--ok .board__status-text { animation: hit 220ms var(--ease-out); }
+  .board--fail .board__status-text { animation: miss 240ms var(--ease-out); }
+  /* o aperto mais novo afunda uma vez, como se a tecla tivesse acabado de ser apertada */
+  .log__row--new .cap { animation: press 140ms var(--ease-out); }
+}
+
+/* ---------- seleção de personagem ---------- */
+
+.tile:hover .tile__frame, .tile:focus-visible .tile__frame { background: var(--accent); }
+.tile:hover .tile__art { filter: brightness(1.12); }
+@media (prefers-reduced-motion: no-preference) {
+  .tile { transition: transform var(--t-spring) var(--spring); }
+  .tile__frame { transition: background-color var(--t-fast); }
+  .roster__item { transition: opacity var(--t-move) var(--ease-out); }
+  .roster:has(.roster__item:hover) .roster__item:not(:hover),
+  .roster:has(.tile:focus-visible) .roster__item:not(:focus-within, :hover) { opacity: 0.72; }
+  .roster__item:has(+ .roster__item :is(.tile:hover, .tile:focus-visible)) .tile,
+  .roster__item:has(:is(.tile:hover, .tile:focus-visible)) + .roster__item .tile { transform: translateY(-1px) scale(1.01); }
+  .roster__item .tile:is(:hover, :focus-visible) { transform: translateY(-4px) scale(1.03); }
+}
+
+/* ---------- acessibilidade ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+  /* a ponta esmaecida da fita só responde à rolagem e diz que a sequência continua */
+  .ribbon__scroll { animation: ribbon-edges linear both !important; animation-timeline: scroll(self inline) !important; }
+}
+
+/* alto contraste do Windows: as cores de fundo somem, então os cartões voltam a ter borda de verdade */
+@media (forced-colors: active) {
+  .path, .tile, .combo, .board, .compare__col, .detail__banner, .hero, .start, .feature__art, .game__art, .ribbon { border: 1px solid CanvasText; }
+  /* sem o fundo pintado, o recorte na diagonal só comeria a borda; e o nome grande não pode cobrir a pílula acima dele */
+  .detail__banner, .hero, .feature__art, .game__art { clip-path: none; }
+  .detail__name { line-height: 1.1; }
+  .nav__item::before, .segmented button::before { display: none; }
+  .nav__item[aria-current='page'] { border-left: 4px solid Highlight; }
+  .segmented button[aria-pressed='true'] { outline: 2px solid Highlight; outline-offset: -2px; }
+  .tile:focus-visible { outline-color: Highlight; }
+  /* sem cores de fundo a placa some: volta a borda de verdade e o foco vira contorno do sistema */
+  .btn { border: 1px solid ButtonText; }
+  .btn::before, .btn__key::before { display: none; }
+  .btn:focus-visible { outline: 2px solid Highlight; outline-offset: 2px; }
+  .btn__key { border: 1px solid ButtonText; }
+  .cap { border: 1px solid CanvasText; }
+  .cap--l { border-style: dashed; }
+  .cap--m { border-width: 3px; }
+  .cap--h, .cap--any { forced-color-adjust: none; background: CanvasText; color: Canvas; box-shadow: none; }
+  .joint, .word--delay::before { forced-color-adjust: none; background: CanvasText; }
+  .word--drive, .word--super, .word--counter { border: 1px solid CanvasText; }
+  .word--drive::before, .word--super::before, .word--counter::before { display: none; }
+  .btn[aria-pressed='true'] { border-width: 3px; }
+  .hero__monogram, .hero__portrait, .detail__portrait, .feature__portrait, .game__portrait, .tile__frame, .stage__plane, .stage__mark, .stage__glass { display: none; }
+  .hero::before, .hero::after, .feature__art::after, .game__art::after, .detail__banner::after, .board__status::before { display: none; }
+  /* barras: o trilho fica com borda e o que já encheu fica na cor de destaque do sistema */
+  .meter, .tile__meter, .rung__meter, .streakbar__seg, .mastery__seg { border: 1px solid CanvasText; }
+  .meter__fill, .tile__meter > span, .rung__meter > span, .streakbar__seg--on, .mastery__seg--on { forced-color-adjust: none; background: Highlight; box-shadow: none; }
+  .step--current { border: 3px solid Highlight; }
+  select { appearance: auto; background-image: none; }
+  .panel { border: 1px solid CanvasText; }
+  .panel__dir--on, .panel__btn--on { forced-color-adjust: none; background: Highlight; color: HighlightText; }
+  .star { border: 1px solid ButtonText; }
+  .star[aria-pressed='true'] { border: 2px solid Highlight; }
+  .step--current::after { forced-color-adjust: none; background: Highlight; }
+  .hud__seg[aria-pressed='true'] { forced-color-adjust: none; background: Highlight; color: HighlightText; }
+}

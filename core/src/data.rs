@@ -214,6 +214,8 @@ pub struct Content {
     by_id: HashMap<String, usize>,
     combos: Vec<ComboWithCharacter>,
     guides: Guides,
+    /// Palavra da notação (`DRC`, `T!`, `dl.`) e o item do glossário que a explica.
+    explained: HashMap<String, usize>,
 }
 
 impl Content {
@@ -227,7 +229,8 @@ impl Content {
                 c.combos.iter().map(|combo| ComboWithCharacter { character_id: c.id.clone(), combo: combo.clone() })
             })
             .collect();
-        Content { characters, by_id, combos, guides }
+        let explained = explained_words(&guides.glossary);
+        Content { characters, by_id, combos, guides, explained }
     }
 
     pub fn characters(&self) -> &[Character] {
@@ -254,9 +257,33 @@ impl Content {
         &self.guides.glossary
     }
 
+    /// O que uma palavra da notação quer dizer, como está no glossário do jogo.
+    pub fn explain(&self, word: &str) -> Option<&str> {
+        self.explained.get(word).map(|&i| self.guides.glossary[i].meaning.as_str())
+    }
+
     pub fn upcoming(&self) -> &Upcoming {
         &self.guides.upcoming
     }
+}
+
+/// Os termos do glossário vêm agrupados (`SA1 / SA2 / SA3`, `T! (Tornado)`); cada palavra aponta para o seu item.
+/// O que só aparece no meio da explicação (`dl. = atrasar...`) também conta, sem tomar o lugar de um termo.
+fn explained_words(glossary: &[GlossaryItem]) -> HashMap<String, usize> {
+    let mut words = HashMap::new();
+    let mut add = |word: &str, i: usize| {
+        if word.chars().any(char::is_alphabetic) {
+            words.entry(word.to_owned()).or_insert(i);
+        }
+    };
+    for (i, item) in glossary.iter().enumerate() {
+        item.term.split(|c: char| c.is_whitespace() || "/(),".contains(c)).for_each(|w| add(w, i));
+    }
+    for (i, item) in glossary.iter().enumerate() {
+        let parts: Vec<&str> = item.meaning.split_whitespace().collect();
+        parts.windows(2).filter(|w| w[1] == "=").for_each(|w| add(w[0], i));
+    }
+    words
 }
 
 /// Conteúdo do jogo pelo id (`"ggst"` é o Strive, `"tekken8"` o Tekken 8; qualquer outro é o Street Fighter 6).

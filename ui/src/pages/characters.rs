@@ -2,7 +2,7 @@ use leptos::prelude::*;
 use sf6_core::data::{Character, difficulty_label, normalize};
 use sf6_core::filters::mains_first;
 
-use crate::components::art::Face;
+use crate::components::art::Portrait;
 use crate::components::main_button::MainButton;
 use crate::state::{PageId, use_app};
 
@@ -28,7 +28,7 @@ pub fn Characters() -> impl IntoView {
     };
 
     view! {
-        <div class="page">
+        <div class="page page--roster">
             <header class="page__header">
                 <h1>"Personagens"</h1>
                 <p class="page__lede">
@@ -58,28 +58,39 @@ pub fn Characters() -> impl IntoView {
                         }
                     })
             }}
-            <ul class="roster" aria-label="Elenco">
-                <For each=shown key=|c| c.id.clone() let:c>
-                    <li class="roster__item" data-anchor=c.id.clone()>
-                        <button
-                            type="button"
-                            class="tile"
-                            style=format!("--accent: {};", c.color)
-                            on:click=move |_| s.go(PageId::Personagem, Some(c.id.clone()))
+            <div class="select">
+                <ul class="roster" aria-label="Elenco">
+                    <For each=shown key=|c| c.id.clone() let:c>
+                        <li
+                            class="roster__item"
+                            data-anchor=c.id.clone()
+                            style=format!("--fighter: {};", c.color)
                         >
-                            <Face id=c.id.clone() class="tile__face" />
-                            <span class="tile__name">{c.name.clone()}</span>
-                            <span class="tile__arch">{c.archetype.clone()}</span>
-                            <span class="tile__meta">
-                                <span class=format!("diff diff--{}", c.difficulty)>{difficulty_label(c.difficulty)}</span>
-                                <span>{c.release.clone()}</span>
-                            </span>
-                            {(!c.combos.is_empty()).then(|| view! { <TileProgress character=c /> })}
-                        </button>
-                        <MainButton character=c compact=true />
-                    </li>
-                </For>
-            </ul>
+                            <button
+                                type="button"
+                                class="tile"
+                                on:click=move |_| s.go(PageId::Personagem, Some(c.id.clone()))
+                            >
+                                <span class="tile__frame" aria-hidden="true">
+                                    <span class="tile__art">
+                                        <Portrait id=c.id.clone() class="tile__portrait" />
+                                    </span>
+                                </span>
+                                <span class="tile__name">{c.name.clone()}</span>
+                                <span class="tile__arch">{c.archetype.clone()}</span>
+                                <span class="tile__meta">
+                                    <span class=format!("diff diff--{}", c.difficulty)>
+                                        {difficulty_label(c.difficulty)}
+                                    </span>
+                                    <span>{c.release.clone()}</span>
+                                </span>
+                                {(!c.combos.is_empty()).then(|| view! { <TileProgress character=c /> })}
+                            </button>
+                            <MainButton character=c compact=true />
+                        </li>
+                    </For>
+                </ul>
+            </div>
         </div>
     }
 }

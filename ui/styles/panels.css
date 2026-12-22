@@ -1,0 +1,39 @@
+/* ---------- janelas de aviso ---------- */
+
+/* backup: diálogo por cima de tudo */
+.backup { width: min(34rem, calc(100vw - 2rem)); padding: 1.5rem; border: 1px solid var(--line-strong); border-radius: 12px; background: var(--bg-elevated); color: var(--text); }
+.backup::backdrop { background: rgb(0 0 0 / 0.66); }
+.backup h2 { margin-bottom: 0.6rem; }
+.backup__lede { color: var(--muted); font-size: 0.95rem; margin-bottom: 1rem; }
+.backup__row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; }
+.backup__file { cursor: pointer; }
+.backup__file input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.backup__file:focus-within { --focus: 0 0 0 2px var(--bg-canvas), 0 0 0 4px var(--text); }
+.backup__status { margin-top: 1rem; font-size: 0.9rem; color: var(--good); overflow-wrap: anywhere; }
+.backup__status--error { color: var(--bad); }
+.backup__confirm { margin-top: 1rem; padding: 0.75rem 1rem; border-left: 3px solid var(--warn); background: var(--bg-canvas); }
+.backup__confirm ul { margin: 0.5rem 0 0.75rem; padding-left: 1.2rem; }
+.backup__close { display: block; margin: 1.25rem 0 0 auto; }
+
+.upcoming { width: min(44rem, calc(100vw - 2rem)); max-height: calc(100vh - 2rem); overflow: auto; }
+.upcoming__list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); gap: 0.75rem; }
+.upcoming__item { display: flex; flex-direction: column; gap: 0.3rem; padding: 0.9rem 1rem; border: 1px solid var(--line); border-left: 3px solid var(--accent); border-radius: var(--r-surface); background: var(--bg-canvas); }
+.upcoming__when { color: var(--link); font-size: 0.8rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; }
+.upcoming__title { font-size: 1rem; }
+.upcoming__text { color: var(--muted); font-size: 0.9rem; }
+.upcoming__note { margin: 1rem 0 0; padding: 0.75rem 1rem; border: 1px dashed var(--warn); border-radius: 8px; font-size: 0.9rem; }
+.upcoming__note strong { color: var(--warn); }
+
+/* ---------- notas ---------- */
+
+.notes textarea {
+  width: 100%;
+  min-height: 6rem;
+  padding: 0.75rem 0.9rem;
+  border: 1px solid var(--line-field);
+  border-radius: var(--r-control);
+  background: var(--bg-surface);
+  color: var(--text);
+  font: inherit;
+  resize: vertical;
+}

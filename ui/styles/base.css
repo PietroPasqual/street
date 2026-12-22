@@ -1,0 +1,202 @@
+* { box-sizing: border-box; }
+
+html, body, #root { height: 100%; margin: 0; }
+
+body {
+  background-color: var(--bg-canvas);
+  color: var(--text);
+  font: 400 1rem / 1.5 var(--ui);
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3 { font-family: var(--ui-display); font-weight: 600; line-height: 1.15; margin: 0; }
+/* títulos das telas em letra de jogo, grandes como num pôster */
+h1 { font-family: var(--display); font-size: 3rem; font-weight: 900; line-height: 0.95; letter-spacing: 0.005em; text-wrap: balance; }
+h2 { font-size: 1.25rem; margin-bottom: 0.9rem; }
+h3 { font-size: 1.05rem; }
+p { margin: 0; }
+
+button, input, select { font: inherit; color: inherit; }
+button { cursor: pointer; }
+
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+::selection { background: rgb(var(--accent-rgb) / 0.35); }
+
+.icon { width: 1.25rem; height: 1.25rem; flex-shrink: 0; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+kbd {
+  min-width: 1.6rem;
+  padding: 0.05rem 0.45rem;
+  background: var(--bg-elevated);
+  border: 1px solid var(--line-strong);
+  border-bottom-width: 2px;
+  border-radius: 5px;
+  font-family: var(--ui);
+  font-weight: 600;
+  font-size: 0.9em;
+  text-align: center;
+  white-space: nowrap;
+  color: var(--text);
+}
+
+.link { background: none; border: 0; padding: 0; color: var(--link); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+.link:hover { color: var(--text); }
+
+.empty { padding: 1.25rem; border: 1px dashed var(--line-field); border-radius: var(--r-surface); color: var(--muted); max-width: 42rem; }
+.empty strong { color: var(--text); }
+.empty .link { margin-top: 0.5rem; }
+
+.review { color: var(--warn); }
+.review--block { margin-top: 1rem; padding: 0.5rem 0.85rem; border: 1px dashed var(--warn); border-radius: var(--r-control); display: inline-block; }
+
+.diff { font-weight: 600; }
+.diff--1 { color: var(--good); }
+.diff--2 { color: var(--warn); }
+.diff--3 { color: var(--bad); }
+
+/* ---------- botões: placa diagonal ---------- */
+
+/* A placa é o ::before inclinado, com um filete colorido na ponta (o "lado" do jogador).
+   O ::after é só área de clique, folgada em cima e embaixo: no meio de uma luta,
+   quem clica perto da borda ainda acerta. */
+.btn {
+  --sk: var(--skew);
+  --plate: var(--bg-control);
+  --edge: var(--accent);
+  --fg: var(--text);
+  /* contorno da placa (os de contorno e os ligados usam) */
+  --ring: inset 0 0 0 0 transparent;
+  --focus: 0 0 0 0 transparent;
+  /* a última camada é o brilho: só o principal acende */
+  --glow: 0 0 0 0 transparent;
+  position: relative;
+  isolation: isolate;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+  min-height: 2.6rem;
+  padding: 0.4rem calc(1.25rem + 6px);
+  background: none;
+  border: 0;
+  color: var(--fg);
+  font-family: var(--display);
+  font-size: 1.15rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  line-height: 1;
+}
+.btn::before {
+  content: '';
+  position: absolute;
+  /* a inclinação passa uns 5px para fora de cada lado; o recuo mantém a placa dentro da caixa */
+  inset: 0 6px;
+  z-index: -1;
+  transform: skewX(var(--sk));
+  border-radius: var(--r-plate);
+  background: linear-gradient(90deg, transparent 5px, var(--edge) 5px 9px, transparent 9px) no-repeat, var(--plate);
+  box-shadow: var(--ring), inset 0 1px 0 rgb(255 255 255 / 0.16), inset 0 -2px 0 rgb(0 0 0 / 0.28), var(--focus), var(--glow);
+}
+.btn::after { content: ''; position: absolute; inset: -7px -1px; }
+.btn:focus-visible { outline: none; --focus: 0 0 0 2px var(--bg-canvas), 0 0 0 4px var(--text); }
+.btn:hover { --plate: var(--control-hover); }
+/* apertado: escurece (aparece mesmo com movimento reduzido) */
+.btn:active, .btn.btn:active:hover { --plate: var(--control-press); }
+
+/* principal: a cor cheia do jogo, com brilho */
+.btn--primary { --plate: var(--accent-fill); --fg: var(--on-accent); --edge: var(--on-accent); --glow: 0 0 22px -6px rgb(var(--accent-rgb) / 0.75); }
+.btn--primary:hover { --plate: var(--accent-fill-hover); --glow: 0 0 28px -4px rgb(var(--accent-rgb) / 0.9); }
+.btn--primary:active, .btn--primary.btn--primary:active:hover { --plate: var(--accent-fill-press); }
+/* ir treinar: claro com filete da cor do jogo, o segundo mais forte da tela */
+.btn--go { --plate: var(--light); --fg: var(--on-light); --edge: var(--accent-fill-press); }
+.btn--go:hover { --plate: var(--white); }
+.btn--go:active, .btn--go.btn--go:active:hover { --plate: var(--light-press); }
+/* aprendido: contorno verde até ser marcado, verde cheio depois */
+.btn--learn { --plate: transparent; --edge: var(--good); --fg: var(--good-soft); --ring: inset 0 0 0 1.5px var(--good-line); }
+.btn--learn:hover { --plate: rgb(var(--good-rgb) / 0.16); --ring: inset 0 0 0 1.5px var(--good); }
+.btn--learn[aria-pressed='true'] { --plate: var(--good-fill); --fg: var(--white); --edge: var(--white); --ring: inset 0 0 0 0 transparent; }
+.btn--learn[aria-pressed='true']:hover { --plate: var(--good-fill-hover); }
+/* chaves do treino: ligadas ganham a tinta do jogo e o contorno aceso */
+.btn--secondary[aria-pressed='true'] { --plate: var(--control-on); --ring: inset 0 0 0 1.5px var(--accent); }
+.btn--secondary[aria-pressed='true']:hover { --plate: var(--control-on-hover); }
+.btn--small { min-height: 2.2rem; padding: 0.3rem calc(0.9rem + 6px); font-size: 1rem; }
+
+/* atalho de teclado dentro do botão, como a etiqueta de comando de uma transmissão */
+.btn__key {
+  position: relative;
+  isolation: isolate;
+  display: inline-grid;
+  place-items: center;
+  min-width: 1.9rem;
+  height: 1.6rem;
+  margin-left: -0.35rem;
+  padding: 0 0.4rem;
+  font: 900 0.95rem / 1 var(--display);
+  color: var(--text);
+}
+.btn__key::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  transform: skewX(var(--sk));
+  border-radius: var(--r-plate);
+  background: var(--bg-canvas);
+}
+.btn[aria-pressed='true'] .btn__key { color: var(--on-accent); }
+.btn[aria-pressed='true'] .btn__key::before { background: var(--accent-fill); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .btn { transition: transform var(--t-press) var(--ease-out); }
+  .btn::before { transition: background-color var(--t-fast), box-shadow var(--t-fast); }
+  .btn:active { transform: scale(0.97); }
+}
+
+/* ---------- escolha entre dois ---------- */
+
+.segmented { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; background: var(--bg-canvas); border: 1px solid var(--line); border-radius: 8px; padding: 3px; }
+.segmented button { position: relative; isolation: isolate; background: none; border: 0; padding: 0.35rem 0.5rem 0.35rem 1.1rem; font-size: 0.9rem; font-weight: 600; color: var(--muted); white-space: nowrap; }
+.segmented button::before { content: ''; position: absolute; inset: 0 4px; z-index: -1; transform: skewX(var(--skew)); border-radius: var(--r-plate); }
+.segmented button:hover { color: var(--text); }
+.segmented button:hover::before { background: var(--bg-elevated); }
+.segmented button[aria-pressed='true'] { color: var(--text); }
+.segmented button[aria-pressed='true']::before { background: linear-gradient(90deg, transparent 3px, var(--accent) 3px 6px, transparent 6px) no-repeat, var(--bg-control); }
+
+/* ---------- campos ---------- */
+
+.search { display: flex; flex-direction: column; gap: 0.35rem; max-width: 26rem; margin-bottom: 1.5rem; }
+.search span, .filters label > span { font-size: 0.85rem; color: var(--muted); }
+input[type='search'], select {
+  background: var(--bg-elevated);
+  border: 1px solid var(--line-strong);
+  border-bottom-color: var(--line-field);
+  border-radius: var(--r-control);
+  /* campo e lista na mesma altura: os rótulos dos filtros ficam na mesma linha */
+  height: 2.65rem;
+  padding: 0.5rem 0.75rem;
+}
+/* seta própria, em vez da do sistema */
+select {
+  appearance: none;
+  padding-right: 2.1rem;
+  background-image: linear-gradient(45deg, transparent 50%, var(--accent) 50%), linear-gradient(-45deg, transparent 50%, var(--accent) 50%);
+  background-position: right 1.18rem center, right 0.85rem center;
+  background-size: 0.36rem 0.36rem;
+  background-repeat: no-repeat;
+}
+input[type='search']:focus-visible, select:focus-visible { outline: none; border-color: var(--accent); border-bottom: 2px solid var(--accent); padding-bottom: calc(0.5rem - 1px); }
+.check input { width: 1.1rem; height: 1.1rem; accent-color: var(--accent-fill); }
+
+/* ---------- barras e tabelas ---------- */
+
+/* barra fina e acesa, como a de energia de um jogo de luta */
+.meter { height: 6px; border-radius: 3px; background: rgb(255 255 255 / 0.14); overflow: hidden; }
+.meter__fill { display: block; height: 100%; min-width: 0; border-radius: 3px; background: var(--versus); box-shadow: 0 0 10px rgb(var(--side-1-rgb) / 0.6); }
+
+.settings { border-collapse: collapse; width: 100%; max-width: 54rem; }
+.settings th, .settings td { text-align: left; vertical-align: top; padding: 0.8rem 1rem 0.8rem 0; border-top: 1px solid var(--line); }
+.settings th { width: 14rem; font-weight: 600; color: var(--muted); }
+.settings td strong { display: block; }
+.settings td span { display: block; color: var(--muted); font-size: 0.875rem; margin-top: 0.15rem; }

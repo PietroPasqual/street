@@ -9,8 +9,8 @@ pub const GAME_KEY: &str = "hitconfirm:jogo";
 pub struct Game {
     pub id: &'static str,
     pub name: &'static str,
-    /// Cor do cartão do jogo na tela de escolha.
-    pub color: &'static str,
+    /// Nome curto, para etiquetas.
+    pub short: &'static str,
     pub available: bool,
     /// Lutador do retrato no cartão do jogo.
     pub cover: &'static str,
@@ -54,7 +54,7 @@ pub const GAMES: [Game; 3] = [
     Game {
         id: "sf6",
         name: "Street Fighter 6",
-        color: "#ff3d8b",
+        short: "SF6",
         available: true,
         cover: "ryu",
         progress_key: "sf6guia:progress",
@@ -74,7 +74,7 @@ pub const GAMES: [Game; 3] = [
     Game {
         id: "tekken8",
         name: "Tekken 8",
-        color: "#f0a020",
+        short: "Tekken 8",
         available: true,
         cover: "jin",
         progress_key: "hitconfirm:progress:tekken8",
@@ -94,7 +94,7 @@ pub const GAMES: [Game; 3] = [
     Game {
         id: "ggst",
         name: "Guilty Gear -Strive-",
-        color: "#d9342b",
+        short: "GGST",
         available: true,
         cover: "sol",
         progress_key: "hitconfirm:progress:ggst",

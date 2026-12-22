@@ -15,12 +15,12 @@ async function expectLoaded(img: Locator) {
   await expect.poll(() => img.evaluate((el: HTMLImageElement) => el.complete && el.naturalWidth > 0)).toBe(true);
 }
 
-test('cada lutador do elenco mostra o rosto', async ({ page }) => {
+test('cada lutador do elenco mostra o retrato', async ({ page }) => {
   await fresh(page);
   await nav(page, 'Personagens');
-  const faces = page.getByRole('list', { name: 'Elenco' }).locator('img.tile__face');
-  await expect(faces).toHaveCount(30);
-  for (const face of await faces.all()) await expectLoaded(face);
+  const portraits = page.getByRole('list', { name: 'Elenco' }).locator('img.tile__portrait');
+  await expect(portraits).toHaveCount(30);
+  for (const portrait of await portraits.all()) await expectLoaded(portrait);
 });
 
 test('a página do lutador tem o retrato dele', async ({ page }) => {

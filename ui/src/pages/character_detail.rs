@@ -1,11 +1,11 @@
+use leptos::html::Textarea;
 use leptos::prelude::*;
 use sf6_core::data::{Combo, Move, difficulty_label};
 use sf6_core::filters::by_difficulty;
 
-use crate::components::art::Portrait;
 use crate::components::combo_row::ComboRow;
 use crate::components::input_string::InputString;
-use crate::components::main_button::MainButton;
+use crate::components::stage::Stage;
 use crate::state::{PageId, use_app};
 
 fn move_table(moves: &'static [Move], caption: String) -> impl IntoView {
@@ -90,6 +90,13 @@ pub fn CharacterDetail(id: String) -> impl IntoView {
         }
         .into_any();
     };
+    let notes = NodeRef::<Textarea>::new();
+    let show_notes = move |()| {
+        if let Some(field) = notes.get_untracked() {
+            field.scroll_into_view();
+            let _ = field.focus();
+        }
+    };
     let combos = if c.combos.is_empty() {
         view! {
             <div class="empty">
@@ -116,23 +123,9 @@ pub fn CharacterDetail(id: String) -> impl IntoView {
             .into_any()
     };
     view! {
-        <article class="page detail" style=format!("--accent: {};", c.color)>
+        <article class="page detail" style=format!("--fighter: {};", c.color)>
             <button type="button" class="link back" on:click=back>"Voltar ao elenco"</button>
-            <header class="detail__header detail__banner">
-                <Portrait id=c.id.clone() class="detail__portrait" />
-                <h1 class="detail__name">{c.name.clone()}</h1>
-                <p class="detail__facts">
-                    <span>{c.archetype.clone()}</span>
-                    <span class=format!("diff diff--{}", c.difficulty)>{difficulty_label(c.difficulty)}</span>
-                    <span>{c.release.clone()}</span>
-                    <span>{format!("Ref.: {}", c.patch)}</span>
-                    <MainButton character=c />
-                </p>
-                <p class="detail__summary">{c.summary.clone()}</p>
-                {c.review.unwrap_or(false).then(|| view! {
-                    <p class="review review--block">"Parte deste conteúdo ainda não foi conferida. Revise no Training Mode."</p>
-                })}
-            </header>
+            <Stage character=c on_notes=show_notes />
 
             <div class="split">
                 <section>
@@ -181,6 +174,7 @@ pub fn CharacterDetail(id: String) -> impl IntoView {
                         <label class="notes">
                             <span class="sr">{format!("Anotações pessoais para {}", c.name)}</span>
                             <textarea
+                                node_ref=notes
                                 rows="4"
                                 placeholder="Anote ideias de matchup, okizeme, punições ou lembretes deste lutador..."
                                 prop:value=move || draft.get()

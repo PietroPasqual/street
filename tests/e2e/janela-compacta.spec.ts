@@ -94,7 +94,7 @@ test('o fundo fica translúcido na medida escolhida, sem mexer no tamanho da jan
   await expect(barra(page)).toContainText('80%');
   await expect(page.locator('html')).toHaveCSS('--hud-alpha', '0.80');
   const fundoDoPainel = await page.locator('.main').evaluate((el) => getComputedStyle(el).backgroundColor);
-  expect(fundoDoPainel).toBe('rgba(15, 17, 19, 0.8)');
+  expect(fundoDoPainel).toBe('rgba(9, 11, 16, 0.8)');
   expect((await calls(page, 'set_compact')).length).toBe(antes);
 
   // ao sair, o app volta a ser opaco

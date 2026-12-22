@@ -512,3 +512,16 @@ fn controle_mostra_os_botoes_do_xbox_e_do_playstation() {
         }
     }
 }
+
+#[test]
+fn o_glossario_explica_uma_palavra_da_notacao() {
+    let sf6 = content_for("sf6");
+    assert!(sf6.explain("SA2").unwrap().starts_with("Super Arts"));
+    assert!(sf6.explain("DRC").unwrap().starts_with("Drive Rush Cancel"));
+    assert!(sf6.explain("dl.").unwrap().starts_with("Atrasar"));
+    assert_eq!(sf6.explain("inexistente"), None);
+    assert!(ggst().explain("dl.").unwrap().contains("dl. = atrasar"));
+    assert!(ggst().explain("RRC").unwrap().starts_with("Roman Cancel"));
+    assert!(tekken().explain("T!").unwrap().contains("Tornado"));
+    assert!(tekken().explain("ZEN.").unwrap().contains("Zenshin"));
+}

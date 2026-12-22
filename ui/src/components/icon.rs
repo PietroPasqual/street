@@ -53,12 +53,12 @@ pub fn Icon(name: IconName) -> impl IntoView {
 }
 
 /// Desenho da marca Hit Confirm: botão de fliperama visto de cima, cortado na diagonal,
-/// metade P1 (magenta) e metade P2 (ciano). O mesmo desenho gera o ícone do app (`src-tauri/icons`).
+/// metade P1 e metade P2, nas cores do jogo. O ícone do app (`src-tauri/icons`) usa o mesmo desenho em magenta e ciano.
 pub const BRAND_SVG: &str = concat!(
-    r##"<circle cx="16" cy="16" r="14" fill="#ff3d8b"/>"##,
-    r##"<path d="M25.9 6.1A14 14 0 0 1 6.1 25.9z" fill="#27d3f2"/>"##,
-    r##"<path d="M27.5 4.5 4.5 27.5" stroke="#0f1113" stroke-width="2.4"/>"##,
-    r##"<circle cx="16" cy="16" r="8.5" fill="none" stroke="#ffffff" stroke-opacity=".45" stroke-width="1.6"/>"##,
+    r##"<circle cx="16" cy="16" r="14" fill="var(--side-1)"/>"##,
+    r##"<path d="M25.9 6.1A14 14 0 0 1 6.1 25.9z" fill="var(--side-2)"/>"##,
+    r##"<path d="M27.5 4.5 4.5 27.5" stroke="var(--bg-canvas)" stroke-width="2.4"/>"##,
+    r##"<circle cx="16" cy="16" r="8.5" fill="none" stroke="var(--white)" stroke-opacity=".45" stroke-width="1.6"/>"##,
 );
 
 #[component]

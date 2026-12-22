@@ -221,3 +221,57 @@ mod desenhos {
         }
     }
 }
+
+mod ligacoes {
+    use std::collections::HashSet;
+
+    use sf6_core::data::content_for;
+    use sf6_core::games::GAMES;
+    use sf6_core::notation::{GGST, Link, SF6, TEKKEN, TokenKind, WordTone, tokenize_with};
+
+    #[test]
+    fn o_mesmo_sinal_tem_o_sentido_de_cada_jogo() {
+        assert_eq!([">", "xx", ",", "~"].map(|s| SF6.link(s)), [Link::Cancel, Link::Cancel, Link::Link, Link::Chain]);
+        assert_eq!([">", ",", "~"].map(|s| GGST.link(s)), [Link::Cancel, Link::Link, Link::Chain]);
+        assert_eq!([">", ",", "~", ":"].map(|s| TEKKEN.link(s)), [Link::Next, Link::Same, Link::Chain, Link::Exact]);
+    }
+
+    #[test]
+    fn cada_ligacao_tem_desenho_leitura_e_explicacao_proprios() {
+        for of in [Link::id, Link::label, Link::meaning] {
+            let texts: HashSet<_> = Link::ALL.iter().map(|l| of(*l)).collect();
+            assert_eq!(texts.len(), Link::ALL.len());
+            assert!(texts.iter().all(|t| !t.is_empty()));
+        }
+    }
+
+    #[test]
+    fn mecanicas_tem_tom_proprio() {
+        for w in ["DR", "DRC", "DI"] {
+            assert_eq!(SF6.word_tone(w), WordTone::Drive, "{w}");
+        }
+        for w in ["SA1", "SA2", "SA3", "CA"] {
+            assert_eq!(SF6.word_tone(w), WordTone::Super, "{w}");
+        }
+        assert_eq!((SF6.word_tone("PC"), SF6.word_tone("CH")), (WordTone::Counter, WordTone::Counter));
+        assert_eq!((SF6.word_tone("dl."), SF6.word_tone("j.")), (WordTone::Delay, WordTone::Plain));
+        assert_eq!((GGST.word_tone("RRC"), GGST.word_tone("CL")), (WordTone::Drive, WordTone::Counter));
+        assert_eq!((TEKKEN.word_tone("T!"), TEKKEN.word_tone("W!")), (WordTone::Drive, WordTone::Drive));
+        assert_eq!((TEKKEN.word_tone("HB!"), TEKKEN.word_tone("H.")), (WordTone::Super, WordTone::Super));
+        assert_eq!((TEKKEN.word_tone("ZEN."), TEKKEN.word_tone("dash")), (WordTone::Plain, WordTone::Plain));
+    }
+
+    #[test]
+    fn toda_mecanica_colorida_dos_combos_tem_explicacao() {
+        for g in &GAMES {
+            let content = content_for(g.id);
+            for c in content.all_combos() {
+                for t in tokenize_with(&c.combo.input, g.notation) {
+                    if t.kind == TokenKind::Text && g.notation.word_tone(&t.value) != WordTone::Plain {
+                        assert!(content.explain(&t.value).is_some(), "{} sem explicação em {}", t.value, g.id);
+                    }
+                }
+            }
+        }
+    }
+}

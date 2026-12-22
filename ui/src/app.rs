@@ -36,6 +36,12 @@ pub fn App() -> impl IntoView {
     provide_context(state);
 
     Effect::new(move |_| progress.with(|p| storage::set(progress_key(), &save_progress(p))));
+    // o tema do primeiro desenho vem do theme.js; daqui em diante ele acompanha o jogo escolhido
+    Effect::new(move |_| {
+        if let Some(root) = document().document_element() {
+            let _ = root.set_attribute("data-game", state.current_game().id);
+        }
+    });
 
     // Atalhos 1–5 para as telas do menu. No Treino as teclas são do jogo; num campo, o número é texto;
     // na escolha de jogo e no quiz não há menu, então não há atalho.
@@ -65,7 +71,8 @@ pub fn App() -> impl IntoView {
             (PageId::Inicio, _) => progress.with(|p| p.last_character.clone()),
             _ => None,
         };
-        id.and_then(|id| state.content().get_character(&id)).map_or_else(|| "var(--p1)".to_owned(), |c| c.color.clone())
+        id.and_then(|id| state.content().get_character(&id))
+            .map_or_else(|| "var(--accent)".to_owned(), |c| c.color.clone())
     });
 
     view! {

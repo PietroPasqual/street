@@ -165,6 +165,8 @@
 /* ---------- treino ---------- */
 
 .training__pick { margin-bottom: 1.25rem; }
+/* travado enquanto a luta grava */
+.training__pick[inert] { opacity: 0.45; }
 
 .board { max-width: 58rem; padding: 1.25rem 1.5rem; display: flex; flex-direction: column; gap: 1rem; }
 .preview__name { margin: 0; font-size: 1.35rem; text-wrap: balance; }
@@ -458,14 +460,55 @@
 /* ---------- modo da leitura ---------- */
 
 .modes { min-width: 9.5rem; }
-.board__tally { margin: 0; font-size: 1.05rem; color: var(--muted); }
-.board__tally strong { font-family: var(--display); font-weight: 900; font-size: 2rem; line-height: 1; color: var(--text); font-variant-numeric: tabular-nums; }
+.board__tally { margin: 0; font-size: 1.05rem; color: var(--muted); font-variant-numeric: tabular-nums; }
 .board__hint { margin: 0; max-width: 68ch; color: var(--muted); font-size: 0.95rem; }
 .session__unsided { margin: 0; color: var(--muted); }
 
 .look { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.75rem; margin-block: 0.5rem 1rem; }
 .look input { width: 10rem; accent-color: var(--accent-fill); }
 .look__value { min-width: 3rem; font-variant-numeric: tabular-nums; }
+
+/* ---------- revisão da luta e diário ---------- */
+
+.fight-review { margin-bottom: 1.5rem; }
+.fight-review:focus { outline: none; }
+.fight-review__head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.25rem 1rem; }
+.fight-review__head h2 { font-size: 1.4rem; }
+.fight-review__what { margin: 0; color: var(--muted); }
+.fight-review__verdict { margin: 0.5rem 0 0; max-width: 68ch; font-size: 1.15rem; }
+.fight-review__form { margin: 1.1rem 0; padding-block: 1rem; border-block: 1px solid var(--line); }
+.fight-review__tags { display: flex; flex-wrap: wrap; gap: 0.5rem; flex-basis: 100%; order: 1; }
+.fight-review__form .btn--primary { order: 2; }
+.fight-review__saved { display: flex; align-items: center; gap: 0.4rem; margin: 1.1rem 0; font-weight: 600; color: var(--good); }
+.fight-review .session { margin-top: 1rem; padding-inline: 0; border: 0; }
+
+.moments { list-style: none; margin: 1.1rem 0 0; padding: 0; display: grid; gap: 0.6rem; }
+.moment {
+  display: grid; grid-template-columns: 3.5rem minmax(0, 1fr); gap: 0.25rem 1rem; padding: 0.8rem 1rem;
+  border: 1px solid var(--line); border-left: 3px solid var(--bad); border-radius: 0 8px 8px 0; background: var(--bg-canvas);
+  content-visibility: auto; contain-intrinsic-size: auto 11rem;
+}
+.moment--ok { border-left-color: var(--good); }
+.moment--warn { border-left-color: var(--warn); }
+.moment p { margin: 0; }
+.moment__when { display: flex; flex-direction: column; gap: 0.15rem; color: var(--muted); font-size: 0.9rem; font-variant-numeric: tabular-nums; }
+.moment__side { color: var(--text); font-family: var(--display); font-weight: 900; font-size: 1.15rem; }
+.moment__body { display: grid; gap: 0.4rem; max-width: 68ch; }
+.moment h3 { display: flex; align-items: center; gap: 0.4rem; margin: 0; font-size: 1.05rem; }
+.moment--ok .tick { color: var(--good); }
+.moment__fix { color: var(--soft); }
+.moment__trail { list-style: none; margin: 0.15rem 0 0; padding: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 0.75rem; }
+.moment__press { display: flex; align-items: center; gap: 0.75rem; }
+.moment__press .log__input { min-width: 0; }
+.moment__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; margin-top: 0.35rem; }
+
+.diary__list { list-style: none; margin: 0; padding: 0; }
+.diary__note { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; padding: 0.7rem 0; border-top: 1px solid var(--line); }
+.diary__note:first-child { border-top: 0; }
+.diary__note p { margin: 0; }
+.diary__note .link { flex-shrink: 0; }
+.diary__head { font-weight: 600; }
+.diary__tags { color: var(--muted); font-size: 0.9rem; }
 
 /* ---------- janela compacta: uma placa por cima do jogo, e nada mais ---------- */
 
@@ -519,22 +562,15 @@ html.compact { --hud-alpha: 1; background: transparent; }
 /* a linha do motivo tem sempre a mesma altura: nada muda de lugar quando ele aparece */
 .hud__line { margin: 0; height: 1.5rem; line-height: 1.5rem; font-size: 1rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .hud__line--name { font-weight: 400; color: var(--soft); }
-.hud__line--ok, .hud__flash--ok { color: var(--good-soft); }
+.hud__line--ok { color: var(--good-soft); }
 .hud__line--warn { color: var(--warn); }
-.hud__line--fail, .hud__flash--fail { color: var(--bad-soft); }
+.hud__line--fail { color: var(--bad-soft); }
 
-/* Luta: uma linha fina com o combo e a conta; o resultado toma o lugar do combo por 2 segundos */
-.hud--fight .hud__plate { flex-direction: row; align-items: center; justify-content: space-between; gap: 0.75rem; width: 100%; padding: 0 0.6rem; }
-.hud__now { display: flex; align-items: center; min-width: 0; flex: 1; }
-.hud--fight .hud__steps { height: 2.2rem; gap: 0 0.55rem; }
-.hud--fight .hudstep { height: 2rem; padding: 0; border: 0; margin-bottom: 0.4rem; }
-.hud--fight .hudstep .input { gap: 0.15rem; }
-.hud--fight .hudstep .cap { min-width: 1.45rem; height: 1.45rem; margin-bottom: 0; padding: 0 0.3rem; font-size: 0.85rem; border-width: 1px; box-shadow: none; }
-.hud--fight .hudstep .arrow { width: 0.95rem; height: 0.95rem; }
-.hud--fight .hudstep .arrow--motion { width: 1.35rem; height: 1.35rem; }
-.hud--fight .hud__more { margin-left: 0; }
-.hud__flash { display: flex; align-items: center; gap: 0.4rem; margin: 0; font-size: 1.05rem; font-weight: 700; white-space: nowrap; }
-.hud__tally { margin: 0; flex-shrink: 0; font-weight: 700; font-variant-numeric: tabular-nums; }
+/* Luta: um selo parado. Nada aqui muda de cor nem pisca quando um combo sai ou quebra */
+.hud--fight .hud__plate { width: 100%; padding: 0 0.6rem; }
+.hud__rec { flex-direction: row; align-items: center; justify-content: flex-start; gap: 0.5rem; margin: 0; font-size: 0.95rem; font-weight: 600; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.hud__rec::before { content: ''; flex-shrink: 0; width: 0.6rem; height: 0.6rem; border-radius: 50%; background: var(--bad); }
+.hud__rec--off::before { background: var(--muted); border-radius: 1px; }
 
 /* um jogo sem leitura mostra o combo inteiro, do tamanho que couber */
 .hud__row--text { height: 4rem; overflow: hidden; }
@@ -546,6 +582,7 @@ html.compact { --hud-alpha: 1; background: transparent; }
   height: 2.75rem; padding: 0 0.4rem; opacity: 0;
   background: var(--bg-canvas); border-radius: var(--r-control);
 }
+.hud--fight .hud__bar { height: 100%; }
 .hud:hover .hud__bar, .hud__bar:focus-within { opacity: 1; }
 .hud__btn { display: grid; place-items: center; width: 2rem; height: 2rem; padding: 0; border: 1px solid transparent; border-radius: var(--r-control); background: none; color: var(--text); cursor: pointer; }
 .hud__btn .icon { width: 1.25rem; height: 1.25rem; }
@@ -554,6 +591,7 @@ html.compact { --hud-alpha: 1; background: transparent; }
 .hud__bar .modes { min-width: 8rem; padding: 2px; }
 .hud__bar .modes button { padding-block: 0.25rem; cursor: pointer; }
 .hud__note { position: absolute; inset: 0; margin: 0; display: flex; align-items: center; padding: 0 0.75rem; background: var(--bg-canvas); font-size: 0.9rem; line-height: 1.25; }
+.hud--fight .hud__note { padding: 0 0.5rem; font-size: 0.8rem; line-height: 1.15; }
 .hud__note--error { color: var(--bad-soft); }
 
 /* ---------- janelas estreitas ---------- */

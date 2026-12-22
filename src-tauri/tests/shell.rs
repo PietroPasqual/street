@@ -256,7 +256,7 @@ fn compacta_abre_no_pe_da_tela_ou_onde_a_pessoa_deixou_e_volta_ao_mesmo_lugar() 
     assert!(w.see_through.get() && w.overlay.get(), "sem barra de título e com o fundo por conta da interface");
     // trocar de modo não perde o tamanho normal
     toggle_compact(&st, &w, true, Mode::Fight, Some(Place { x: 30, y: 40 }));
-    assert_eq!(seen(&w), Some((30, 40, 360, 44)));
+    assert_eq!(seen(&w), Some((30, 40, 220, 36)));
     toggle_compact(&st, &w, false, Mode::Fight, None);
     assert_eq!(w.bounds(), Some(NORMAL));
     assert!(!w.see_through.get() && !w.on_top.get() && !w.overlay.get() && !w.maximized.get());

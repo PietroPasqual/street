@@ -21,6 +21,8 @@ pub enum IconName {
     /// O cursor: os cliques passam para o jogo.
     Through,
     Expand,
+    /// Parar de gravar.
+    Stop,
 }
 
 impl IconName {
@@ -55,6 +57,7 @@ impl IconName {
             }
             IconName::Rhythm => r#"<path d="M9 3.5h6l3.5 17h-13zM7 15.5h10M12 15.5l6-9.5"/>"#,
             IconName::Through => r#"<path d="m6 3.5 12.5 8-5.6 1.3-2.6 5.4z"/><path d="m14.5 15.5 3.5 5"/>"#,
+            IconName::Stop => r#"<rect x="6" y="6" width="12" height="12" rx="1.5"/>"#,
             IconName::Expand => r#"<path d="M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5"/>"#,
             IconName::Target => concat!(
                 r#"<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/>"#,

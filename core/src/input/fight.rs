@@ -1,17 +1,30 @@
 //! O juiz durante a luta: o lado troca o tempo todo e quase tudo o que se aperta não é tentativa de combo.
 use super::combo::Step;
-use super::judge::{Attempt, Break, Verdict, judge};
+use super::judge::{Attempt, Break, Cause, Verdict, judge};
+use super::log::TRAIL_MS;
 use super::sim::unsure;
 use super::types::Entry;
 use crate::session::Side;
 
+/// Comandos guardados por tentativa: cabe o combo mais longo, e uma partida inteira não pesa na memória.
+pub const MAX_EXECUTED: usize = 40;
+
 /// Uma tentativa que conta na luta; `side` é `None` quando o combo é igual dos dois lados.
-#[derive(Clone, Copy, Debug, PartialEq)]
+#[derive(Clone, Debug, PartialEq)]
 pub struct FightAttempt {
     pub attempt: Attempt,
     pub side: Option<Side>,
-    /// Em qual das duas leituras ela está, para achar o motivo.
-    mirrored: bool,
+    /// O que a quebrou.
+    pub cause: Option<Cause>,
+    /// O que a pessoa fez, com a frente sempre em `6`, como o combo é escrito; no máximo [`MAX_EXECUTED`].
+    pub executed: Vec<Entry>,
+}
+
+impl FightAttempt {
+    /// Por que ela quebrou, em palavras.
+    pub fn reason(&self) -> Option<String> {
+        self.cause.as_ref().map(ToString::to_string)
+    }
 }
 
 #[derive(Clone, Debug, PartialEq)]
@@ -20,8 +33,26 @@ pub struct Fight {
     pub attempts: Vec<FightAttempt>,
     /// Há um combo em andamento: o relógio precisa andar para ele vencer.
     pub live: bool,
-    /// Por que a tentativa mais nova quebrou.
-    pub reason: Option<String>,
+}
+
+/// Uma tentativa em uma das duas leituras.
+#[derive(Clone, Copy)]
+struct Found {
+    attempt: Attempt,
+    side: Option<Side>,
+    mirrored: bool,
+    /// O lugar dela entre as terminadas daquela leitura.
+    index: usize,
+}
+
+/// Do movimento que abriu a tentativa até o último aperto dela.
+fn executed(entries: &[Entry], a: &Attempt) -> Vec<Entry> {
+    let opening = entries.partition_point(|e| e.t < a.started_at);
+    let lead =
+        entries[..opening].iter().rev().take_while(|e| e.press.is_empty() && a.started_at - e.t <= TRAIL_MS).count();
+    let end = entries.partition_point(|e| e.t <= a.ended_at).max(opening);
+    let start = (opening - lead).max(end.saturating_sub(MAX_EXECUTED));
+    entries[start..end].to_vec()
 }
 
 /// Os mesmos comandos vistos do outro lado da tela.
@@ -54,16 +85,19 @@ pub fn judge_fight(steps: &[Step], entries: &[Entry], now: Option<f64>) -> Fight
     // na luta não dá para saber se o primeiro golpe pegou em Counter Hit, que prende o rival por mais tempo
     let mut steps = steps.to_vec();
     unsure(&mut steps);
-    let readings = [judge(&steps, entries, now), judge(&steps, &mirror(entries), now)];
+    let mirrored = mirror(entries);
+    let seen = [entries, &mirrored];
+    let readings = seen.map(|entries| judge(&steps, entries, now));
     let open = |v: &Verdict| v.started_at.filter(|_| !v.done);
     let live = readings.iter().filter_map(open).reduce(f64::min);
 
-    let mut found: Vec<FightAttempt> = Vec::new();
+    let mut found: Vec<Found> = Vec::new();
     for (v, mirrored) in readings.iter().zip([false, true]) {
-        found.extend(v.finished.iter().map(|&attempt| FightAttempt {
+        found.extend(v.finished.iter().enumerate().map(|(index, &attempt)| Found {
             attempt,
             side: Some(Side::facing(!mirrored)),
             mirrored,
+            index,
         }));
     }
     // o que encosta numa leitura ainda aberta espera por ela, e quem encosta nesse também
@@ -81,7 +115,7 @@ pub fn judge_fight(steps: &[Step], entries: &[Entry], now: Option<f64>) -> Fight
     found.sort_by(|a, b| {
         progress(&b.attempt).cmp(&progress(&a.attempt)).then(a.attempt.started_at.total_cmp(&b.attempt.started_at))
     });
-    let mut attempts: Vec<FightAttempt> = Vec::new();
+    let mut attempts: Vec<Found> = Vec::new();
     for f in found {
         match attempts.iter_mut().find(|kept| kept.mirrored != f.mirrored && overlap(&kept.attempt, &f.attempt)) {
             // as duas leituras chegaram ao mesmo ponto: não dá para saber o lado
@@ -97,9 +131,14 @@ pub fn judge_fight(steps: &[Step], entries: &[Entry], now: Option<f64>) -> Fight
     }
     attempts.retain(|f| counts(&f.attempt));
     attempts.sort_by(|a, b| a.attempt.started_at.total_cmp(&b.attempt.started_at));
-    let reason = attempts.last().and_then(|last| {
-        let v = &readings[usize::from(last.mirrored)];
-        v.finished.iter().position(|a| a.started_at == last.attempt.started_at).and_then(|i| v.reasons[i].clone())
-    });
-    Fight { attempts, live: live.is_some(), reason }
+    let attempts = attempts
+        .into_iter()
+        .map(|f| FightAttempt {
+            attempt: f.attempt,
+            side: f.side,
+            cause: readings[usize::from(f.mirrored)].causes[f.index].clone(),
+            executed: executed(seen[usize::from(f.mirrored)], &f.attempt),
+        })
+        .collect();
+    Fight { attempts, live: live.is_some() }
 }

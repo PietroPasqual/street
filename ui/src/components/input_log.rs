@@ -30,6 +30,25 @@ fn dir_cap(dir: u8) -> AnyView {
     }
 }
 
+/// As direções que vieram antes do aperto e, depois delas, ele.
+pub fn press_view(trail: &[u8], e: &Entry) -> impl IntoView + use<> {
+    view! {
+        <span class="log__input">
+            {(!trail.is_empty())
+                .then(|| {
+                    view! {
+                        <span class="log__trail" data-testid="trail">
+                            <span class="sr">"antes:"</span>
+                            {trail.iter().map(|&d| dir_cap(d)).collect_view()}
+                        </span>
+                    }
+                })}
+            {dir_cap(e.dir)}
+            {e.press.iter().map(|b| view! { <InputString input=b.id() /> }).collect_view()}
+        </span>
+    }
+}
+
 /// "+183 ms (11f)": o jogo roda a 60 FPS, então o intervalo em frames é o que importa para links e cancels.
 fn gap_text(ms: f64) -> String {
     format!("+{} ms ({}f)", ms.round() as i64, frames(ms))
@@ -73,24 +92,11 @@ pub fn InputLog(entries: RwSignal<Vec<Entry>>) -> impl IntoView {
                 <For each=move || rows.get() key=Row::key let:row>
                     {
                         let key = row.key();
-                        let e = row.entry;
                         view! {
                             <li class=move || {
                                 if newest.get() == Some(key) { "log__row log__row--new" } else { "log__row" }
                             }>
-                                <span class="log__input">
-                                    {(!row.trail.is_empty())
-                                        .then(|| {
-                                            view! {
-                                                <span class="log__trail" data-testid="trail">
-                                                    <span class="sr">"antes:"</span>
-                                                    {row.trail.iter().map(|&d| dir_cap(d)).collect_view()}
-                                                </span>
-                                            }
-                                        })}
-                                    {dir_cap(e.dir)}
-                                    {e.press.iter().map(|b| view! { <InputString input=b.id() /> }).collect_view()}
-                                </span>
+                                {press_view(&row.trail, &row.entry)}
                                 <span class="log__gap">{row.gap.map(gap_text).unwrap_or_default()}</span>
                             </li>
                         }

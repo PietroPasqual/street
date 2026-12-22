@@ -1,6 +1,7 @@
 use leptos::html::Main;
 use leptos::prelude::*;
 use sf6_core::data::{Character, Content, content_for};
+use sf6_core::diary::Diary;
 use sf6_core::filters::by_difficulty;
 use sf6_core::games::{GAME_KEY, GAMES, Game};
 use sf6_core::history::History;
@@ -11,6 +12,8 @@ use sf6_core::progress::{
     with_last_character, with_last_combo, with_level,
 };
 use sf6_core::quiz::Level;
+use sf6_core::review::FightLog;
+use sf6_core::session::Session;
 use sf6_core::version::Updates;
 use wasm_bindgen::JsCast;
 use web_sys::{Element, HtmlElement};
@@ -141,6 +144,14 @@ pub struct Drawer {
     pub unread: Option<(String, &'static str)>,
 }
 
+/// Uma luta gravada: durante a luta ela só cresce; depois, é o que a revisão mostra.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Recording {
+    pub combo_id: String,
+    pub log: FightLog,
+    pub session: Session,
+}
+
 /// O dia de hoje no fuso do computador, contado desde 01/01/1970.
 pub fn today() -> i32 {
     let now = js_sys::Date::new_0();
@@ -165,6 +176,9 @@ pub struct AppState {
     pub hud: RwSignal<HudPrefs>,
     /// Os acertos de cada combo, por dia.
     pub history: RwSignal<History>,
+    /// A última luta gravada, enquanto a pessoa não fecha a revisão. Sair do Treino não a perde.
+    pub review: RwSignal<Option<Recording>>,
+    pub diary: RwSignal<Diary>,
     /// A última versão publicada que o app viu.
     pub updates: RwSignal<Updates>,
 }

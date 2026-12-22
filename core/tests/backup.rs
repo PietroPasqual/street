@@ -1,4 +1,5 @@
 use sf6_core::backup::{HUD_KEY, backup_keys, make_backup, read_backup};
+use sf6_core::diary::DIARY_KEY;
 use sf6_core::games::GAME_KEY;
 use sf6_core::history::HISTORY_KEY;
 use sf6_core::input::bindings::{BINDINGS_KEY, default_bindings, save_bindings};
@@ -6,7 +7,7 @@ use sf6_core::input::bindings::{BINDINGS_KEY, default_bindings, save_bindings};
 #[test]
 fn chaves_cobrem_jogo_progresso_de_cada_jogo_calibracao_e_janela() {
     let keys = backup_keys();
-    for k in [GAME_KEY, "sf6guia:progress", "hitconfirm:progress:ggst", BINDINGS_KEY, HUD_KEY, HISTORY_KEY] {
+    for k in [GAME_KEY, "sf6guia:progress", "hitconfirm:progress:ggst", BINDINGS_KEY, HUD_KEY, HISTORY_KEY, DIARY_KEY] {
         assert!(keys.contains(&k), "{k}");
     }
     assert!(!keys.contains(&""));
@@ -72,4 +73,11 @@ fn a_regra_de_cima_e_baixo_vai_e_volta_no_backup() {
     assert_eq!(back.entries, vec![("hitconfirm:socd", "up".to_owned())]);
     assert!(back.summary().iter().any(|line| line.contains("Cima e baixo")), "{:?}", back.summary());
     assert!(read_backup(&text.replace("\"up\"", "\"qualquer\"")).is_err());
+}
+
+#[test]
+fn o_diario_das_lutas_vai_no_backup() {
+    let diary = r#"{"notes":[{"day":20809,"combo":"ryu-a","attempts":3,"hits":2}]}"#;
+    let back = read_backup(&make_backup(&[(DIARY_KEY, Some(diary.into()))], "2026-12-22")).unwrap();
+    assert_eq!(back.summary(), ["Diário: 1 luta"]);
 }

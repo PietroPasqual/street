@@ -2,6 +2,7 @@
 //! O app é offline e guarda tudo no localStorage; o arquivo serve para formatar o PC ou trocar de máquina.
 use serde_json::{Map, Value, json};
 
+use crate::diary::{DIARY_KEY, load_diary};
 use crate::games::{GAME_KEY, GAMES, load_game};
 use crate::history::{HISTORY_KEY, load_history};
 use crate::input::bindings::BINDINGS_KEY;
@@ -20,7 +21,7 @@ pub fn backup_keys() -> Vec<&'static str> {
             keys.push(g.progress_key);
         }
     }
-    keys.extend([HISTORY_KEY, BINDINGS_KEY, HUD_KEY, SOCD_KEY]);
+    keys.extend([HISTORY_KEY, DIARY_KEY, BINDINGS_KEY, HUD_KEY, SOCD_KEY]);
     keys
 }
 
@@ -68,6 +69,9 @@ impl Backup {
             } else if *key == HISTORY_KEY {
                 let n = load_history(Some(raw)).len();
                 out.push(format!("Histórico de treino: {n} {}", if n == 1 { "combo" } else { "combos" }));
+            } else if *key == DIARY_KEY {
+                let n = load_diary(Some(raw)).notes().len();
+                out.push(format!("Diário: {n} {}", if n == 1 { "luta" } else { "lutas" }));
             } else if *key == BINDINGS_KEY {
                 out.push("Calibração de teclas e botões".to_owned());
             } else if *key == HUD_KEY {

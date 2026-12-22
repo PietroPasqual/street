@@ -1,5 +1,5 @@
 //! O que o Treino conhece antes de qualquer aperto: o que dá para treinar, com que nome, e os combos de cada lutador.
-use sf6_core::data::{Character, Combo, characters};
+use sf6_core::data::{Character, Combo, characters, get_combo};
 use sf6_core::filters::by_difficulty;
 use sf6_core::input::bindings::{Binding, Bindings, binding_label};
 use sf6_core::input::judge::StepStatus;
@@ -37,10 +37,8 @@ pub fn combo_of(ch: &'static Character, id: &str) -> &'static Combo {
 }
 
 pub fn find_combo(id: Option<&str>) -> (String, String) {
-    for c in with_combos() {
-        if let Some(combo) = c.combos.iter().find(|x| Some(x.id.as_str()) == id) {
-            return (c.id.clone(), combo.id.clone());
-        }
+    if let Some((fighter, combo)) = id.and_then(get_combo) {
+        return (fighter.id.clone(), combo.id.clone());
     }
     let first = character("");
     (first.id.clone(), by_difficulty(&first.combos)[0].id.clone())

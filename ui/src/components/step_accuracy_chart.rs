@@ -248,22 +248,23 @@ pub fn StepAccuracyChart(
     #[prop(into)] session: Signal<Session>,
     #[prop(into)] steps: Signal<Vec<Step>>,
     /// De qual das duas contas são os números.
-    #[prop(into)]
-    mode: Signal<Mode>,
+    mode: Mode,
     /// Quantos passos do combo ficaram antes do primeiro daqui.
     #[prop(into)]
     offset: Signal<usize>,
     #[prop(into)] drill: Signal<Option<Drill>>,
 ) -> impl IntoView {
+    let (id, title) = match mode {
+        Mode::Train => ("resumo-titulo", "Resumo da sessão"),
+        Mode::Fight => ("resumo-luta", "Resumo da luta"),
+    };
     let started = Memo::new(move |_| session.with(|s| s.total().attempts > 0));
     let unsided = Memo::new(move |_| session.with(Session::unsided));
     // combo igual dos dois lados: não há o que comparar
     let sided = Memo::new(move |_| session.with(|s| s.total() != s.unsided()));
     view! {
-        <section class="session" aria-labelledby="resumo-titulo">
-            <h2 id="resumo-titulo">
-                {move || if mode.get() == Mode::Fight { "Resumo da luta" } else { "Resumo da sessão" }}
-            </h2>
+        <section class="session" aria-labelledby=id>
+            <h2 id=id>{title}</h2>
             <p class="session__verdict">{move || session.with(|s| steps.with(|st| verdict(s, st, offset.get(), drill.get())))}</p>
             <Show when=move || started.get()>
                 <Show when=move || sided.get()>

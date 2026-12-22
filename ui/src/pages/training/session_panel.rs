@@ -11,11 +11,10 @@ use crate::input::Inputs;
 
 #[component]
 pub fn SessionPanel(
-    session: Memo<Session>,
+    session: RwSignal<Session>,
     /// Os passos que o quadro pede agora: o combo ou um trecho dele.
     steps: Memo<Vec<Step>>,
     full_steps: Memo<Vec<Step>>,
-    mode: Memo<Mode>,
     offset: Memo<usize>,
     #[prop(into)] drill: Signal<Option<Drill>>,
     practice: Memo<Practice>,
@@ -28,7 +27,7 @@ pub fn SessionPanel(
 ) -> impl IntoView {
     view! {
         <Show when=move || show_session.get()>
-            <StepAccuracyChart session=session steps=steps mode=mode offset=offset drill=drill />
+            <StepAccuracyChart session=session steps=steps mode=Mode::Train offset=offset drill=drill />
         </Show>
         <Show when=move || show_history.get()>
             <PracticeHistory practice=practice steps=full_steps key=confirm_key on_forget=on_forget />

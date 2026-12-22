@@ -6,6 +6,7 @@ pub mod command_palette;
 pub mod compact_button;
 pub mod confirm_panel;
 pub mod detail_drawer;
+pub mod fight_review;
 pub mod glossary;
 pub mod icon;
 pub mod input_log;

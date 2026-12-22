@@ -2,8 +2,11 @@
 use std::time::Duration;
 
 use leptos::prelude::*;
+use sf6_core::history::Tempo;
+use sf6_core::input::combo::Step;
 use sf6_core::input::log::FRAME_MS;
-use sf6_core::rhythm::Beat;
+use sf6_core::piece::Piece;
+use sf6_core::rhythm::{Beat, rhythm};
 
 use crate::arcade_audio;
 
@@ -11,6 +14,18 @@ use crate::arcade_audio;
 const LEAD_MS: f64 = 300.0;
 /// Quanto cada passo fica aceso com o clique dele.
 const LIT_MS: f64 = 160.0;
+
+/// Os tempos do combo inteiro, dos quais o trecho leva a parte dele.
+pub fn beats_of(fighter: &str, steps: &[Step], tempo: Option<&Tempo>, piece: Option<Piece>) -> Vec<Beat> {
+    let (start, end) = piece.unwrap_or((0, usize::MAX));
+    let all = rhythm(fighter, steps, tempo).unwrap_or_default();
+    let mut own: Vec<_> = all.into_iter().filter(|b| (start..=end).contains(&b.step)).collect();
+    own.iter_mut().for_each(|b| b.step -= start);
+    if let Some(first) = own.first_mut() {
+        first.frames = 0;
+    }
+    own
+}
 
 #[derive(Clone, Copy)]
 pub struct Metronome {

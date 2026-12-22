@@ -1,6 +1,7 @@
 use leptos::ev;
 use leptos::html::Main;
 use leptos::prelude::*;
+use sf6_core::diary::{DIARY_KEY, load_diary, save_diary};
 use sf6_core::games::{GAME_KEY, GAMES, load_game};
 use sf6_core::history::{HISTORY_KEY, load_history, save_history};
 use sf6_core::hud::{HUD_KEY, load_hud, save_hud};
@@ -64,6 +65,8 @@ pub fn App() -> impl IntoView {
         toasts: Toasts::default(),
         hud,
         history: RwSignal::new(load_history(storage::get(HISTORY_KEY).as_deref())),
+        review: RwSignal::new(None),
+        diary: RwSignal::new(load_diary(storage::get(DIARY_KEY).as_deref())),
         updates: RwSignal::new(Updates::load(storage::get(UPDATE_KEY).as_deref())),
     };
     provide_context(state);
@@ -76,6 +79,12 @@ pub fn App() -> impl IntoView {
                 storage::set(HISTORY_KEY, &save_history(h));
             }
         });
+    });
+    Effect::new(move |first: Option<()>| {
+        let text = state.diary.with(save_diary);
+        if first.is_some() {
+            storage::set(DIARY_KEY, &text);
+        }
     });
     // o tema do primeiro desenho vem do theme.js; daqui em diante ele acompanha o jogo escolhido
     Effect::new(move |_| {

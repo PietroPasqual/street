@@ -18,7 +18,7 @@ pub enum Mode {
     /// Repetir um combo no Training Mode: cada aperto é julgado na hora.
     #[default]
     Train,
-    /// Durante a luta: quieto, só fala quando o combo sai ou quebra.
+    /// Durante a luta: só grava. O que saiu e o que quebrou aparecem na revisão, depois dela.
     Fight,
 }
 
@@ -49,7 +49,7 @@ impl Mode {
     pub fn size(self) -> (u32, u32) {
         match self {
             Mode::Train => (560, 110),
-            Mode::Fight => (360, 44),
+            Mode::Fight => (220, 36),
         }
     }
 }

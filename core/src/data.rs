@@ -348,6 +348,11 @@ pub fn characters() -> &'static [Character] {
     content().characters()
 }
 
+/// O combo e de quem ele é.
+pub fn get_combo(id: &str) -> Option<(&'static Character, &'static Combo)> {
+    characters().iter().find_map(|c| Some((c, c.combos.iter().find(|x| x.id == id)?)))
+}
+
 pub fn get_character(id: &str) -> Option<&'static Character> {
     content().get_character(id)
 }

@@ -1,3 +1,5 @@
+use std::fmt;
+
 use super::combo::{Link, Loosely, Step};
 use super::log::{FRAME_MS, frames};
 use super::recorder::SIMULTANEOUS_MS;
@@ -37,8 +39,8 @@ impl StepVerdict {
     fn of(status: StepStatus) -> Self {
         StepVerdict { status, reason: None, gap: None, hint: None }
     }
-    fn fail(reason: String) -> Self {
-        StepVerdict { reason: Some(reason), ..StepVerdict::of(StepStatus::Fail) }
+    fn fail(cause: &Cause) -> Self {
+        StepVerdict { reason: Some(cause.to_string()), ..StepVerdict::of(StepStatus::Fail) }
     }
 }
 
@@ -57,6 +59,85 @@ pub enum Break {
     Missing,
 }
 
+/// O que deu errado num passo, com os números que explicam. O texto (`Display`) é o que o Treino mostra.
+#[derive(Clone, Debug, PartialEq)]
+pub enum Cause {
+    /// Veio outro botão.
+    Button { expected: String, got: Vec<Button> },
+    /// Dois botões da mesma família: o jogo solta a versão OD.
+    Overdrive { expected: String, got: Vec<Button> },
+    /// Faltou uma direção do movimento.
+    Motion { missing: String, motion: String },
+    /// A direção segurada no aperto era outra.
+    Direction { expected: String, got: u8 },
+    /// Golpe em pé apertado com ↓ ou ↑ segurado.
+    Standing { held: char },
+    /// Giro sem passar por todas as direções.
+    Spin,
+    /// Não segurou a direção da carga; `again` quando a carga já tinha sido gasta no golpe anterior.
+    NoCharge { hold: char, again: bool },
+    /// Soltou a carga e demorou a apertar.
+    LostCharge,
+    /// Segurou menos frames do que o golpe pede.
+    ShortCharge { hold: char, held: i64, need: u32 },
+    /// A carga estava certa, mas o resto do movimento não veio.
+    AfterCharge { missing: String },
+    /// Quantos frames antes da hora: o jogo ignora o aperto.
+    Early(i64),
+    /// Quantos frames depois: o golpe sai, mas o rival já se defende.
+    TooLate(i64),
+    /// Quantos frames depois de o golpe anterior parar de aceitar cancelamento.
+    Closed(i64),
+    /// Drive Rush com trás segurado.
+    RushBack,
+    /// O próximo golpe não veio.
+    NeverCame,
+    /// O próximo golpe veio muito depois.
+    TooSlow { ms: i64 },
+    /// Faltou o Super, o golpe no ar, o Drive Rush ou o Drive Impact.
+    Missing(String),
+}
+
+impl fmt::Display for Cause {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Cause::Button { expected, got } => {
+                write!(f, "Botão errado: esperado {expected}, veio {}.", names(got))
+            }
+            Cause::Overdrive { expected, got } => write!(f, "Saiu a versão OD ({}): aperte só {expected}.", names(got)),
+            Cause::Motion { missing, motion } => {
+                write!(f, "Faltou {} no movimento {}.", arrows(missing), arrows(motion))
+            }
+            Cause::Direction { expected, got } => {
+                write!(f, "Direção errada: esperado {}, veio {}.", arrows(expected), arrows(&got.to_string()))
+            }
+            Cause::Standing { held } => write!(f, "Esse golpe é em pé: solte o {}.", arrow(*held)),
+            Cause::Spin => f.write_str("Giro incompleto: passe por todas as direções."),
+            Cause::NoCharge { hold, again: false } => write!(f, "Faltou a carga: segure {}.", arrow(*hold)),
+            Cause::NoCharge { hold, again: true } => {
+                write!(f, "Faltou a carga: segure {} de novo depois do golpe anterior.", arrow(*hold))
+            }
+            Cause::LostCharge => f.write_str("Carga perdida: aperte o botão logo depois de soltar."),
+            Cause::ShortCharge { hold, held, need } => {
+                write!(f, "Carga curta em {}: {held} de {need} frames.", arrow(*hold))
+            }
+            Cause::AfterCharge { missing } => write!(f, "Faltou {} depois da carga.", arrows(missing)),
+            Cause::Early(n) => write!(f, "Cedo: {n}f antes, o jogo ignora"),
+            Cause::TooLate(n) => write!(f, "Tarde: {n}f depois, não pega mais"),
+            Cause::Closed(n) => write!(f, "Tarde: {n}f depois, não cancela"),
+            Cause::RushBack => f.write_str("Trás segurado: o Drive Rush não sai."),
+            Cause::NeverCame => f.write_str("Demorou demais: o próximo golpe não veio."),
+            Cause::TooSlow { ms } => write!(f, "Demorou demais entre os golpes ({ms} ms)."),
+            Cause::Missing(what) => f.write_str(what),
+        }
+    }
+}
+
+/// "LP+MP".
+pub(crate) fn names(buttons: &[Button]) -> String {
+    buttons.iter().map(|b| b.id()).collect::<Vec<_>>().join("+")
+}
+
 /// Uma tentativa que já terminou.
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 pub struct Attempt {
@@ -73,6 +154,8 @@ pub struct Attempt {
     pub closeness: usize,
     /// Quando foi só o tempo que falhou: os ms entre o golpe anterior e este aperto.
     pub off: Option<f64>,
+    /// O primeiro passo que saiu com um porém (na beirada, ou Drive Rush com baixo segurado).
+    pub edge: Option<(usize, &'static str)>,
 }
 
 #[derive(Clone, Debug, PartialEq)]
@@ -86,8 +169,8 @@ pub struct Verdict {
     pub hits: usize,
     /// Todas as tentativas terminadas do histórico, da mais antiga para a mais nova.
     pub finished: Vec<Attempt>,
-    /// O motivo de cada tentativa de `finished`, na mesma ordem; `None` nas que saíram.
-    pub reasons: Vec<Option<String>>,
+    /// O que quebrou cada tentativa de `finished`, na mesma ordem; `None` nas que saíram.
+    pub causes: Vec<Option<Cause>>,
     /// Quando o aperto que quebrou a tentativa anterior já abriu esta: o motivo da quebra.
     pub restarted_after: Option<String>,
 }
@@ -120,22 +203,23 @@ const MOTION_MIN_MS: f64 = 250.0;
 const SUPER_MS: f64 = 900.0;
 const SPIN_MS: f64 = 600.0;
 
-fn arrows(digits: &str) -> String {
-    digits
-        .chars()
-        .map(|d| match d {
-            '1' => '↙',
-            '2' => '↓',
-            '3' => '↘',
-            '4' => '←',
-            '5' => '•',
-            '6' => '→',
-            '7' => '↖',
-            '8' => '↑',
-            '9' => '↗',
-            other => other,
-        })
-        .collect()
+pub(crate) fn arrow(digit: char) -> char {
+    match digit {
+        '1' => '↙',
+        '2' => '↓',
+        '3' => '↘',
+        '4' => '←',
+        '5' => '•',
+        '6' => '→',
+        '7' => '↖',
+        '8' => '↑',
+        '9' => '↗',
+        other => other,
+    }
+}
+
+pub(crate) fn arrows(digits: &str) -> String {
+    digits.chars().map(arrow).collect()
 }
 
 const PUNCHES: [Button; 3] = [Button::LP, Button::MP, Button::HP];
@@ -259,13 +343,12 @@ fn hold_dirs(hold: char) -> Vec<u8> {
 }
 
 /// Golpe de carga: segurou o bastante, soltou há pouco e terminou o movimento?
-fn check_charge(step: &Step, press: &Entry, line: &[Point], since: Option<(f64, &str)>) -> Option<String> {
+fn check_charge(step: &Step, press: &Entry, line: &[Point], since: Option<(f64, &str)>) -> Option<Cause> {
     let (hold, rest) = charge_parts(&step.motion)?;
     let (plain, overdrive) = step.charge?;
     let timing = if press.press.len() > 1 { overdrive } else { plain };
     let t = press.t;
     let hold_set = hold_dirs(hold);
-    let arrow = arrows(&hold.to_string());
     let mut end: Option<f64> = None;
     let mut start = 0.0;
     for i in (0..line.len()).rev() {
@@ -282,31 +365,30 @@ fn check_charge(step: &Step, press: &Entry, line: &[Point], since: Option<(f64, 
             break;
         }
     }
-    let Some(end) = end else { return Some(format!("Faltou a carga: segure {arrow}.")) };
+    let Some(end) = end else { return Some(Cause::NoCharge { hold, again: false }) };
     if since.is_some_and(|(at, prev)| prev == step.motion && end <= at) {
-        return Some(format!("Faltou a carga: segure {arrow} de novo depois do golpe anterior."));
+        return Some(Cause::NoCharge { hold, again: true });
     }
     if t - end > (f64::from(timing.keep) + FRAME_SLACK) * FRAME_MS {
-        return Some("Carga perdida: aperte o botão logo depois de soltar.".to_string());
+        return Some(Cause::LostCharge);
     }
     if end - start < (f64::from(timing.hold) - FRAME_SLACK) * FRAME_MS {
-        return Some(format!("Carga curta em {arrow}: {} de {} frames.", frames(end - start), timing.hold));
+        return Some(Cause::ShortCharge { hold, held: frames(end - start), need: timing.hold });
     }
     let after = dirs_between(line, end, t);
-    (contains_in_order(&after, rest) != rest.chars().count())
-        .then(|| format!("Faltou {} depois da carga.", arrows(rest)))
+    (contains_in_order(&after, rest) != rest.chars().count()).then(|| Cause::AfterCharge { missing: rest.to_owned() })
 }
 
 /// Devolve None se o movimento está certo, ou o motivo do erro.
-fn check_motion(motion: &str, line: &[Point], t: f64, since: Option<(f64, &str)>) -> Option<String> {
+fn check_motion(motion: &str, line: &[Point], t: f64, since: Option<(f64, &str)>) -> Option<Cause> {
     let floor = since.map_or(f64::NEG_INFINITY, |(at, _)| at);
     if motion.is_empty() {
         return None;
     }
     if motion == "5" {
         return match dir_at(line, t) {
-            1..=3 => Some("Esse golpe é em pé: solte o ↓.".to_string()),
-            7..=9 => Some("Esse golpe é em pé: solte o ↑.".to_string()),
+            1..=3 => Some(Cause::Standing { held: '2' }),
+            7..=9 => Some(Cause::Standing { held: '8' }),
             _ => None,
         };
     }
@@ -331,7 +413,7 @@ fn check_motion(motion: &str, line: &[Point], t: f64, since: Option<(f64, &str)>
             }
         }
         let full = [2, 4, 6, 8].iter().all(|&c| seen[c] >= need);
-        return (!full).then(|| "Giro incompleto: passe por todas as direções.".to_string());
+        return (!full).then_some(Cause::Spin);
     }
 
     if motion.chars().count() == 1 {
@@ -341,8 +423,7 @@ fn check_motion(motion: &str, line: &[Point], t: f64, since: Option<(f64, &str)>
             Some(s) => s.contains(&now),
             None => now == digit_value(digit),
         };
-        return (!ok)
-            .then(|| format!("Direção errada: esperado {}, veio {}.", arrows(motion), arrows(&now.to_string())));
+        return (!ok).then(|| Cause::Direction { expected: motion.to_owned(), got: now });
     }
 
     let len = motion.chars().count();
@@ -356,7 +437,7 @@ fn check_motion(motion: &str, line: &[Point], t: f64, since: Option<(f64, &str)>
         return None;
     }
     let missing = motion.chars().nth(matched).map(String::from).unwrap_or_default();
-    Some(format!("Faltou {} no movimento {}.", arrows(&missing), arrows(motion)))
+    Some(Cause::Motion { missing, motion: motion.to_owned() })
 }
 
 /// `[d]resto`, ex.: "[4]6" → ('4', "6").
@@ -404,12 +485,12 @@ fn time_limit(steps: &[Step], i: usize) -> f64 {
 }
 
 /// O que o jogador lê quando só o tempo falhou.
-fn mistimed(fate: Fate) -> Option<(String, Break)> {
+fn mistimed(fate: Fate) -> Option<(Cause, Break)> {
     match fate {
         Fate::Comes { .. } => None,
-        Fate::Dropped(f) => Some((format!("Cedo: {f}f antes, o jogo ignora"), Break::Early)),
-        Fate::Late(f) => Some((format!("Tarde: {f}f depois, não pega mais"), Break::Late)),
-        Fate::Closed(f) => Some((format!("Tarde: {f}f depois, não cancela"), Break::Late)),
+        Fate::Dropped(f) => Some((Cause::Early(f), Break::Early)),
+        Fate::Late(f) => Some((Cause::TooLate(f), Break::Late)),
+        Fate::Closed(f) => Some((Cause::Closed(f), Break::Late)),
     }
 }
 
@@ -419,7 +500,7 @@ fn meant(line: &[Point], t: f64) -> bool {
     ["236", "214", "623", "421", "22", "46", "28"].iter().any(|m| contains_in_order(&dirs, m) == m.len())
 }
 
-/// O motivo sem a explicação, para caber na linha da janela de Luta.
+/// O motivo sem a explicação, para caber na linha da janela compacta.
 pub fn short_reason(why: &str) -> &str {
     const FITS: usize = 32;
     let why = why.trim_end_matches('.');
@@ -492,9 +573,8 @@ fn cuts_into_rush(step: &Step) -> bool {
     step.loosely == Some(Loosely::DriveRush) && (step.link == Link::Cancel || step.label == "DRC")
 }
 
-const RUSH_BACK: &str = "Trás segurado: o Drive Rush não sai.";
-const ON_THE_EDGE: &str = "No limite: no jogo pode não sair";
-const RUSH_DOWN: &str = "Baixo segurado: no jogo pode não sair";
+pub(crate) const ON_THE_EDGE: &str = "No limite: no jogo pode não sair";
+pub(crate) const RUSH_DOWN: &str = "Baixo segurado: no jogo pode não sair";
 
 /// O passo procurado com folga sai neste aperto? Devolve quantos apertos ele usou.
 fn loosely_met(kind: &Loosely, step: &Step, presses: &[&Entry], line: &[Point], from: f64) -> Option<usize> {
@@ -517,18 +597,17 @@ fn loosely_met(kind: &Loosely, step: &Step, presses: &[&Entry], line: &[Point], 
 }
 
 /// O especial de um botão só feito com dois da mesma família: o jogo solta a versão OD.
-fn overdrive_instead(step: &Step, press: &[Button]) -> Option<String> {
+fn overdrive_instead(step: &Step, press: &[Button]) -> Option<Cause> {
     let button = Button::from_id(&step.buttons).filter(|_| step.is_special())?;
     let pool = if PUNCHES.contains(&button) { PUNCHES } else { KICKS };
-    let got: Vec<&str> = press.iter().filter(|b| pool.contains(b)).map(|b| b.id()).collect();
-    (got.len() > 1).then(|| format!("Saiu a versão OD ({}): aperte só {}.", got.join("+"), step.buttons))
+    let got: Vec<Button> = press.iter().copied().filter(|b| pool.contains(b)).collect();
+    (got.len() > 1).then(|| Cause::Overdrive { expected: step.buttons.clone(), got })
 }
 
 /// `since`: o aperto do especial anterior e o movimento dele. O que veio antes já foi gasto nele.
-fn evaluate(step: &Step, press: &Entry, line: &[Point], since: Option<(f64, &str)>) -> Option<String> {
+fn evaluate(step: &Step, press: &Entry, line: &[Point], since: Option<(f64, &str)>) -> Option<Cause> {
     if !buttons_match(&step.buttons, &press.press) {
-        let got: Vec<&str> = press.press.iter().map(|b| b.id()).collect();
-        return Some(format!("Botão errado: esperado {}, veio {}.", step.buttons, got.join("+")));
+        return Some(Cause::Button { expected: step.buttons.clone(), got: press.press.clone() });
     }
     overdrive_instead(step, &press.press).or_else(|| {
         if step.charge.is_some() {
@@ -540,11 +619,11 @@ fn evaluate(step: &Step, press: &Entry, line: &[Point], since: Option<(f64, &str
 }
 
 /// O aperto abre uma tentativa? Devolve quantos apertos ela usou, ou o motivo de não abrir.
-fn opens(step: &Step, presses: &[&Entry], line: &[Point], since: Option<(f64, &str)>) -> Result<usize, String> {
+fn opens(step: &Step, presses: &[&Entry], line: &[Point], since: Option<(f64, &str)>) -> Result<usize, Cause> {
     match &step.loosely {
         Some(kind) => {
             let from = since.map_or(f64::NEG_INFINITY, |(at, _)| at);
-            loosely_met(kind, step, presses, line, from).ok_or_else(|| kind.missing(&step.label))
+            loosely_met(kind, step, presses, line, from).ok_or_else(|| Cause::Missing(kind.missing(&step.label)))
         }
         None => evaluate(step, presses[0], line, since).map_or(Ok(1), Err),
     }
@@ -562,7 +641,7 @@ fn spends_motion(step: &Step) -> bool {
 
 /// Onde uma tentativa quebrou.
 struct Failure {
-    why: String,
+    why: Cause,
     broke: Break,
     at: f64,
     closeness: usize,
@@ -570,14 +649,14 @@ struct Failure {
 }
 
 impl Failure {
-    fn new(why: String, broke: Break, at: f64) -> Failure {
+    fn new(why: Cause, broke: Break, at: f64) -> Failure {
         Failure { why, broke, at, closeness: 0, off: None }
     }
 }
 
 /// Um aperto que não valeu, guardado para explicar se o golpe não vier depois.
 struct Swallowed {
-    why: String,
+    why: Cause,
     broke: Break,
     off: Option<f64>,
 }
@@ -587,8 +666,6 @@ impl Swallowed {
         Failure { off: self.off, ..Failure::new(self.why, self.broke, at) }
     }
 }
-
-const NEVER_CAME: &str = "Demorou demais: o próximo golpe não veio.";
 
 /// Avalia a tentativa mais recente do combo a partir do histórico de inputs.
 /// Com `now`, o último aperto só é julgado quando já não pode mais ganhar um segundo botão
@@ -601,7 +678,7 @@ pub fn judge(steps: &[Step], entries: &[Entry], now: Option<f64>) -> Verdict {
         started_at: None,
         hits: 0,
         finished: vec![],
-        reasons: vec![],
+        causes: vec![],
         restarted_after: None,
     };
     let Some(first) = steps.iter().position(|s| s.verifiable) else {
@@ -619,7 +696,7 @@ pub fn judge(steps: &[Step], entries: &[Entry], now: Option<f64>) -> Verdict {
     let expired = |at: f64| !unsettled && now.is_some_and(|now| now > at);
 
     let mut finished: Vec<Attempt> = Vec::new();
-    let mut reasons: Vec<Option<String>> = Vec::new();
+    let mut causes: Vec<Option<Cause>> = Vec::new();
     let mut restarted_after: Option<String> = None;
     // o último especial que saiu: vale de uma tentativa para a outra, porque o movimento já foi gasto
     let mut since: Option<(f64, &str)> = None;
@@ -636,8 +713,8 @@ pub fn judge(steps: &[Step], entries: &[Entry], now: Option<f64>) -> Verdict {
             Err(why) => {
                 // Botão certo com movimento errado conta como tentativa falha; outros apertos são ignorados.
                 if opening.loosely.is_none() && buttons_match(&opening.buttons, &presses[k].press) {
-                    reasons.push(Some(why.clone()));
-                    result[first] = StepVerdict::fail(why);
+                    result[first] = StepVerdict::fail(&why);
+                    causes.push(Some(why));
                     finished.push(Attempt {
                         started_at,
                         ended_at: started_at,
@@ -714,11 +791,11 @@ pub fn judge(steps: &[Step], entries: &[Entry], now: Option<f64>) -> Verdict {
                             && pressed_pair(&presses[n..], [Button::MP, Button::MK]).is_some()
                     };
                     let failed = if (k..k + near).any(back) {
-                        Failure::new(RUSH_BACK.to_owned(), Break::Motion, deadline)
+                        Failure::new(Cause::RushBack, Break::Motion, deadline)
                     } else if let Some(early) = swallowed.take() {
                         early.failure(deadline)
                     } else {
-                        Failure::new(kind.missing(&step.label), Break::Missing, deadline)
+                        Failure::new(Cause::Missing(kind.missing(&step.label)), Break::Missing, deadline)
                     };
                     // quem desistiu e recomeçou já abriu outra tentativa nesse meio-tempo
                     let restart = |&n: &usize| {
@@ -728,7 +805,7 @@ pub fn judge(steps: &[Step], entries: &[Entry], now: Option<f64>) -> Verdict {
                     match (k..k + near).find(restart) {
                         Some(n) => {
                             k = n;
-                            restarted_after = Some(failed.why.clone());
+                            restarted_after = Some(failed.why.to_string());
                         }
                         None => k += near,
                     }
@@ -748,7 +825,7 @@ pub fn judge(steps: &[Step], entries: &[Entry], now: Option<f64>) -> Verdict {
                 if k >= presses.len() {
                     if expired(deadline) {
                         failure = Some(swallowed.take().map_or_else(
-                            || Failure::new(NEVER_CAME.to_owned(), Break::Missing, deadline),
+                            || Failure::new(Cause::NeverCame, Break::Missing, deadline),
                             |s| s.failure(deadline),
                         ));
                     }
@@ -757,7 +834,7 @@ pub fn judge(steps: &[Step], entries: &[Entry], now: Option<f64>) -> Verdict {
                 let press = presses[k];
                 let gap = press.t - last_t;
                 if gap > limit {
-                    let slow = || format!("Demorou demais entre os golpes ({} ms).", gap.round() as i64);
+                    let slow = || Cause::TooSlow { ms: gap.round() as i64 };
                     failure = Some(
                         swallowed
                             .take()
@@ -815,7 +892,7 @@ pub fn judge(steps: &[Step], entries: &[Entry], now: Option<f64>) -> Verdict {
                     }
                     // passado o tempo, um botão qualquer não é erro de botão: o golpe é que não veio
                     Some((_, Break::Button)) if press.t > deadline => {
-                        problem = Some((NEVER_CAME.to_owned(), Break::Missing));
+                        problem = Some((Cause::NeverCame, Break::Missing));
                     }
                     Some(_) => {}
                 }
@@ -836,7 +913,7 @@ pub fn judge(steps: &[Step], entries: &[Entry], now: Option<f64>) -> Verdict {
                     }
                     // o aperto que quebrou o combo já pode ser o primeiro golpe da próxima tentativa
                     if opens(opening, &presses[k..], &line, since).is_ok() {
-                        restarted_after = Some(why.clone());
+                        restarted_after = Some(why.to_string());
                     } else {
                         k += 1;
                     }
@@ -868,7 +945,7 @@ pub fn judge(steps: &[Step], entries: &[Entry], now: Option<f64>) -> Verdict {
         let success = failure.is_none() && i == steps.len();
         let done = success || failure.is_some();
         if done {
-            reasons.push(failure.as_ref().map(|f| f.why.clone()));
+            causes.push(failure.as_ref().map(|f| f.why.clone()));
             finished.push(Attempt {
                 started_at,
                 ended_at: failure.as_ref().map_or(last_t, |f| f.at),
@@ -878,10 +955,11 @@ pub fn judge(steps: &[Step], entries: &[Entry], now: Option<f64>) -> Verdict {
                 broke: failure.as_ref().map(|f| f.broke),
                 closeness: failure.as_ref().map_or(0, |f| f.closeness),
                 off: failure.as_ref().and_then(|f| f.off),
+                edge: result.iter().enumerate().find_map(|(i, s)| Some((i, s.hint?))),
             });
         }
         if let Some(f) = failure {
-            result[i] = StepVerdict::fail(f.why);
+            result[i] = StepVerdict::fail(&f.why);
         }
         verdict = Verdict {
             steps: result,
@@ -890,11 +968,11 @@ pub fn judge(steps: &[Step], entries: &[Entry], now: Option<f64>) -> Verdict {
             started_at: Some(started_at),
             hits,
             finished: vec![],
-            reasons: vec![],
+            causes: vec![],
             restarted_after: previous_break,
         };
     }
     verdict.finished = finished;
-    verdict.reasons = reasons;
+    verdict.causes = causes;
     verdict
 }

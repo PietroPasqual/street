@@ -2,6 +2,9 @@ use leptos::prelude::*;
 use sf6_core::confirm::{Round, Score};
 use sf6_core::session::Tally;
 
+/// Abaixo disto quase ninguém vê o sinal e decide a tempo.
+const TIGHT: u32 = 20;
+
 fn count(t: Tally) -> String {
     if t.attempts == 0 { "–".to_owned() } else { format!("{} de {}", t.hits, t.attempts) }
 }
@@ -48,7 +51,10 @@ pub fn ConfirmPanel(
             </dl>
             <p class="board__hint">
                 "Treine isto aqui, sem o jogo: o app sorteia o resultado, porque não vê a tela. "
-                {move || window.get().map(|f| format!("Neste combo há cerca de {f}f para decidir."))}
+                {move || window.get().map(|f| {
+                    let short = if f < TIGHT { " É pouco para reagir: comece por um combo com mais tempo." } else { "" };
+                    format!("Neste combo há cerca de {f}f para decidir.{short}")
+                })}
             </p>
         </div>
     }

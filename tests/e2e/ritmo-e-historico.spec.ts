@@ -1,4 +1,5 @@
 import { expect, test, type Page } from './fixtures';
+import { tocar, toque } from './teclas';
 
 const CHAVE = 'hitconfirm:historico';
 /** O mesmo dia que o app conta: dias desde 1970 no fuso do computador. */
@@ -24,30 +25,27 @@ const passos = (page: Page) => page.getByRole('list', { name: 'Passos do combo' 
 const historico = (page: Page) => page.getByRole('region', { name: 'Histórico deste combo' });
 const salvo = (page: Page) => page.evaluate((k) => JSON.parse(localStorage.getItem(k) ?? 'null'), CHAVE);
 
+/** O 6HP acaba em 46 frames e o rival fica preso até 54: o 3MP pega de 42 a 47. */
+const CERTO = 740;
+
 /** Faz o combo com `espera` ms entre os dois primeiros golpes; sem `lariat`, para no segundo. */
-const headbutt = async (page: Page, espera: number, lariat = true) => {
-  const k = page.keyboard;
-  await k.down('d');
-  await k.press('o');
-  await k.down('s');
-  await page.waitForTimeout(espera);
-  await k.press('i');
-  await k.up('s');
-  await k.up('d');
-  if (!lariat) return;
-  await page.waitForTimeout(120);
-  await k.down('u');
-  await k.down('i');
-  await k.up('u');
-  await k.up('i');
-};
+const headbutt = (page: Page, espera: number, lariat = true) =>
+  tocar(page, [
+    [0, 'd', true],
+    ...toque(20, 'o'),
+    [60, 's', true],
+    ...toque(20 + espera, 'i'),
+    [60 + espera, 's', false],
+    [65 + espera, 'd', false],
+    ...(lariat ? [...toque(260 + espera, 'u'), ...toque(262 + espera, 'i')].sort((a, b) => a[0] - b[0]) : []),
+  ]);
 
 const confirmado = (ms: number) => ({ [COMBO]: { days: [], hits: [], confirmed: [null, ms, 150] } });
 
 test('golpe apertado cedo avisa no passo e na frase, mas o combo continua certo', async ({ page }) => {
   await semear(page, confirmado(900));
   await abrirTreino(page, 'Zangief', 'Headbutt em Lariat');
-  await headbutt(page, 200);
+  await headbutt(page, CERTO);
   await expect(page.getByRole('status').first()).toHaveText(/^Acertou! Passo 2 cedo: \d+f antes do tempo confirmado\.$/);
   await expect(passos(page).nth(1)).toContainText(/Cedo: \d+f antes do tempo confirmado/);
   await expect(passos(page).nth(1)).toContainText('seu tempo 54f');
@@ -68,30 +66,66 @@ test('golpe tarde avisa; no ritmo, nada aparece', async ({ page }) => {
   await expect(passos(page).nth(1)).not.toContainText('Tarde');
 });
 
-test('quando o combo para depois de um golpe cedo, o motivo traz o aviso', async ({ page }) => {
-  await semear(page, confirmado(800));
-  await abrirTreino(page, 'Zangief', 'Headbutt em Lariat');
-  await headbutt(page, 150, false);
-  await expect(page.getByRole('status').first()).toContainText(/^Errou: .*não veio\. Passo 2 cedo: \d+f/);
-});
-
-test('"Pegou no jogo" pede um acerto antes, guarda o tempo dele e dá para voltar ao costume', async ({ page }) => {
+test('cedo demais o jogo ignora: o app também, e dá para apertar de novo na hora certa', async ({ page }) => {
   await semear(page, {});
   await abrirTreino(page, 'Zangief', 'Headbutt em Lariat');
-  await expect(page.getByTestId('ritmo')).toContainText('Faltam 5 acertos');
+  await headbutt(page, 200);
+  const status = page.getByRole('status').first();
+  await expect(status).toHaveText(/^Errou: Cedo: \d+f antes, o jogo ignora$/);
+  await expect(passos(page).nth(1)).toHaveAttribute('data-status', 'fail');
+
+  await tocar(page, [
+    [0, 'd', true],
+    ...toque(20, 'o'),
+    [60, 's', true],
+    ...toque(300, 'i'),
+    ...toque(20 + CERTO, 'i'),
+    [60 + CERTO, 's', false],
+    [65 + CERTO, 'd', false],
+    [260 + CERTO, 'u', true],
+    [262 + CERTO, 'i', true],
+    [285 + CERTO, 'u', false],
+    [287 + CERTO, 'i', false],
+  ]);
+  await expect(status).toHaveText('Acertou!');
+});
+
+test('se o app reprovou e pegou no jogo, "Pegou no jogo" faz aquele tempo valer', async ({ page }) => {
+  await semear(page, {});
+  await abrirTreino(page, 'Zangief', 'Headbutt em Lariat');
+  await expect(page.getByTestId('ritmo')).toContainText('conferidos com os tempos de cada golpe no jogo');
+  await headbutt(page, 1000, false);
+  await expect(page.getByRole('status').first()).toHaveText(/^Errou: /);
+  await headbutt(page, 860);
+  await expect(page.getByRole('status').first()).toHaveText(/^Errou: Tarde: \d+f depois, não pega mais$/);
+  await page.keyboard.press('F10');
+  await expect(page.locator('.toasts')).toContainText('O passo 2 agora vale nesse tempo.');
+  await expect(page.getByTestId('ritmo')).toContainText('1 passo vale pelo tempo que você viu pegar no jogo');
+  await headbutt(page, 850);
+  await expect(page.getByRole('status').first()).toHaveText('Acertou!');
+
+  // guardar o tempo não conta a mesma tentativa de novo
+  await expect(page.locator('.board__stats')).toHaveText('1/3 (33%)');
+
+  await page.getByRole('button', { name: 'Voltar aos tempos do jogo' }).click();
+  await expect(page.getByTestId('ritmo')).toContainText('conferidos com os tempos de cada golpe no jogo');
+});
+
+test('"Pegou no jogo" pede uma tentativa antes, guarda o tempo do acerto e dá para voltar atrás', async ({ page }) => {
+  await semear(page, {});
+  await abrirTreino(page, 'Zangief', 'Headbutt em Lariat');
   await page.keyboard.press('F10');
   await expect(page.locator('.toasts')).toContainText('Acerte o combo primeiro');
 
-  await headbutt(page, 300);
+  await headbutt(page, CERTO);
   await expect(page.getByRole('status').first()).toHaveText('Acertou!');
-  await expect(page.getByTestId('ritmo')).toContainText('Faltam 4 acertos');
   await page.getByRole('button', { name: 'Pegou no jogo' }).click();
   await expect(page.locator('.toasts')).toContainText('Tempo guardado');
   await expect(page.getByTestId('ritmo')).toContainText('acerto que você confirmou');
-  expect((await salvo(page)).combos[COMBO].confirmed[1]).toBeGreaterThan(250);
+  expect((await salvo(page)).combos[COMBO].confirmed[1]).toBeGreaterThan(690);
 
   await page.getByRole('button', { name: 'Voltar ao meu costume' }).click();
-  await expect(page.getByTestId('ritmo')).toContainText('Faltam 4 acertos');
+  await expect(page.getByTestId('ritmo')).toContainText('conferidos com os tempos de cada golpe no jogo');
 });
 
 test('combo sem ligação não oferece "Pegou no jogo"', async ({ page }) => {
@@ -105,13 +139,13 @@ test('combo sem ligação não oferece "Pegou no jogo"', async ({ page }) => {
 test('o histórico fica salvo, sobrevive ao Zerar e a reabrir o app, e separa a luta', async ({ page }) => {
   await semear(page, {});
   await abrirTreino(page, 'Zangief', 'Headbutt em Lariat');
-  await headbutt(page, 300);
+  await headbutt(page, CERTO);
   await expect(historico(page)).toContainText('Hoje: 1 acerto em 1 tentativa (100%).');
   await page.keyboard.press('F9');
   await expect(historico(page)).toContainText('Hoje: 1 acerto em 1 tentativa');
 
   await page.keyboard.press('F6');
-  await headbutt(page, 300);
+  await headbutt(page, CERTO);
   await expect(historico(page)).toContainText('Na luta: 1 acerto em 1 tentativa.');
   await expect(historico(page)).toContainText('Hoje: 1 acerto em 1 tentativa (100%).');
 
@@ -164,7 +198,7 @@ test('na janela compacta o aviso cabe na linha, e o botão confirma o tempo', as
   await page.getByRole('button', { name: 'Janela compacta' }).click();
   await page.setViewportSize({ width: 560, height: 110 });
   const linha = page.getByTestId('hud').getByRole('status');
-  await headbutt(page, 200);
+  await headbutt(page, CERTO);
   await expect(linha).toHaveText(/^Acertou! Passo 2 cedo: \d+f antes do tempo confirmado$/);
   expect(await linha.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
 

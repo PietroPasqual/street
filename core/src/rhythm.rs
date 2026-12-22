@@ -2,13 +2,60 @@
 use std::collections::HashMap;
 use std::sync::OnceLock;
 
+use serde::Deserialize;
+
 use crate::history::Tempo;
 use crate::input::combo::{Link, Loosely, Step};
 use crate::input::log::frames;
+use crate::input::sim::is_light;
 
-/// Tempos de um golpe que acerta, em frames desde o aperto: (início, quando ele acaba, melhor hora de cancelar).
-/// Vêm da wiki SuperCombo (dezembro de 2026) e já somam a pausa do impacto.
-type MoveTime = (u32, u32, u32);
+/// Tempos de um golpe que acerta, em frames desde que ele começa. Vêm da wiki SuperCombo (dezembro de 2026) e já somam
+/// a pausa do impacto. No arquivo, 0 é "a wiki não diz".
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Deserialize)]
+#[serde(from = "(u32, u32, u32, u32, u32, u32, u8)")]
+pub struct MoveTime {
+    /// Quando ele encosta.
+    pub startup: u32,
+    /// Quando ele acaba.
+    pub over: u32,
+    /// Quando o cancelamento mais cedo sai.
+    pub cancel: u32,
+    /// O último frame em que ele aceita cancelamento.
+    pub last: Option<u32>,
+    /// Quando o rival volta a poder se defender.
+    pub free: Option<u32>,
+    /// O mesmo, em Punish Counter.
+    pub punished: Option<u32>,
+    /// Tira o rival do chão: dali em diante a vantagem escrita na wiki não vale.
+    pub knocks: bool,
+    pub punish_knocks: bool,
+    /// Cancela em especial, Super ou Drive Rush.
+    pub cancels: bool,
+    /// Emenda em golpes fracos.
+    pub chains: bool,
+    /// Tem um segundo golpe próprio.
+    pub follows: bool,
+}
+
+impl From<(u32, u32, u32, u32, u32, u32, u8)> for MoveTime {
+    fn from((startup, over, cancel, last, free, punished, flags): (u32, u32, u32, u32, u32, u32, u8)) -> Self {
+        let known = |v: u32| Some(v).filter(|&v| v > 0);
+        let has = |bit: u8| flags & bit != 0;
+        MoveTime {
+            startup,
+            over,
+            cancel,
+            last: known(last),
+            free: known(free),
+            punished: known(punished),
+            knocks: has(1),
+            punish_knocks: has(2),
+            cancels: has(4),
+            chains: has(8),
+            follows: has(16),
+        }
+    }
+}
 
 fn table() -> &'static HashMap<String, HashMap<String, MoveTime>> {
     static TABLE: OnceLock<HashMap<String, HashMap<String, MoveTime>>> = OnceLock::new();
@@ -23,7 +70,7 @@ fn name(label: &str) -> String {
 }
 
 /// Os tempos do passo `i`: primeiro como parte da sequência em que está, depois como golpe solto.
-fn move_time(fighter: &str, steps: &[Step], i: usize) -> Option<MoveTime> {
+pub fn move_time(fighter: &str, steps: &[Step], i: usize) -> Option<MoveTime> {
     let moves = table().get(fighter)?;
     let own = name(&steps[i].label);
     let mut chain = own.clone();
@@ -40,12 +87,12 @@ fn move_time(fighter: &str, steps: &[Step], i: usize) -> Option<MoveTime> {
 
 /// Quantos frames depois do aperto o golpe encosta.
 pub fn startup(fighter: &str, steps: &[Step], i: usize) -> Option<u32> {
-    move_time(fighter, steps, i).map(|(startup, ..)| startup)
+    move_time(fighter, steps, i).map(|m| m.startup)
 }
 
 /// Quantos frames depois do aperto o golpe, acertando, acaba.
 pub fn over(fighter: &str, steps: &[Step], i: usize) -> Option<u32> {
-    move_time(fighter, steps, i).map(|(_, over, _)| over)
+    move_time(fighter, steps, i).map(|m| m.over)
 }
 
 /// De onde veio o tempo de um golpe.
@@ -94,16 +141,22 @@ fn takes_time(step: &Step) -> bool {
     !step.verifiable && (!step.motion.is_empty() || matches!(step.label.as_str(), "dash" | "HJC"))
 }
 
+/// Fraco com fraco que só pega emendado: esperar o primeiro acabar deixa o rival se defender.
+fn must_chain(previous: &Step, step: &Step) -> bool {
+    let (Some(before), Some(next)) = (previous.game, step.game) else { return false };
+    before.chains && is_light(step) && before.free.is_some_and(|free| before.over + next.startup > free)
+}
+
 fn from_game(fighter: &str, steps: &[Step], before: usize, i: usize) -> (u32, Source) {
     let (previous, step) = (&steps[before], &steps[i]);
     let link = steps[before + 1..=i].iter().rev().map(|s| s.link).find(|&l| l != Link::Loose);
-    let wait = !matches!(link, Some(Link::Cancel | Link::Chain));
+    let wait = !matches!(link, Some(Link::Cancel | Link::Chain)) && !must_chain(previous, step);
     let odd = steps[before + 1..i].iter().any(takes_time) || step.label.contains("dl.");
     let on_ground = !matches!(step.loosely, Some(Loosely::Air { airborne: false }));
     let known = if previous.loosely == Some(Loosely::DriveRush) {
         Some(AFTER_RUSH)
     } else {
-        move_time(fighter, steps, before).map(|(_, over, cancel)| if wait { over } else { cancel })
+        move_time(fighter, steps, before).map(|m| if wait { m.over } else { m.cancel })
     };
     let frames = known.unwrap_or_else(|| rough(previous, wait));
     let frames = if odd || !on_ground { frames + 12 } else { frames };

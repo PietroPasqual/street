@@ -69,7 +69,10 @@ fn botao_certo_com_movimento_ou_tempo_errado_conta() {
 
     let late = [d(0.0, 2), p(1.0, 2, &[MK]), d(42.0, 3), d(44.0, 6), p(46.0, 6, &[HP])];
     let f = fight("2MK > 236HP", &late, 200.0);
-    assert_eq!((results(&f), f.reason.as_deref()), (vec![(false, Some(Side::P1))], Some("Tarde: 45f")));
+    assert_eq!(
+        (results(&f), f.reason.as_deref()),
+        (vec![(false, Some(Side::P1))], Some("Tarde: 15f depois, não cancela"))
+    );
 }
 
 #[test]

@@ -2,7 +2,7 @@ use super::timing::{Charge, cancel_limit, charge_of};
 use super::types::Button;
 use crate::data::{Character, Move};
 use crate::notation::{TokenKind, tokenize};
-use crate::rhythm::over;
+use crate::rhythm::{MoveTime, move_time};
 
 /// Como o passo se liga ao anterior.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -62,6 +62,10 @@ pub struct Step {
     pub late_after: Option<u32>,
     /// Quando o golpe anterior acaba no jogo, em frames desde o aperto dele: antes disso este não sai.
     pub after: Option<u32>,
+    /// Os tempos deste golpe no jogo, quando a wiki tem.
+    pub game: Option<MoveTime>,
+    /// Quantos frames depois do golpe anterior a pessoa já viu este pegar no jogo: vale mais que a simulação.
+    pub proven: Option<u32>,
     /// Num golpe de carga: (versão comum, versão OD).
     pub charge: Option<(Charge, Charge)>,
 }
@@ -225,9 +229,12 @@ fn time_steps(steps: &mut [Step], fighter: Option<&str>) {
         }
     }
     let Some(fighter) = fighter else { return };
-    for i in 1..steps.len() {
+    for i in 0..steps.len() {
+        if steps[i].verifiable && !matches!(steps[i].loosely, Some(Loosely::Air { .. } | Loosely::DriveRush)) {
+            steps[i].game = move_time(fighter, steps, i);
+        }
         if !matches!(steps[i].link, Link::Cancel | Link::Chain) {
-            steps[i].after = steps[..i].iter().rposition(|s| s.verifiable).and_then(|at| over(fighter, steps, at));
+            steps[i].after = steps[..i].iter().rev().find(|s| s.verifiable).and_then(|s| s.game).map(|m| m.over);
         }
     }
 }

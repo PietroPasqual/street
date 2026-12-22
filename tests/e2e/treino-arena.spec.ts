@@ -48,8 +48,9 @@ test('o feixe corre no passo da vez, acende em verde o que já foi e pula para o
   await expect(passos(page).nth(0).locator('svg.tick path')).toHaveCSS('animation-name', 'tick');
 
   // combo fechado: o feixe volta para o passo que abre a próxima tentativa
-  await hadoken(page);
-  await expect(page.getByRole('status')).toContainText('Acertou');
+  await page.keyboard.up('s');
+  await expect(page.getByRole('status')).toContainText('Errou');
+  await acertar(page);
   await expect(passos(page).nth(0)).toHaveClass(/step--beam/);
   await expect(page.locator('.step--beam')).toHaveCount(1);
 

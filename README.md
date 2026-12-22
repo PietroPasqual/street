@@ -166,7 +166,7 @@ onde você o deixou. A transparência e o **Desempenho máximo** ficam em Calibr
 | F7 | Esconde a janela compacta, sem parar a leitura |
 | F8 | Próximo combo |
 | F9 | Zera a conta |
-| F10 | Pegou no jogo: o tempo do último acerto vira a referência de cedo e tarde |
+| F10 | Pegou no jogo: o tempo da última tentativa passa a valer, mesmo que o app tenha reprovado |
 | H, Y | Drive Parry (MP+MK) e Drive Impact (HP+HK) num botão só |
 
 Todas podem ser recalibradas, também para um botão do controle. O jogo recebe o mesmo aperto, então escolha para os
@@ -209,11 +209,23 @@ tracejada é aproximada: a wiki não tem o número ou a rota depende de um pulo,
 
 ### Cedo, tarde e histórico
 
-Um golpe apertado cedo demais não sai no jogo, mas o app não vê a tela. Então ele compara com o seu próprio ritmo e avisa
-a partir de 5 frames de diferença: "Passo 2 cedo: 7f antes do seu costume". O ritmo vem dos seus últimos acertos (a partir
-de 5) ou, melhor, de um acerto que você viu pegar e confirmou em **Pegou no jogo** (F10). É só um aviso: a tentativa
-continua valendo. Ele aparece nos golpes escritos depois de vírgula, que esperam o anterior acabar; em cancelamentos, como
-`2MK > 236HP`, apertar cedo não derruba o combo.
+No Street Fighter 6, o app refaz cada tentativa por dentro com os tempos dos golpes no jogo, para o erro daqui ser o erro de
+lá. Nada disso aparece na tela, só o resultado:
+
+- **Cedo demais** (mais de 4 frames antes de o golpe anterior acabar), o jogo ignora o aperto, e o app também: dá para
+  apertar de novo. Se nada mais vier, o motivo é "Cedo: 7f antes, o jogo ignora".
+- **Tarde demais**, o golpe sai mas o rival já se defende: "Tarde: 8f depois, não pega mais". Num cancelamento:
+  "Tarde: 4f depois, não cancela".
+- **Na beirada**, vale, com o aviso "No limite: no jogo pode não sair".
+- Esbarrar num botão no meio de um golpe que não emenda em nada não quebra o combo.
+
+Counter Hit, Punish Counter e Drive Rush entram na conta. Ela não opina sobre atraso com o rival no ar, depois de Super ou
+Drive Impact, com pulo ou corrida no meio, nem quando a wiki não tem o número. Se o app reprovar um combo que você viu pegar,
+aperte **Pegou no jogo** (F10): aquele tempo passa a valer.
+
+Onde não há esses números, o app compara com o seu próprio ritmo, a partir de 5 acertos, e avisa a partir de 5 frames de
+diferença: "Passo 2 cedo: 7f antes do seu costume". Depois de um acerto confirmado com F10, a comparação é com ele, em
+qualquer combo. Isso é só um aviso: a tentativa continua valendo.
 
 O **Histórico deste combo** guarda por dia os acertos do Treino e da Luta e a melhor série, e "Zerar" não o apaga. Combos
 parados há uma semana ou mais aparecem no Início, em **Para revisar**. Tudo fica só neste computador e entra no backup.
@@ -229,7 +241,7 @@ Como o juiz lê:
 - Cada movimento vale para um golpe só: um `236` já usado, mesmo na tentativa anterior, não serve para o seguinte.
 - Se você erra e já recomeça do primeiro golpe, a tentativa quebrada conta e a nova é lida desde o começo.
 - Depois de especial, pulo, Drive Impact ou Super, dá mais tempo para o próximo golpe, por causa da animação.
-- Cancelar um golpe tem limite, do aperto ao aperto: 24 frames no fraco, 30 no médio e 36 no forte. Na dúvida, aprova.
+- Cancelar um golpe tem o limite do próprio golpe. Sem esse número, 24 frames no fraco, 30 no médio e 36 no forte.
 - Cancelar um golpe em Drive Rush pede neutro ou frente: com trás segurado, o passo falha
   ([anúncio de julho de 2023](https://www.shacknews.com/article/136299/street-fighter-6-sf6-rashid-update-drive-rush-cancel)).
   Com baixo segurado o passo vale e recebe um aviso, porque não achamos fonte oficial sobre isso.

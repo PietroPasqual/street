@@ -7,7 +7,7 @@ use leptos::prelude::*;
 use sf6_core::confirm::{Outcome, Round, Score, decision, review, signal_after, time_to_decide};
 use sf6_core::data::{Character, Combo, Situation, characters, situation_label};
 use sf6_core::filters::{by_difficulty, ladder, ladder_neighbors};
-use sf6_core::history::{Pace, Tempo, pace, timed};
+use sf6_core::history::{Pace, Tempo, pace, simulated, timed};
 use sf6_core::hud::Mode;
 use sf6_core::input::bindings::{
     BINDINGS_KEY, Binding, Bindings, CONTROLS, binding_label, binding_owners, default_bindings, load_bindings,
@@ -203,6 +203,7 @@ pub fn Training(initial_combo: Option<String>) -> impl IntoView {
     let tempo = RwSignal::new(None::<Tempo>);
     // "Pegou no jogo" acabou de valer: a janela compacta diz, porque nela não há avisos
     let saved = RwSignal::new(false);
+    let saved_for = StoredValue::new(None::<f64>);
     let counted = StoredValue::new(None::<f64>);
     // passos certos que já soaram nesta tentativa
     let sounded = StoredValue::new((None::<f64>, 0usize));
@@ -227,7 +228,13 @@ pub fn Training(initial_combo: Option<String>) -> impl IntoView {
         if drill_mode.get() {
             parse_combo(DRILLS[drill_idx.get()].2)
         } else {
-            parse_combo_for(character(&character_id.get()), &current().input)
+            let mut steps = parse_combo_for(character(&character_id.get()), &current().input);
+            s.history.with(|h| {
+                if let Some(p) = h.practice(&current_id.get()) {
+                    p.prove(&mut steps);
+                }
+            });
+            steps
         }
     });
     let confirming = Memo::new(move |_| kind.get() == Kind::Confirm && !fighting.get());
@@ -287,10 +294,18 @@ pub fn Training(initial_combo: Option<String>) -> impl IntoView {
     let has_timed = Memo::new(move |_| {
         kind.get() == Kind::Combos && piece.get().is_none() && steps.with(|st| (0..st.len()).any(|i| timed(st, i)))
     });
+    // a última tentativa caiu só pelo tempo: (passo do combo inteiro, ms desde o golpe anterior)
+    let mistimed = Memo::new(move |_| {
+        let last = verdict.with(|v| v.finished.last().copied()).filter(|_| kind.get() == Kind::Combos)?;
+        Some((last.failed_step? + offset.get(), last.off?))
+    });
+    let can_confirm = Memo::new(move |_| !fighting.get() && (has_timed.get() || mistimed.with(Option::is_some)));
     // quem saiu cedo ou tarde nesta tentativa, por passo
     let paces = Memo::new(move |_| {
         let one = |st: &[_], t: &Tempo, i: usize, gap: Option<f64>| {
-            pace(gap?, t.gaps.get(i).copied().flatten()?).filter(|_| timed(st, i))
+            // com os tempos do jogo, o costume não tem o que acrescentar
+            let useful = timed(st, i) && (t.confirmed || !simulated(st, i));
+            pace(gap?, t.gaps.get(i).copied().flatten()?).filter(|_| useful)
         };
         tempo.with(|t| {
             let Some(t) = t else { return Vec::new() };
@@ -584,6 +599,15 @@ pub fn Training(initial_combo: Option<String>) -> impl IntoView {
         if fighting.get_untracked() || kind.get_untracked() != Kind::Combos {
             return;
         }
+        // reprovado pela simulação, mas a pessoa viu pegar: quem manda é o jogo
+        if let Some((step, gap)) = mistimed.get_untracked() {
+            let count = full_steps.with_untracked(Vec::len);
+            s.history.update(|h| h.teach(&current_id.get_untracked(), count, step, gap));
+            saved_for.set_value(verdict.with_untracked(|v| v.started_at));
+            saved.set(true);
+            let text = format!("O passo {} agora vale nesse tempo.", step + 1);
+            return s.toasts.done("Tempo guardado", Some(text));
+        }
         if piece.get_untracked().is_some() {
             return s.toasts.failed("Volte ao combo inteiro para guardar o tempo.");
         }
@@ -597,6 +621,7 @@ pub fn Training(initial_combo: Option<String>) -> impl IntoView {
             h.confirm(&current_id.get_untracked());
         });
         refresh_tempo();
+        saved_for.set_value(verdict.with_untracked(|v| v.started_at));
         saved.set(true);
         s.toasts.done("Tempo guardado", Some("Cedo e tarde agora são medidos por esse acerto.".to_owned()));
     };
@@ -845,7 +870,10 @@ pub fn Training(initial_combo: Option<String>) -> impl IntoView {
             {
                 arcade_audio::play(tone);
             }
-            saved.set(false);
+            // guardar um tempo muda o veredito da mesma tentativa: o aviso só sai na próxima
+            if saved_for.get_value() != v.started_at {
+                saved.set(false);
+            }
             // só ao começar outra tentativa o acerto anterior vira a referência
             if !v.success {
                 refresh_tempo();
@@ -1595,11 +1623,11 @@ pub fn Training(initial_combo: Option<String>) -> impl IntoView {
                     >
                         "Som"
                     </button>
-                    <Show when=move || has_timed.get() && !fighting.get()>
+                    <Show when=move || can_confirm.get()>
                         <button
                             type="button"
                             class="btn btn--secondary"
-                            title="Guarda o tempo do último acerto: cedo e tarde passam a ser medidos por ele"
+                            title="O combo pegou no jogo: o tempo da última tentativa passa a valer, mesmo que o app tenha reprovado"
                             on:click=move |_| confirm_hit()
                         >
                             {move || key_of(Control::Confirm).map(|k| view! { <kbd class="btn__key">{k}</kbd> })}
@@ -1766,7 +1794,7 @@ pub fn Training(initial_combo: Option<String>) -> impl IntoView {
                         icon=IconName::Reset
                         on_click=move |()| reset()
                     />
-                    <Show when=move || has_timed.get() && !fighting.get()>
+                    <Show when=move || can_confirm.get()>
                         <HudButton
                             label=Signal::derive(move || with_key("Pegou no jogo", key_of(Control::Confirm)))
                             icon=IconName::Target

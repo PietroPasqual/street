@@ -1,4 +1,5 @@
 import { expect, test, type Page } from './fixtures';
+import { tocar, toque } from './teclas';
 
 const POKE = { label: 'Poke com Hadoken' }; // 2MK > 236HP
 const HISTORICO = 'hitconfirm:historico';
@@ -183,10 +184,18 @@ test.describe('confirmação', () => {
 
   test('acertou: terminar conta e mede a reação', async ({ page }) => {
     await comecar(page, 0.1);
-    await golpe(page);
+    await expect(page.getByText(/há cerca de \d+f para decidir\. É pouco para reagir/)).toBeVisible();
+    // o sinal vem em 8 frames, e o 2MK aceita cancelar até 21
+    const feito = tocar(page, [
+      [0, 's', true],
+      ...toque(20, 'k'),
+      [280, 'd', true],
+      [295, 's', false],
+      ...toque(315, 'o'),
+      [350, 'd', false],
+    ]);
     await expect(page.getByTestId('call')).toContainText('Acertou');
-    await page.waitForTimeout(130);
-    await hadoken(page);
+    await feito;
     await expect(status(page)).toHaveText(/^Confirmou! Reação de \d+f$/);
     await expect(placar(page).nth(0)).toHaveText('1 de 1');
     await expect(placar(page).nth(2)).toHaveText(/^\d+f$/);

@@ -1,6 +1,7 @@
 //! O juiz durante a luta: o lado troca o tempo todo e quase tudo o que se aperta não é tentativa de combo.
 use super::combo::Step;
 use super::judge::{Attempt, Break, Verdict, judge};
+use super::sim::unsure;
 use super::types::Entry;
 use crate::session::Side;
 
@@ -35,7 +36,7 @@ fn mirror(entries: &[Entry]) -> Vec<Entry> {
 
 /// Golpe solto não é tentativa: conta a que chegou ao segundo golpe, ou a que quebrou no botão certo.
 fn counts(a: &Attempt) -> bool {
-    a.success || a.hits >= 2 || (a.hits == 1 && matches!(a.broke, Some(Break::Motion | Break::Late)))
+    a.success || a.hits >= 2 || (a.hits == 1 && matches!(a.broke, Some(Break::Motion | Break::Early | Break::Late)))
 }
 
 /// O quanto a tentativa andou: a leitura do lado certo é a que vai mais longe.
@@ -50,7 +51,10 @@ fn overlap(a: &Attempt, b: &Attempt) -> bool {
 /// Lê os comandos como se a pessoa estivesse de cada lado e fica, em cada momento, com a leitura que avançou mais.
 /// `entries` vem gravado como quem olha para a direita.
 pub fn judge_fight(steps: &[Step], entries: &[Entry], now: Option<f64>) -> Fight {
-    let readings = [judge(steps, entries, now), judge(steps, &mirror(entries), now)];
+    // na luta não dá para saber se o primeiro golpe pegou em Counter Hit, que prende o rival por mais tempo
+    let mut steps = steps.to_vec();
+    unsure(&mut steps);
+    let readings = [judge(&steps, entries, now), judge(&steps, &mirror(entries), now)];
     let open = |v: &Verdict| v.started_at.filter(|_| !v.done);
     let live = readings.iter().filter_map(open).reduce(f64::min);
 

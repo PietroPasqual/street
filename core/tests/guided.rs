@@ -223,8 +223,8 @@ fn decisao_e_o_primeiro_cancelamento_depois_do_golpe() {
     assert_eq!(decision(&parse_combo("DR 5HP > 236HP")), None);
     let steps = steps_of("ryu", "5MP, 2MP > 623HP");
     assert_eq!(signal_after("ryu", &steps), 6);
-    // 31 frames até o 2MP, 30 para cancelar, menos os 6 até o primeiro golpe encostar
-    assert_eq!(time_to_decide("ryu", &steps), Some(55));
+    // 31 frames até o 2MP, 22 para cancelar, menos os 6 até o primeiro golpe encostar
+    assert_eq!(time_to_decide("ryu", &steps), Some(47));
 }
 
 #[test]

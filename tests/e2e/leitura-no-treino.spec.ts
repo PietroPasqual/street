@@ -88,6 +88,8 @@ test('Drive Rush conta: sai com a tecla de Parry, e sem ele o combo não passa',
     await k.down('s');
     await golpe(page, 'k');
     await k.up('s');
+    // o 5LK espera o 2MK acabar: dentro do Drive Rush, uns 680 ms do aperto ao aperto
+    await page.waitForTimeout(540);
     await golpe(page, 'j');
     await k.down('s');
     await k.down('a');

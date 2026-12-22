@@ -29,7 +29,9 @@ pub fn signal_after(fighter: &str, steps: &[Step]) -> u32 {
 pub fn time_to_decide(fighter: &str, steps: &[Step]) -> Option<u32> {
     let at = decision(steps)?;
     let before: u32 = rhythm(fighter, steps, None)?.iter().filter(|b| b.step < at).map(|b| b.frames).sum();
-    (before + steps[at].late_after?).checked_sub(signal_after(fighter, steps))
+    // o mesmo limite que a simulação usa para fechar o cancelamento
+    let last = steps[..at].iter().rev().find(|s| s.verifiable).and_then(|s| s.game?.last);
+    (before + last.or(steps[at].late_after)?).checked_sub(signal_after(fighter, steps))
 }
 
 /// Uma rodada: o que foi sorteado e quando o sinal apareceu, no relógio dos apertos.
@@ -96,7 +98,7 @@ pub fn review(round: &Round, verdict: &Verdict) -> Option<Outcome> {
         (false, ..) => Outcome::Broken(why),
         (true, false, Some(Break::Missing)) => Outcome::Held,
         // tentou o cancelamento e errou o comando: a decisão já foi a de terminar
-        (true, false, Some(Break::Motion | Break::Late)) => Outcome::Unsafe,
+        (true, false, Some(Break::Motion | Break::Early | Break::Late)) => Outcome::Unsafe,
         (true, false, _) => Outcome::Broken(why),
         (true, true, _) => Outcome::Dropped,
     })

@@ -1,5 +1,5 @@
 use leptos::prelude::*;
-use sf6_core::history::{Day, Practice, date_label, timed};
+use sf6_core::history::{Day, Practice, date_label, simulated, timed};
 use sf6_core::hud::Mode;
 use sf6_core::input::combo::Step;
 use sf6_core::session::Tally;
@@ -106,12 +106,26 @@ pub fn PracticeHistory(
     let has_timed = Memo::new(move |_| steps.with(|s| (0..s.len()).any(|i| timed(s, i))));
     let source = move || {
         let count = steps.with(Vec::len);
+        let by_game = steps.with(|st| (0..st.len()).filter(|&i| timed(st, i)).all(|i| simulated(st, i)));
+        let taught = practice.with(|p| p.taught(count));
         let how = key.get().map_or_else(String::new, |k| format!(" ({k})"));
+        if taught > 0 {
+            let what = if taught == 1 { "1 passo vale" } else { "Alguns passos valem" };
+            return view! {
+                <span>{format!("{what} pelo tempo que você viu pegar no jogo.")}</span>
+                <button type="button" class="link" on:click=move |_| on_forget.run(())>"Voltar aos tempos do jogo"</button>
+            }
+            .into_any();
+        }
         match practice.with(|p| p.tempo(count)) {
             Some(t) if t.confirmed => view! {
                 <span>"Cedo e tarde são medidos pelo acerto que você confirmou."</span>
                 <button type="button" class="link" on:click=move |_| on_forget.run(())>"Voltar ao meu costume"</button>
             }
+            .into_any(),
+            _ if by_game => format!(
+                "Cedo e tarde são conferidos com os tempos de cada golpe no jogo. Se o app reprovar um combo que pegou, aperte Pegou no jogo{how} e aquele tempo passa a valer.",
+            )
             .into_any(),
             Some(_) => format!(
                 "Cedo e tarde são medidos pelo ritmo dos seus últimos acertos. O app não vê a tela: quando o combo pegar mesmo, aperte Pegou no jogo{how} e aquele tempo vira a referência.",

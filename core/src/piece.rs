@@ -1,5 +1,6 @@
 //! Treinar só um trecho: o golpe que mais quebra e o que vem logo antes dele.
 use crate::input::combo::{Link, Loosely, Step};
+use crate::input::sim::unsure;
 
 /// Do primeiro ao último passo do trecho, contando do zero.
 pub type Piece = (usize, usize);
@@ -34,6 +35,9 @@ pub fn cut(steps: &[Step], (start, end): Piece) -> Vec<Step> {
     if let Some(first) = out.first_mut() {
         first.link = Link::Loose;
         first.late_after = None;
+    }
+    if start > 0 {
+        unsure(&mut out);
     }
     out
 }

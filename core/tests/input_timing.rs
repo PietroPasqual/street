@@ -5,6 +5,8 @@ use sf6_core::input::judge::{Break, Verdict, judge, short_reason};
 use sf6_core::input::log::FRAME_MS;
 use sf6_core::input::types::{Button, Entry};
 
+use sf6_core::rhythm::rhythm;
+
 use Button::*;
 
 /// Tempos em frames, como o jogo conta.
@@ -46,7 +48,7 @@ fn cancelamento_tem_limite_pela_forca_do_normal() {
         let end = if normal == HP { LP } else { HP };
         assert!(judge(&parse_combo(input), &cancel(dir, normal, limit, end), None).success, "{input} no limite");
         let v = judge(&parse_combo(input), &cancel(dir, normal, limit + 2.0, end), None);
-        assert_eq!(why(&v), format!("Tarde: {}f", limit + 2.0), "{input}");
+        assert_eq!(why(&v), "Tarde: 2f depois, não cancela", "{input}");
         assert_eq!(v.finished[0].broke, Some(Break::Late));
     }
 }
@@ -67,7 +69,7 @@ fn o_limite_novo_nao_vale_fora_do_cancelamento() {
 fn normal_com_janela_maior_no_jogo_entra_na_lista_de_excecoes() {
     // 4HP do Sagat bate duas vezes e cancela no segundo golpe
     let e = |gap| cancel(4, HP, gap, LP);
-    assert!(judge(&combo("sagat", "4HP > 236LP"), &e(46.0), None).success);
+    assert!(judge(&combo("sagat", "4HP > 236LP"), &e(44.0), None).success);
     assert!(!judge(&combo("sagat", "4HP > 236LP"), &e(55.0), None).success);
     assert!(!judge(&combo("ryu", "4HP > 236LP"), &e(46.0), None).success);
 }
@@ -183,7 +185,7 @@ fn no_meio_do_combo_o_drive_rush_tambem_e_conferido() {
     let v = with(&[]);
     assert_eq!(v.finished[0].failed_step, Some(1));
     assert_eq!(why(&v), "Faltou o Drive Rush");
-    assert_eq!(why(&with(&[p(40.0, 5, &[MP, MK])])), "Tarde: 40f");
+    assert_eq!(why(&with(&[p(40.0, 5, &[MP, MK])])), "Tarde: 4f depois, não cancela");
 }
 
 #[test]
@@ -203,8 +205,13 @@ fn no_meio_do_combo_o_super_e_o_golpe_no_ar_tambem_sao_conferidos() {
     assert_eq!(judge(&steps, &e[2..], None).started_at, None);
 }
 
-/// Faz o combo certo, com 2 frames por direção. Cargas ficam de fora: seguram a direção durante os golpes de antes.
-fn perform(steps: &[Step], hurry: f64) -> Vec<Entry> {
+/// Faz o combo no ritmo que o app ensina. Cargas ficam de fora: seguram a direção durante os golpes de antes.
+fn perform(fighter: &str, steps: &[Step]) -> Vec<Entry> {
+    let beats = rhythm(fighter, steps, None);
+    let wait = |i: usize| {
+        let beat = beats.as_ref().and_then(|b| b.iter().find(|b| b.step == i));
+        beat.map_or(20.0, |b| f64::from(b.frames)).max(8.0)
+    };
     let digits = |motion: &str| -> Vec<u8> {
         match motion {
             "" | "5" => vec![5],
@@ -221,24 +228,24 @@ fn perform(steps: &[Step], hurry: f64) -> Vec<Entry> {
     };
     let mut out = Vec::new();
     let mut t = 0.0;
-    for step in steps.iter().filter(|s| s.verifiable) {
-        t += hurry;
+    for (i, step) in steps.iter().enumerate().filter(|(_, s)| s.verifiable) {
+        let before = t;
+        t += wait(i);
         let (motion, buttons) = match &step.loosely {
             Some(Loosely::Super(commands)) => (digits(&commands[0].0), press(&commands[0].1)),
             Some(Loosely::DriveRush) => (vec![5], vec![MP, MK]),
             Some(Loosely::DriveImpact) => (vec![5], vec![HP, HK]),
             Some(Loosely::Air { .. }) => {
-                out.push(d(t, 9));
-                t += 15.0;
+                out.push(d(before + 0.5, 9));
                 (digits(&step.motion), press(&step.buttons))
             }
             None => (digits(&step.motion), press(&step.buttons)),
         };
-        for &dir in &motion {
-            t += 1.0;
-            out.push(d(t, dir));
+        let pace = ((t - before - 1.0) / motion.len() as f64).min(1.0);
+        for (n, &dir) in motion.iter().enumerate() {
+            out.push(d(t - pace * (motion.len() - n) as f64, dir));
         }
-        out.push(p(t + 1.0, *motion.last().unwrap_or(&5), &buttons));
+        out.push(p(t, *motion.last().unwrap_or(&5), &buttons));
     }
     out
 }
@@ -253,7 +260,7 @@ fn todo_combo_do_app_feito_certo_passa_inteiro() {
                 continue;
             }
             played += 1;
-            let entries = perform(&steps, 14.0);
+            let entries = perform(&c.id, &steps);
             let v = judge(&steps, &entries, None);
             assert!(v.success && v.finished.len() == 1, "{} {}: {:?}", combo.id, combo.input, v.steps);
             // sem o último golpe, nenhum combo fecha

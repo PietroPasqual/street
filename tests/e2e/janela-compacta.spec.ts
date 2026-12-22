@@ -116,7 +116,7 @@ test('no Treino, passo, conta e motivo cabem na janela e nada muda de lugar', as
 test('um golpe tarde demais aparece em frames, curto', async ({ page }) => {
   await compactar(page);
   await poke(page, { espera: 650 });
-  await expect(hud(page).getByRole('status')).toHaveText(/^Tarde: \d+f$/);
+  await expect(hud(page).getByRole('status')).toHaveText(/^Tarde: \d+f depois, não cancela$/);
 });
 
 test('na Luta, um golpe solto não conta, o acerto conta dos dois lados e o aviso some sozinho', async ({ page }) => {

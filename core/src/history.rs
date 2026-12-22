@@ -76,6 +76,9 @@ pub struct Practice {
     hits: Vec<Gaps>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     confirmed: Option<Gaps>,
+    /// Tempos que a simulação reprovou e a pessoa viu pegar no jogo, um por passo.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    taught: Gaps,
 }
 
 fn sum(tallies: impl Iterator<Item = Tally>) -> Tally {
@@ -117,6 +120,22 @@ impl Practice {
             ms(seen.get(seen.len() / 2).copied())
         };
         Some(Tempo { gaps: (0..steps).map(median).collect(), confirmed: false })
+    }
+
+    /// Quantos passos valem pelo que a pessoa viu, e não pela simulação.
+    pub fn taught(&self, steps: usize) -> usize {
+        if self.taught.len() == steps { self.taught.iter().flatten().count() } else { 0 }
+    }
+
+    /// Passa para os passos o que a pessoa já viu pegar: vale mais que a simulação.
+    pub fn prove(&self, steps: &mut [Step]) {
+        let count = steps.len();
+        for gaps in self.confirmed.iter().chain([&self.taught]).filter(|g| g.len() == count) {
+            for (step, ms) in steps.iter_mut().zip(gaps) {
+                let seen = ms.and_then(|ms| u32::try_from(frames(f64::from(ms))).ok());
+                step.proven = seen.or(step.proven);
+            }
+        }
     }
 
     /// Tira o que um arquivo mexido à mão pode trazer de impossível.
@@ -195,10 +214,22 @@ impl History {
         found
     }
 
-    /// Volta ao costume.
+    /// O golpe que a simulação reprovou pegou no jogo: `gap` são os ms entre o aperto anterior e o dele.
+    pub fn teach(&mut self, combo_id: &str, steps: usize, step: usize, gap: f64) {
+        let practice = self.combos.entry(combo_id.to_owned()).or_default();
+        if practice.taught.len() != steps {
+            practice.taught = vec![None; steps];
+        }
+        if let Some(own) = practice.taught.get_mut(step) {
+            *own = Some(gap.round() as u32);
+        }
+    }
+
+    /// Esquece o que a pessoa confirmou e volta aos tempos do jogo e ao costume.
     pub fn forget_confirmed(&mut self, combo_id: &str) {
         if let Some(practice) = self.combos.get_mut(combo_id) {
             practice.confirmed = None;
+            practice.taught.clear();
         }
     }
 
@@ -282,6 +313,12 @@ pub fn timed(steps: &[Step], i: usize) -> bool {
     }
     let before = steps[..i].iter().rev().find(|s| s.verifiable);
     before.is_some_and(|b| b.loosely != Some(Loosely::DriveRush))
+}
+
+/// A simulação tem os tempos dos dois golpes: é ela que diz se o passo `i` saiu cedo ou tarde.
+pub fn simulated(steps: &[Step], i: usize) -> bool {
+    let before = steps[..i].iter().rev().find(|s| s.verifiable);
+    steps[i].game.is_some() && before.is_some_and(|b| b.game.is_some())
 }
 
 /// Dia e mês de um dia contado desde 01/01/1970: "22/12".

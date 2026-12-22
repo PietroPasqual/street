@@ -1,4 +1,5 @@
 import { expect, test, type Page } from './fixtures';
+import { tocar, toque } from './teclas';
 
 const open = async (page: Page, combo = 'Poke com Hadoken') => {
   await page.goto('/');
@@ -53,13 +54,23 @@ test('golpe de dois botões no teclado conta um acerto só, sem passar por erro'
 
 test('recomeçar o combo no meio conta o erro e já lê a tentativa nova', async ({ page }) => {
   await open(page);
+  // o fraco emenda em fraco: o segundo 2LK sai no jogo no lugar do 2LP, e abre outra tentativa
+  await page.getByRole('combobox', { name: 'Combo', exact: true }).selectOption('ryu-canto-com-od-tatsu');
+  await tocar(page, [[0, 's', true], ...toque(20, 'j'), ...toque(250, 'j'), [300, 's', false]]);
+  await expect(page.getByRole('status')).toContainText('Recomeçou. Antes: Botão errado');
+  await expect(page.locator('.board__stats')).toHaveText('0/1 (0%)');
+});
+
+test('esbarrar num botão com o golpe correndo não recomeça; sem o golpe certo, é ele o motivo', async ({ page }) => {
+  await open(page);
   const k = page.keyboard;
   await k.down('s');
   await k.press('k');
-  await page.waitForTimeout(200);
+  await page.waitForTimeout(150);
   await k.press('k');
-  await expect(page.getByRole('status')).toContainText('Recomeçou. Antes: Botão errado');
+  await expect(page.getByRole('status')).toContainText('Errou: Botão errado: esperado HP, veio MK');
   await expect(page.locator('.board__stats')).toHaveText('0/1 (0%)');
+  await k.press('k');
   await page.waitForTimeout(80);
   await k.down('d');
   await k.up('s');

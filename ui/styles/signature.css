@@ -1,6 +1,7 @@
 @property --fade-l { syntax: '<length>'; inherits: false; initial-value: 0px; }
 @property --fade-r { syntax: '<length>'; inherits: false; initial-value: 0px; }
 @property --beam-angle { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
+@property --sheen-x { syntax: '<percentage>'; inherits: true; initial-value: 130%; }
 
 /* ---------- fita que continua fora da tela ---------- */
 
@@ -33,6 +34,12 @@
     linear-gradient(105deg, transparent 18%, rgb(255 255 255 / 0.3) 34%, transparent 47%, rgb(255 255 255 / 0.12) 62%, transparent 76%) 30% 0 / 220% 100%,
     var(--bg-control);
 }
+
+/* metal líquido: parado, o brilho espera fora da placa; com o ponteiro em cima, ele a atravessa uma vez */
+:is(.btn--primary, .btn--go) { --sheen: linear-gradient(105deg, transparent 32%, rgb(var(--sheen-rgb) / var(--sheen-a)) 50%, transparent 68%) var(--sheen-x) 0 / 260% 100% no-repeat; }
+/* na placa clara o brilho é a sombra do metal escovado */
+.btn--go { --sheen-rgb: 10 12 18; --sheen-a: 0.2; }
+:is(.btn--primary, .btn--go):hover { --sheen-x: -30%; }
 
 /* ---------- feixe no passo da vez ---------- */
 
@@ -120,6 +127,8 @@ html:not(.compact--strip) .board--ok .board__status::before {
   .versus--won .versus__emblem::after { animation: burst 620ms var(--ease-out); }
   /* o aperto mais novo afunda uma vez, como se a tecla tivesse acabado de ser apertada */
   .log__row--new .cap { animation: press 140ms var(--ease-out); }
+  :is(.btn--primary, .btn--go):hover { transition: transform var(--t-press) var(--ease-out), --sheen-x 700ms var(--ease-out); }
+  .bar__fill { transition: width var(--t-roll) var(--ease-out), fill var(--t-move); }
 }
 
 /* ---------- seleção de personagem ---------- */
@@ -137,6 +146,25 @@ html:not(.compact--strip) .board--ok .board__status::before {
   .roster__item .tile:is(:hover, :focus-visible) { transform: translateY(-4px) scale(1.03); }
 }
 
+/* ---------- gaveta, busca e avisos ---------- */
+
+@keyframes drawer-in { from { transform: translateX(100%); } }
+@keyframes drawer-out { to { transform: translateX(100%); } }
+@keyframes palette-in { from { opacity: 0; transform: translateY(-0.75rem); } }
+@keyframes toast {
+  0% { opacity: 0; transform: translateY(1.25rem); animation-timing-function: var(--ease-out); }
+  8%, 93% { opacity: 1; transform: none; animation-timing-function: var(--ease-in); }
+  100% { opacity: 0; transform: translateX(1.5rem); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .drawer { animation: drawer-in var(--t-panel) var(--ease-out); }
+  .drawer-slot--out .drawer { animation: drawer-out var(--t-panel) var(--ease-in) forwards; }
+  .palette[open] { animation: palette-in var(--t-move) var(--ease-out); }
+  .toast { animation: toast var(--t-toast) both; transition: translate var(--t-move) var(--ease-out), scale var(--t-move) var(--ease-out); }
+}
+/* sem movimento, a gaveta some na hora em que é fechada */
+[data-fx='off'] .drawer-slot--out { display: none; }
+
 /* ---------- repouso e desempenho ---------- */
 
 /* 3 s sem comando: o feixe para onde está e a placa de vídeo volta inteira para o jogo */
@@ -148,11 +176,13 @@ html:not(.compact--strip) .board--ok .board__status::before {
 [data-fx='off'] :is(.board, .step, .streakbar__seg, .panel__btn) { box-shadow: none; }
 [data-fx='off'] .step--beam::before { background: var(--accent); }
 [data-fx='off'] .board__status::before { display: none; }
+[data-fx='off'] .btn { --sheen: none; }
 
 /* ---------- acessibilidade ---------- */
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
+  .drawer-slot--out { display: none; }
   /* a ponta esmaecida da fita só responde à rolagem e diz que a sequência continua */
   .ribbon__scroll { animation: ribbon-edges linear both !important; animation-timeline: scroll(self inline) !important; }
 }
@@ -194,4 +224,15 @@ html:not(.compact--strip) .board--ok .board__status::before {
   .star[aria-pressed='true'] { border: 2px solid Highlight; }
   .step--current::after { forced-color-adjust: none; background: Highlight; }
   .hud__seg[aria-pressed='true'] { forced-color-adjust: none; background: Highlight; color: HighlightText; }
+  .find, .session, .stepmap__item { border: 1px solid CanvasText; }
+  .stepmap__item--unread { border-style: dashed; }
+  .palette__item::before { display: none; }
+  .palette__item[aria-selected='true'] { outline: 2px solid Highlight; outline-offset: -2px; }
+  .bar { outline: 1px solid CanvasText; }
+  .bar__track { fill: Canvas; }
+  .bar__fill { fill: Highlight; }
+  .bar--p2 .bar__fill { fill: CanvasText; }
+  .mirror__key::before { forced-color-adjust: none; background: Highlight; }
+  .mirror__key--p2::before { background: CanvasText; }
+  .moves tr[data-found] { outline: 2px solid Highlight; }
 }

@@ -188,3 +188,19 @@ do que o documento supõe e o que foi decidido em cada caso.
 - **`--accent` agora é do jogo.** A cor do lutador passa a se chamar `--fighter`.
 - **Mecânicas na paleta.** O filtro escolhido pela paleta aparece também na tela Combos, no campo "Mecânica", para
   nunca haver filtro escondido.
+- **Barra P1 ↔ P2.** Os segmentos acendem das duas pontas para o emblema do meio, como barras de vida ao contrário.
+- **Repouso em toda janela.** O feixe para depois de 3 segundos sem comando também na janela normal, não só na
+  compacta. "Desempenho máximo" vale no app todo e fica salvo com os ajustes da janela compacta.
+- **Tempo da tentativa.** É a soma dos intervalos entre os golpes, em milissegundos.
+- **Gargalo.** Só é apontado com pelo menos 3 tentativas no passo, daquele lado. Menos que isso é acaso. Empate fica
+  com o passo que vem antes, e passo tracejado não entra na conta.
+- **Gaveta.** A partir de 1280 px de largura ela abre uma coluna e o Treino encolhe; abaixo disso passa por cima. No
+  Treino ela abre com o foco no título, para os golpes não caírem no campo de notas. As notas são escritas só nela; a
+  página do lutador mostra o que está guardado.
+- **Legenda.** Começa pelas siglas do combo na tela. No Tekken só aparecem as posturas do próprio lutador.
+- **Ctrl+K.** Não abre na escolha de jogo, no quiz nem na janela compacta. Durante a calibração a tecla é da
+  calibração, e um Ctrl calibrado como controle do jogo ganha da busca.
+- **Mecânicas por jogo.** Cada jogo tem a própria lista: Drive Rush e Punish Counter não existem no Tekken nem no
+  Strive.
+- **Metal líquido.** O brilho atravessa a placa uma vez quando o ponteiro chega. No Strive ele é escuro, porque um
+  brilho claro apagaria o texto claro sobre o carmesim.

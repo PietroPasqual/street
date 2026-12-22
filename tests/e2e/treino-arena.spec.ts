@@ -139,7 +139,7 @@ test('passo que o app não confere é tracejado e diz por quê', async ({ page }
   const passo = page.locator('.step--unread').first();
   await expect(passo).toHaveCSS('border-top-style', 'dashed');
   await expect(passo).toHaveCSS('opacity', '1');
-  await expect(passo.getByRole('img', { name: 'Não conferido' })).toHaveAttribute('title', /O app não confere/);
+  await expect(passo.getByRole('button', { name: /Não conferido/ })).toHaveAttribute('title', /O app não confere/);
 });
 
 test('com movimento reduzido nada corre, nada rola e nada pula', async ({ page }) => {

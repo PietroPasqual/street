@@ -5,7 +5,7 @@ use crate::components::icon::{BrandMark, Icon, IconName};
 use crate::components::switches::{ControlSwitch, NotationSwitch};
 use crate::state::{NAV_ITEMS, PageId, use_app};
 
-fn icon_for(page: PageId) -> IconName {
+pub fn icon_for(page: PageId) -> IconName {
     match page {
         PageId::Inicio | PageId::Jogos | PageId::Quiz => IconName::Home,
         PageId::Controles => IconName::Pad,
@@ -56,6 +56,17 @@ pub fn Sidebar() -> impl IntoView {
                     <span class="brand__tag">{game_tag}</span>
                 </span>
             </div>
+            <button
+                type="button"
+                class="find"
+                aria-keyshortcuts="Control+K"
+                aria-haspopup="dialog"
+                on:click=move |_| s.palette.set(true)
+            >
+                <Icon name=IconName::Search />
+                <span class="find__label">"Buscar em tudo"</span>
+                <kbd class="nav__key" aria-hidden="true">"Ctrl K"</kbd>
+            </button>
             <nav aria-label="Seções">{items}</nav>
             <div class="notation" role="group" aria-labelledby="notation-label">
                 <span id="notation-label" class="notation__label">

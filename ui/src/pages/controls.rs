@@ -1,6 +1,7 @@
 use leptos::ev::KeyboardEvent;
 use leptos::prelude::*;
 
+use crate::components::glossary::Glossary;
 use crate::state::use_app;
 
 #[component]
@@ -134,12 +135,7 @@ pub fn Controls() -> impl IntoView {
 
             <section class="block">
                 <h2>"Como ler os comandos"</h2>
-                <dl class="glossary">
-                    {content.glossary()
-                        .iter()
-                        .map(|g| view! { <div><dt>{g.term.clone()}</dt><dd>{g.meaning.clone()}</dd></div> })
-                        .collect_view()}
-                </dl>
+                <Glossary items={content.glossary().iter().collect::<Vec<_>>()} />
             </section>
         </div>
     }

@@ -21,6 +21,7 @@ use wasm_bindgen::JsCast;
 use wasm_bindgen::prelude::*;
 
 use crate::bridge;
+use crate::components::command_palette::opens_palette;
 
 const PAD_POLL_MS: i32 = 4;
 /// Sem controle conectado, só uma olhada de vez em quando (o evento gamepadconnected costuma avisar antes).
@@ -55,6 +56,13 @@ fn focused_button() -> bool {
         .and_then(|w| w.document())
         .and_then(|d| d.active_element())
         .is_some_and(|el| el.tag_name().eq_ignore_ascii_case("button"))
+}
+
+/// Num campo de escrever ou numa janela de diálogo, a tecla é texto ou comando da janela, não golpe.
+fn writing(target: Option<web_sys::EventTarget>) -> bool {
+    const FIELDS: &str = "textarea, input[type='search'], input[type='text'], [contenteditable], dialog[open]";
+    let Some(el) = target.and_then(|t| t.dyn_into::<web_sys::Element>().ok()) else { return false };
+    el.closest(FIELDS).ok().flatten().is_some()
 }
 
 fn is_button_key(code: &str) -> bool {
@@ -155,9 +163,19 @@ impl Inner {
         self.change_held(now(), HashSet::clear);
     }
 
+    /// Ctrl+K é da busca do app, a não ser que o Ctrl esteja calibrado: aí ele e o K são golpes.
+    fn for_palette(&self, e: &web_sys::KeyboardEvent) -> bool {
+        let modifier = if e.ctrl_key() { ["ControlLeft", "ControlRight"] } else { ["MetaLeft", "MetaRight"] };
+        opens_palette(e)
+            && self.bindings.with_untracked(|b| modifier.iter().all(|code| controls_for_key(code, b).is_empty()))
+    }
+
     fn on_key_down(&self, e: &web_sys::KeyboardEvent) {
         if e.key() == "Tab" {
             self.tabbed.set(true);
+        }
+        if writing(e.target()) {
+            return;
         }
         let code = e.code();
         if !e.repeat() {
@@ -171,7 +189,7 @@ impl Inner {
             }
             return;
         }
-        if self.bindings.with_untracked(|b| controls_for_key(&code, b).is_empty()) {
+        if self.for_palette(e) || self.bindings.with_untracked(|b| controls_for_key(&code, b).is_empty()) {
             return;
         }
         // Espaço/Enter num botão focado pelo teclado (Tab): aperta o botão. Com foco de clique, continua tecla do jogo.

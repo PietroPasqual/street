@@ -1,5 +1,3 @@
-use std::time::Duration;
-
 use leptos::prelude::*;
 use sf6_core::data::{Character, Combo, difficulty_label, resource_label, situation_label};
 use sf6_core::notation::to_arrows_with;
@@ -21,19 +19,10 @@ fn write_clipboard_promise(text: &str) -> Option<js_sys::Promise> {
     res.dyn_into::<js_sys::Promise>().ok()
 }
 
-#[derive(Clone, Copy, PartialEq, Eq)]
-enum CopyState {
-    Idle,
-    Copied,
-    Error,
-}
-
 #[component]
 pub fn ComboRow(combo: &'static Combo, #[prop(default = None)] character: Option<&'static Character>) -> impl IntoView {
     let s = use_app();
     let done = move || s.is_learned(&combo.id);
-    let copy_state = RwSignal::new(CopyState::Idle);
-    let copy_seq = StoredValue::new(0u32);
     let game = s.current_game();
     let is_modern = move || game.has_modern && s.control_mode() == ControlMode::Modern;
     let copy = move |_| {
@@ -45,34 +34,14 @@ pub fn ComboRow(combo: &'static Combo, #[prop(default = None)] character: Option
             NotationMode::Arrows => to_arrows_with(raw, notation),
             NotationMode::Numpad => raw.to_string(),
         };
-        let seq = copy_seq.get_value().wrapping_add(1);
-        copy_seq.set_value(seq);
-        let Some(promise) = write_clipboard_promise(&text) else {
-            copy_state.set(CopyState::Error);
-            set_timeout(
-                move || {
-                    if copy_seq.get_value() == seq {
-                        copy_state.set(CopyState::Idle);
-                    }
-                },
-                Duration::from_millis(2000),
-            );
-            return;
-        };
+        let failed = move || s.toasts.failed("Não deu para copiar. Selecione o comando na tela e use Ctrl+C.");
+        let Some(promise) = write_clipboard_promise(&text) else { return failed() };
         spawn_local(async move {
-            let ok = JsFuture::from(promise).await.is_ok();
-            if copy_seq.get_value() != seq {
-                return;
+            if JsFuture::from(promise).await.is_ok() {
+                s.toasts.done("Combo copiado", Some(text));
+            } else {
+                failed();
             }
-            copy_state.set(if ok { CopyState::Copied } else { CopyState::Error });
-            set_timeout(
-                move || {
-                    if copy_seq.get_value() == seq {
-                        copy_state.set(CopyState::Idle);
-                    }
-                },
-                Duration::from_millis(1500),
-            );
         });
     };
     view! {
@@ -95,11 +64,7 @@ pub fn ComboRow(combo: &'static Combo, #[prop(default = None)] character: Option
                         class="btn btn--secondary btn--small"
                         on:click=copy
                     >
-                        {move || match copy_state.get() {
-                            CopyState::Idle => "Copiar",
-                            CopyState::Copied => "Copiado!",
-                            CopyState::Error => "Falhou",
-                        }}
+                        "Copiar"
                     </button>
                     <button
                         type="button"

@@ -96,7 +96,7 @@ kbd {
   z-index: -1;
   transform: skewX(var(--sk));
   border-radius: var(--r-plate);
-  background: linear-gradient(90deg, transparent 5px, var(--edge) 5px 9px, transparent 9px) no-repeat, var(--plate);
+  background: linear-gradient(90deg, transparent 5px, var(--edge) 5px 9px, transparent 9px) no-repeat, var(--sheen, none), var(--plate);
   box-shadow: var(--ring), inset 0 1px 0 rgb(255 255 255 / 0.16), inset 0 -2px 0 rgb(0 0 0 / 0.28), var(--focus), var(--glow);
 }
 .btn::after { content: ''; position: absolute; inset: -7px -1px; }

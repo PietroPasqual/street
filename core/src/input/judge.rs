@@ -43,6 +43,8 @@ impl StepVerdict {
 pub struct Attempt {
     pub started_at: f64,
     pub success: bool,
+    /// O passo em que ela quebrou.
+    pub failed_step: Option<usize>,
 }
 
 #[derive(Clone, Debug, PartialEq)]
@@ -419,7 +421,7 @@ pub fn judge(steps: &[Step], entries: &[Entry], now: Option<f64>) -> Verdict {
                     })
                     .collect();
                 let started_at = presses[k].t;
-                finished.push(Attempt { started_at, success: false });
+                finished.push(Attempt { started_at, success: false, failed_step: Some(first) });
                 verdict = Verdict {
                     steps: failed_start,
                     done: true,
@@ -544,7 +546,8 @@ pub fn judge(steps: &[Step], entries: &[Entry], now: Option<f64>) -> Verdict {
         }
         let complete = result.iter().all(|s| matches!(s.status, StepStatus::Ok | StepStatus::Skip));
         if failed || complete {
-            finished.push(Attempt { started_at, success: complete });
+            let failed_step = result.iter().position(|s| s.status == StepStatus::Fail);
+            finished.push(Attempt { started_at, success: complete, failed_step });
         }
         verdict = Verdict {
             steps: result,

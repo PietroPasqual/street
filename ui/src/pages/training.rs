@@ -15,6 +15,7 @@ use sf6_core::input::judge::{StepStatus, judge};
 use sf6_core::input::log::frames;
 use sf6_core::input::recorder::{Recorder, SIMULTANEOUS_MS};
 use sf6_core::input::types::{Control, Entry, InputEvent};
+use sf6_core::session::{Session, Side};
 use sf6_core::tones::Tone;
 
 use crate::arcade_audio;
@@ -25,11 +26,13 @@ use crate::components::input_log::InputLog;
 use crate::components::input_string::InputString;
 use crate::components::ladder_nav::LadderNav;
 use crate::components::live_input::LiveInput;
+use crate::components::notes::NotesButton;
 use crate::components::rolling_number::RollingNumber;
+use crate::components::step_accuracy_chart::StepAccuracyChart;
 use crate::components::versus_bar::{GOAL, SIDE_GOAL, VersusBar};
 use crate::idle::Idle;
 use crate::input::{now, use_inputs};
-use crate::state::use_app;
+use crate::state::{Drawer, InView, use_app};
 use crate::storage;
 
 const TICK_MS: u64 = 150;
@@ -126,10 +129,6 @@ pub fn Training(initial_combo: Option<String>) -> impl IntoView {
     let entries = RwSignal::new(Vec::<Entry>::new());
     let clock = RwSignal::new(now());
     let streak = RwSignal::new(0u32);
-    let hits = RwSignal::new(0u32);
-    let attempts = RwSignal::new(0u32);
-    let hits_right = RwSignal::new(0u32);
-    let hits_left = RwSignal::new(0u32);
     let sound_on = RwSignal::new(false);
     let both_sides = RwSignal::new(false);
     let drill_mode = RwSignal::new(false);
@@ -153,6 +152,11 @@ pub fn Training(initial_combo: Option<String>) -> impl IntoView {
         if drill_mode.get() { parse_combo(DRILLS[drill_idx.get()].2) } else { parse_combo(&current().input) }
     });
     let verdict = Memo::new(move |_| steps.with(|st| entries.with(|en| judge(st, en, Some(clock.get())))));
+    // o que já aconteceu com este combo, por lado da tela e por passo; zera junto com a série
+    let session = RwSignal::new(Session::new(&steps.get_untracked()));
+    let total = Memo::new(move |_| session.with(Session::total));
+    let hits_of = move |side: Side| Memo::new(move |_| session.with(|x| x.side(side).tally.hits));
+    let (p1_hits, p2_hits) = (hits_of(Side::P1), hits_of(Side::P2));
 
     // da próxima vez, o Treino abre neste combo (só no modo de combos)
     Effect::new(move |_| {
@@ -160,6 +164,12 @@ pub fn Training(initial_combo: Option<String>) -> impl IntoView {
             s.set_last_combo(&current_id.get());
         }
     });
+    // de quem é a nota e que siglas a gaveta explica primeiro
+    Effect::new(move |_| {
+        let view = InView { fighter: character(&character_id.get()), input: Some(current().input.as_str()) };
+        s.in_view.set((!drill_mode.get()).then_some(view));
+    });
+    on_cleanup(move || s.in_view.set(None));
 
     let restart = move || {
         idle.wake();
@@ -173,10 +183,7 @@ pub fn Training(initial_combo: Option<String>) -> impl IntoView {
         reference.set(Vec::new());
         last_hit.set_value(None);
         streak.set(0);
-        hits.set(0);
-        attempts.set(0);
-        hits_right.set(0);
-        hits_left.set(0);
+        session.set(Session::new(&steps.get_untracked()));
     };
     let go_to = move |id: String| {
         combo_id.set(id);
@@ -324,15 +331,7 @@ pub fn Training(initial_combo: Option<String>) -> impl IntoView {
             for a in fresh.copied().collect::<Vec<_>>() {
                 counted.set_value(Some(a.started_at));
                 let ok = a.success;
-                attempts.update(|n| *n += 1);
-                if ok {
-                    hits.update(|h| *h += 1);
-                    if facing_right.get_untracked() {
-                        hits_right.update(|n| *n += 1);
-                    } else {
-                        hits_left.update(|n| *n += 1);
-                    }
-                }
+                session.update(|x| x.record(Side::facing(facing_right.get_untracked()), &a));
                 streak.update(|s| *s = if ok { *s + 1 } else { 0 });
                 cue = Some(if ok { Tone::Combo } else { Tone::Miss });
             }
@@ -394,11 +393,7 @@ pub fn Training(initial_combo: Option<String>) -> impl IntoView {
     let attempt_ms =
         Memo::new(move |_| verdict.with(|v| v.steps.iter().filter_map(|x| x.gap).sum::<f64>().round() as u32));
     let won = Memo::new(move |_| {
-        if both_sides.get() {
-            hits_right.get() >= SIDE_GOAL && hits_left.get() >= SIDE_GOAL
-        } else {
-            streak.get() >= GOAL
-        }
+        if both_sides.get() { p1_hits.get() >= SIDE_GOAL && p2_hits.get() >= SIDE_GOAL } else { streak.get() >= GOAL }
     });
 
     let status_key = Memo::new(move |_| verdict.with(|v| (v.started_at.map(f64::to_bits), v.done, paused.get())));
@@ -569,10 +564,9 @@ pub fn Training(initial_combo: Option<String>) -> impl IntoView {
                         </p>
                         <div class="board__figures">
                             {move || {
-                                let a = attempts.get();
-                                (a > 0).then(|| {
-                                    let h = hits.get();
-                                    view! { <p class="board__stats">{format!("{h}/{a} ({}%)", h * 100 / a)}</p> }
+                                let t = total.get();
+                                t.rate().map(|rate| view! {
+                                    <p class="board__stats">{format!("{}/{} ({rate}%)", t.hits, t.attempts)}</p>
                                 })
                             }}
                             <p
@@ -587,7 +581,7 @@ pub fn Training(initial_combo: Option<String>) -> impl IntoView {
                     </div>
                 </div>
 
-                <VersusBar streak=streak p1=hits_right p2=hits_left both_sides=both_sides won=won />
+                <VersusBar streak=streak p1=p1_hits p2=p2_hits both_sides=both_sides won=won />
 
                 {move || {
                     let is_modern = !drill_mode.get() && s.control_mode() == sf6_core::progress::ControlMode::Modern;
@@ -640,10 +634,21 @@ pub fn Training(initial_combo: Option<String>) -> impl IntoView {
                                         data-status=move || st().id()
                                     >
                                         <InputString input=step.label.clone() />
-                                        {unread.map(|why| view! {
-                                            <span class="step__unread" role="img" aria-label="Não conferido" title=why>
-                                                <Icon name=IconName::Warning />
-                                            </span>
+                                        {unread.map(|why| {
+                                            let label = step.label.clone();
+                                            view! {
+                                                <button
+                                                    type="button"
+                                                    class="step__unread"
+                                                    aria-label=format!("Não conferido: por que {label} é tracejado")
+                                                    title=why
+                                                    on:click=move |_| {
+                                                        s.drawer.set(Some(Drawer { write: false, unread: Some((label.clone(), why)) }));
+                                                    }
+                                                >
+                                                    <Icon name=IconName::Warning />
+                                                </button>
+                                            }
                                         })}
                                         <div class="step__meta">
                                             {move || {
@@ -785,6 +790,7 @@ pub fn Training(initial_combo: Option<String>) -> impl IntoView {
                         "Som"
                     </button>
                     <CompactButton />
+                    <NotesButton />
                     <button
                         type="button"
                         class="link"
@@ -804,6 +810,8 @@ pub fn Training(initial_combo: Option<String>) -> impl IntoView {
                 <LiveInput held=held socd=socd />
                 <InputLog entries=entries />
             </div>
+
+            <StepAccuracyChart session=session steps=steps />
 
             <p class="sources">
                 {move || {

@@ -1,6 +1,7 @@
 use std::collections::HashSet;
 
 use crate::data::{Character, Combo, ComboWithCharacter, Content, Resource, Situation, content_for};
+use crate::mechanics::Mechanic;
 
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct ComboFilter {
@@ -8,6 +9,7 @@ pub struct ComboFilter {
     pub difficulty: Option<u8>,
     pub resource: Option<Resource>,
     pub situation: Option<Situation>,
+    pub mechanic: Option<&'static Mechanic>,
     pub only_pending: bool,
 }
 
@@ -23,6 +25,7 @@ pub fn filter_combos<'a>(
                 && f.difficulty.is_none_or(|d| c.combo.difficulty == d)
                 && f.resource.is_none_or(|r| c.combo.resource == r)
                 && f.situation.is_none_or(|s| c.combo.situation == Some(s))
+                && f.mechanic.is_none_or(|m| m.matches(&c.combo))
                 && (!f.only_pending || !learned.contains(&c.combo.id))
         })
         .collect()

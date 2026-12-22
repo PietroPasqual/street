@@ -13,6 +13,7 @@ use sf6_core::quiz::Level;
 use wasm_bindgen::JsCast;
 use web_sys::{Element, HtmlElement};
 
+use crate::components::toasts::Toasts;
 use crate::storage;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -38,24 +39,24 @@ pub const NAV_ITEMS: [(PageId, &str); 5] = [
     (PageId::Treino, "Treino"),
 ];
 
-/// Filtros da lista de Combos, guardados enquanto o app está aberto.
+/// Filtros da lista de Combos, guardados enquanto o app está aberto; trocar de jogo os zera.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct CombosView {
     pub character: String,
     pub difficulty: String,
     pub resource: String,
     pub situation: String,
+    pub mechanic: String,
     pub only_pending: bool,
     pub only_mains: bool,
     pub query: String,
 }
 
-/// O que as listas lembram entre uma tela e outra (busca, filtros e rolagem), para "Voltar" cair onde estava.
+/// O que as listas lembram entre uma tela e outra (busca e rolagem), para "Voltar" cair onde estava.
 /// Vale só enquanto o app está aberto e é zerado ao trocar de jogo.
 #[derive(Clone, Debug, Default)]
 pub struct ViewMemory {
     pub characters_query: String,
-    pub combos: CombosView,
     spots: Vec<Spot>,
 }
 
@@ -121,6 +122,23 @@ fn remembers_scroll(page: PageId) -> bool {
 /// `target` é o id do personagem (página do personagem/combos) ou do combo (treino).
 pub type Route = (PageId, Option<String>);
 
+/// De quem a tela está falando, para a gaveta de notas e legenda falar da mesma pessoa.
+#[derive(Clone, Copy)]
+pub struct InView {
+    pub fighter: &'static Character,
+    /// O combo que está no quadro do Treino, na notação do controle escolhido.
+    pub input: Option<&'static str>,
+}
+
+/// A gaveta de notas e legenda, quando aberta.
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct Drawer {
+    /// Aberta para escrever: o foco vai direto para o campo de notas.
+    pub write: bool,
+    /// O passo tracejado em que a pessoa clicou e por que o app não o confere.
+    pub unread: Option<(String, &'static str)>,
+}
+
 #[derive(Clone, Copy)]
 pub struct AppState {
     pub progress: RwSignal<Progress>,
@@ -130,6 +148,11 @@ pub struct AppState {
     pub game: RwSignal<Option<&'static Game>>,
     pub main_ref: NodeRef<Main>,
     pub views: StoredValue<ViewMemory>,
+    pub combos: RwSignal<CombosView>,
+    pub in_view: RwSignal<Option<InView>>,
+    pub palette: RwSignal<bool>,
+    pub drawer: RwSignal<Option<Drawer>>,
+    pub toasts: Toasts,
     /// Janela compacta e "Desempenho máximo", que vale no app todo.
     pub hud: RwSignal<HudPrefs>,
 }
@@ -142,6 +165,12 @@ impl AppState {
             self.progress.update(|p| *p = with_last_character(p, id));
         }
         let from = self.route.with_untracked(|r| r.0);
+        if matches!(page, PageId::Jogos | PageId::Quiz) {
+            self.drawer.set(None);
+        } else if page != from && self.drawer.with_untracked(Option::is_some) {
+            // a explicação era de um passo que não está mais na tela
+            self.drawer.set(Some(Drawer::default()));
+        }
         let main: Option<HtmlElement> = self.main_ref.get_untracked();
         if let Some(main) = &main
             && remembers_scroll(from)
@@ -166,12 +195,29 @@ impl AppState {
         }
     }
 
+    /// Abre a lista de Combos já filtrada, do topo.
+    pub fn show_combos(&self, view: CombosView) {
+        self.combos.set(view);
+        self.views.update_value(|v| v.spots.retain(|x| x.page != PageId::Combos));
+        self.go(PageId::Combos, None);
+    }
+
     pub fn is_learned(&self, combo_id: &str) -> bool {
         self.learned_set.with(|set| set.contains(combo_id))
     }
 
     pub fn toggle(&self, combo_id: &str) {
         self.progress.update(|p| *p = toggle_learned(p, combo_id));
+        let content = content_for(self.game.get_untracked().unwrap_or(&GAMES[0]).id);
+        let Some(row) = content.all_combos().iter().find(|c| c.combo.id == combo_id) else { return };
+        let Some(fighter) = content.get_character(&row.character_id) else { return };
+        let (now, done) = self.progress.with_untracked(|p| {
+            let learned = |id: &str| p.learned.iter().any(|x| x == id);
+            (learned(combo_id), fighter.combos.iter().filter(|c| learned(&c.id)).count())
+        });
+        let what = if now { "aprendido" } else { "voltou para os que faltam" };
+        let count = format!("{}: {done} de {} combos aprendidos", fighter.name, fighter.combos.len());
+        self.toasts.done(format!("{}: {what}", row.combo.name), Some(count));
     }
 
     pub fn is_main(&self, character_id: &str) -> bool {
@@ -265,6 +311,7 @@ impl AppState {
         storage::set(GAME_KEY, game.id);
         if self.game.get_untracked().unwrap_or(&GAMES[0]).id != game.id {
             self.views.set_value(ViewMemory::default());
+            self.combos.set(CombosView::default());
         }
         if self.game.get_untracked().unwrap_or(&GAMES[0]).progress_key != game.progress_key {
             let notation = self.progress.with_untracked(|p| p.notation);

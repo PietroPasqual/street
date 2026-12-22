@@ -1,4 +1,3 @@
-use leptos::html::Textarea;
 use leptos::prelude::*;
 use sf6_core::data::{Combo, Move, difficulty_label};
 use sf6_core::filters::by_difficulty;
@@ -6,7 +5,7 @@ use sf6_core::filters::by_difficulty;
 use crate::components::combo_row::ComboRow;
 use crate::components::input_string::InputString;
 use crate::components::stage::Stage;
-use crate::state::{PageId, use_app};
+use crate::state::{Drawer, InView, PageId, use_app};
 
 fn move_table(moves: &'static [Move], caption: String) -> impl IntoView {
     view! {
@@ -24,7 +23,7 @@ fn move_table(moves: &'static [Move], caption: String) -> impl IntoView {
                     .iter()
                     .map(|mv| {
                         view! {
-                            <tr>
+                            <tr data-move=mv.name.clone()>
                                 <th scope="row">{mv.name.clone()}</th>
                                 <td><InputString input=mv.input.clone() /></td>
                                 <td>{mv.note.clone().unwrap_or_default()}</td>
@@ -90,13 +89,9 @@ pub fn CharacterDetail(id: String) -> impl IntoView {
         }
         .into_any();
     };
-    let notes = NodeRef::<Textarea>::new();
-    let show_notes = move |()| {
-        if let Some(field) = notes.get_untracked() {
-            field.scroll_into_view();
-            let _ = field.focus();
-        }
-    };
+    s.in_view.set(Some(InView { fighter: c, input: None }));
+    on_cleanup(move || s.in_view.set(None));
+    let show_notes = move |()| s.drawer.set(Some(Drawer { write: true, unread: None }));
     let combos = if c.combos.is_empty() {
         view! {
             <div class="empty">
@@ -165,42 +160,20 @@ pub fn CharacterDetail(id: String) -> impl IntoView {
 
             <section class="block">
                 <h2>"Minhas notas"</h2>
-                {
-                    let note_id = c.id.clone();
-                    let note_id_blur = c.id.clone();
-                    let draft = RwSignal::new(s.note_for(&c.id));
-                    let save_seq = StoredValue::new(0u32);
+                {move || {
+                    let note = s.note_for(&c.id);
+                    let label = if note.is_empty() { "Escrever uma nota" } else { "Editar notas" };
                     view! {
-                        <label class="notes">
-                            <span class="sr">{format!("Anotações pessoais para {}", c.name)}</span>
-                            <textarea
-                                node_ref=notes
-                                rows="4"
-                                placeholder="Anote ideias de matchup, okizeme, punições ou lembretes deste lutador..."
-                                prop:value=move || draft.get()
-                                on:input=move |e| {
-                                    let val = event_target_value(&e);
-                                    draft.set(val.clone());
-                                    let seq = save_seq.get_value().wrapping_add(1);
-                                    save_seq.set_value(seq);
-                                    let id = note_id.clone();
-                                    set_timeout(
-                                        move || {
-                                            if save_seq.get_value() == seq {
-                                                s.set_note(&id, &val);
-                                            }
-                                        },
-                                        std::time::Duration::from_millis(400),
-                                    );
-                                }
-                                on:blur=move |_| {
-                                    save_seq.set_value(save_seq.get_value().wrapping_add(1));
-                                    s.set_note(&note_id_blur, &draft.get_untracked());
-                                }
-                            />
-                        </label>
+                        {if note.is_empty() {
+                            view! { <p class="note note--empty">{format!("Nada anotado sobre {} ainda.", c.name)}</p> }
+                        } else {
+                            view! { <p class="note">{note}</p> }
+                        }}
+                        <button type="button" class="btn btn--secondary btn--small" on:click=move |_| show_notes(())>
+                            {label}
+                        </button>
                     }
-                }
+                }}
             </section>
         </article>
     }

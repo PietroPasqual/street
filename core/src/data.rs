@@ -4,6 +4,8 @@ use std::sync::OnceLock;
 
 use serde::{Deserialize, Serialize};
 
+use crate::notation::{Notation, TokenKind, tokenize_with};
+
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]
 pub enum Resource {
@@ -181,6 +183,18 @@ pub struct GlossaryItem {
     pub meaning: String,
 }
 
+impl GlossaryItem {
+    /// Postura de um lutador do Tekken: só interessa a quem joga com ele.
+    pub fn is_stance(&self) -> bool {
+        self.meaning.starts_with("Postura ")
+    }
+
+    /// Explica um sinal de ligação (`>`, `,`, `~`, `:`), e não uma sigla.
+    pub fn is_link(&self) -> bool {
+        self.term.starts_with(['>', ',', '~', ':'])
+    }
+}
+
 /// Uma novidade anunciada do jogo (lutador, temporada ou patch).
 #[derive(Clone, Debug, PartialEq, Deserialize)]
 pub struct UpcomingItem {
@@ -260,6 +274,24 @@ impl Content {
     /// O que uma palavra da notação quer dizer, como está no glossário do jogo.
     pub fn explain(&self, word: &str) -> Option<&str> {
         self.explained.get(word).map(|&i| self.guides.glossary[i].meaning.as_str())
+    }
+
+    /// Os itens do glossário que explicam as palavras destes comandos, sem repetir, na ordem em que aparecem.
+    pub fn explained_in<'a>(
+        &self,
+        inputs: impl IntoIterator<Item = &'a str>,
+        notation: &Notation,
+    ) -> Vec<&GlossaryItem> {
+        let mut found: Vec<usize> = Vec::new();
+        for token in inputs.into_iter().flat_map(|input| tokenize_with(input, notation)) {
+            if let Some(&i) = self.explained.get(&token.value)
+                && token.kind == TokenKind::Text
+                && !found.contains(&i)
+            {
+                found.push(i);
+            }
+        }
+        found.into_iter().map(|i| &self.guides.glossary[i]).collect()
     }
 
     pub fn upcoming(&self) -> &Upcoming {

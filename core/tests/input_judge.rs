@@ -514,3 +514,25 @@ fn todo_passo_dos_combos_ou_e_conferido_ou_diz_por_que_nao() {
         }
     }
 }
+
+#[test]
+fn a_tentativa_terminada_diz_em_que_passo_quebrou() {
+    let steps = parse_combo("5LP, 5MP, 5HP");
+    // LP, MP e o botão errado; depois, só o LP e nada mais; e uma inteira
+    let entries = [
+        p(0.0, 5, &[LP]),
+        p(200.0, 5, &[MP]),
+        p(400.0, 5, &[LK]),
+        p(3000.0, 5, &[LP]),
+        p(6000.0, 5, &[LP]),
+        p(6200.0, 5, &[MP]),
+        p(6400.0, 5, &[HP]),
+    ];
+    let v = judge(&steps, &entries, Some(7000.0));
+    assert_eq!(v.finished.iter().map(|a| a.failed_step).collect::<Vec<_>>(), [Some(2), Some(1), None]);
+
+    // o primeiro golpe com o movimento errado também é uma quebra, no primeiro passo
+    let hadoken = parse_combo("236P, 5HP");
+    let v = judge(&hadoken, &[p(0.0, 5, &[LP])], Some(1000.0));
+    assert_eq!(v.finished.iter().map(|a| a.failed_step).collect::<Vec<_>>(), [Some(0)]);
+}

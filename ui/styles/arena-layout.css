@@ -1,6 +1,6 @@
 /* ---------- estrutura ---------- */
 
-.shell { display: grid; grid-template-columns: 14.5rem 1fr; grid-template-rows: minmax(0, 1fr); height: 100%; }
+.shell { display: grid; grid-template-columns: 14.5rem minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); height: 100%; }
 
 .sidebar {
   display: flex;
@@ -19,6 +19,26 @@
 .brand__text { display: flex; flex-direction: column; line-height: 1; }
 .brand__name { font-family: var(--display); font-size: 1.55rem; font-weight: 900; letter-spacing: 0.01em; }
 .brand__tag { margin-top: 0.2rem; font-size: 0.72rem; color: var(--muted); }
+
+/* parece um campo porque leva a um: a busca abre por cima da tela */
+.find {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0 0 -0.75rem;
+  padding: 0.5rem 0.6rem;
+  border: 1px solid var(--line-strong);
+  border-bottom-color: var(--line-field);
+  border-radius: var(--r-control);
+  background: var(--bg-canvas);
+  color: var(--muted);
+  font-size: 0.92rem;
+  text-align: left;
+}
+.find:hover { color: var(--text); border-color: var(--accent); }
+.find .icon { width: 1.1rem; height: 1.1rem; }
+.find__label { flex: 1; white-space: nowrap; }
+.find .nav__key { flex-shrink: 0; white-space: nowrap; }
 
 nav { display: flex; flex-direction: column; gap: 2px; }
 
@@ -360,7 +380,7 @@ button.game:hover .game__art { filter: brightness(1.14); }
 .cons li::before { content: '−'; position: absolute; left: 0; color: var(--bad); font-weight: 700; }
 .compare .cons { margin-top: 0.3rem; }
 
-.glossary { display: grid; grid-template-columns: repeat(auto-fill, minmax(20rem, 1fr)); gap: 0.25rem 2rem; margin: 0; }
+.glossary { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(20rem, 100%), 1fr)); gap: 0.25rem 2rem; margin: 0; }
 .glossary div { padding: 0.6rem 0; border-top: 1px solid var(--line); }
 .glossary dt { font-weight: 600; color: var(--text); }
 .glossary dd { margin: 0.15rem 0 0; color: var(--muted); font-size: 0.875rem; }
@@ -579,6 +599,9 @@ button.game:hover .game__art { filter: brightness(1.14); }
 .moves thead th { font-size: 0.85rem; color: var(--muted); font-weight: 400; border-top: 0; }
 .moves tbody th { font-weight: 600; width: 30%; }
 .moves td:last-child { color: var(--muted); font-size: 0.875rem; }
+/* golpe trazido pela busca */
+.moves tr[data-found] :is(th, td) { background: rgb(var(--accent-rgb) / 0.12); }
+.moves tr[data-found] th { box-shadow: -4px 0 0 var(--accent); }
 
 /* ---------- combos ---------- */
 
@@ -607,12 +630,14 @@ button.game:hover .game__art { filter: brightness(1.14); }
 }
 
 @media (max-width: 900px) {
-  .shell { grid-template-columns: 1fr; grid-template-rows: auto 1fr; }
+  .shell { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
   /* a altura é curta na janela mínima (720x560): o menu cabe em duas linhas, com a marca só no desenho */
   .sidebar { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 0.35rem 0.6rem; padding: 0.4rem 0.75rem; border-right: 0; border-bottom: 1px solid var(--line); }
   .brand { padding: 0; }
   .brand__mark { width: 2.1rem; height: 2.1rem; }
   .brand__text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .find { margin: 0; padding: 0.4rem; }
+  .find__label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   nav { flex-direction: row; flex-wrap: wrap; gap: 0; }
   .nav__item { gap: 0.45rem; padding: 0.5rem 0.8rem; }
   .nav__key { display: none; }

@@ -10,6 +10,9 @@ pub enum IconName {
     Target,
     Star,
     Warning,
+    Search,
+    Note,
+    Swap,
 }
 
 impl IconName {
@@ -32,6 +35,11 @@ impl IconName {
                 r#"<path d="M12 4 2.8 20h18.4z"/><path d="M12 10v4.6"/>"#,
                 r#"<circle cx="12" cy="17.3" r=".9" fill="currentColor" stroke="none"/>"#,
             ),
+            IconName::Search => r#"<circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.4 15.4 5.1 5.1"/>"#,
+            IconName::Note => {
+                r#"<path d="M5 3.5h9.5L19 8v12.5H5z"/><path d="M14.5 3.5V8H19M8.5 12.5h7M8.5 16.5h4.5"/>"#
+            }
+            IconName::Swap => r#"<path d="M4 8.5h15M15 4.5l4 4-4 4M20 15.5H5M9 11.5l-4 4 4 4"/>"#,
             IconName::Target => concat!(
                 r#"<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/>"#,
                 r#"<circle cx="12" cy="12" r="1" fill="currentColor" stroke="none"/>"#,

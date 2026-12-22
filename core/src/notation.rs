@@ -166,6 +166,11 @@ pub enum WordTone {
 }
 
 impl Notation {
+    /// Os sinais de ligação que a comunidade do jogo escreve, na ordem da legenda.
+    pub fn link_signs(&self) -> &'static [&'static str] {
+        if self.style == Style::Tekken { &[">", ",", "~", ":"] } else { &[">", ",", "~"] }
+    }
+
     pub fn link(&self, sep: &str) -> Link {
         match (self.style, sep) {
             (_, "~") => Link::Chain,

@@ -91,14 +91,26 @@ O Strive tem o mesmo guia do SF6, com o conteúdo dele:
 - O **Treino** do Strive, por enquanto, só mostra o combo escolhido em tamanho grande; a leitura dos comandos
   chega numa próxima versão. Use o Training Mode do jogo.
 
+## Busca, notas e avisos
+
+- **Ctrl+K** abre a busca em qualquer tela com menu: lutadores, golpes, combos por mecânica (Drive Rush, Punish
+  Counter, Tornado, Roman Cancel…), telas, ajustes e troca de jogo, tudo pelo teclado. A mecânica escolhida vira o
+  filtro **Mecânica** da tela Combos. Se o Ctrl estiver calibrado para o jogo, no Treino ele continua sendo golpe.
+- A gaveta **Notas e legenda** guarda as suas notas de cada lutador e explica as siglas do combo na tela. Ela abre
+  ao lado do Treino sem parar a leitura; em janela estreita, passa por cima. **Esc** fecha.
+- Copiar um combo ou marcá-lo como aprendido mostra um aviso no canto, que some sozinho.
+
 ## Visual
 
-Identidade própria, "Arena": a estrutura limpa do app do Xbox para PC com a linguagem dos jogos de
-luta atuais, sem copiar a arte de nenhum: a dupla rival magenta (P1) e ciano (P2), cortes na diagonal,
-retícula de quadrinho nas capas dos lutadores, letra gigante nos títulos e um respingo de tinta quando
-o combo sai. Tudo o que é clicável é uma placa inclinada com um filete colorido na ponta. Cada lutador
-aparece com o retrato oficial na página dele, no destaque do início e nos cartões, e com o rosto no elenco
-e na lista de combos.
+Identidade própria, "Arena 2.0": transmissão de torneio com placar de fliperama. Cada jogo tem o seu tema: ciano e
+âmbar no Street Fighter 6, violeta e ouro no Tekken 8, carmesim e laranja no Strive. A página do lutador é um palco
+com o retrato oficial, o elenco lembra uma tela de seleção de personagem e cada combo é uma fita de teclas na cor do
+botão, com um desenho diferente para cancelar, linkar e emendar. As cores ficam todas em `ui/styles/tokens.css`, e
+`core/tests/theme.rs` calcula o contraste do texto nos três temas.
+
+O movimento fica no que está sendo treinado: um feixe corre no passo da vez, os contadores rolam e a barra P1 ↔ P2
+acende a cada acerto. Depois de 3 segundos sem comando o feixe para. Com o movimento reduzido do sistema, ou com
+**Desempenho máximo** ligado (na busca ou na janela compacta), nada se mexe.
 
 ## Como é feito
 
@@ -141,6 +153,12 @@ Atalhos: **F2** troca o lado da tela (o combo é sempre lido com o personagem ol
 e **F4** pausa a leitura. A tecla aparece dentro do próprio botão e acende quando ele está ligado.
 Os dois podem ser recalibrados.
 
+O **Resumo da sessão** compara o acerto dos dois lados da tela e mostra, passo a passo, onde o combo quebra. Com três
+tentativas num passo ele já aponta o **gargalo**, com o lado: "Passo 2: 33% de acerto no lado P2". "Zerar" ou trocar
+de combo começa outra conta; nada disso fica salvo.
+
+O botão **Som** liga três sons curtos: clique no passo certo, acorde no combo fechado e um grave no erro.
+
 Para conferir a leitura num olhar, o **painel ao vivo** embaixo do combo acende a alavanca e os botões que
 estão apertados, mesmo com a leitura pausada. Cada golpe certo mostra os frames desde o anterior e, ao lado,
 os do seu último acerto, para você ver se adiantou ou atrasou.
@@ -159,7 +177,7 @@ O que ele lê e o que não lê:
 - Controles e hitboxes do tipo XInput (Xbox e compatíveis) são lidos mesmo com o jogo em foco.
   Outros controles (DualShock, DualSense) são lidos pela API de gamepad da janela.
 - Passos como Drive Rush, Drive Impact, Super Arts e golpes no ar aparecem tracejados como
-  "não verificado": o app não consegue julgar esses com segurança.
+  "não verificado": o app não consegue julgar esses com segurança. O aviso no canto do passo explica o motivo.
 
 ## Vindo da versão anterior
 

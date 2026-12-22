@@ -2,7 +2,10 @@
 pub mod bindings;
 pub mod combo;
 pub mod direction;
+pub mod fight;
 pub mod judge;
 pub mod log;
 pub mod recorder;
+pub mod sim;
+pub mod timing;
 pub mod types;

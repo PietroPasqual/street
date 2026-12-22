@@ -3,6 +3,7 @@ use leptos::prelude::*;
 use sf6_core::data::{Character, Content, content_for};
 use sf6_core::filters::by_difficulty;
 use sf6_core::games::{GAME_KEY, GAMES, Game};
+use sf6_core::history::History;
 use sf6_core::hud::HudPrefs;
 use sf6_core::notation::Notation;
 use sf6_core::progress::{
@@ -10,6 +11,7 @@ use sf6_core::progress::{
     with_last_character, with_last_combo, with_level,
 };
 use sf6_core::quiz::Level;
+use sf6_core::version::Updates;
 use wasm_bindgen::JsCast;
 use web_sys::{Element, HtmlElement};
 
@@ -139,6 +141,12 @@ pub struct Drawer {
     pub unread: Option<(String, &'static str)>,
 }
 
+/// O dia de hoje no fuso do computador, contado desde 01/01/1970.
+pub fn today() -> i32 {
+    let now = js_sys::Date::new_0();
+    ((now.get_time() - now.get_timezone_offset() * 60_000.0) / 86_400_000.0).floor() as i32
+}
+
 #[derive(Clone, Copy)]
 pub struct AppState {
     pub progress: RwSignal<Progress>,
@@ -155,6 +163,10 @@ pub struct AppState {
     pub toasts: Toasts,
     /// Janela compacta e "Desempenho máximo", que vale no app todo.
     pub hud: RwSignal<HudPrefs>,
+    /// Os acertos de cada combo, por dia.
+    pub history: RwSignal<History>,
+    /// A última versão publicada que o app viu.
+    pub updates: RwSignal<Updates>,
 }
 
 impl AppState {

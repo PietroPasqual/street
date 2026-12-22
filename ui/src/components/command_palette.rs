@@ -8,11 +8,13 @@ use sf6_core::palette::score_with_aliases;
 use sf6_core::progress::{ControlMode, NotationMode};
 use wasm_bindgen::JsCast;
 
+use crate::bridge;
 use crate::components::art::Face;
 use crate::components::icon::{Icon, IconName};
 use crate::components::input_string::InputString;
 use crate::components::sidebar::icon_for;
 use crate::state::{AppState, CombosView, Drawer, NAV_ITEMS, PageId, use_app};
+use crate::update;
 
 /// Ctrl+K (ou Cmd+K) abre a paleta.
 pub fn opens_palette(e: &KeyboardEvent) -> bool {
@@ -29,6 +31,8 @@ enum Action {
     Notation(NotationMode),
     Control(ControlMode),
     Calm(bool),
+    /// Liga ou desliga o aviso de versão nova.
+    Updates(bool),
     Notes,
     /// Leva o que foi digitado para a busca da tela Combos.
     Search,
@@ -103,6 +107,12 @@ fn groups(s: AppState) -> Vec<Group> {
         "",
         Action::Calm(!calm),
     ));
+    if bridge::available() {
+        let on = s.updates.with(|u| !u.off);
+        let verb = if on { "Desligar" } else { "Ligar" };
+        let aliases = "atualização atualizar update internet";
+        settings.push(entry(format!("{verb} aviso de versão nova"), aliases, "", Action::Updates(!on)));
+    }
     settings.push(entry("Abrir notas e legenda", "anotações glossário notação tracejado ajuda", "", Action::Notes));
 
     // os golpes-chave repetem alguns dos especiais: cada golpe aparece uma vez
@@ -202,6 +212,11 @@ fn perform(s: AppState, action: Action, typed: String) {
             s.hud.update(|h| h.calm = on);
             let state = if on { "ligado: sem brilho e sem movimento" } else { "desligado" };
             s.toasts.done(format!("Desempenho máximo {state}"), None);
+        }
+        Action::Updates(on) => {
+            update::turn(s, on);
+            let state = if on { "ligado: uma consulta por dia" } else { "desligado: o app não usa a internet" };
+            s.toasts.done(format!("Aviso de versão nova {state}"), None);
         }
         Action::Notes => s.drawer.set(Some(Drawer::default())),
     }
@@ -340,7 +355,7 @@ pub fn CommandPalette() -> impl IntoView {
             Action::Page(page) => icon(icon_for(page)),
             Action::Game(_) => icon(IconName::Pad),
             Action::Notes => icon(IconName::Note),
-            Action::Notation(_) | Action::Control(_) | Action::Calm(_) => icon(IconName::Swap),
+            Action::Notation(_) | Action::Control(_) | Action::Calm(_) | Action::Updates(_) => icon(IconName::Swap),
             Action::Search => icon(IconName::Search),
         };
         let command = match e.action {

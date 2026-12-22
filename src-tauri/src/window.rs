@@ -2,7 +2,7 @@
 
 use std::sync::Mutex;
 
-use serde::Deserialize;
+use sf6_core::hud::{Mode, Monitor, Place, place};
 use tauri::window::Color;
 use tauri::{LogicalSize, PhysicalPosition, PhysicalSize, Runtime, Window};
 
@@ -36,8 +36,6 @@ impl CompactState {
     }
 }
 
-pub const COMPACT: (f64, f64) = (620.0, 340.0);
-pub const STRIP: (f64, f64) = (720.0, 140.0);
 const NORMAL_MIN: (f64, f64) = (720.0, 560.0);
 /// O fundo da janela normal (o mesmo do `tauri.conf.json`).
 const BACKGROUND: Color = Color(0x08, 0x0a, 0x0f, 0xff);
@@ -45,45 +43,34 @@ const BACKGROUND: Color = Color(0x08, 0x0a, 0x0f, 0xff);
 /// Atalho global que devolve os cliques à janela compacta quando eles passam para o jogo.
 pub use sf6_core::hud::RELEASE_SHORTCUT;
 
-/// Formato da janela compacta: o cartão (placar, passos e histórico) ou a faixa (só contador e passos,
-/// numa linha, para encaixar acima ou abaixo da barra de vida).
-#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Deserialize)]
-#[serde(rename_all = "lowercase")]
-pub enum Shape {
-    #[default]
-    Card,
-    Strip,
-}
-
-impl Shape {
-    pub fn size(self) -> (f64, f64) {
-        match self {
-            Shape::Card => COMPACT,
-            Shape::Strip => STRIP,
-        }
-    }
-
-    /// Menor tamanho a que a pessoa pode encolher a janela neste formato.
-    pub fn min(self) -> (f64, f64) {
-        match self {
-            Shape::Card => (360.0, 220.0),
-            Shape::Strip => (360.0, 110.0),
-        }
-    }
-}
-
 /// O que a janela compacta precisa da janela de verdade (separado para dar para testar sem o Windows).
 pub trait Frame {
     /// Posição e tamanho atuais (o da tela, se maximizada) e se está maximizada.
     fn bounds(&self) -> Option<Bounds>;
     fn maximize(&self);
     fn unmaximize(&self);
-    /// `Some`: tamanho e mínimo da janela compacta naquele formato. `None`: só o mínimo normal.
-    fn set_compact_size(&self, shape: Option<Shape>);
+    /// `Some`: o tamanho da janela compacta naquele modo, fixo. `None`: só o mínimo normal.
+    fn set_compact_size(&self, mode: Option<Mode>);
+    fn set_place(&self, at: Place);
+    /// Os monitores ligados e qual deles é o da janela.
+    fn monitors(&self) -> (Vec<Monitor>, usize);
     fn set_bounds(&self, b: Bounds);
     fn set_on_top(&self, on: bool);
     /// Fundo transparente: a interface pinta o próprio fundo, com a opacidade que a pessoa escolheu.
     fn set_see_through(&self, on: bool);
+    /// Sem barra de título, sem sombra e sem borda para esticar; clicar nela não tira o foco do jogo.
+    fn set_overlay(&self, on: bool);
+}
+
+fn monitor(m: &tauri::window::Monitor) -> Monitor {
+    let area = m.work_area();
+    Monitor {
+        x: area.position.x,
+        y: area.position.y,
+        width: area.size.width,
+        height: area.size.height,
+        scale: m.scale_factor(),
+    }
 }
 
 impl<R: Runtime> Frame for Window<R> {
@@ -104,17 +91,27 @@ impl<R: Runtime> Frame for Window<R> {
     fn unmaximize(&self) {
         let _ = Window::unmaximize(self);
     }
-    fn set_compact_size(&self, shape: Option<Shape>) {
-        match shape {
-            Some(shape) => {
-                let ((w, h), (mw, mh)) = (shape.size(), shape.min());
-                let _ = self.set_min_size(Some(LogicalSize::new(mw, mh)));
-                let _ = self.set_size(LogicalSize::new(w, h));
+    fn set_compact_size(&self, mode: Option<Mode>) {
+        match mode {
+            Some(mode) => {
+                let (w, h) = mode.size();
+                let size = LogicalSize::new(f64::from(w), f64::from(h));
+                let _ = self.set_min_size(Some(size));
+                let _ = self.set_size(size);
             }
             None => {
                 let _ = self.set_min_size(Some(LogicalSize::new(NORMAL_MIN.0, NORMAL_MIN.1)));
             }
         }
+    }
+    fn set_place(&self, at: Place) {
+        let _ = self.set_position(PhysicalPosition::new(at.x, at.y));
+    }
+    fn monitors(&self) -> (Vec<Monitor>, usize) {
+        let all: Vec<Monitor> = self.available_monitors().unwrap_or_default().iter().map(monitor).collect();
+        let here = self.current_monitor().ok().flatten().map(|m| monitor(&m));
+        let current = all.iter().position(|m| Some(*m) == here).unwrap_or(0);
+        (all, current)
     }
     fn set_bounds(&self, b: Bounds) {
         let _ = self.set_position(PhysicalPosition::new(b.x, b.y));
@@ -130,37 +127,44 @@ impl<R: Runtime> Frame for Window<R> {
             let _ = webview.set_background_color(Some(color));
         }
     }
+    fn set_overlay(&self, on: bool) {
+        let _ = self.set_decorations(!on);
+        let _ = self.set_shadow(!on);
+        let _ = self.set_resizable(!on);
+        let _ = self.set_focusable(!on);
+    }
 }
 
-/// Liga ou desliga a janela compacta. Ligar de novo com outro formato só troca o tamanho
-/// (o tamanho normal guardado continua o de antes da primeira vez).
-pub fn toggle_compact(state: &Mutex<CompactState>, w: &impl Frame, on: bool, shape: Shape) {
+/// Liga ou desliga a janela compacta. Ligar de novo com outro modo só troca o tamanho e o lugar
+/// (o tamanho normal guardado continua o de antes da primeira vez). `at` é onde a pessoa a deixou naquele modo.
+pub fn toggle_compact(state: &Mutex<CompactState>, w: &impl Frame, on: bool, mode: Mode, at: Option<Place>) {
     let mut st = state.lock().unwrap_or_else(|e| e.into_inner());
     if on {
         // maximizada, a janela informa o tamanho da tela: desmaximiza antes para guardar o tamanho normal
         let maximized = w.bounds().is_some_and(|b| b.maximized);
-        w.unmaximize();
+        if maximized {
+            w.unmaximize();
+        }
         if let Some(b) = w.bounds() {
             st.enter(Bounds { maximized, ..b });
         }
-        w.set_compact_size(Some(shape));
+        let (monitors, current) = w.monitors();
+        w.set_overlay(true);
+        // primeiro o lugar: o tamanho segue a escala do monitor em que ela cair
+        if let Some(at) = place(at, mode, &monitors, current) {
+            w.set_place(at);
+        }
+        w.set_compact_size(Some(mode));
         w.set_on_top(true);
         w.set_see_through(true);
-    } else {
+    } else if let Some(b) = st.leave() {
         w.set_see_through(false);
         w.set_on_top(false);
-        let restore = st.leave();
+        w.set_overlay(false);
         w.set_compact_size(None);
-        if let Some(b) = restore {
-            w.set_bounds(b);
-            if b.maximized {
-                w.maximize();
-            }
+        w.set_bounds(b);
+        if b.maximized {
+            w.maximize();
         }
     }
-}
-
-/// Liga ou desliga a janela compacta da janela do app.
-pub fn set_compact<R: Runtime>(state: &Mutex<CompactState>, w: &Window<R>, on: bool, shape: Shape) {
-    toggle_compact(state, w, on, shape);
 }

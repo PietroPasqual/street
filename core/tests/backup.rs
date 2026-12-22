@@ -1,11 +1,12 @@
 use sf6_core::backup::{HUD_KEY, backup_keys, make_backup, read_backup};
 use sf6_core::games::GAME_KEY;
+use sf6_core::history::HISTORY_KEY;
 use sf6_core::input::bindings::{BINDINGS_KEY, default_bindings, save_bindings};
 
 #[test]
 fn chaves_cobrem_jogo_progresso_de_cada_jogo_calibracao_e_janela() {
     let keys = backup_keys();
-    for k in [GAME_KEY, "sf6guia:progress", "hitconfirm:progress:ggst", BINDINGS_KEY, HUD_KEY] {
+    for k in [GAME_KEY, "sf6guia:progress", "hitconfirm:progress:ggst", BINDINGS_KEY, HUD_KEY, HISTORY_KEY] {
         assert!(keys.contains(&k), "{k}");
     }
     assert!(!keys.contains(&""));
@@ -15,11 +16,13 @@ fn chaves_cobrem_jogo_progresso_de_cada_jogo_calibracao_e_janela() {
 fn vai_e_volta_sem_perder_nada() {
     let progress = r#"{"learned":["ryu-a","ryu-b"],"notation":"numpad"}"#.to_owned();
     let bindings = save_bindings(&default_bindings());
+    let history = r#"{"combos":{"ryu-a":{"days":[{"day":20809,"train":{"attempts":3,"hits":2}}]}}}"#;
     let text = make_backup(
         &[
             (GAME_KEY, Some("ggst".into())),
             ("sf6guia:progress", Some(progress.clone())),
             ("hitconfirm:progress:ggst", None),
+            (HISTORY_KEY, Some(history.into())),
             (BINDINGS_KEY, Some(bindings.clone())),
         ],
         "2026-12-17T12:00:00Z",
@@ -41,6 +44,7 @@ fn vai_e_volta_sem_perder_nada() {
         [
             "Jogo escolhido: Guilty Gear -Strive-",
             "Street Fighter 6: 2 combos aprendidos",
+            "Histórico de treino: 1 combo",
             "Calibração de teclas e botões"
         ]
     );

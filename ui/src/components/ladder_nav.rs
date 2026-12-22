@@ -1,5 +1,5 @@
 use leptos::prelude::*;
-use sf6_core::data::Character;
+use sf6_core::data::Combo;
 use sf6_core::filters::ladder_neighbors;
 
 /// Um degrau vizinho: id e nome do combo.
@@ -9,13 +9,13 @@ type Rung = Option<(String, String)>;
 /// Nas pontas da escada a seta correspondente fica desligada.
 #[component]
 pub fn LadderNav(
-    #[prop(into)] character: Signal<&'static Character>,
+    #[prop(into)] ladder: Signal<Vec<&'static Combo>>,
     #[prop(into)] combo_id: Signal<String>,
     #[prop(into)] on_pick: Callback<String>,
 ) -> impl IntoView {
-    let rung = |c: Option<&sf6_core::data::Combo>| -> Rung { c.map(|c| (c.id.clone(), c.name.clone())) };
+    let rung = |c: Option<&Combo>| -> Rung { c.map(|c| (c.id.clone(), c.name.clone())) };
     let neighbors = Memo::new(move |_| {
-        let (prev, next) = ladder_neighbors(&character.get().combos, &combo_id.get());
+        let (prev, next) = ladder.with(|l| ladder_neighbors(l, &combo_id.get()));
         (rung(prev), rung(next))
     });
     let prev = move || neighbors.with(|n| n.0.clone());

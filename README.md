@@ -4,7 +4,7 @@
 configurações de teclado, controle e hitbox, guia dos personagens (especiais, supers, plano de jogo) e
 combos para treinar, com marcação de progresso, e uma tela de **Treino** que lê o seu teclado, controle
 ou hitbox enquanto você joga e mostra onde o combo quebrou (por enquanto, só no Street Fighter 6).
-Funciona offline.
+Funciona offline; a internet só serve para o aviso de versão nova, que dá para desligar.
 
 > Projeto de fã, gratuito e sem vínculo com a Capcom, a Bandai Namco ou a Arc System Works. Os retratos e rostos dos
 > lutadores do Street Fighter 6 (em `ui/art/sf6`) são arte oficial, © CAPCOM, obtida na wiki SuperCombo e
@@ -110,7 +110,7 @@ botão, com um desenho diferente para cancelar, linkar e emendar. As cores ficam
 
 O movimento fica no que está sendo treinado: um feixe corre no passo da vez, os contadores rolam e a barra P1 ↔ P2
 acende a cada acerto. Depois de 3 segundos sem comando o feixe para. Com o movimento reduzido do sistema, ou com
-**Desempenho máximo** ligado (na busca ou na janela compacta), nada se mexe.
+**Desempenho máximo** ligado (na busca ou em Calibrar teclas e botões), nada se mexe.
 
 ## Como é feito
 
@@ -149,13 +149,86 @@ No Linux, instale antes as bibliotecas do WebKitGTK
    (direção faltando, botão errado, demora entre golpes). Com 10 acertos seguidos, o app oferece
    marcar o combo como aprendido.
 
-Atalhos: **F2** troca o lado da tela (o combo é sempre lido com o personagem olhando para a frente)
-e **F4** pausa a leitura. A tecla aparece dentro do próprio botão e acende quando ele está ligado.
-Os dois podem ser recalibrados.
+A janela compacta tem dois modos, trocados no botão **Treino / Luta** ou com **F6**:
+- **Treino** (560 × 110): o passo da vez ampliado, os seguintes, quantos seguidos e uma linha com o motivo do erro.
+- **Luta** (360 × 44): o combo e a conta, como "3 de 5". Golpe solto não conta: a tentativa só vale quando você passa
+  do primeiro golpe. O lado da tela sai dos seus comandos, sem F2. O resultado fica aceso por 2 segundos.
+
+Os botões da janela só aparecem com o mouse em cima, e qualquer outra parte dela serve para arrastar. Cada modo reabre
+onde você o deixou. A transparência e o **Desempenho máximo** ficam em Calibrar teclas e botões.
+
+| Tecla | O que faz |
+|---|---|
+| F2 | Troca o lado da tela (só no Treino) |
+| F3 | Ouvir o ritmo do combo |
+| F4 | Pausa a leitura |
+| F6 | Treino / Luta |
+| F7 | Esconde a janela compacta, sem parar a leitura |
+| F8 | Próximo combo |
+| F9 | Zera a conta |
+| F10 | Pegou no jogo: o tempo da última tentativa passa a valer, mesmo que o app tenha reprovado |
+| H, Y | Drive Parry (MP+MK) e Drive Impact (HP+HK) num botão só |
+
+Todas podem ser recalibradas, também para um botão do controle. O jogo recebe o mesmo aperto, então escolha para os
+atalhos um botão que não faça nada nele.
+
+### Treinar por situação
+
+No Treino, **Situação** deixa na lista só os combos de punição, canto, anti-aéreo e assim por diante. No Street Fighter 6,
+**Como deixar o jogo para treinar** diz as opções do Modo de Treinamento para o combo aberto, em duas partes: primeiro a
+execução, com o boneco parado, e depois a decisão, com o boneco variando. Os nomes em português vêm do
+[manual da Capcom](https://game.capcom.com/manual/SF6/pt-br/ps5/page/8/6). O manual não descreve as opções do boneco: essas
+vêm de guias da comunidade ([1](https://note.com/pinogane/n/n651caa6c902e?hl=en),
+[2](https://note.com/rokujokazuma/n/nfc9210d3577e?hl=en),
+[3](https://clip.dor.gg/en/blog/street-fighter-6-training-mode)) e aparecem com o nome em inglês entre aspas.
 
 O **Resumo da sessão** compara o acerto dos dois lados da tela e mostra, passo a passo, onde o combo quebra. Com três
 tentativas num passo ele já aponta o **gargalo**, com o lado: "Passo 2: 33% de acerto no lado P2". "Zerar" ou trocar
-de combo começa outra conta; nada disso fica salvo.
+de combo começa outra conta.
+
+### Ouvir e ver o ritmo
+
+A linha **Ritmo**, embaixo dos passos, mostra em que momento cada golpe cai, e a linha **Você**, os seus. Antes de tentar,
+cada passo diz quantos frames esperar: "ritmo 31f". **Ouvir o ritmo** (F3) toca um clique por golpe e acende o passo;
+**Mais devagar** toca na metade da velocidade. O som do ritmo não depende do botão **Som**.
+
+Os tempos vêm de um acerto que você confirmou com F10 ou, sem ele, dos dados de frames da
+[SuperCombo](https://wiki.supercombo.gg/w/Street_Fighter_6) (dezembro de 2026, em `core/data/sf6/frames.json`). Marca
+tracejada é aproximada: a wiki não tem o número ou a rota depende de um pulo, de uma corrida ou de um atraso.
+
+### Um trecho, combos misturados e confirmação
+
+- **Trecho** repete só dois golpes do combo (ou um pouco mais, quando eles dependem do anterior). O passo apontado como
+  gargalo ganha o botão **Treinar só este trecho**. Não conta no histórico do combo.
+- **Misturar os que já sei** sorteia entre os combos do lutador marcados como aprendidos ou com 10 seguidos em algum dia. Troca
+  a cada acerto ou a cada dois erros seguidos; F8 sorteia outro. Misturar costuma ajudar a fixar em estudos de laboratório; o
+  efeito em jogo de luta é incerto.
+- **Confirmação** treina a decisão, sem o jogo: comece o combo e, quando o primeiro golpe encostaria, aparece **Acertou**
+  (termine) ou **Defendeu** (segure), ao acaso. O app mede a sua reação em frames. Ele sorteia porque não vê a tela: com o
+  jogo, use o boneco com defesa aleatória, como explica o guia de cada combo.
+
+### Cedo, tarde e histórico
+
+No Street Fighter 6, o app refaz cada tentativa por dentro com os tempos dos golpes no jogo, para o erro daqui ser o erro de
+lá. Nada disso aparece na tela, só o resultado:
+
+- **Cedo demais** (mais de 4 frames antes de o golpe anterior acabar), o jogo ignora o aperto, e o app também: dá para
+  apertar de novo. Se nada mais vier, o motivo é "Cedo: 7f antes, o jogo ignora".
+- **Tarde demais**, o golpe sai mas o rival já se defende: "Tarde: 8f depois, não pega mais". Num cancelamento:
+  "Tarde: 4f depois, não cancela".
+- **Na beirada**, vale, com o aviso "No limite: no jogo pode não sair".
+- Esbarrar num botão no meio de um golpe que não emenda em nada não quebra o combo.
+
+Counter Hit, Punish Counter e Drive Rush entram na conta. Ela não opina sobre atraso com o rival no ar, depois de Super ou
+Drive Impact, com pulo ou corrida no meio, nem quando a wiki não tem o número. Se o app reprovar um combo que você viu pegar,
+aperte **Pegou no jogo** (F10): aquele tempo passa a valer.
+
+Onde não há esses números, o app compara com o seu próprio ritmo, a partir de 5 acertos, e avisa a partir de 5 frames de
+diferença: "Passo 2 cedo: 7f antes do seu costume". Depois de um acerto confirmado com F10, a comparação é com ele, em
+qualquer combo. Isso é só um aviso: a tentativa continua valendo.
+
+O **Histórico deste combo** guarda por dia os acertos do Treino e da Luta e a melhor série, e "Zerar" não o apaga. Combos
+parados há uma semana ou mais aparecem no Início, em **Para revisar**. Tudo fica só neste computador e entra no backup.
 
 O botão **Som** liga três sons curtos: clique no passo certo, acorde no combo fechado e um grave no erro.
 
@@ -168,6 +241,14 @@ Como o juiz lê:
 - Cada movimento vale para um golpe só: um `236` já usado, mesmo na tentativa anterior, não serve para o seguinte.
 - Se você erra e já recomeça do primeiro golpe, a tentativa quebrada conta e a nova é lida desde o começo.
 - Depois de especial, pulo, Drive Impact ou Super, dá mais tempo para o próximo golpe, por causa da animação.
+- Cancelar um golpe tem o limite do próprio golpe. Sem esse número, 24 frames no fraco, 30 no médio e 36 no forte.
+- Cancelar um golpe em Drive Rush pede neutro ou frente: com trás segurado, o passo falha
+  ([anúncio de julho de 2023](https://www.shacknews.com/article/136299/street-fighter-6-sf6-rashid-update-drive-rush-cancel)).
+  Com baixo segurado o passo vale e recebe um aviso, porque não achamos fonte oficial sobre isso.
+- Um golpe lento, como o 6HK do Zangief, dá mais tempo para o seguinte: o limite só corre depois que ele acaba.
+- Drive Rush (depois do Parry ou cancelando um golpe), Drive Impact, Super e golpe no ar contam em qualquer ponto do
+  combo. Sem um deles, a tentativa falha: "Faltou o Drive Rush".
+- Golpe de carga diz quanto você segurou: "Carga curta em ←: 20 de 45 frames."
 - Cima e baixo juntos dão neutro, como no SF6. Dá para trocar para "Cima vence" na calibração.
 
 O que ele lê e o que não lê:
@@ -176,8 +257,8 @@ O que ele lê e o que não lê:
   Ao sair da tela, a leitura desliga. Antivírus podem estranhar esse tipo de leitura de teclado.
 - Controles e hitboxes do tipo XInput (Xbox e compatíveis) são lidos mesmo com o jogo em foco.
   Outros controles (DualShock, DualSense) são lidos pela API de gamepad da janela.
-- Passos como Drive Rush, Drive Impact, Super Arts e golpes no ar aparecem tracejados como
-  "não verificado": o app não consegue julgar esses com segurança. O aviso no canto do passo explica o motivo.
+- Condições da luta (Counter Hit, Punish Counter) e direções soltas, como uma corrida, aparecem tracejadas como
+  "não verificado". O aviso no canto do passo explica o motivo.
 
 ## Vindo da versão anterior
 
@@ -201,6 +282,17 @@ O executável não é assinado, então o Windows SmartScreen pode avisar na prim
 o instalador baixa.
 
 Cada push no GitHub também roda os testes e gera o `.exe` em **Actions → Testes e build Windows → Artifacts**.
+
+### Publicar uma versão
+
+1. Mude a versão em `Cargo.toml` e em `src-tauri/tauri.conf.json`: as duas têm de ser iguais.
+2. Com tudo na `main`, envie a etiqueta: `git tag v0.3.0 && git push origin v0.3.0`.
+
+O workflow **Publicar versão** confere a etiqueta, roda os testes, gera o instalador e cria a versão em **Releases**.
+
+O app instalado consulta essa página no GitHub uma vez por dia, sem enviar nada sobre você além do que toda conexão mostra (o
+endereço de IP). Havendo versão mais nova, um link aparece no menu. Ele não baixa nem instala nada sozinho. Para desligar,
+procure "aviso de versão nova" na busca (Ctrl+K).
 
 ## Testes
 

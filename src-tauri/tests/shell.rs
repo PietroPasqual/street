@@ -1,9 +1,10 @@
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
+use sf6_core::hud::{Mode, Monitor, Place};
 use sf6_guia_lib::keyboard::Filter;
 use sf6_guia_lib::pads::{Pad, Pads, XINPUT_NAME, xinput_pad};
-use sf6_guia_lib::window::{Bounds, CompactState, Frame, Shape, toggle_compact};
+use sf6_guia_lib::window::{Bounds, CompactState, Frame, toggle_compact};
 
 fn codes(list: &[&str]) -> Vec<String> {
     list.iter().map(|s| s.to_string()).collect()
@@ -93,7 +94,7 @@ fn compacta_guarda_e_restaura_o_tamanho() {
 fn entrar_duas_vezes_nao_perde_o_tamanho_original() {
     let mut s = CompactState::default();
     s.enter(NORMAL);
-    s.enter(Bounds { x: 0, y: 0, width: 620, height: 340, maximized: false });
+    s.enter(Bounds { x: 0, y: 0, width: 560, height: 110, maximized: false });
     assert_eq!(s.leave(), Some(NORMAL));
 }
 
@@ -177,6 +178,7 @@ struct FakeFrame {
     normal: std::cell::Cell<Bounds>,
     on_top: std::cell::Cell<bool>,
     see_through: std::cell::Cell<bool>,
+    overlay: std::cell::Cell<bool>,
 }
 
 impl FakeFrame {
@@ -186,6 +188,7 @@ impl FakeFrame {
             normal: std::cell::Cell::new(NORMAL),
             on_top: std::cell::Cell::new(false),
             see_through: std::cell::Cell::new(false),
+            overlay: std::cell::Cell::new(false),
         }
     }
 }
@@ -202,17 +205,16 @@ impl Frame for FakeFrame {
     fn unmaximize(&self) {
         self.maximized.set(false);
     }
-    fn set_compact_size(&self, shape: Option<Shape>) {
-        if let Some(shape) = shape {
-            let (w, h) = shape.size();
-            self.normal.set(Bounds {
-                x: self.normal.get().x,
-                y: self.normal.get().y,
-                width: w as u32,
-                height: h as u32,
-                maximized: false,
-            });
+    fn set_compact_size(&self, mode: Option<Mode>) {
+        if let Some((width, height)) = mode.map(Mode::size) {
+            self.normal.set(Bounds { width, height, maximized: false, ..self.normal.get() });
         }
+    }
+    fn set_place(&self, at: Place) {
+        self.normal.set(Bounds { x: at.x, y: at.y, ..self.normal.get() });
+    }
+    fn monitors(&self) -> (Vec<Monitor>, usize) {
+        (vec![Monitor { x: 0, y: 0, width: 1920, height: 1040, scale: 1.0 }], 0)
     }
     fn set_bounds(&self, b: Bounds) {
         self.normal.set(Bounds { maximized: false, ..b });
@@ -223,15 +225,22 @@ impl Frame for FakeFrame {
     fn set_see_through(&self, on: bool) {
         self.see_through.set(on);
     }
+    fn set_overlay(&self, on: bool) {
+        self.overlay.set(on);
+    }
+}
+
+fn seen(w: &FakeFrame) -> Option<(i32, i32, u32, u32)> {
+    w.bounds().map(|b| (b.x, b.y, b.width, b.height))
 }
 
 #[test]
 fn compacta_a_partir_de_maximizada_volta_maximizada_e_desmaximiza_no_tamanho_de_antes() {
     let w = FakeFrame::new(true);
     let st = std::sync::Mutex::new(CompactState::default());
-    toggle_compact(&st, &w, true, Shape::Card);
+    toggle_compact(&st, &w, true, Mode::Train, None);
     assert!(!w.maximized.get() && w.on_top.get());
-    toggle_compact(&st, &w, false, Shape::Card);
+    toggle_compact(&st, &w, false, Mode::Train, None);
     assert!(w.maximized.get(), "volta maximizada");
     assert!(!w.on_top.get());
     w.unmaximize();
@@ -239,34 +248,33 @@ fn compacta_a_partir_de_maximizada_volta_maximizada_e_desmaximiza_no_tamanho_de_
 }
 
 #[test]
-fn compacta_a_partir_de_janela_normal_volta_ao_mesmo_lugar() {
+fn compacta_abre_no_pe_da_tela_ou_onde_a_pessoa_deixou_e_volta_ao_mesmo_lugar() {
     let w = FakeFrame::new(false);
     let st = std::sync::Mutex::new(CompactState::default());
-    toggle_compact(&st, &w, true, Shape::Card);
-    assert_eq!(w.bounds().map(|b| (b.width, b.height)), Some((620, 340)));
-    toggle_compact(&st, &w, false, Shape::Card);
-    assert!(!w.maximized.get());
+    toggle_compact(&st, &w, true, Mode::Train, None);
+    assert_eq!(seen(&w), Some((680, 889, 560, 110)));
+    assert!(w.see_through.get() && w.overlay.get(), "sem barra de título e com o fundo por conta da interface");
+    // trocar de modo não perde o tamanho normal
+    toggle_compact(&st, &w, true, Mode::Fight, Some(Place { x: 30, y: 40 }));
+    assert_eq!(seen(&w), Some((30, 40, 360, 44)));
+    toggle_compact(&st, &w, false, Mode::Fight, None);
     assert_eq!(w.bounds(), Some(NORMAL));
+    assert!(!w.see_through.get() && !w.on_top.get() && !w.overlay.get() && !w.maximized.get());
 }
 
 #[test]
-fn faixa_e_mais_larga_e_baixa_e_trocar_de_formato_nao_perde_o_tamanho_normal() {
-    let w = FakeFrame::new(false);
-    let st = std::sync::Mutex::new(CompactState::default());
-    toggle_compact(&st, &w, true, Shape::Card);
-    assert!(w.see_through.get(), "compacta, a interface pinta o próprio fundo");
-    toggle_compact(&st, &w, true, Shape::Strip);
-    assert_eq!(w.bounds().map(|b| (b.width, b.height)), Some((720, 140)));
-    toggle_compact(&st, &w, false, Shape::Strip);
-    assert_eq!(w.bounds(), Some(NORMAL), "volta ao tamanho de antes do cartão");
-    assert!(!w.see_through.get() && !w.on_top.get());
+fn desligar_sem_estar_compacta_nao_mexe_na_janela() {
+    // cada tela recarregada desliga a janela compacta por garantia
+    let w = FakeFrame::new(true);
+    toggle_compact(&std::sync::Mutex::new(CompactState::default()), &w, false, Mode::Train, None);
+    assert!(w.maximized.get());
 }
 
 #[test]
-fn formato_vem_da_interface_em_minusculas() {
-    assert_eq!(serde_json::from_str::<Shape>("\"strip\"").unwrap(), Shape::Strip);
-    assert_eq!(serde_json::from_str::<Shape>("\"card\"").unwrap(), Shape::Card);
-    assert!(Shape::Strip.min().1 < Shape::Card.min().1);
+fn o_modo_e_o_lugar_vem_da_interface() {
+    assert_eq!(serde_json::from_str::<Mode>(&format!("\"{}\"", Mode::Fight.id())).unwrap(), Mode::Fight);
+    assert_eq!(serde_json::from_str::<Option<Place>>(r#"{"x":-5,"y":7}"#).unwrap(), Some(Place { x: -5, y: 7 }));
+    assert_eq!(serde_json::from_str::<Option<Place>>("null").unwrap(), None);
 }
 
 #[test]

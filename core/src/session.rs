@@ -1,4 +1,6 @@
 //! Estatística de uma sessão de treino num combo: de que lado da tela ele sai e em que passo ele quebra.
+use serde::{Deserialize, Serialize};
+
 use crate::input::combo::Step;
 use crate::input::judge::Attempt;
 
@@ -28,14 +30,14 @@ impl Side {
 }
 
 /// Acertos em tentativas.
-#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Tally {
     pub attempts: u32,
     pub hits: u32,
 }
 
 impl Tally {
-    fn count(&mut self, hit: bool) {
+    pub(crate) fn count(&mut self, hit: bool) {
         self.attempts += 1;
         self.hits += u32::from(hit);
     }
@@ -58,15 +60,21 @@ pub struct SideStats {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Bottleneck {
     pub step: usize,
-    pub side: Side,
+    /// `None` quando o combo é igual dos dois lados e o app não tem como saber.
+    pub side: Option<Side>,
     pub rate: u32,
+}
+
+/// Onde fica a conta de cada lado; a última é a das tentativas sem lado.
+fn slot(side: Option<Side>) -> usize {
+    side.map_or(2, |s| s as usize)
 }
 
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct Session {
-    sides: [SideStats; 2],
+    sides: [SideStats; 3],
     /// Um por passo do combo; `None` nos que o leitor não confere.
-    steps: Vec<Option<[Tally; 2]>>,
+    steps: Vec<Option<[Tally; 3]>>,
 }
 
 impl Session {
@@ -78,15 +86,16 @@ impl Session {
     }
 
     /// Conta uma tentativa: os passos antes da quebra saíram, o da quebra não, e os de depois nem foram tentados.
-    pub fn record(&mut self, side: Side, attempt: &Attempt) {
-        let stats = &mut self.sides[side as usize];
+    pub fn record(&mut self, side: impl Into<Option<Side>>, attempt: &Attempt) {
+        let side = slot(side.into());
+        let stats = &mut self.sides[side];
         stats.tally.count(attempt.success);
         stats.streak = if attempt.success { stats.streak + 1 } else { 0 };
         stats.best = stats.best.max(stats.streak);
         let reached = attempt.failed_step.map_or(self.steps.len(), |i| i + 1);
         for (i, step) in self.steps.iter_mut().enumerate().take(reached) {
             if let Some(tallies) = step {
-                tallies[side as usize].count(attempt.failed_step != Some(i));
+                tallies[side].count(attempt.failed_step != Some(i));
             }
         }
     }
@@ -95,15 +104,21 @@ impl Session {
         self.sides[side as usize]
     }
 
-    /// Acertos de um passo num lado; vazio nos passos que o leitor não confere.
-    pub fn step(&self, i: usize, side: Side) -> Tally {
-        self.steps.get(i).copied().flatten().map_or_else(Tally::default, |t| t[side as usize])
+    /// Tentativas de um combo igual dos dois lados.
+    pub fn unsided(&self) -> Tally {
+        self.sides[slot(None)].tally
     }
 
-    /// Os dois lados somados.
+    /// Acertos de um passo num lado (ou sem lado); vazio nos passos que o leitor não confere.
+    pub fn step(&self, i: usize, side: impl Into<Option<Side>>) -> Tally {
+        let side = slot(side.into());
+        self.steps.get(i).copied().flatten().map_or_else(Tally::default, |t| t[side])
+    }
+
+    /// Tudo somado.
     pub fn total(&self) -> Tally {
-        let [p1, p2] = self.sides.map(|s| s.tally);
-        Tally { attempts: p1.attempts + p2.attempts, hits: p1.hits + p2.hits }
+        let sum = |of: fn(Tally) -> u32| self.sides.iter().map(|s| of(s.tally)).sum();
+        Tally { attempts: sum(|t| t.attempts), hits: sum(|t| t.hits) }
     }
 
     /// Tentativas que faltam para algum lado ter amostra que chegue.
@@ -113,7 +128,8 @@ impl Session {
 
     /// O passo com a menor taxa de acerto; empate fica com o que vem antes no combo. `None` se nada quebrou.
     pub fn bottleneck(&self) -> Option<Bottleneck> {
-        let all = (0..self.steps.len()).flat_map(|step| Side::BOTH.map(|side| (step, side)));
+        let all =
+            (0..self.steps.len()).flat_map(|step| [Some(Side::P1), Some(Side::P2), None].map(|side| (step, side)));
         all.filter_map(|(step, side)| {
             let tally = self.step(step, side);
             let rate = tally.rate().filter(|&r| tally.attempts >= MIN_SAMPLE && r < 100)?;

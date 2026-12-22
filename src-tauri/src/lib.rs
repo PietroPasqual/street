@@ -5,12 +5,15 @@ pub mod backup;
 pub mod keyboard;
 pub mod legacy;
 pub mod pads;
+pub mod releases;
 pub mod window;
 
 use std::sync::Mutex;
+use std::sync::atomic::{AtomicBool, Ordering};
 
+use sf6_core::hud::{Mode, Place};
 use tauri::webview::PageLoadEvent;
-use tauri::{AppHandle, Emitter, Manager, Runtime, State};
+use tauri::{AppHandle, Emitter, Manager, Runtime, State, WindowEvent};
 use tauri_plugin_global_shortcut::{GlobalShortcut, ShortcutState};
 
 #[derive(Default)]
@@ -18,6 +21,9 @@ struct Shell {
     keyboard: Mutex<keyboard::Keyboard>,
     pads: Mutex<pads::Pads>,
     compact: Mutex<window::CompactState>,
+    /// A pessoa está arrastando a janela compacta: só esses movimentos viram o lugar salvo. É atômico porque o
+    /// aviso de movimento chega no meio de `toggle_compact`, com o `compact` trancado.
+    dragging: AtomicBool,
 }
 
 fn lock<T>(m: &Mutex<T>) -> std::sync::MutexGuard<'_, T> {
@@ -39,13 +45,21 @@ fn keyboard_stop(shell: State<'_, Shell>) {
     lock(&shell.keyboard).stop();
 }
 
-/// Liga ou desliga a janela compacta; `shape` ausente é o cartão. Sair dela devolve os cliques.
+/// Liga ou desliga a janela compacta naquele modo, no lugar em que a pessoa a deixou. Sair dela devolve os cliques.
 #[tauri::command]
-fn set_compact(window: tauri::Window, shell: State<'_, Shell>, on: bool, shape: Option<window::Shape>) {
+fn set_compact(window: tauri::Window, shell: State<'_, Shell>, on: bool, mode: Option<Mode>, at: Option<Place>) {
+    shell.dragging.store(false, Ordering::Relaxed);
     if !on {
         release_click_through(&window);
     }
-    window::set_compact(&shell.compact, &window, on, shape.unwrap_or_default());
+    window::toggle_compact(&shell.compact, &window, on, mode.unwrap_or_default(), at);
+}
+
+/// Arrasta a janela compacta, que não tem barra de título; `hud:moved` conta onde ela ficou.
+#[tauri::command]
+fn drag_compact(window: tauri::Window, shell: State<'_, Shell>) {
+    shell.dragging.store(true, Ordering::Relaxed);
+    let _ = window.start_dragging();
 }
 
 /// Deixa os cliques passarem para o jogo atrás da janela compacta. Só liga depois de registrar o
@@ -109,6 +123,12 @@ fn save_backup(app: AppHandle, date: String, contents: String) -> Result<String,
     backup::save(&dir, &date, &contents).map(|path| path.display().to_string())
 }
 
+/// Abre a página de downloads no navegador da pessoa.
+#[tauri::command(async)]
+fn open_releases() -> Result<(), String> {
+    releases::open()
+}
+
 /// O que a versão em Electron deixou salvo; a interface pede uma vez, na primeira abertura.
 #[tauri::command(async)]
 fn legacy_storage(app: AppHandle) -> sf6_core::legacy::LegacyStorage {
@@ -156,7 +176,15 @@ pub fn run() {
                 lock(&shell.pads).stop();
                 let window = webview.window();
                 release_click_through(&window);
-                window::set_compact(&shell.compact, &window, false, window::Shape::Card);
+                shell.dragging.store(false, Ordering::Relaxed);
+                window::toggle_compact(&shell.compact, &window, false, Mode::Train, None);
+            }
+        })
+        .on_window_event(|window, event| {
+            if let WindowEvent::Moved(p) = event
+                && window.state::<Shell>().dragging.load(Ordering::Relaxed)
+            {
+                let _ = window.emit("hud:moved", Place { x: p.x, y: p.y });
             }
         })
         .invoke_handler(tauri::generate_handler![
@@ -166,9 +194,11 @@ pub fn run() {
             keyboard_set_codes,
             keyboard_stop,
             set_compact,
+            drag_compact,
             set_click_through,
             pads_start,
-            pads_stop
+            pads_stop,
+            open_releases
         ])
         .run(tauri::generate_context!())
         .expect("falha ao abrir o Hit Confirm");

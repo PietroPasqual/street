@@ -1,0 +1,56 @@
+name: Publicar versão
+
+# Roda só quando alguém envia uma etiqueta de versão: git tag v0.3.0 && git push origin v0.3.0
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+jobs:
+  instalador:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: A etiqueta é a versão do app?
+        shell: bash
+        run: |
+          app=$(node -p "require('./src-tauri/tauri.conf.json').version")
+          crate=$(sed -n 's/^version = "\(.*\)"$/\1/p' Cargo.toml | tr -d '\r' | head -1)
+          if [ "v$app" != "$GITHUB_REF_NAME" ] || [ "$app" != "$crate" ]; then
+            echo "::error::Etiqueta $GITHUB_REF_NAME, tauri.conf.json $app e Cargo.toml $crate precisam ser iguais."
+            exit 1
+          fi
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+      - uses: Swatinem/rust-cache@v2
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: trunk
+      - run: cargo test -p sf6-core -p sf6-guia
+      - name: Instalador (NSIS)
+        run: npx --yes @tauri-apps/cli@^2 build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: instalador
+          path: target/release/bundle/nsis/*.exe
+          if-no-files-found: error
+
+  # só este passo pode escrever no repositório, e ele não roda código do projeto
+  publicar:
+    needs: instalador
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: instalador
+          path: instalador
+      - name: Cria a versão com o instalador
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: gh release create "$GITHUB_REF_NAME" instalador/*.exe --verify-tag --generate-notes --title "Hit Confirm ${GITHUB_REF_NAME#v}"

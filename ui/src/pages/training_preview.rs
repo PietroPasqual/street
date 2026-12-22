@@ -1,9 +1,11 @@
 use leptos::prelude::*;
 use sf6_core::data::{Character, Combo, Content};
-use sf6_core::filters::by_difficulty;
+use sf6_core::filters::{by_difficulty, ladder_neighbors};
+use sf6_core::hud::Mode;
 
 use crate::components::character_options::CharacterOptions;
-use crate::components::compact_button::CompactButton;
+use crate::components::compact_button::{Compact, CompactButton, CompactHud, CompactLook, HudButton};
+use crate::components::icon::IconName;
 use crate::components::input_string::InputString;
 use crate::components::ladder_nav::LadderNav;
 use crate::components::notes::NotesButton;
@@ -47,6 +49,13 @@ pub fn TrainingPreview(initial_combo: Option<String>) -> impl IntoView {
 
     let current = move || combo_of(character(content, &character_id.get()), &combo_id.get());
     let current_id = Memo::new(move |_| current().id.clone());
+    let compact = Compact::new(Mode::Train.into());
+    let next_combo = move || {
+        let combos = &character(content, &character_id.get_untracked()).combos;
+        let next =
+            ladder_neighbors(&by_difficulty(combos), &current_id.get_untracked()).1.unwrap_or(by_difficulty(combos)[0]);
+        combo_id.set(next.id.clone());
+    };
     let learned = move || s.is_learned(&current_id.get());
 
     // da próxima vez, o Treino abre neste combo
@@ -103,7 +112,7 @@ pub fn TrainingPreview(initial_combo: Option<String>) -> impl IntoView {
                     </select>
                 </label>
                 <LadderNav
-                    character=Signal::derive(move || character(content, &character_id.get()))
+                    ladder=Signal::derive(move || by_difficulty(&character(content, &character_id.get()).combos))
                     combo_id=current_id
                     on_pick=move |id| combo_id.set(id)
                 />
@@ -129,10 +138,33 @@ pub fn TrainingPreview(initial_combo: Option<String>) -> impl IntoView {
                     >
                         {move || if learned() { "Aprendido" } else { "Marcar como aprendido" }}
                     </button>
-                    <CompactButton />
+                    <CompactButton compact=compact />
                     <NotesButton />
                 </div>
+                <CompactLook />
             </section>
+
+            <CompactHud
+                compact=compact
+                mode=Mode::Train
+                actions=move || view! {
+                    <HudButton label="Próximo combo" icon=IconName::Next on_click=move |()| next_combo() />
+                }
+            >
+                <div class="hud__plate">
+                    {move || {
+                        let combo = current();
+                        let mode = s.control_mode();
+                        let modern = game.has_modern && mode == sf6_core::progress::ControlMode::Modern;
+                        view! {
+                            <div class="hud__row hud__row--text">
+                                <InputString input=combo.input_for(mode).to_string() modern=modern />
+                            </div>
+                            <p class="hud__line hud__line--name">{combo.name.clone()}</p>
+                        }
+                    }}
+                </div>
+            </CompactHud>
         </div>
     }
 }

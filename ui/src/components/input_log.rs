@@ -16,8 +16,9 @@ struct Row {
 }
 
 impl Row {
-    fn key(&self) -> u64 {
-        self.entry.t.to_bits()
+    /// O segundo botão de um PP chega depois do primeiro, no mesmo aperto: a linha é refeita com os dois.
+    fn key(&self) -> (u64, usize) {
+        (self.entry.t.to_bits(), self.entry.press.len())
     }
 }
 

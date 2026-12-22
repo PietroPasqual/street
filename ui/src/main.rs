@@ -8,6 +8,7 @@ mod input;
 mod pages;
 mod state;
 mod storage;
+mod update;
 
 use sf6_core::input::bindings::BINDINGS_KEY;
 use sf6_core::progress::PROGRESS_KEY;

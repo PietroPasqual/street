@@ -1,7 +1,9 @@
 use std::collections::HashSet;
 
 use sf6_core::data::{Combo, ComboWithCharacter, Resource, Situation};
-use sf6_core::filters::{ComboFilter, by_difficulty, featured_for, filter_combos, ladder_neighbors, mains_first};
+use sf6_core::filters::{
+    ComboFilter, by_difficulty, featured_for, filter_combos, ladder, ladder_neighbors, mains_first,
+};
 
 fn c(id: &str, character: &str, difficulty: u8, resource: Resource) -> ComboWithCharacter {
     ComboWithCharacter {
@@ -125,6 +127,7 @@ fn vizinhos_seguem_a_escada_e_param_nas_pontas() {
     .map(|x| x.combo)
     .collect();
     let id = |x: Option<&Combo>| x.map(|c| c.id.clone());
+    let combos = ladder(&combos, None);
     let (antes, depois) = ladder_neighbors(&combos, "facil");
     assert_eq!((id(antes), id(depois)), (None, Some("facil2".into())));
     let (antes, depois) = ladder_neighbors(&combos, "medio");
@@ -133,6 +136,20 @@ fn vizinhos_seguem_a_escada_e_param_nas_pontas() {
     assert_eq!((id(antes), id(depois)), (Some("medio".into()), None));
     let (antes, depois) = ladder_neighbors(&combos, "nao-existe");
     assert_eq!((id(antes), id(depois)), (None, None));
+}
+
+#[test]
+fn a_escada_de_uma_situacao_so_tem_combos_dela() {
+    let mut l: Vec<Combo> = [("w", 2), ("x", 1), ("y", 3), ("z", 1)]
+        .iter()
+        .map(|&(id, d)| c(id, "ryu", d, Resource::Nenhum).combo)
+        .collect();
+    l[0].situation = Some(Situation::Canto);
+    l[3].situation = Some(Situation::Canto);
+    let canto = ladder(&l, Some(Situation::Canto));
+    assert_eq!(canto.iter().map(|c| c.id.as_str()).collect::<Vec<_>>(), ["z", "w"]);
+    assert_eq!(ladder_neighbors(&canto, "z").1.map(|c| c.id.as_str()), Some("w"));
+    assert!(ladder(&l, Some(Situation::Pulo)).is_empty());
 }
 
 #[test]

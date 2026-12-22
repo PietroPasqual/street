@@ -257,10 +257,54 @@
 .step--ok .step__status { color: var(--good); }
 .step--fail .step__status { color: var(--bad); }
 .step__reason { font-size: 0.875rem; line-height: 1.35; }
+.step__pace { font-size: 0.875rem; line-height: 1.35; color: var(--warn); }
 .step__meta { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 0.6rem; }
 .step__meta:empty { display: none; }
 .step__time { font-size: 0.875rem; font-variant-numeric: tabular-nums; }
 .step__ref { color: var(--muted); }
+
+/* o passo que o ritmo está tocando */
+.step--lit { border-color: var(--accent-2); background: rgb(var(--accent-2-rgb) / 0.2); }
+.step__time--wait { color: var(--muted); }
+
+/* ritmo: os golpes numa linha do tempo e, embaixo, os da pessoa na mesma escala */
+.rhythm { display: flex; flex-direction: column; gap: 0.6rem; container-type: inline-size; }
+.rhythm__lanes { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 0.35rem 0.9rem; }
+.rhythm__who { font-size: 0.875rem; color: var(--muted); }
+.rhythm__lane {
+  position: relative; list-style: none; height: 2rem; margin: 0 0.85rem; padding: 0;
+  background: linear-gradient(var(--line-strong), var(--line-strong)) center / 100% 2px no-repeat;
+}
+.rhythm__lane--mine { height: 1.25rem; }
+.rhythm__mark {
+  position: absolute; left: var(--at); top: 50%; display: grid; place-items: center; width: 1.5rem; height: 1.5rem; margin: -0.75rem 0 0 -0.75rem;
+  border: 2px solid var(--accent); border-radius: 50%; background: var(--bg-canvas);
+  font-size: 0.8rem; font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums;
+}
+.rhythm__mark--rough { border-style: dashed; border-color: var(--muted); }
+.rhythm__mark--lit { z-index: 1; border-style: solid; border-color: var(--accent-2); background: var(--accent-2); color: var(--key-ink); }
+.rhythm__mark--mine { width: 4px; height: 1.1rem; margin: -0.55rem 0 0 -2px; border: 0; border-radius: 2px; background: var(--text); }
+.rhythm__foot { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.75rem; }
+.rhythm__foot .icon { width: 1.15rem; height: 1.15rem; }
+.rhythm__note { margin: 0; font-size: 0.875rem; color: var(--muted); }
+/* sem largura para os números: ficam só os pontos, e o passo aceso mostra qual é */
+@container (max-width: 30rem) {
+  .rhythm__lane .rhythm__mark:not(.rhythm__mark--mine) { width: 0.7rem; height: 0.7rem; margin: -0.35rem 0 0 -0.35rem; }
+  .rhythm__mark > span:first-child:not(.sr) { display: none; }
+}
+
+/* confirmação: a placa cheia manda terminar, a vazada manda segurar */
+.confirm { display: flex; flex-direction: column; gap: 0.9rem; }
+.call {
+  display: flex; align-items: baseline; justify-content: center; flex-wrap: wrap; gap: 0 0.9rem; min-height: 5.5rem; padding: 1rem;
+  align-content: center; border: 3px solid var(--line-strong); border-radius: 8px; background: var(--bg-canvas); color: var(--muted); text-align: center;
+}
+.call strong { font-family: var(--display); font-weight: 900; font-size: 3rem; line-height: 1; }
+.call--hit { border-color: var(--accent-fill); background: var(--accent-fill); color: var(--on-accent); }
+.call--block { border: 6px double var(--warn); color: var(--text); }
+.confirm__score { display: flex; flex-wrap: wrap; gap: 0.5rem 2rem; margin: 0; }
+.confirm__score dt { font-size: 0.875rem; color: var(--muted); }
+.confirm__score dd { margin: 0; font-weight: 700; font-size: 1.15rem; font-variant-numeric: tabular-nums; }
 
 /* leitura: o painel de fliperama ao vivo ao lado do histórico */
 .reading { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: start; gap: 1.5rem 2rem; margin-top: 1.5rem; max-width: 58rem; }
@@ -317,6 +361,19 @@
 .session__numbers .moves { max-width: 34rem; margin-top: 0.75rem; font-size: 0.9rem; font-variant-numeric: tabular-nums; }
 .session__numbers .moves td { color: var(--soft); font-size: inherit; }
 
+/* um dia de treino por coluna; só o último traz o número, os outros estão na dica e na tabela */
+.history__line { margin: 0.9rem 0 0; max-width: 68ch; color: var(--muted); font-size: 0.95rem; }
+.history__line .link { margin-left: 0.6rem; }
+.days { list-style: none; margin: 1.1rem 0 0; padding: 0; display: flex; gap: 0.25rem; }
+.days__item { width: 3rem; display: flex; flex-direction: column; gap: 0.35rem; align-items: center; }
+.days__plot { display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 0.2rem; width: 100%; height: 6.5rem; border-bottom: 1px solid var(--line-strong); }
+.days__bar { width: 1.4rem; height: max(2px, calc(var(--v) * 0.05rem)); border-radius: 4px 4px 0 0; background: var(--muted); }
+.days__value { visibility: hidden; font-size: 0.85rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.days__item:last-child .days__value, .days__item:hover .days__value { visibility: visible; }
+.days__item:last-child .days__bar { background: var(--accent); }
+.days__date { color: var(--muted); font-size: 0.8rem; font-variant-numeric: tabular-nums; }
+@container session (max-width: 46rem) { .days__item:nth-last-child(n + 8) { display: none; } }
+
 /* a barra nasce reta no eixo e termina arredondada: a ponta redonda de trás fica fora do desenho */
 .bar { flex: 1; min-width: 0; height: 0.8rem; }
 .bar__track { fill: rgb(255 255 255 / 0.08); }
@@ -363,6 +420,19 @@
 
 .sources { margin-top: 1.5rem; max-width: 58rem; font-size: 0.875rem; color: var(--muted); }
 
+/* Guia do Modo de Treinamento: duas montagens lado a lado, na ordem em que se treina */
+.setup { margin-top: 1rem; max-width: 58rem; padding: 0.75rem 1rem; border-left: 3px solid var(--accent); background: var(--bg-surface); }
+.setup summary { cursor: pointer; font-weight: 600; font-size: 1.05rem; }
+.setup__when { margin: 0.75rem 0 0; }
+.setup__parts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); gap: 1rem 2rem; margin-top: 1rem; }
+.setup__parts h2 { margin: 0 0 0.25rem; font-size: 1.05rem; }
+.setup__parts p { margin: 0 0 0.75rem; }
+.setup__list { margin: 0; display: grid; gap: 0.6rem; }
+.setup__list dt { font-weight: 600; }
+.setup__list dd { margin: 0; color: var(--muted); }
+.setup__parts .setup__caveat { margin: 0.9rem 0 0; padding-left: 0.75rem; border-left: 3px solid var(--warn); }
+.setup__note { margin: 1rem 0 0; max-width: 46rem; color: var(--muted); font-size: 0.9rem; }
+
 .calibrate { margin-top: 1.5rem; max-width: 58rem; }
 .calibrate summary { cursor: pointer; font-weight: 600; font-size: 1.05rem; }
 .calibrate__intro { color: var(--muted); max-width: 46rem; }
@@ -372,6 +442,8 @@
 .calibrate__live-label { color: var(--muted); }
 .calibrate__notice { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.25rem 0.75rem; margin: 0 0 0.75rem; padding: 0.5rem 0.75rem; border-left: 3px solid var(--warn); background: var(--bg-surface); font-size: 0.9rem; }
 .calibrate__table th { width: 10rem; }
+.look__calm { margin-bottom: 1rem; }
+.calibrate .look__calm + .link { display: block; }
 .calibrate__socd { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.75rem; margin-bottom: 1rem; }
 
 /* ---------- cartões ---------- */
@@ -383,104 +455,106 @@
   border-radius: var(--r-surface);
 }
 
-/* ---------- janela compacta: só o essencial, por cima do jogo ---------- */
+/* ---------- modo da leitura ---------- */
 
-.compact :is(.sidebar, .training__header, .training__pick, .session, .sources, .calibrate, .drawer-slot, .toasts, .board__notes) { display: none; }
-.compact .shell.shell { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); }
-/* sem gaveta para abrir, o aviso do passo tracejado volta a ser só um desenho */
-.compact .step__unread { pointer-events: none; }
-.compact .page { padding: 0.75rem; }
-.compact .board { padding: 0.75rem 1rem; gap: 0.6rem; }
-.compact .board__status { font-size: 1.15rem; }
-.compact .board__streak-num { font-size: 1.5rem; }
-.compact .board__side { font-size: 1rem; line-height: 1.4rem; }
-.compact .board__streak { flex-direction: row; align-items: baseline; gap: 0.9rem; }
-.compact .versus__emblem { height: 1.5rem; min-width: 1.5rem; font-size: 1rem; }
-.compact .versus__side { font-size: 1.25rem; }
-.compact .streakbar__seg { height: 9px; }
-.compact .step__ref { display: none; }
-.compact .reading { margin-top: 0.75rem; gap: 1rem; }
-.compact .panel { padding: 0.6rem 1.25rem 0.6rem 0.75rem; gap: 0.9rem; }
-.compact .log__row:nth-child(n + 5) { display: none; }
+.modes { min-width: 9.5rem; }
+.board__tally { margin: 0; font-size: 1.05rem; color: var(--muted); }
+.board__tally strong { font-family: var(--display); font-weight: 900; font-size: 2rem; line-height: 1; color: var(--text); font-variant-numeric: tabular-nums; }
+.board__hint { margin: 0; max-width: 68ch; color: var(--muted); font-size: 0.95rem; }
+.session__unsided { margin: 0; color: var(--muted); }
 
-/* translucidez: a janela fica transparente e o app pinta o próprio fundo com a opacidade escolhida */
+.look { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.75rem; margin-block: 0.5rem 1rem; }
+.look input { width: 10rem; accent-color: var(--accent-fill); }
+.look__value { min-width: 3rem; font-variant-numeric: tabular-nums; }
+
+/* ---------- janela compacta: uma placa por cima do jogo, e nada mais ---------- */
+
 html.compact { --hud-alpha: 1; background: transparent; }
-html.compact body { background: transparent; }
-/* contorno reto e nítido na cor do jogo: sem desfoque atrás, que tomaria placa de vídeo do jogo */
-.compact .main { background: rgb(var(--hud-rgb) / var(--hud-alpha)); border: 1.5px solid var(--accent); }
-.compact :where(.board) { background: rgb(255 255 255 / 0.04); }
-.compact .step:not(.step--fail, .step--ok) { background: rgb(0 0 0 / 0.22); }
-/* a barra de opções fica no alto; o conteúdo desce para não ficar por baixo dela */
-.compact .page { padding-top: 2.6rem; }
+.compact body { background: transparent; }
+.compact :is(.sidebar, .drawer-slot, .toasts) { display: none; }
+.compact .shell.shell { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); }
+.compact .main { background: none; overflow: hidden; }
+.compact .page { padding: 0; max-width: none; }
+.compact .page > :not(.hud) { display: none; }
+.compact--hidden .hud { visibility: hidden; }
 
+/* nada aqui se move sozinho: a placa de vídeo fica toda para o jogo */
 .hud {
-  position: fixed; inset: 1.5px 1.5px auto; z-index: 10;
-  display: flex; align-items: center; gap: 0.75rem;
-  height: 2.1rem; padding: 0 0.75rem; white-space: nowrap; overflow: hidden;
-  background: rgb(var(--hud-rgb) / max(var(--hud-alpha), 0.92));
-  border-bottom: 1px solid var(--line);
-  font-size: 0.8rem;
+  position: fixed; inset: 0; display: flex; align-items: center;
+  color: var(--text); cursor: move; user-select: none; overflow: hidden;
 }
-.hud__group { display: flex; border: 1px solid var(--line-strong); border-radius: 6px; }
-.hud__seg, .hud__exit {
-  font: inherit; color: var(--text); background: transparent; border: 0; cursor: pointer;
-  padding: 0.2rem 0.6rem; min-height: 1.6rem;
+/* o fundo abraça o texto; o que sobra da janela deixa ver o jogo */
+.hud__plate {
+  display: flex; flex-direction: column; justify-content: center; gap: 0.15rem;
+  max-width: 100%; height: 100%; padding: 0 0.75rem;
+  background: rgb(var(--hud-rgb) / var(--hud-alpha)); border-radius: var(--r-control);
 }
-.hud__group .hud__seg:first-child { border-radius: 5px 0 0 5px; }
-.hud__group .hud__seg:last-child { border-radius: 0 5px 5px 0; }
-.hud__group .hud__seg + .hud__seg { border-left: 1px solid var(--line-strong); }
-.hud__seg:focus-visible { position: relative; z-index: 1; }
-.hud > .hud__seg { border: 1px solid var(--line-strong); border-radius: 6px; }
-.hud__seg:hover, .hud__exit:hover { background: var(--bg-elevated); }
-.hud__seg[aria-pressed='true'] { background: var(--accent-fill); color: var(--on-accent); font-weight: 600; }
-.hud__range { display: flex; align-items: center; gap: 0.4rem; color: var(--muted); }
-.hud__range input { width: 6rem; accent-color: var(--accent-fill); }
-.hud__value { min-width: 2.6rem; color: var(--text); font-variant-numeric: tabular-nums; }
-.hud__hint { color: var(--muted); }
-.hud__hint kbd { font: inherit; font-weight: 600; color: var(--text); }
-.hud__calm { display: inline-flex; align-items: center; gap: 0.35rem; }
-.hud__calm .icon { width: 1rem; height: 1rem; }
-.hud__exit { margin-left: auto; border: 1px solid var(--line-strong); border-radius: 6px; }
-.hud__error { position: fixed; top: 2.1rem; left: 0; right: 0; margin: 0; padding: 0.3rem 0.75rem; white-space: normal; background: var(--bg-canvas); color: var(--bad); border-bottom: 1px solid var(--bad); }
-/* com os cliques passando, a dica do atalho toma o lugar do controle de fundo */
-.hud--through .hud__range { display: none; }
-/* janela estreita: o raio fica sem a palavra, e o controle de fundo sai e volta quando a janela alarga */
-@media (max-width: 760px) { .hud__word { display: none; } }
-@media (max-width: 540px) { .hud__range { display: none; } }
+.hud__row { display: flex; align-items: center; gap: 0.9rem; min-width: 0; }
+.hud__side { margin: 0; font-family: var(--display); font-weight: 900; font-size: 1.15rem; padding: 0.05rem 0.4rem; border-radius: var(--r-plate); border: 2px solid var(--side-1); }
+.hud__side--p2 { border-color: var(--side-2); }
+.hud__count { margin: 0; display: flex; flex-direction: column; align-items: center; flex-shrink: 0; min-width: 3.6rem; font-size: 0.8rem; line-height: 1.1; color: var(--soft); }
+.hud__count strong { font-family: var(--display); font-weight: 900; font-size: 1.9rem; line-height: 1; color: var(--text); font-variant-numeric: tabular-nums; }
+.hud__count--ok strong { color: var(--good-soft); }
 
-/* faixa: uma linha só com o lado, o estado, o contador, o golpe da vez ampliado e os dois seguintes */
-.compact--strip .page { padding: 2.2rem 0.5rem 0.5rem; max-width: none; }
-.compact--strip .hud { gap: 0.5rem; height: 1.9rem; padding: 0 0.5rem; }
-.compact--strip .board {
-  flex-direction: row; align-items: center; gap: 0.75rem;
-  max-width: none; padding: 0.4rem 0.75rem;
+/* uma linha só: o passo que não cabe cai para a segunda, que a altura esconde inteira */
+.hud__steps { list-style: none; margin: 0; padding: 3px; display: flex; flex-wrap: wrap; align-items: center; gap: 0 0.45rem; height: 4rem; min-width: 0; overflow: hidden; }
+.hudstep { position: relative; display: flex; align-items: center; gap: 0.3rem; height: 3.6rem; margin-bottom: 0.6rem; padding: 0 0.5rem; border: 2px solid transparent; border-radius: var(--r-control); }
+.hudstep--out { display: none; }
+.hudstep--unread { border: 2px dashed var(--line-field); }
+.hudstep--focus { border: 2px solid var(--accent); }
+/* o visto fica no canto, fora da linha: nenhum passo sai do lugar quando ele aparece */
+.hudstep .tick { position: absolute; top: 0; left: 0; color: var(--good-soft); }
+.hudstep--fail { border: 2px solid var(--bad); background: rgb(var(--bad-rgb) / 0.2); }
+.hudstep .input { flex-wrap: nowrap; }
+.hudstep .cap { min-width: 1.9rem; height: 1.9rem; font-size: 1rem; }
+.hudstep .arrow { width: 1.1rem; height: 1.1rem; }
+.hudstep .arrow--motion { width: 1.5rem; height: 1.5rem; }
+.hudstep--focus .cap { min-width: 2.5rem; height: 2.5rem; font-size: 1.3rem; }
+.hudstep--focus .arrow { width: 1.5rem; height: 1.5rem; }
+.hudstep--focus .arrow--motion { width: 2.1rem; height: 2.1rem; }
+.hudstep .word { font-size: 0.85rem; padding-block: 0.1rem; }
+.hud__more { flex-shrink: 0; width: 1rem; margin-left: -0.5rem; font-weight: 700; color: var(--soft); visibility: hidden; }
+.hud__more--on { visibility: visible; }
+
+/* a linha do motivo tem sempre a mesma altura: nada muda de lugar quando ele aparece */
+.hud__line { margin: 0; height: 1.5rem; line-height: 1.5rem; font-size: 1rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hud__line--name { font-weight: 400; color: var(--soft); }
+.hud__line--ok, .hud__flash--ok { color: var(--good-soft); }
+.hud__line--warn { color: var(--warn); }
+.hud__line--fail, .hud__flash--fail { color: var(--bad-soft); }
+
+/* Luta: uma linha fina com o combo e a conta; o resultado toma o lugar do combo por 2 segundos */
+.hud--fight .hud__plate { flex-direction: row; align-items: center; justify-content: space-between; gap: 0.75rem; width: 100%; padding: 0 0.6rem; }
+.hud__now { display: flex; align-items: center; min-width: 0; flex: 1; }
+.hud--fight .hud__steps { height: 2.2rem; gap: 0 0.55rem; }
+.hud--fight .hudstep { height: 2rem; padding: 0; border: 0; margin-bottom: 0.4rem; }
+.hud--fight .hudstep .input { gap: 0.15rem; }
+.hud--fight .hudstep .cap { min-width: 1.45rem; height: 1.45rem; margin-bottom: 0; padding: 0 0.3rem; font-size: 0.85rem; border-width: 1px; box-shadow: none; }
+.hud--fight .hudstep .arrow { width: 0.95rem; height: 0.95rem; }
+.hud--fight .hudstep .arrow--motion { width: 1.35rem; height: 1.35rem; }
+.hud--fight .hud__more { margin-left: 0; }
+.hud__flash { display: flex; align-items: center; gap: 0.4rem; margin: 0; font-size: 1.05rem; font-weight: 700; white-space: nowrap; }
+.hud__tally { margin: 0; flex-shrink: 0; font-weight: 700; font-variant-numeric: tabular-nums; }
+
+/* um jogo sem leitura mostra o combo inteiro, do tamanho que couber */
+.hud__row--text { height: 4rem; overflow: hidden; }
+.hud__row--text .cap { min-width: 1.7rem; height: 1.7rem; font-size: 0.95rem; }
+
+/* os botões só aparecem com o mouse em cima ou pelo teclado */
+.hud__bar {
+  position: absolute; top: 0; right: 0; display: flex; align-items: center; gap: 0.25rem;
+  height: 2.75rem; padding: 0 0.4rem; opacity: 0;
+  background: var(--bg-canvas); border-radius: var(--r-control);
 }
-.compact--strip .board__top { flex-shrink: 0; align-items: center; gap: 0.75rem; }
-.compact--strip .board__now { align-items: center; gap: 0.6rem; }
-.compact--strip .board__status { font-size: 1rem; max-width: 11rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.compact--strip .board__streak { flex-direction: row; align-items: center; }
-.compact--strip .board__streak-num { font-size: 1.9rem; }
-.compact--strip .versus { gap: 1.1rem; flex-shrink: 0; }
-/* em "5 de cada lado" quem conta é o placar dos lados */
-.compact--strip .board:has(.versus__side) .board__streak { display: none; }
-.compact--strip .versus__side { font-size: 1.9rem; }
-.compact--strip .steps { flex-wrap: nowrap; align-items: center; gap: 0.5rem; min-width: 0; margin-left: auto; padding: 3px 3px 8px; }
-.compact--strip .step { flex-shrink: 0; min-width: 0; padding: 0.25rem 0.5rem; }
-.compact--strip .step--unread { padding-right: 1.7rem; }
-.compact--strip .step__unread { top: 0; right: 0; }
-/* de relance: o golpe da vez grande, os dois seguintes menores, e mais nada da sequência */
-.compact--strip .step:not(.step--focus, .step--soon) { display: none; }
-.compact--strip .step--focus .cap { min-width: 3rem; height: 3rem; font-size: 1.55rem; }
-.compact--strip .step--focus .arrow { width: 1.8rem; height: 1.8rem; }
-.compact--strip .step--focus .arrow--motion { width: 2.5rem; height: 2.5rem; }
-.compact--strip .step--soon .cap { min-width: 1.9rem; height: 1.9rem; font-size: 1rem; }
-.compact--strip .step--soon .arrow { width: 1.1rem; height: 1.1rem; }
-.compact--strip .step--soon .arrow--motion { width: 1.5rem; height: 1.5rem; }
-.compact--strip :is(.reading, .streakbar, .board__goal, .board__streak-label, .board__figures, .step__meta, .step__reason, .preview__tip, .training__modern) { display: none; }
-.compact--strip .board--ok .board__streak-num { color: var(--good); }
-.compact--strip .preview__name { font-size: 1rem; flex-shrink: 0; }
-.compact--strip .board__actions { display: contents; }
-.compact--strip .board__actions > :not(.hud) { display: none; }
+.hud:hover .hud__bar, .hud__bar:focus-within { opacity: 1; }
+.hud__btn { display: grid; place-items: center; width: 2rem; height: 2rem; padding: 0; border: 1px solid transparent; border-radius: var(--r-control); background: none; color: var(--text); cursor: pointer; }
+.hud__btn .icon { width: 1.25rem; height: 1.25rem; }
+.hud__btn:hover { background: var(--bg-elevated); }
+.hud__btn[aria-pressed='true'] { background: var(--accent-fill); color: var(--on-accent); }
+.hud__bar .modes { min-width: 8rem; padding: 2px; }
+.hud__bar .modes button { padding-block: 0.25rem; cursor: pointer; }
+.hud__note { position: absolute; inset: 0; margin: 0; display: flex; align-items: center; padding: 0 0.75rem; background: var(--bg-canvas); font-size: 0.9rem; line-height: 1.25; }
+.hud__note--error { color: var(--bad-soft); }
 
 /* ---------- janelas estreitas ---------- */
 
@@ -492,7 +566,6 @@ html.compact body { background: transparent; }
 @media (max-width: 900px) {
   .reading { grid-template-columns: minmax(0, 1fr); }
   .panel { position: static; justify-self: start; max-width: 100%; }
-  .compact .reading { grid-template-columns: auto minmax(0, 1fr); }
   .input--large .cap { min-width: 4rem; height: 4rem; font-size: 2.2rem; }
 }
 @media (max-width: 30rem) {

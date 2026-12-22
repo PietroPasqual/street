@@ -1,4 +1,5 @@
 use leptos::prelude::*;
+use sf6_core::hud::Mode;
 use sf6_core::input::combo::Step;
 use sf6_core::session::{Session, Side, Tally};
 
@@ -18,12 +19,15 @@ fn percent(t: Tally) -> String {
     t.rate().map_or_else(|| "–".to_owned(), |r| format!("{r}%"))
 }
 
-fn fraction(t: Tally) -> String {
+pub fn fraction(t: Tally) -> String {
     if t.attempts == 0 { "–".to_owned() } else { format!("{}/{} ({})", t.hits, t.attempts, percent(t)) }
 }
 
+/// Os dois lados e a conta de quem não tem lado: na luta, um combo sem direção é igual dos dois.
+const EVERY: [Option<Side>; 3] = [Some(Side::P1), Some(Side::P2), None];
+
 /// "7 acertos em 10 tentativas".
-fn in_words(t: Tally) -> String {
+pub fn in_words(t: Tally) -> String {
     let hits = if t.hits == 1 { "acerto" } else { "acertos" };
     let attempts = if t.attempts == 1 { "tentativa" } else { "tentativas" };
     format!("{} {hits} em {} {attempts}", t.hits, t.attempts)
@@ -88,9 +92,10 @@ fn best_streak(session: &Session, side: Side) -> (u32, String, String) {
 
 /// Um passo do mapa: o comando e, embaixo, quanto ele sai de cada lado em que já foi tentado.
 #[component]
-fn StepColumn(session: Signal<Session>, index: usize, step: Step) -> impl IntoView {
+fn StepColumn(session: Signal<Session>, index: usize, step: Step, offset: Signal<usize>) -> impl IntoView {
     let worst = Memo::new(move |_| session.with(Session::bottleneck).filter(|b| b.step == index).map(|b| b.side));
-    let gauge = move |side: Side| {
+    let gauge = move |side: Option<Side>| {
+        let name = side.map_or("–", Side::label);
         let tally = Memo::new(move |_| session.with(|s| s.step(index, side)));
         let rate = Signal::derive(move || tally.get().rate().unwrap_or(0));
         view! {
@@ -98,20 +103,22 @@ fn StepColumn(session: Signal<Session>, index: usize, step: Step) -> impl IntoVi
                 <p
                     class="gauge"
                     class:gauge--worst=move || worst.get() == Some(side)
-                    title=move || format!("Lado {}: {}", side.label(), in_words(tally.get()))
+                    title=move || {
+                        let what = side.map_or_else(|| "Sem lado definido".to_owned(), |s| format!("Lado {}", s.label()));
+                        format!("{what}: {}", in_words(tally.get()))
+                    }
                 >
-                    <span class="gauge__side">{side.label()}</span>
+                    <span class="gauge__side">{name}</span>
                     <Bar value=rate color=Signal::derive(move || tone(rate.get()).to_owned()) />
                     <span class="gauge__value">{move || percent(tally.get())}</span>
                 </p>
             </Show>
         }
     };
-    let untried = move || session.with(|s| Side::BOTH.iter().all(|&side| s.step(index, side).attempts == 0));
+    let untried = move || session.with(|s| EVERY.iter().all(|&side| s.step(index, side).attempts == 0));
     let gauges = if step.verifiable {
         view! {
-            {gauge(Side::P1)}
-            {gauge(Side::P2)}
+            {EVERY.map(gauge).collect_view()}
             <Show when=untried>
                 <p class="gauge__none">"ainda não tentado"</p>
             </Show>
@@ -127,7 +134,7 @@ fn StepColumn(session: Signal<Session>, index: usize, step: Step) -> impl IntoVi
             class:stepmap__item--worst=move || worst.get().is_some()
         >
             <p class="stepmap__head">
-                <span class="stepmap__n">{index + 1}</span>
+                <span class="stepmap__n">{move || index + 1 + offset.get()}</span>
                 <InputString input=step.label />
             </p>
             {gauges}
@@ -138,8 +145,21 @@ fn StepColumn(session: Signal<Session>, index: usize, step: Step) -> impl IntoVi
     }
 }
 
+/// Como treinar só o trecho de um passo.
+#[derive(Clone, Copy)]
+pub struct Drill {
+    pub allowed: Callback<usize, bool>,
+    pub start: Callback<usize>,
+}
+
 /// O que a sessão já permite dizer, numa frase.
-fn verdict(session: &Session, steps: &[Step]) -> AnyView {
+fn verdict(session: &Session, steps: &[Step], offset: usize, drill: Option<Drill>) -> AnyView {
+    let drill =
+        move |step: usize| {
+            drill.filter(|d| d.allowed.run(step)).map(|d| view! {
+            <button type="button" class="link" on:click=move |_| d.start.run(step)>"Treinar só este trecho"</button>
+        })
+        };
     if session.total().attempts == 0 {
         return "Faça a primeira tentativa para ver onde o combo quebra.".into_any();
     }
@@ -147,9 +167,15 @@ fn verdict(session: &Session, steps: &[Step]) -> AnyView {
         && let Some(step) = steps.get(b.step)
     {
         return view! {
-            <strong>{format!("Passo {}", b.step + 1)}</strong>
+            <strong>{format!("Passo {}", b.step + 1 + offset)}</strong>
             <InputString input=step.label.clone() />
-            <span>{format!("{}% de acerto no lado {}. É onde o combo mais quebra.", b.rate, b.side.label())}</span>
+            <span>
+                {match b.side {
+                    Some(side) => format!("{}% de acerto no lado {}. É onde o combo mais quebra.", b.rate, side.label()),
+                    None => format!("{}% de acerto. É onde o combo mais quebra.", b.rate),
+                }}
+            </span>
+            {drill(b.step)}
         }
         .into_any();
     }
@@ -162,14 +188,20 @@ fn verdict(session: &Session, steps: &[Step]) -> AnyView {
 
 /// Os mesmos números do gráfico, em tabela.
 #[component]
-fn Numbers(session: Signal<Session>, steps: Signal<Vec<Step>>) -> impl IntoView {
+fn Numbers(session: Signal<Session>, steps: Signal<Vec<Step>>, offset: Signal<usize>) -> impl IntoView {
+    let unsided = Memo::new(move |_| session.with(|s| s.unsided().attempts > 0));
     // sem passo, a linha é a do combo inteiro
     let cells = move |step: Option<usize>| {
-        let of = |s: &Session, side| step.map_or_else(|| s.side(side).tally, |i| s.step(i, side));
-        let [p1, p2] = session.with(|s| Side::BOTH.map(|side| fraction(of(s, side))));
+        let of = |s: &Session, side: Option<Side>| match (step, side) {
+            (Some(i), _) => s.step(i, side),
+            (None, Some(side)) => s.side(side).tally,
+            (None, None) => s.unsided(),
+        };
+        let [p1, p2, none] = session.with(|s| EVERY.map(|side| fraction(of(s, side))));
         view! {
             <td>{p1}</td>
             <td>{p2}</td>
+            {unsided.get().then(|| view! { <td>{none}</td> })}
         }
     };
     let rows = move || {
@@ -181,7 +213,7 @@ fn Numbers(session: Signal<Session>, steps: Signal<Vec<Step>>) -> impl IntoView 
             .map(|(i, step)| {
                 view! {
                     <tr>
-                        <th scope="row">{format!("{}. ", i + 1)} <InputString input=step.label /></th>
+                        <th scope="row">{format!("{}. ", i + 1 + offset.get())} <InputString input=step.label /></th>
                         {cells(Some(i))}
                     </tr>
                 }
@@ -196,6 +228,7 @@ fn Numbers(session: Signal<Session>, steps: Signal<Vec<Step>>) -> impl IntoView 
                     <th scope="col">"Passo"</th>
                     <th scope="col">"Lado P1"</th>
                     <th scope="col">"Lado P2"</th>
+                    {move || unsided.get().then(|| view! { <th scope="col">"Sem lado"</th> })}
                 </tr>
             </thead>
             <tbody>
@@ -214,13 +247,26 @@ fn Numbers(session: Signal<Session>, steps: Signal<Vec<Step>>) -> impl IntoView 
 pub fn StepAccuracyChart(
     #[prop(into)] session: Signal<Session>,
     #[prop(into)] steps: Signal<Vec<Step>>,
+    /// De qual das duas contas são os números.
+    #[prop(into)]
+    mode: Signal<Mode>,
+    /// Quantos passos do combo ficaram antes do primeiro daqui.
+    #[prop(into)]
+    offset: Signal<usize>,
+    #[prop(into)] drill: Signal<Option<Drill>>,
 ) -> impl IntoView {
     let started = Memo::new(move |_| session.with(|s| s.total().attempts > 0));
+    let unsided = Memo::new(move |_| session.with(Session::unsided));
+    // combo igual dos dois lados: não há o que comparar
+    let sided = Memo::new(move |_| session.with(|s| s.total() != s.unsided()));
     view! {
         <section class="session" aria-labelledby="resumo-titulo">
-            <h2 id="resumo-titulo">"Resumo da sessão"</h2>
-            <p class="session__verdict">{move || session.with(|s| steps.with(|st| verdict(s, st)))}</p>
+            <h2 id="resumo-titulo">
+                {move || if mode.get() == Mode::Fight { "Resumo da luta" } else { "Resumo da sessão" }}
+            </h2>
+            <p class="session__verdict">{move || session.with(|s| steps.with(|st| verdict(s, st, offset.get(), drill.get())))}</p>
             <Show when=move || started.get()>
+                <Show when=move || sided.get()>
                 <div class="mirror">
                     <p class="mirror__sides" aria-hidden="true">
                         <span class="mirror__key mirror__key--p1">"Lado P1"</span>
@@ -229,19 +275,25 @@ pub fn StepAccuracyChart(
                     <MirrorRow session=session title="Taxa de acerto" measure=hit_rate />
                     <MirrorRow session=session title="Melhor série" measure=best_streak />
                 </div>
+                </Show>
+                <Show when=move || { unsided.get().attempts > 0 }>
+                    <p class="session__unsided">
+                        {move || format!("{} em que o lado não muda os comandos.", in_words(unsided.get()))}
+                    </p>
+                </Show>
                 <ol class="stepmap" aria-label="Acerto por passo">
                     {move || {
                         steps
                             .get()
                             .into_iter()
                             .enumerate()
-                            .map(|(index, step)| view! { <StepColumn session=session index=index step=step /> })
+                            .map(|(index, step)| view! { <StepColumn session=session index=index step=step offset=offset /> })
                             .collect_view()
                     }}
                 </ol>
                 <details class="session__numbers">
                     <summary>"Ver números"</summary>
-                    <Numbers session=session steps=steps />
+                    <Numbers session=session steps=steps offset=offset />
                 </details>
             </Show>
         </section>

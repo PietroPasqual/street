@@ -83,8 +83,8 @@
   78%, 100% { opacity: 0.35; }
 }
 
-/* acerto: um respingo de tinta atrás do "Acertou!", como os respingos de spray do SF6; na faixa não cabe */
-html:not(.compact--strip) .board--ok .board__status::before {
+/* acerto: um respingo de tinta atrás do "Acertou!", como os respingos de spray do SF6 */
+.board--ok .board__status::before {
   content: '';
   position: absolute;
   z-index: -1;

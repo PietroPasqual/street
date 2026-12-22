@@ -1,4 +1,5 @@
 import { expect, test, type Page } from './fixtures';
+import { fimDoGolpe, poke } from './teclas';
 
 const abrir = async (page: Page, combo = 'Poke com Hadoken') => {
   await page.goto('/');
@@ -13,16 +14,8 @@ const rasteira = async (page: Page) => {
   await page.keyboard.down('s');
   await page.keyboard.press('k');
 };
-const hadoken = async (page: Page, frente = 'd', soco = 'o') => {
-  await page.waitForTimeout(80);
-  await page.keyboard.down(frente);
-  await page.keyboard.up('s');
-  await page.keyboard.press(soco);
-  await page.keyboard.up(frente);
-};
 const acertar = async (page: Page, frente = 'd') => {
-  await rasteira(page);
-  await hadoken(page, frente);
+  await poke(page, { frente });
   await expect(page.getByRole('status')).toContainText('Acertou');
   await page.waitForTimeout(150);
 };
@@ -48,8 +41,10 @@ test('o feixe corre no passo da vez, acende em verde o que já foi e pula para o
   await expect(passos(page).nth(0).locator('svg.tick path')).toHaveCSS('animation-name', 'tick');
 
   // combo fechado: o feixe volta para o passo que abre a próxima tentativa
-  await hadoken(page);
-  await expect(page.getByRole('status')).toContainText('Acertou');
+  await page.keyboard.up('s');
+  await expect(page.getByRole('status')).toContainText('Errou');
+  await fimDoGolpe(page);
+  await acertar(page);
   await expect(passos(page).nth(0)).toHaveClass(/step--beam/);
   await expect(page.locator('.step--beam')).toHaveCount(1);
 
@@ -97,8 +92,7 @@ test('a barra enche das duas pontas para o meio e, aos dez, vira a placa de Domi
   expect(await placa.evaluate((el) => getComputedStyle(el, '::before').animationName)).toBe('gleam');
 
   // errar desfaz a sequência e a placa
-  await rasteira(page);
-  await hadoken(page, 'd', 'j');
+  await poke(page, { soco: 'j' });
   await expect(page.getByRole('status')).toContainText('Errou');
   await expect(placa).toHaveText('');
   expect(await acesos()).toBe('0000000000');

@@ -144,15 +144,13 @@ test('treino do Strive tem janela compacta por cima do jogo no app desktop', asy
   await nav(page, 'Treino');
   const botao = page.getByRole('button', { name: 'Janela compacta' });
   await botao.click();
-  await expect(botao).toHaveAttribute('aria-pressed', 'true');
   await expect.poll(() => compacta(true)).toBe(true);
-  await page.setViewportSize({ width: 620, height: 340 });
+  await page.setViewportSize({ width: 560, height: 110 });
   await expect(page.locator('html')).toHaveClass(/compact/);
   await expect(page.locator('.sidebar')).toBeHidden();
-  const combo = await page.locator('.preview .input').first().boundingBox();
-  expect(combo && combo.y + combo.height).toBeLessThanOrEqual(340);
-  // sair da janela compacta volta ao tamanho normal
-  await botao.click();
+  const combo = await page.getByTestId('hud').locator('.input').first().boundingBox();
+  expect(combo && combo.y + combo.height).toBeLessThanOrEqual(110);
+  await page.getByRole('button', { name: 'Voltar ao tamanho normal' }).click();
   await expect.poll(() => compacta(false)).toBe(true);
   await expect(page.locator('html')).not.toHaveClass(/compact/);
 });

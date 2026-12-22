@@ -4,6 +4,7 @@ use crate::components::backup::BackupDialog;
 use crate::components::icon::{BrandMark, Icon, IconName};
 use crate::components::switches::{ControlSwitch, NotationSwitch};
 use crate::state::{NAV_ITEMS, PageId, use_app};
+use crate::update;
 
 pub fn icon_for(page: PageId) -> IconName {
     match page {
@@ -96,6 +97,22 @@ pub fn Sidebar() -> impl IntoView {
                     <BackupDialog />
                 </div>
             </div>
+            {move || {
+                let version = s.updates.with(|u| u.newer(update::CURRENT).map(str::to_owned))?;
+                Some(view! {
+                    <p class="update">
+                        {format!("Saiu a versão {version}.")}
+                        <button
+                            type="button"
+                            class="link"
+                            title="Abre a página de downloads no navegador"
+                            on:click=move |_| update::open_page()
+                        >
+                            "Ver e baixar"
+                        </button>
+                    </p>
+                })
+            }}
             <p class="sidebar__foot">
                 {move || {
                     format!("Conteúdo de referência: {}. Confira no Training Mode.", s.current_game().reference)

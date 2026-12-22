@@ -1,4 +1,5 @@
 import { expect, test, type Page } from './fixtures';
+import { poke } from './teclas';
 
 type Win = { __contextos: number; __sons: number[] };
 
@@ -34,14 +35,7 @@ const abrir = async (page: Page) => {
   await page.getByRole('combobox', { name: 'Combo', exact: true }).selectOption({ label: 'Poke com Hadoken' });
 };
 const tentar = async (page: Page, soco = 'o') => {
-  const k = page.keyboard;
-  await k.down('s');
-  await k.press('k');
-  await page.waitForTimeout(80);
-  await k.down('d');
-  await k.up('s');
-  await k.press(soco);
-  await k.up('d');
+  await poke(page, { soco });
   await expect(page.getByRole('status')).toContainText(soco === 'o' ? 'Acertou' : 'Errou');
 };
 

@@ -1,4 +1,5 @@
 import { expect, test, type Page } from './fixtures';
+import { poke } from './teclas';
 import { test as strive } from './fixtures-ggst';
 
 const nav = (page: Page, name: string) => page.getByRole('navigation').getByRole('button', { name, exact: true }).click();
@@ -15,16 +16,7 @@ const abrirTreinoRyu = async (page: Page, combo: string) => {
 };
 
 /** 2MK > 236HP olhando para a direita, no ritmo de uma pessoa (teclas padrão do navegador). */
-async function pokeHadoken(page: Page) {
-  const k = page.keyboard;
-  await k.down('s');
-  await k.press('k');
-  await page.waitForTimeout(80);
-  await k.down('d');
-  await k.up('s');
-  await k.press('o');
-  await k.up('d');
-}
+const pokeHadoken = (page: Page) => poke(page);
 
 test('setas andam pela escada do Ryu e param nas pontas', async ({ page }) => {
   await abrirTreinoRyu(page, 'Confirmação leve');

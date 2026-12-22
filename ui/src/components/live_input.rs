@@ -17,7 +17,7 @@ pub fn LiveInput(held: RwSignal<BTreeSet<Control>>, socd: RwSignal<SocdMode>) ->
         let dirs: HashSet<Dir> = held.with(|h| h.iter().filter_map(|c| c.dir()).collect());
         numpad_with_socd(&dirs, true, socd.get())
     });
-    let on = move |b: Button| held.with(|h| h.iter().any(|c| c.button() == Some(b)));
+    let on = move |b: Button| held.with(|h| h.iter().any(|c| c.buttons().contains(&b)));
     view! {
         <div class="panel" role="img" aria-label="Alavanca e botões apertados agora" data-testid="live" data-dir=move || dir.get().to_string()>
             <div class="panel__gate">

@@ -4,6 +4,8 @@ import { test as strive } from './fixtures-ggst';
 const nav = (page: Page, name: string) => page.getByRole('navigation').getByRole('button', { name, exact: true }).click();
 const limpo = async (page: Page) => {
   await page.goto('/');
+  // limpar antes de o app abrir faria ele começar sem jogo e gravar o progresso do Street Fighter 6
+  await page.getByRole('navigation').first().waitFor();
   await page.evaluate(() => localStorage.clear());
   await page.goto('/');
 };

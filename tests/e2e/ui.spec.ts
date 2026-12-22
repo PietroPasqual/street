@@ -23,7 +23,7 @@ test('controles alterna entre teclado, controle e hitbox', async ({ page }) => {
   await page.getByRole('tab', { name: 'Controle e Arcade Stick' }).click();
   // o controle mostra os botões de fábrica com o nome no Xbox e no PlayStation
   await expect(page.getByRole('heading', { name: 'Botões padrão do jogo (Clássico)' })).toBeVisible();
-  await expect(page.getByText('RB / R1')).toBeVisible();
+  await expect(page.locator('.keymap').first().getByText('RB / R1')).toBeVisible();
   await expect(page.getByText('D-pad (digital)')).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Clássico ou Moderno?' })).toBeVisible();
 });

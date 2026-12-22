@@ -259,7 +259,7 @@ fn calibracao_antiga_ganha_os_controles_novos_sem_perder_teclas() {
     let b = load_bindings(Some(raw));
     assert_eq!(b.get(Control::LP).len(), 2);
     assert!(b.get(Control::Mode).is_empty(), "F6 continua sendo o LP");
-    assert_eq!(b.get(Control::Parry), [key("KeyH")]);
+    assert_eq!(b.get(Control::Impact), [key("KeyY")]);
     assert_eq!(b.get(Control::Hide), [key("F7")]);
     assert_eq!(b.get(Control::Next), [key("F8")]);
     assert_eq!(b.get(Control::Reset), [key("F9")]);
@@ -287,4 +287,22 @@ fn parry_e_impact_apertam_dois_botoes_de_uma_vez() {
     r.feed(&InputEvent { t: 500.0, control: Control::Impact, down: true });
     let presses: Vec<_> = r.entries().iter().map(|e| e.press.clone()).collect();
     assert_eq!(presses, [vec![Button::MP, Button::MK], vec![Button::HP, Button::HK]]);
+}
+
+/// Pelo manual da Capcom: LB/L1 é o Drive Impact (HP+HK) e LT/L2 é o Drive Parry (MP+MK).
+#[test]
+fn calibracao_salva_com_parry_e_impact_trocados_e_corrigida_uma_vez() {
+    let pad = |index| Binding::Pad { index };
+    let b = default_bindings();
+    assert!(b.get(Control::Impact).contains(&pad(4)) && b.get(Control::Parry).contains(&pad(6)));
+
+    let antiga = r#"{"LP":[{"kind":"key","code":"KeyM"}],"parry":[{"kind":"key","code":"KeyH"},{"kind":"pad","index":4}],"impact":[{"kind":"key","code":"KeyY"},{"kind":"pad","index":6}]}"#;
+    let b = load_bindings(Some(antiga));
+    assert_eq!(b.get(Control::Parry), [key("KeyH"), pad(6)]);
+    assert_eq!(b.get(Control::Impact), [key("KeyY"), pad(4)]);
+    assert_eq!(b.get(Control::LP), [key("KeyM")]);
+
+    // quem escolhe Parry no LB e Impact no LT daqui em diante fica com a escolha
+    let escolhida = set_binding(&set_binding(&b, Control::Parry, pad(4)), Control::Impact, pad(6));
+    assert_eq!(load_bindings(Some(&save_bindings(&escolhida))), escolhida);
 }

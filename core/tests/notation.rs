@@ -1,4 +1,6 @@
-use sf6_core::notation::{GGST, SF6, TEKKEN, Token, TokenKind, to_arrows, to_arrows_with, tokenize, tokenize_with};
+use sf6_core::notation::{
+    GGST, SF6, SF6_MODERN, TEKKEN, Token, TokenKind, to_arrows, to_arrows_with, tokenize, tokenize_with,
+};
 
 fn dir(v: &str, a: &str) -> Token {
     Token { kind: TokenKind::Dir, value: v.into(), arrow: a.into() }
@@ -274,4 +276,9 @@ mod ligacoes {
             }
         }
     }
+}
+
+#[test]
+fn super_pulo_no_moderno_nao_vira_o_botao_h() {
+    assert_eq!(tokenize_with("HJC~j.H", &SF6_MODERN), [text("HJC"), sep("~"), text("j."), button("H")]);
 }

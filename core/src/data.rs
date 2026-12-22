@@ -196,8 +196,17 @@ pub struct DeviceGuide {
     #[serde(default, rename = "layoutTitle")]
     pub layout_title: Option<String>,
     pub layout: Vec<LayoutKey>,
+    /// Outras listas de teclas: o controle simplificado e as ações de mais de um botão.
+    #[serde(default)]
+    pub more: Vec<LayoutGroup>,
     pub settings: Vec<Setting>,
     pub tips: Vec<String>,
+}
+
+#[derive(Clone, Debug, PartialEq, Deserialize)]
+pub struct LayoutGroup {
+    pub title: String,
+    pub layout: Vec<LayoutKey>,
 }
 
 #[derive(Clone, Debug, PartialEq, Deserialize)]

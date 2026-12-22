@@ -1,7 +1,8 @@
 use leptos::prelude::*;
-use sf6_core::data::Content;
+use sf6_core::data::{Character, Content};
 use sf6_core::input::bindings::Bindings;
-use sf6_core::input::device::{Device, any_of, presses};
+use sf6_core::input::combo::super_input;
+use sf6_core::input::device::{Device, any_of, motion_after, presses};
 use sf6_core::input::layout::Layout;
 use sf6_core::notation::{
     Motion, MotionPart, Notation, Token, TokenKind, WordTone, arrow_for, motion_name, motions, tokenize_with,
@@ -230,6 +231,8 @@ struct Pad<'a> {
     simplified: bool,
     device: Device,
     bindings: &'a Bindings,
+    /// De quem é o combo, para escrever o comando dos Supers.
+    fighter: Option<&'static Character>,
 }
 
 /// O que `render` precisa saber além do pedaço: o modo escolhido e as regras do jogo.
@@ -255,6 +258,7 @@ fn symbol(name: &str) -> Option<(&'static str, &'static str)> {
 /// A sigla `value` como os botões do aparelho; `None` quando ela fica como está.
 fn device_buttons(value: &str, pad: Pad, held: bool) -> Option<AnyView> {
     let list = presses(pad.layout, pad.simplified, pad.device, pad.bindings, value)?;
+    let alone = list.is_empty();
     let any = any_of(pad.layout, value);
     let title = any.map_or_else(|| value.to_owned(), |what| format!("{value}: {what}"));
     let caps = list
@@ -262,8 +266,8 @@ fn device_buttons(value: &str, pad: Pad, held: bool) -> Option<AnyView> {
         .enumerate()
         .map(|(i, press)| {
             let color = match value {
-                "DI" => "cap cap--btn cap--drive".to_owned(),
-                "Auto" => "cap cap--btn".to_owned(),
+                "DI" | "DP" | "DR" | "DRC" | "RC" | "RRC" | "YRC" | "PRC" | "BRC" | "HB!" => "cap cap--btn cap--drive".to_owned(),
+                "Auto" | "dash" | "microdash" | "dc" | "adc" => "cap cap--btn".to_owned(),
                 // um soco qualquer não tem a cor de uma força
                 _ if any.is_some() => button_class(value),
                 _ => button_class(&press.button),
@@ -288,9 +292,35 @@ fn device_buttons(value: &str, pad: Pad, held: bool) -> Option<AnyView> {
             }
         })
         .collect_view();
+    let motion = motion_after(pad.layout, value).map(|digits| {
+        view! {
+            {(!alone).then(|| view! { <span class="chord__plus">"+"</span> })}
+            {arrow_cap(&digits.chars().map(arrow_for).collect::<String>(), false)}
+        }
+    });
     let title = if held { format!("Segure {title}") } else { title };
     Some(
-        view! { <span class="chord" title=title.clone()><span class="sr">{format!("{title}, ")}</span>{caps}</span> }
+        view! {
+            <span class="chord" title=title.clone()>
+                <span class="sr">{format!("{title}, ")}</span>
+                {caps}
+                {motion}
+            </span>
+        }
+        .into_any(),
+    )
+}
+
+/// Um Super escrito pelo nome (`SA3`), como o comando do lutador nos botões do aparelho.
+fn device_super(value: &str, pad: Pad, d: &Drawing) -> Option<AnyView> {
+    if pad.layout != Layout::Sf6 || pad.simplified || d.notation.word_tone(value) != WordTone::Super {
+        return None;
+    }
+    let input = super_input(pad.fighter?, value)?;
+    let title = format!("{value}: {input}");
+    let caps = render_all(&tokenize_with(&input, d.notation), d);
+    Some(
+        view! { <span class="chord" title=title><span class="sr">{format!("{value}, ")}</span>{caps}</span> }
             .into_any(),
     )
 }
@@ -321,9 +351,15 @@ fn joint(sep: &str, d: &Drawing) -> AnyView {
 fn render(t: &Token, d: &Drawing) -> AnyView {
     if let Some(pad) = d.pad
         && matches!(t.kind, TokenKind::Button | TokenKind::Text)
-        && let Some(drawn) = device_buttons(&t.value, pad, false)
+        && let Some(drawn) = device_buttons(&t.value, pad, false).or_else(|| device_super(&t.value, pad, d))
     {
-        return drawn;
+        // o tamanho do dash não está no botão
+        let short = (t.value == "microdash").then(|| word(&t.value, d));
+        return view! {
+            {short}
+            {drawn}
+        }
+        .into_any();
     }
     match t.kind {
         TokenKind::Dir if t.arrow.is_empty() => ().into_any(),
@@ -378,6 +414,9 @@ pub fn InputString(
     #[prop(into)] input: String,
     #[prop(optional)] large: bool,
     #[prop(optional)] modern: bool,
+    /// De quem é o combo; sem isso, vale quem está na tela.
+    #[prop(optional_no_strip)]
+    fighter: Option<&'static Character>,
 ) -> impl IntoView {
     let s = use_app();
     let notation = if modern { s.current_game().modern_notation } else { s.notation() };
@@ -390,7 +429,8 @@ pub fn InputString(
             render_all(&tokens, &Drawing { numpad: mode == NotationMode::Numpad, pad, notation, content })
         };
         if mode == NotationMode::Buttons {
-            s.keys.with(|bindings| with(Some(Pad { layout, simplified: modern, device, bindings })))
+            let fighter = fighter.or_else(|| s.in_view.get().map(|v| v.fighter));
+            s.keys.with(|bindings| with(Some(Pad { layout, simplified: modern, device, bindings, fighter })))
         } else {
             with(None)
         }

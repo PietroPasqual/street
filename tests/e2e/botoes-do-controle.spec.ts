@@ -54,6 +54,58 @@ test('no Moderno valem os botões do Moderno', async ({ page }) => {
   await expect(aperta(page, 'H')).toHaveText('B');
 });
 
+test('Drive Rush, Drive Impact e os Supers também viram botões', async ({ page }) => {
+  await combos(page, 'sf6', { notation: 'buttons', level: 'todos' });
+  const drive = page.locator('.combo .chord[title^="DR:"]').first();
+  await expect(drive.locator('.cap').first()).toHaveText('LT');
+  await expect(drive.locator('.arrow')).toHaveCount(2);
+  await expect(aperta(page, 'DI: Drive Impact')).toHaveText('LB');
+  await expect(page.locator('.combo .chord[title^="SA3: "] .chord').first()).toBeVisible();
+  // nenhuma ação de botão fica só na palavra
+  const palavras = await page.locator('.combo .input .word').allTextContents();
+  expect(palavras.filter((p) => /^(DR|DRC|DI|DP|SA\d|CA|dash)$/.test(p.trim()))).toEqual([]);
+
+  await botao(page, 'Moderno').click();
+  await botao(page, 'Teclado').click();
+  await expect(drive.locator('.cap').first()).toHaveText('O');
+});
+
+test('no Strive o Roman Cancel e o Dash viram botões', async ({ page }) => {
+  await combos(page, 'ggst', { notation: 'buttons', device: 'keyboard' });
+  await expect(page.locator('.combo .chord[title="RRC: Roman Cancel"]').first().locator('.cap')).toHaveText(['J', 'U', 'I']);
+  await expect(aperta(page, 'dc: cancele o golpe com o Dash')).toHaveText('Q');
+});
+
+test('a tela Controles traz o Moderno e o NEXUS inteiros e as ações de mais de um botão', async ({ page }) => {
+  await combos(page, 'sf6');
+  await page.getByRole('navigation').getByRole('button', { name: 'Controles', exact: true }).click();
+  const linha = (tecla: string, acao: string) =>
+    page.locator('.keymap li').filter({ has: page.locator('kbd', { hasText: new RegExp(`^${tecla}$`) }) }).filter({ hasText: acao });
+  await expect(page.getByRole('heading', { name: 'Teclas padrão no controle Moderno' })).toBeVisible();
+  await expect(linha('O', 'Drive Parry')).toBeVisible();
+  await expect(linha('D \\+ Y', 'Drive Reversal')).toBeVisible();
+  await page.getByRole('tab', { name: 'Controle e Arcade Stick' }).click();
+  await expect(linha('LB / L1', 'Drive Impact (HP+HK)')).toBeVisible();
+  await expect(linha('LT / L2', 'Drive Parry')).toBeVisible();
+  await expect(linha('LT / L2', 'Agarrão')).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+});
+
+for (const [w, h] of [[360, 740], [1280, 800]]) {
+  test(`na tela Controles nenhuma tecla passa por cima do texto (${w}x${h})`, async ({ page }) => {
+    await page.setViewportSize({ width: w, height: h });
+    await combos(page, 'ggst');
+    await page.getByRole('navigation').getByRole('button', { name: 'Controles', exact: true }).click();
+    const abas = page.getByRole('tab');
+    for (let i = 0; i < (await abas.count()); i++) {
+      await abas.nth(i).click();
+      const fora = await page.locator('.keymap kbd').evaluateAll((ks) => ks.filter((k) => k.scrollWidth > k.clientWidth + 1).map((k) => k.textContent));
+      expect(fora).toEqual([]);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    }
+  });
+}
+
 test('no Strive o CLASSIC e o NEXUS têm cada um os seus botões; no teclado o NEXUS fica nas letras', async ({ page }) => {
   await combos(page, 'ggst', { notation: 'buttons', device: 'playstation' });
   const aviso = menu(page).getByText('o NEXUS segue nas letras');

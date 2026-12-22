@@ -73,8 +73,63 @@
     "Shoryuken (623) no teclado: frente, baixo, e aperte frente+baixo juntos antes do soco.",
     "Meia-lua (236): baixo, baixo+frente, frente — role os dedos de S para D.",
     "Para defender agachado, segure A+S ao mesmo tempo.",
-    "No controle Moderno as teclas mudam: U leve, J médio, K pesado, I especial, L assistência, O Drive Parry, Y Drive Impact e H agarrão.",
     "Configure as teclas dentro do jogo, não em programas externos, para evitar atraso."
+   ],
+   "more": [
+    {
+     "title": "Teclas padrão no controle Moderno",
+     "layout": [
+      {
+       "key": "U · J · K",
+       "action": "L · M · H (leve · médio · pesado)"
+      },
+      {
+       "key": "I",
+       "action": "SP (especial)"
+      },
+      {
+       "key": "L",
+       "action": "Auto (assistência)"
+      },
+      {
+       "key": "O",
+       "action": "Drive Parry"
+      },
+      {
+       "key": "Y",
+       "action": "Drive Impact"
+      },
+      {
+       "key": "H",
+       "action": "Agarrão (L+M)"
+      }
+     ]
+    },
+    {
+     "title": "Ações de mais de uma tecla",
+     "layout": [
+      {
+       "key": "H + D, D",
+       "action": "Drive Rush: segure o Parry e aperte frente duas vezes (no Moderno, O + D, D)"
+      },
+      {
+       "key": "H durante o golpe",
+       "action": "Drive Rush Cancel: gasta 3 barras Drive (no Moderno, O)"
+      },
+      {
+       "key": "D + Y",
+       "action": "Drive Reversal: defendendo, gasta 2 barras Drive"
+      },
+      {
+       "key": "Dois socos ou dois chutes",
+       "action": "Overdrive: especial mais forte (no Moderno, L e o especial)"
+      },
+      {
+       "key": "I + K",
+       "action": "Super no Moderno (SP+H; com direção saem os outros)"
+      }
+     ]
+    }
    ]
   },
   {
@@ -113,11 +168,11 @@
     },
     {
      "key": "LB / L1",
-     "action": "Drive Parry (MP+MK)"
+     "action": "Drive Impact (HP+HK)"
     },
     {
      "key": "LT / L2",
-     "action": "Drive Impact (HP+HK)"
+     "action": "Drive Parry (MP+MK)"
     },
     {
      "key": "X + A / □ + ✕",
@@ -153,9 +208,71 @@
    "tips": [
     "No stick, segure a alavanca com a mão relaxada; força demais atrasa os comandos.",
     "Pratique meia-lua e Shoryuken no Training Mode com a exibição de inputs ligada.",
-    "Para cargas ([4]6), segure trás até o personagem piscar e solte para frente.",
-    "No tipo Moderno, o padrão de fábrica é X/□ ataque fraco, A/✕ médio, B/○ forte e Y/△ especial; LB/L1 faz Drive Impact e RT/R2 é o Assist.",
-    "Alguns guias trocam o Parry e o Impact de gatilho. Se o seu jogo estiver diferente, vale o que aparece em Opções › Controles."
+    "Para cargas ([4]6), segure trás até o personagem piscar e solte para frente."
+   ],
+   "more": [
+    {
+     "title": "Botões padrão no controle Moderno",
+     "layout": [
+      {
+       "key": "X / □",
+       "action": "L (leve)"
+      },
+      {
+       "key": "A / ✕",
+       "action": "M (médio)"
+      },
+      {
+       "key": "B / ○",
+       "action": "H (pesado)"
+      },
+      {
+       "key": "Y / △",
+       "action": "SP (especial)"
+      },
+      {
+       "key": "RT / R2",
+       "action": "Auto (assistência)"
+      },
+      {
+       "key": "RB / R1",
+       "action": "Drive Parry"
+      },
+      {
+       "key": "LB / L1",
+       "action": "Drive Impact"
+      },
+      {
+       "key": "LT / L2",
+       "action": "Agarrão (L+M)"
+      }
+     ]
+    },
+    {
+     "title": "Ações de mais de um botão",
+     "layout": [
+      {
+       "key": "LT / L2 + →→",
+       "action": "Drive Rush: segure o Parry e aperte frente duas vezes (no Moderno, RB / R1)"
+      },
+      {
+       "key": "LT / L2 durante o golpe",
+       "action": "Drive Rush Cancel: gasta 3 barras Drive (no Moderno, RB / R1)"
+      },
+      {
+       "key": "→ + LB / L1",
+       "action": "Drive Reversal: defendendo, gasta 2 barras Drive"
+      },
+      {
+       "key": "Dois socos ou dois chutes",
+       "action": "Overdrive: especial mais forte (no Moderno, RT / R2 e o especial)"
+      },
+      {
+       "key": "Y + B / △ + ○",
+       "action": "Super no Moderno (SP+H; com direção saem os outros)"
+      }
+     ]
+    }
    ]
   },
   {

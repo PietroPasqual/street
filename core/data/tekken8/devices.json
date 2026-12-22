@@ -41,6 +41,14 @@
         {
           "key": "O",
           "action": "Special Style (controle simplificado), liga e desliga"
+        },
+        {
+          "key": "U + J",
+          "action": "Agarrão (1+3)"
+        },
+        {
+          "key": "I + K",
+          "action": "Agarrão (2+4)"
         }
       ],
       "settings": [
@@ -64,7 +72,6 @@
         "Crouch dash (f,n,d,df) no teclado: solte a frente antes de apertar baixo, depois baixo e frente juntos.",
         "Passo lateral: toque cima ou baixo uma vez, sem segurar. Segurar faz andar de lado (ssl/ssr).",
         "Golpe ao levantar (ws): segure baixo, solte e aperte o botão logo em seguida.",
-        "Agarrões no padrão do teclado: U+J (1+3) ou I+K (2+4).",
         "Configure as teclas dentro do jogo, não em programas externos, para evitar atraso."
       ]
     },

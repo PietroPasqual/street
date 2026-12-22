@@ -50,19 +50,34 @@ pub struct Press {
 }
 
 /// O Moderno de fábrica: (sigla, botão do controle, tecla). A calibração do app é a do Clássico e não vale aqui.
-const MODERN: [(&str, u32, Option<&str>); 6] = [
+const MODERN: [(&str, u32, Option<&str>); 9] = [
     ("L", 2, Some("KeyU")),
     ("M", 0, Some("KeyJ")),
     ("H", 1, Some("KeyK")),
     ("SP", 3, Some("KeyI")),
     ("Auto", 7, Some("KeyL")),
     ("DI", 4, Some("KeyY")),
+    ("DP", 5, Some("KeyO")),
+    ("DR", 5, Some("KeyO")),
+    ("DRC", 5, Some("KeyO")),
 ];
 /// O NEXUS de fábrica, pela imagem oficial da versão 2.04. O jogo não publicou as teclas dele.
-const NEXUS: [(&str, u32, Option<&str>); 5] =
-    [("L", 2, None), ("M", 3, None), ("H", 1, None), ("SP", 5, None), ("D", 0, None)];
+const NEXUS: [(&str, u32, Option<&str>); 6] =
+    [("L", 2, None), ("M", 3, None), ("H", 1, None), ("SP", 5, None), ("D", 0, None), ("dash", 4, None)];
+/// O Dash do CLASSIC, que a calibração não tem: clique do analógico esquerdo, pela mesma nota oficial, e Q.
+const CLASSIC_DASH: (&str, u32, Option<&str>) = ("dash", 10, Some("KeyQ"));
 
-/// O que apertar para uma sigla; mais de um item é tudo junto. `None` quando ela não é um botão (`DR`, `SA1`), quando
+/// As várias escritas da mesma ação no Strive: os Roman Cancels saem todos igual, e os dashes também.
+fn same_action(layout: Layout, token: &str) -> &str {
+    match token {
+        "RRC" | "YRC" | "PRC" | "BRC" if layout == Layout::Strive => "RC",
+        "microdash" | "dc" | "adc" if layout == Layout::Strive => "dash",
+        _ => token,
+    }
+}
+
+/// O que apertar para uma sigla; mais de um item é tudo junto, e nenhum é uma ação só de direção (o `dash` do
+/// SF6, em [`motion_after`]). `None` quando ela não é um botão (`jc`, `CH`), quando
 /// não há botão conhecido (o NEXUS no teclado) ou quando a pessoa deixou o golpe sem botão neste aparelho.
 pub fn presses(
     layout: Layout,
@@ -71,29 +86,42 @@ pub fn presses(
     bindings: &Bindings,
     token: &str,
 ) -> Option<Vec<Press>> {
+    if layout == Layout::Sf6 && token == "dash" {
+        return Some(Vec::new());
+    }
+    let action = same_action(layout, token);
+    let factory = |&(_, index, code): &(&str, u32, Option<&str>), button: &str| {
+        let key = code.map(|code| Binding::Key { code: code.to_owned() });
+        let name = [Some(Binding::Pad { index }), key].iter().flatten().find_map(|b| device.name(b))?;
+        Some(Press { button: button.to_owned(), name })
+    };
     if simplified {
         let own: &[_] = match layout {
             Layout::Sf6 => &MODERN,
             Layout::Strive => &NEXUS,
             Layout::Tekken => &[],
         };
-        let &(_, index, code) = own.iter().find(|m| m.0 == token)?;
-        let key = code.map(|code| Binding::Key { code: code.to_owned() });
-        let name = [Some(Binding::Pad { index }), key].iter().flatten().find_map(|b| device.name(b))?;
-        return Some(vec![Press { button: token.to_owned(), name }]);
+        // no NEXUS o Roman Cancel são dois botões
+        let parts: &[&str] = if layout == Layout::Strive && action == "RC" { &["L", "M"] } else { &[action] };
+        return parts.iter().map(|part| factory(own.iter().find(|m| m.0 == *part)?, part)).collect();
+    }
+    if layout == Layout::Strive && action == "dash" {
+        return factory(&CLASSIC_DASH, action).map(|press| vec![press]);
     }
     let on = |control: Control| bindings.get(control).iter().find_map(|b| device.name(b));
-    // o atalho de dois botões, quando ele existe: no Tekken só depois de calibrado
-    let shortcut = match (layout, token) {
+    // o atalho de vários botões, quando ele existe: no Tekken e no Strive só depois de calibrado
+    let shortcut = match (layout, action) {
         (Layout::Sf6, "DI") => Some(Control::Impact),
+        (Layout::Sf6, "DP" | "DR" | "DRC") | (Layout::Strive, "RC") => Some(Control::Parry),
+        (Layout::Tekken, "HB!") => Some(Control::Parry),
         (Layout::Tekken, "1+2") => Some(Control::HP),
         (Layout::Tekken, "3+4") => Some(Control::HK),
         _ => None,
     };
     if let Some(name) = shortcut.and_then(on) {
-        return Some(vec![Press { button: token.to_owned(), name }]);
+        return Some(vec![Press { button: action.to_owned(), name }]);
     }
-    let buttons: Vec<Button> = match (layout, token) {
+    let buttons: Vec<Button> = match (layout, action) {
         (Layout::Sf6, "P") => vec![Button::LP],
         (Layout::Sf6, "K") => vec![Button::LK],
         (Layout::Sf6, "PP") => vec![Button::LP, Button::MP],
@@ -101,7 +129,10 @@ pub fn presses(
         (Layout::Sf6, "PPP") => vec![Button::LP, Button::MP, Button::HP],
         (Layout::Sf6, "KKK") => vec![Button::LK, Button::MK, Button::HK],
         (Layout::Sf6, "DI") => vec![Button::HP, Button::HK],
-        _ => token
+        (Layout::Sf6, "DP" | "DR" | "DRC") => vec![Button::MP, Button::MK],
+        (Layout::Tekken, "HB!") => vec![Button::MP, Button::LK],
+        (Layout::Strive, "RC") => vec![Button::LP, Button::LK, Button::MP],
+        _ => action
             .split('+')
             .map(|name| layout.buttons().iter().copied().find(|b| layout.button(*b) == name))
             .collect::<Option<_>>()?,
@@ -115,20 +146,32 @@ pub fn presses(
         .collect()
 }
 
+/// A direção que completa a ação depois do botão, ou que é a ação inteira: o Drive Rush é o Parry e duas vezes frente.
+pub fn motion_after(layout: Layout, token: &str) -> Option<&'static str> {
+    (layout == Layout::Sf6 && matches!(token, "DR" | "dash")).then_some("66")
+}
+
 /// O que a sigla pede, para quando ela não é um botão só.
 pub fn any_of(layout: Layout, token: &str) -> Option<&'static str> {
-    if layout != Layout::Sf6 {
-        return None;
-    }
-    Some(match token {
-        "P" => "qualquer soco",
-        "K" => "qualquer chute",
-        "PP" => "dois socos quaisquer",
-        "KK" => "dois chutes quaisquer",
-        "PPP" => "os três socos",
-        "KKK" => "os três chutes",
-        "Auto" => "segure a Assistência",
-        "DI" => "Drive Impact",
+    Some(match (layout, token) {
+        (Layout::Sf6, "P") => "qualquer soco",
+        (Layout::Sf6, "K") => "qualquer chute",
+        (Layout::Sf6, "PP") => "dois socos quaisquer",
+        (Layout::Sf6, "KK") => "dois chutes quaisquer",
+        (Layout::Sf6, "PPP") => "os três socos",
+        (Layout::Sf6, "KKK") => "os três chutes",
+        (Layout::Sf6, "Auto") => "segure a Assistência",
+        (Layout::Sf6, "DI") => "Drive Impact",
+        (Layout::Sf6, "DP") => "Drive Parry",
+        (Layout::Sf6, "DR") => "Drive Rush, com o Drive Parry e duas vezes para frente",
+        (Layout::Sf6, "DRC") => "Drive Rush Cancel, com o Drive Parry durante o golpe",
+        (Layout::Sf6, "dash") => "duas vezes para frente",
+        (Layout::Strive, "RC" | "RRC" | "YRC" | "PRC" | "BRC") => "Roman Cancel",
+        (Layout::Tekken, "HB!") => "Heat Burst",
+        (Layout::Strive, "dash") => "botão de Dash",
+        (Layout::Strive, "microdash") => "um toque curto no Dash",
+        (Layout::Strive, "dc") => "cancele o golpe com o Dash",
+        (Layout::Strive, "adc") => "Dash no ar",
         _ => return None,
     })
 }

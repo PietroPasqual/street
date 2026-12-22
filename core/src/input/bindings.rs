@@ -65,6 +65,8 @@ const ADDED: [Control; 8] = [
     Control::Confirm,
     Control::Rhythm,
 ];
+/// Marca, no que é salvo, a tabela de fábrica já conferida com o manual do SF6.
+const CHECKED: &str = "checked";
 const AXIS_DEADZONE: f64 = 0.5;
 /// Quanto da inclinação cabe a cada eixo para ele contar (seno de 22,5°): divide o círculo em oito
 /// fatias iguais. Olhando cada eixo sozinho, a diagonal ficava com metade do espaço das retas.
@@ -128,8 +130,8 @@ pub fn default_bindings() -> Bindings {
     b.set(Control::Side, vec![key("F2")]);
     b.set(Control::Pause, vec![key("F4")]);
     // os atalhos de dois botões que o jogo já traz nos ombros e no teclado
-    b.set(Control::Parry, vec![key("KeyH"), btn(4)]);
-    b.set(Control::Impact, vec![key("KeyY"), btn(6)]);
+    b.set(Control::Parry, vec![key("KeyH"), btn(6)]);
+    b.set(Control::Impact, vec![key("KeyY"), btn(4)]);
     // no controle todo botão já faz algo no jogo: estes ficam só no teclado até a pessoa calibrar
     b.set(Control::Mode, vec![key("F6")]);
     b.set(Control::Hide, vec![key("F7")]);
@@ -208,6 +210,19 @@ pub fn load_bindings_for(layout: Layout, raw: Option<&str>) -> Bindings {
     if any_invalid && !any_valid {
         return defaults;
     }
+    // o padrão antigo do SF6 trazia o Parry no LB e o Impact no LT, ao contrário do jogo
+    let (parry, impact) = (index_of(Control::Parry), index_of(Control::Impact));
+    if layout == Layout::Sf6
+        && !data.contains_key(CHECKED)
+        && out.get(Control::Parry).contains(&btn(4))
+        && out.get(Control::Impact).contains(&btn(6))
+    {
+        for (i, old, new) in [(parry, 4, 6), (impact, 6, 4)] {
+            for binding in out.lists[i].iter_mut().flatten().filter(|b| **b == btn(old)) {
+                *binding = btn(new);
+            }
+        }
+    }
     for c in ADDED {
         if out.lists[index_of(c)].is_none() {
             let free: Vec<Binding> = defaults
@@ -229,6 +244,7 @@ pub fn save_bindings(b: &Bindings) -> String {
             map.insert(c.id().to_string(), serde_json::to_value(list).unwrap_or(Value::Null));
         }
     }
+    map.insert(CHECKED.to_owned(), Value::Bool(true));
     Value::Object(map).to_string()
 }
 
@@ -342,8 +358,8 @@ fn pad_name(i: u32) -> Option<&'static str> {
         "RT/R2",
         "Back/Share",
         "Start/Options",
-        "L3",
-        "R3",
+        "LS/L3",
+        "RS/R3",
         "D-pad ↑",
         "D-pad ↓",
         "D-pad ←",

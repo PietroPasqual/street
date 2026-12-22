@@ -1,8 +1,17 @@
 use leptos::ev::KeyboardEvent;
 use leptos::prelude::*;
+use sf6_core::data::LayoutKey;
 
 use crate::components::glossary::Glossary;
 use crate::state::use_app;
+
+fn keymap(keys: &[LayoutKey]) -> impl IntoView + use<> {
+    let rows = keys
+        .iter()
+        .map(|k| view! { <li><kbd>{k.key.clone()}</kbd><span>{k.action.clone()}</span></li> })
+        .collect_view();
+    view! { <ul class="keymap">{rows}</ul> }
+}
 
 #[component]
 pub fn Controls() -> impl IntoView {
@@ -62,13 +71,12 @@ pub fn Controls() -> impl IntoView {
                 <p class="device__intro">{device.intro.clone()}</p>
 
                 <h2>{device.layout_title.clone().unwrap_or_else(|| "Layout recomendado".into())}</h2>
-                <ul class="keymap">
-                    {device
-                        .layout
-                        .iter()
-                        .map(|k| view! { <li><kbd>{k.key.clone()}</kbd><span>{k.action.clone()}</span></li> })
-                        .collect_view()}
-                </ul>
+                {keymap(&device.layout)}
+                {device
+                    .more
+                    .iter()
+                    .map(|group| view! { <h2>{group.title.clone()}</h2> {keymap(&group.layout)} })
+                    .collect_view()}
 
                 <h2>"Ajustes"</h2>
                 <table class="settings">

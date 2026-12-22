@@ -424,7 +424,11 @@ fn Punish(me: RwSignal<String>, rival: RwSignal<String>) -> impl IntoView {
                                                 "Treinar"
                                             </button>
                                         </div>
-                                        <InputString input=c.input_for(mode).to_owned() modern=c.is_modern_in(mode) />
+                                        <InputString
+                                            input=c.input_for(mode).to_owned()
+                                            modern=c.is_modern_in(mode)
+                                            fighter=s.find_combo(&c.id).map(|(fighter, _)| fighter)
+                                        />
                                     </li>
                                 }
                             })

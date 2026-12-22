@@ -389,7 +389,7 @@ button.game:hover .game__art { filter: brightness(1.14); }
 
 .keymap { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); gap: 0.6rem; }
 .keymap li { display: flex; align-items: center; gap: 0.75rem; }
-.keymap kbd { min-width: 3rem; padding: 0.3rem 0.6rem; font-size: 0.95rem; }
+.keymap kbd { flex: none; max-width: 60%; white-space: normal; min-width: 3rem; padding: 0.3rem 0.6rem; font-size: 0.95rem; }
 
 .tips { max-width: 46rem; padding-left: 1.2rem; }
 .tips li + li { margin-top: 0.4rem; }

@@ -128,6 +128,11 @@ fn super_commands(supers: &[Move], label: &str) -> Vec<(String, String)> {
     supers.iter().filter(|m| m.name.contains(level)).filter_map(|m| command_of(&m.input)).collect()
 }
 
+/// O comando de um Super escrito pelo nome, como `236236P`.
+pub fn super_input(fighter: &Character, label: &str) -> Option<String> {
+    super_commands(&fighter.supers, label).into_iter().next().map(|(motion, buttons)| motion + &buttons)
+}
+
 /// Quebra um combo em passos, um por golpe ou mecânica, com os tempos comuns.
 pub fn parse_combo(input: &str) -> Vec<Step> {
     parse(input, None)

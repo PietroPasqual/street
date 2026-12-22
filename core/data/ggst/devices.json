@@ -18,6 +18,16 @@
         { "key": "Espaço", "action": "Voltar às posições (Treino)" },
         { "key": "Enter", "action": "Pausa" }
       ],
+      "more": [
+        { "title": "Ações de mais de uma tecla", "layout": [
+          { "key": "J + U + I", "action": "Roman Cancel (três ataques, sem o D)" },
+          { "key": "L + J", "action": "Burst (D e outro ataque)" },
+          { "key": "A + J + U", "action": "Faultless Defense (trás e dois ataques, sem o D)" },
+          { "key": "D + L ou A + L", "action": "Agarrão (de perto)" },
+          { "key": "S, D + L", "action": "Wild Assault (236D)" },
+          { "key": "S, A + L", "action": "Deflect Shield (214D)" }
+        ] }
+      ],
       "settings": [
         { "label": "SOCD (direções opostas)", "value": "Esquerda + Direita = neutro · Cima + Baixo = cima", "why": "É o padrão aceito em torneios. Modos em que \"a última tecla vence\" costumam ser proibidos." },
         { "label": "Rollover (NKRO)", "value": "N-key rollover ou anti-ghosting", "why": "O Roman Cancel aperta três botões de uma vez; sem rollover ele pode falhar." },
@@ -28,14 +38,13 @@
         "Volcanic Viper e outros 623 no teclado: frente, baixo e frente+baixo juntos antes do botão.",
         "Meia-volta (41236 ou 632146): role os dedos de A para D passando por S, sem pressa.",
         "Roman Cancel não tem tecla própria de fábrica: aperte J+U+I (três ataques, sem o D) ou crie um atalho em Button Settings.",
-        "Faultless Defense: segure trás e aperte dois botões de ataque (não o D).",
         "Configure as teclas dentro do jogo, não em programas externos, para evitar atraso."
       ]
     },
     {
       "id": "controle",
       "name": "Controle e Arcade Stick",
-      "intro": "Estes são os botões de fábrica do controle. Em cada linha vem primeiro o botão do Xbox e, depois da barra, o do PlayStation. Dash e Roman Cancel não vêm em botões próprios: crie os atalhos em Configurações de botões.",
+      "intro": "Estes são os botões de fábrica do controle. Em cada linha vem primeiro o botão do Xbox e, depois da barra, o do PlayStation. O Dash vem no clique do analógico esquerdo e o Roman Cancel não tem botão próprio: dá para criar os atalhos em Configurações de botões.",
       "layoutTitle": "Botões padrão do jogo",
       "layout": [
         { "key": "Direcional ou analógico", "action": "Movimento (o direcional costuma ser mais preciso para meias-luas)" },
@@ -43,7 +52,27 @@
         { "key": "A / ✕", "action": "K (Kick)" },
         { "key": "Y / △", "action": "S (Slash)" },
         { "key": "B / ○", "action": "H (Heavy Slash)" },
-        { "key": "RB / R1", "action": "D (Dust)" }
+        { "key": "RB / R1", "action": "D (Dust)" },
+        { "key": "LS / L3", "action": "Dash (clique do analógico esquerdo)" }
+      ],
+      "more": [
+        { "title": "Ações de mais de um botão", "layout": [
+          { "key": "X + A + Y / □ + ✕ + △", "action": "Roman Cancel (três ataques, sem o D)" },
+          { "key": "RB + X / R1 + □", "action": "Burst (D e outro ataque)" },
+          { "key": "← + X + A / ← + □ + ✕", "action": "Faultless Defense (trás e dois ataques, sem o D)" },
+          { "key": "→ ou ← + RB / R1", "action": "Agarrão (de perto)" },
+          { "key": "↓↘→ + RB / R1", "action": "Wild Assault (236D)" },
+          { "key": "↓↙← + RB / R1", "action": "Deflect Shield (214D)" }
+        ] },
+        { "title": "No controle NEXUS", "layout": [
+          { "key": "X / □", "action": "L (leve)" },
+          { "key": "Y / △", "action": "M (médio)" },
+          { "key": "B / ○", "action": "H (forte)" },
+          { "key": "RB / R1", "action": "SP (especial)" },
+          { "key": "A / ✕", "action": "D (Dust)" },
+          { "key": "LB / L1", "action": "Dash" },
+          { "key": "X + Y / □ + △", "action": "Roman Cancel (L+M)" }
+        ] }
       ],
       "settings": [
         { "label": "Atalho de Roman Cancel", "value": "Num botão de ombro livre (LB / L1)", "why": "Apertar três botões juntos no meio de um combo é difícil no controle; o atalho garante o RC." },
@@ -53,9 +82,8 @@
       ],
       "tips": [
         "Sem atalho, o Roman Cancel sai com três botões de ataque que não sejam o D (por exemplo, P+K+S).",
-        "Desde a versão 2.04 existe o tipo de controle NEXUS, com golpes por comandos simples; o de antes virou CLASSIC. Os botões de fábrica do NEXUS: X/□ L, Y/△ M, B/○ H, A/✕ D, RB/R1 SP e LB/L1 Dash.",
+        "Desde a versão 2.04 existe o tipo de controle NEXUS, com golpes por comandos simples; o de antes virou CLASSIC. Os botões dele estão na lista acima; as teclas de fábrica, o jogo não publicou.",
         "No arcade stick, pense em P, S e H como uma escada: muitos combos sobem de P para S para H.",
-        "Para Faultless Defense, segure trás e aperte P+K (ou o par que ficar mais confortável).",
         "Treine os especiais dos dois lados da tela: a meia-lua para a esquerda costuma ser a mais difícil."
       ]
     },

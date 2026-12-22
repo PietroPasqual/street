@@ -44,6 +44,7 @@ pub fn ComboRow(
     let s = use_app();
     let done = move || s.is_learned(&combo.id);
     let game = s.current_game();
+    let owner = character.or_else(|| s.find_combo(&combo.id).map(|(fighter, _)| fighter));
     // sem versão nesse controle, o combo continua nos botões do Clássico
     let is_modern = move || combo.is_modern_in(s.control_mode());
     let patched: &'static [String] = if has_frames(game.id) { combo_changes(&combo.id) } else { &[] };
@@ -105,7 +106,7 @@ pub fn ComboRow(
                 view! {
                     <div class="ribbon">
                         <div class="ribbon__scroll">
-                            <InputString input=combo.input_for(mode).to_string() modern=modern />
+                            <InputString input=combo.input_for(mode).to_string() modern=modern fighter=owner />
                         </div>
                     </div>
                 }

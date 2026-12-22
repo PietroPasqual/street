@@ -14,20 +14,35 @@ aperta. As direções seguem em setas.
 - A cor continua a do golpe e a sigla fica no título e no leitor de tela.
 - Copiar leva as siglas: os botões mudam de uma pessoa para outra.
 
+## Ações do sistema
+
+- SF6: `DI`, `DP` e `DRC` são o botão do Impact ou do Parry; `DR` é o Parry e duas vezes frente; `dash` são as duas
+  direções. `SA1`, `SA2`, `SA3` e `CA` viram o comando do Super do lutador (o Moderno já escreve `SP+H`).
+- Strive: os Roman Cancels são P+K+S (L+M no NEXUS); `dash`, `microdash`, `dc` e `adc` são o botão de Dash.
+- Tekken: `HB!` é o botão do Heat. O agarrão, a Rage Art e o Heat Smash já aparecem pelos botões do comando.
+- Quem calibrou o atalho vê um botão só.
+
 ## O que fica em texto
 
-- `DR`, `SA1`, `RRC` e afins: são sequências ou têm mais de um jeito de fazer.
+- Estado e condição (`PC`, `CH`, `AA`, `WS`, posturas) e pulos (`jc`, `HJC`), que são uma direção à escolha.
 - O NEXUS no teclado: o jogo não publicou as teclas dele. O menu avisa.
 
-## Fontes dos botões do Moderno
+## Tela Controles
 
-Teclado: a tela Controles do app. Controle: guias da Sports Illustrated e do RealSport101 (face, Assistência no RT/R2 e
-Drive Impact no LB/L1). As fontes não concordam em tudo; falta conferir na tela de botões do jogo.
+Além da lista de fábrica, `more` traz o Moderno inteiro (teclado e controle), o NEXUS (controle) e as ações de mais de um
+botão: Drive Rush, Drive Reversal, Burst, Faultless Defense, agarrões, Wild Assault. Um teste compara a tela com as
+tabelas do app.
 
-## Fonte dos botões do NEXUS
+## Fontes, conferidas em 22/12/2026
 
-As imagens "ControlHelp" do Clássico e do NEXUS na nota da versão 2.04 (guiltygear.com/ggst/en/news/post-5378). O SP
-ocupa o círculo que no Clássico é o Dust, o RB/R1.
+- **SF6, controle:** manual oficial da Capcom (game.capcom.com/manual/SF6/en/steam/page/2/3 e a página do PS5). LB/L1 é
+  Drive Impact e LT/L2 é Drive Parry no Clássico; o app trazia os dois trocados. Calibração salva com a troca antiga é
+  corrigida uma vez ao carregar (`checked` marca o que já foi salvo depois).
+- **SF6, teclado:** o manual não lista as teclas. Dexerto, Outsider Gaming (só o Moderno) e ShortcutPosters concordam.
+- **Strive, teclado:** MagicGameWorld e ShortcutPosters. **Controle, CLASSIC e NEXUS:** as imagens "ControlHelp" da nota da
+  versão 2.04 (guiltygear.com/ggst/en/news/post-5378). As ações do sistema são da Dustloop.
+- **Tekken:** ShortcutPosters.
+- Sem fonte: as teclas do NEXUS e a tecla da provocação.
 
 ## Testes
 

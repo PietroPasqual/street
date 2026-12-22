@@ -219,5 +219,5 @@ test('início e controle do Guilty Gear -Strive-: novidades anunciadas e botões
   await page.getByRole('navigation').getByRole('button', { name: 'Controles', exact: true }).click();
   await page.getByRole('tab', { name: 'Controle e Arcade Stick' }).click();
   await expect(page.getByRole('heading', { name: 'Botões padrão do jogo' })).toBeVisible();
-  await expect(page.getByText('RB / R1', { exact: true })).toBeVisible();
+  await expect(page.locator('.keymap').first().getByText('RB / R1', { exact: true })).toBeVisible();
 });

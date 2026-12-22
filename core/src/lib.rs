@@ -14,6 +14,7 @@ pub mod keymap;
 pub mod legacy;
 pub mod mechanics;
 pub mod mix;
+pub mod moves;
 pub mod notation;
 pub mod palette;
 pub mod piece;

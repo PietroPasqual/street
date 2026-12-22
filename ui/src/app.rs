@@ -14,10 +14,10 @@ use crate::components::detail_drawer::DetailDrawer;
 use crate::components::sidebar::Sidebar;
 use crate::components::toasts::{ToastStack, Toasts};
 use crate::pages::{
-    character_detail::CharacterDetail, characters::Characters, combos::Combos, controls::Controls, games::Games,
-    home::Home, quiz::Quiz, training::Training, training_preview::TrainingPreview,
+    character_detail::CharacterDetail, characters::Characters, combos::Combos, controls::Controls, frame_lab::FrameLab,
+    games::Games, home::Home, quiz::Quiz, training::Training, training_preview::TrainingPreview,
 };
-use crate::state::{AppState, CombosView, NAV_ITEMS, PageId, ViewMemory};
+use crate::state::{AppState, CombosView, PageId, ViewMemory};
 use crate::storage;
 use crate::update;
 
@@ -104,7 +104,7 @@ pub fn App() -> impl IntoView {
     });
 
     // Ctrl+K abre a busca em qualquer tela com menu, e Esc fecha a gaveta.
-    // Atalhos 1–5 para as telas do menu. No Treino as teclas são do jogo; num campo, o número é texto;
+    // Atalhos 1–6 para as telas do menu. No Treino as teclas são do jogo; num campo, o número é texto;
     // na escolha de jogo e no quiz não há menu, então não há atalho.
     let keys = window_event_listener(ev::keydown, move |e| {
         if e.default_prevented() || e.repeat() || dialog_open() {
@@ -130,9 +130,9 @@ pub fn App() -> impl IntoView {
             return;
         }
         let Ok(n) = e.key().parse::<usize>() else { return };
-        if (1..=NAV_ITEMS.len()).contains(&n) {
+        if let Some(&(page, _)) = n.checked_sub(1).and_then(|i| untrack(|| state.nav_items()).get(i)) {
             e.prevent_default();
-            state.go(NAV_ITEMS[n - 1].0, None);
+            state.go(page, None);
         }
     });
     on_cleanup(move || keys.remove());
@@ -173,6 +173,7 @@ pub fn App() -> impl IntoView {
                             None => ().into_any(),
                         },
                         PageId::Combos => view! { <Combos initial_character=target /> }.into_any(),
+                        PageId::Frames => view! { <FrameLab tab=target /> }.into_any(),
                         PageId::Jogos => view! { <Games /> }.into_any(),
                         PageId::Quiz => view! { <Quiz /> }.into_any(),
                         PageId::Treino => {

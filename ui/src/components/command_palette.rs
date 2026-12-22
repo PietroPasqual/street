@@ -4,6 +4,7 @@ use leptos::prelude::*;
 use sf6_core::data::{Character, Move};
 use sf6_core::games::{GAMES, Game};
 use sf6_core::mechanics::{Mechanic, mechanics_for};
+use sf6_core::moves::has_frames;
 use sf6_core::palette::score_with_aliases;
 use sf6_core::progress::{ControlMode, NotationMode};
 use wasm_bindgen::JsCast;
@@ -13,7 +14,8 @@ use crate::components::art::Face;
 use crate::components::icon::{Icon, IconName};
 use crate::components::input_string::InputString;
 use crate::components::sidebar::icon_for;
-use crate::state::{AppState, CombosView, Drawer, NAV_ITEMS, PageId, use_app};
+use crate::pages::frame_lab::Tab;
+use crate::state::{AppState, CombosView, Drawer, PageId, use_app};
 use crate::update;
 
 /// Ctrl+K (ou Cmd+K) abre a paleta.
@@ -27,6 +29,7 @@ enum Action {
     Move(&'static Character, &'static Move),
     Mechanic(&'static Mechanic),
     Page(PageId),
+    Frames(Tab),
     Game(&'static Game),
     Notation(NotationMode),
     Control(ControlMode),
@@ -137,6 +140,11 @@ fn groups(s: AppState) -> Vec<Group> {
         max,
         min_letters,
     };
+    let mut screens: Vec<Entry> =
+        s.nav_items().iter().map(|&(page, label)| entry(label, "ir tela", "", Action::Page(page))).collect();
+    if has_frames(game.id) {
+        screens.extend(Tab::ALL.map(|t| entry(t.title(), t.aliases(), "", Action::Frames(t))));
+    }
     vec![
         group(
             "Lutadores",
@@ -151,13 +159,7 @@ fn groups(s: AppState) -> Vec<Group> {
         group("Combos por mecânica", mechanics.collect(), 9, 9, 1),
         group("Golpes", moves.collect(), 0, 6, 2),
         group("Ajustes", settings, 9, 9, 1),
-        group(
-            "Telas",
-            NAV_ITEMS.iter().map(|&(page, label)| entry(label, "ir tela", "", Action::Page(page))).collect(),
-            9,
-            9,
-            1,
-        ),
+        group("Telas", screens, 10, 10, 1),
         group("Jogos", games.collect(), 9, 9, 1),
     ]
 }
@@ -196,6 +198,7 @@ fn perform(s: AppState, action: Action, typed: String) {
         }
         Action::Search => s.show_combos(CombosView { query: typed, ..CombosView::default() }),
         Action::Page(page) => s.go(page, None),
+        Action::Frames(tab) => s.go(PageId::Frames, Some(tab.id().to_owned())),
         Action::Game(game) => s.choose_game(game),
         Action::Notation(mode) => {
             s.set_notation(mode);
@@ -353,6 +356,7 @@ pub fn CommandPalette() -> impl IntoView {
             Action::Fighter(c) | Action::Move(c, _) => face(c),
             Action::Mechanic(_) => icon(IconName::Combos),
             Action::Page(page) => icon(icon_for(page)),
+            Action::Frames(_) => icon(icon_for(PageId::Frames)),
             Action::Game(_) => icon(IconName::Pad),
             Action::Notes => icon(IconName::Note),
             Action::Notation(_) | Action::Control(_) | Action::Calm(_) | Action::Updates(_) => icon(IconName::Swap),

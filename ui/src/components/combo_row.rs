@@ -1,5 +1,6 @@
 use leptos::prelude::*;
 use sf6_core::data::{Character, Combo, difficulty_label, resource_label, situation_label};
+use sf6_core::moves::{combo_changes, frames, has_frames};
 use sf6_core::notation::to_arrows_with;
 use sf6_core::progress::{ControlMode, NotationMode};
 use wasm_bindgen::JsCast;
@@ -26,6 +27,7 @@ pub fn ComboRow(combo: &'static Combo, #[prop(default = None)] character: Option
     let game = s.current_game();
     // sem versão nesse controle, o combo continua nos botões do Clássico
     let is_modern = move || combo.is_modern_in(s.control_mode());
+    let patched: &'static [String] = if has_frames(game.id) { combo_changes(&combo.id) } else { &[] };
     let copy = move |_| {
         let modern = is_modern();
         let mode = if modern { ControlMode::Modern } else { ControlMode::Classic };
@@ -110,6 +112,12 @@ pub fn ComboRow(combo: &'static Combo, #[prop(default = None)] character: Option
                     .flatten()
                     .map(|gap| view! { <p class="combo__gap">{gap}</p> })
             }}
+            {(!patched.is_empty()).then(|| view! {
+                <p class="combo__patch">
+                    <strong>{format!("Mudou no patch {}: ", frames().patch)}</strong>
+                    {patched.join(" · ")}
+                </p>
+            })}
             {combo.when.clone().map(|w| view! { <p class="combo__when"><strong>"Quando usar: "</strong>{w}</p> })}
             <p class="combo__tip">{combo.tip.clone()}</p>
         </li>

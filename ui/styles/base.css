@@ -170,7 +170,7 @@ kbd {
 
 .search { display: flex; flex-direction: column; gap: 0.35rem; max-width: 26rem; margin-bottom: 1.5rem; }
 .search span, .filters label > span { font-size: 0.85rem; color: var(--muted); }
-input[type='search'], select {
+input:is([type='search'], [type='text'], [type='number'], [type='url']), select {
   background: var(--bg-elevated);
   border: 1px solid var(--line-strong);
   border-bottom-color: var(--line-field);
@@ -188,7 +188,7 @@ select {
   background-size: 0.36rem 0.36rem;
   background-repeat: no-repeat;
 }
-input[type='search']:focus-visible, select:focus-visible { outline: none; border-color: var(--accent); border-bottom: 2px solid var(--accent); padding-bottom: calc(0.5rem - 1px); }
+input:is([type='search'], [type='text'], [type='number'], [type='url']):focus-visible, select:focus-visible { outline: none; border-color: var(--accent); border-bottom: 2px solid var(--accent); padding-bottom: calc(0.5rem - 1px); }
 .check input { width: 1.1rem; height: 1.1rem; accent-color: var(--accent-fill); }
 
 /* ---------- barras e tabelas ---------- */
@@ -219,6 +219,8 @@ input[type='search']:focus-visible, select:focus-visible { outline: none; border
     --line-strong: rgb(150 150 150);
     --line-field: rgb(120 120 120);
     --link: black;
+    --accent: rgb(0 90 110);
+    --accent-2: rgb(130 80 0);
     --good: rgb(0 100 60);
     --warn: rgb(120 75 0);
     --bad: rgb(160 30 10);

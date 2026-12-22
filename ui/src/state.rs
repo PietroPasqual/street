@@ -6,6 +6,7 @@ use sf6_core::filters::by_difficulty;
 use sf6_core::games::{GAME_KEY, GAMES, Game};
 use sf6_core::history::History;
 use sf6_core::hud::HudPrefs;
+use sf6_core::moves::has_frames;
 use sf6_core::notation::Notation;
 use sf6_core::progress::{
     ControlMode, MAX_FAVORITES, NotationMode, Progress, start_for, toggle_favorite, toggle_learned,
@@ -29,19 +30,22 @@ pub enum PageId {
     Personagem,
     Combos,
     Treino,
+    /// Tabela de frames, punição, okizeme e quiz. O alvo da rota é a aba.
+    Frames,
     /// Escolha do jogo de luta (tela cheia, sem menu).
     Jogos,
     /// Quiz de nível (tela cheia, sem menu).
     Quiz,
 }
 
-/// Telas do menu, na ordem dos atalhos 1–5.
-pub const NAV_ITEMS: [(PageId, &str); 5] = [
+/// Telas do menu, na ordem dos atalhos 1–6. A última só existe nos jogos com tabela de frames.
+const NAV_ITEMS: [(PageId, &str); 6] = [
     (PageId::Inicio, "Início"),
     (PageId::Controles, "Controles"),
     (PageId::Personagens, "Personagens"),
     (PageId::Combos, "Combos"),
     (PageId::Treino, "Treino"),
+    (PageId::Frames, "Frames"),
 ];
 
 /// Filtros da lista de Combos, guardados enquanto o app está aberto; trocar de jogo os zera.
@@ -352,7 +356,22 @@ impl AppState {
         self.go(next, None);
     }
 
-    /// Telas sem menu lateral e sem atalhos 1–5.
+    /// As telas do menu no jogo em uso.
+    pub fn nav_items(&self) -> &'static [(PageId, &'static str)] {
+        let all = if has_frames(self.current_game().id) { NAV_ITEMS.len() } else { NAV_ITEMS.len() - 1 };
+        &NAV_ITEMS[..all]
+    }
+
+    /// Com que lutador a pessoa joga: o último aberto, senão o primeiro main, senão o primeiro da lista.
+    pub fn my_fighter(&self) -> &'static Character {
+        let content = self.content();
+        self.progress
+            .with(|p| p.last_character.as_deref().and_then(|id| content.get_character(id)))
+            .or_else(|| self.mains().into_iter().next())
+            .unwrap_or(&content.characters()[0])
+    }
+
+    /// Telas sem menu lateral e sem atalhos 1–6.
     pub fn full_screen(&self) -> bool {
         matches!(self.page(), PageId::Jogos | PageId::Quiz)
     }

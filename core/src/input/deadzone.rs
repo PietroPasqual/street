@@ -64,7 +64,7 @@ pub enum Drift {
 
 impl DriftTest {
     pub fn add(&mut self, axes: &[f64]) {
-        for (seen, stick) in self.sticks.iter_mut().zip(axes.chunks_exact(2)) {
+        for (seen, stick) in self.sticks.iter_mut().zip(axes.as_chunks::<2>().0) {
             let now = tilt(stick);
             let (low, high) = seen.unwrap_or((now, now));
             *seen = Some((low.min(now), high.max(now)));

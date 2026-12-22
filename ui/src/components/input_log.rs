@@ -1,4 +1,5 @@
 use leptos::prelude::*;
+use sf6_core::input::layout::Layout;
 use sf6_core::input::log::{direction_trail, frames};
 use sf6_core::input::types::Entry;
 
@@ -31,7 +32,7 @@ fn dir_cap(dir: u8) -> AnyView {
 }
 
 /// As direções que vieram antes do aperto e, depois delas, ele.
-pub fn press_view(trail: &[u8], e: &Entry) -> impl IntoView + use<> {
+pub fn press_view(layout: Layout, trail: &[u8], e: &Entry) -> impl IntoView + use<> {
     view! {
         <span class="log__input">
             {(!trail.is_empty())
@@ -44,7 +45,7 @@ pub fn press_view(trail: &[u8], e: &Entry) -> impl IntoView + use<> {
                     }
                 })}
             {dir_cap(e.dir)}
-            {e.press.iter().map(|b| view! { <InputString input=b.id() /> }).collect_view()}
+            {e.press.iter().map(|b| view! { <InputString input=layout.button(*b) /> }).collect_view()}
         </span>
     }
 }
@@ -58,7 +59,7 @@ fn gap_text(ms: f64) -> String {
 /// e o rastro de direções que veio antes de cada um (para ver a diagonal que faltou num especial).
 /// Cada aperto tem a sua linha (chave = hora do aperto): só a linha nova entra animada.
 #[component]
-pub fn InputLog(entries: RwSignal<Vec<Entry>>) -> impl IntoView {
+pub fn InputLog(entries: RwSignal<Vec<Entry>>, layout: Layout) -> impl IntoView {
     // só muda quando muda a lista de apertos; mexer a direção depois do último aperto não mexe no histórico
     let rows = Memo::new(move |_| {
         entries.with(|all| {
@@ -96,7 +97,7 @@ pub fn InputLog(entries: RwSignal<Vec<Entry>>) -> impl IntoView {
                             <li class=move || {
                                 if newest.get() == Some(key) { "log__row log__row--new" } else { "log__row" }
                             }>
-                                {press_view(&row.trail, &row.entry)}
+                                {press_view(layout, &row.trail, &row.entry)}
                                 <span class="log__gap">{row.gap.map(gap_text).unwrap_or_default()}</span>
                             </li>
                         }

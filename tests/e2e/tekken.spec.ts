@@ -1,5 +1,6 @@
 import { expect, test, type Page } from './fixtures-tekken';
 import { test as limpo } from '@playwright/test';
+import { tocar, toque } from './teclas';
 
 const nav = (page: Page, name: string) => page.getByRole('navigation').getByRole('button', { name, exact: true }).click();
 const abrirJin = async (page: Page) => {
@@ -61,12 +62,65 @@ test('combos do Tekken filtram por Heat e Parede', async ({ page }) => {
   await expect(situacao.locator('option', { hasText: 'Anti-aéreo' })).toHaveCount(0);
 });
 
-test('treino do Tekken só mostra o combo', async ({ page }) => {
+test('treino do Tekken lê os quatro botões e mostra onde quebrou', async ({ page }) => {
   await page.goto('/');
   await nav(page, 'Treino');
-  await expect(page.getByText(/A leitura dos comandos do Tekken 8 chega na próxima versão/)).toBeVisible();
-  await expect(page.locator('.input .cap--btn').first()).toBeVisible();
-  await expect(page.getByRole('button', { name: /Calibrar/ })).toHaveCount(0);
+  await expect(page.getByTestId('live').locator('[data-button]')).toHaveText(['1', '2', '3', '4']);
+  // a notação não diz o que cancela: não há treino de confirmação
+  await expect(page.getByRole('button', { name: 'Confirmação' })).toHaveCount(0);
+  await page.getByRole('button', { name: 'Movimentos' }).click();
+  // W/A/S/D; U I = 1 2; J K = 3 4
+  const wgf = (certo: boolean) =>
+    tocar(page, [
+      [0, 'd', true],
+      [40, 'd', false],
+      [80, 's', true],
+      [120, 'd', true],
+      ...toque(160, certo ? 'i' : 'u'),
+      [220, 's', false],
+      [221, 'd', false],
+    ]);
+  await wgf(false);
+  // o golpe que abre não veio: ainda não é uma tentativa
+  await expect(page.getByRole('status').filter({ hasText: 'Faça o combo.' })).toBeVisible();
+  await wgf(true);
+  await expect(page.locator('.board__status')).toHaveText('Acertou!');
+  await expect(page.getByTestId('streak')).toHaveText('1');
+  await expect(page.locator('.log__row').first()).toContainText('2');
+});
+
+test('o elétrico fora do frame diz quanto passou', async ({ page }) => {
+  await page.goto('/');
+  await nav(page, 'Treino');
+  await page.getByRole('button', { name: 'Movimentos' }).click();
+  await page.getByLabel('Movimento').selectOption({ label: 'Elétrico (EWGF)' });
+  await tocar(page, [
+    [0, 'd', true],
+    [40, 'd', false],
+    [80, 's', true],
+    [120, 'd', true],
+    ...toque(220, 'i'),
+    [260, 's', false],
+    [261, 'd', false],
+  ]);
+  await expect(page.locator('.board__status')).toHaveText(/Errou: Just frame: saiu \df tarde/);
+});
+
+test('a calibração do Tekken é só dele', async ({ page }) => {
+  await page.goto('/');
+  await nav(page, 'Treino');
+  await page.getByText('Calibrar teclas e botões').click();
+  await expect(page.getByTestId('binding-LP')).toHaveText(/^U · /);
+  await expect(page.getByRole('row', { name: /Heat \(2\+3\)/ })).toBeVisible();
+  await page.getByRole('button', { name: 'Trocar 1 (soco esquerdo)' }).click();
+  await page.keyboard.press('z');
+  await expect(page.getByTestId('binding-LP')).toContainText('Z');
+  const chaves = await page.evaluate(() => [
+    localStorage.getItem('hitconfirm:bindings:tekken8'),
+    localStorage.getItem('sf6guia:bindings'),
+  ]);
+  expect(chaves[0]).toContain('KeyZ');
+  expect(chaves[1]).toBeNull();
 });
 
 test('controles do Tekken explicam a notação', async ({ page }) => {

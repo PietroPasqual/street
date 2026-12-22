@@ -139,7 +139,7 @@ impl OwnCombo {
         if !has_button(&input, game.notation) {
             return Err("O combo precisa de pelo menos um botão.".to_owned());
         }
-        if game.reads_inputs && parse_combo(&input).len() > MAX_STEPS {
+        if game.id == "sf6" && parse_combo(&input).len() > MAX_STEPS {
             return Err(format!("O combo passa de {MAX_STEPS} golpes."));
         }
         let modern = match self.modern.as_deref().map(str::trim) {

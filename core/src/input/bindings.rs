@@ -3,6 +3,7 @@ use std::collections::BTreeSet;
 use serde::{Deserialize, Serialize};
 use serde_json::{Map, Value};
 
+use super::layout::Layout;
 use super::types::{Control, InputEvent};
 
 #[derive(Clone, Debug, PartialEq, Eq, Hash, Serialize, Deserialize)]
@@ -139,13 +140,56 @@ pub fn default_bindings() -> Bindings {
     b
 }
 
+/// As teclas e os botões de fábrica de cada jogo; os atalhos do app são os mesmos em todos.
+pub fn default_bindings_for(layout: Layout) -> Bindings {
+    let mut b = default_bindings();
+    if layout == Layout::Sf6 {
+        return b;
+    }
+    b.set(Control::Up, vec![key("KeyW"), btn(12), axis(1, -1)]);
+    let own: [(Control, Vec<Binding>); 8] = if layout == Layout::Tekken {
+        [
+            (Control::LP, vec![key("KeyU"), btn(2)]),
+            (Control::MP, vec![key("KeyI"), btn(3)]),
+            (Control::LK, vec![key("KeyJ"), btn(0)]),
+            (Control::MK, vec![key("KeyK"), btn(1)]),
+            (Control::HP, vec![]),
+            (Control::HK, vec![]),
+            (Control::Parry, vec![key("KeyP"), btn(5)]),
+            // o Ç do teclado brasileiro
+            (Control::Impact, vec![key("Semicolon"), btn(7)]),
+        ]
+    } else {
+        [
+            (Control::LP, vec![key("KeyJ"), btn(2)]),
+            (Control::LK, vec![key("KeyU"), btn(0)]),
+            (Control::MP, vec![key("KeyI"), btn(3)]),
+            (Control::HP, vec![key("KeyO"), btn(1)]),
+            (Control::HK, vec![key("KeyL"), btn(5)]),
+            // o jogo não traz um botão de Roman Cancel
+            (Control::Parry, vec![]),
+            (Control::MK, vec![]),
+            (Control::Impact, vec![]),
+        ]
+    };
+    for (control, list) in own {
+        b.set(control, list);
+    }
+    b
+}
+
 /// Lê a calibração salva; um controle estragado volta ao padrão sem apagar os demais.
 pub fn load_bindings(raw: Option<&str>) -> Bindings {
+    load_bindings_for(Layout::Sf6, raw)
+}
+
+/// O mesmo, com o padrão do jogo.
+pub fn load_bindings_for(layout: Layout, raw: Option<&str>) -> Bindings {
+    let defaults = default_bindings_for(layout);
     let Some(Value::Object(data)) = raw.and_then(|r| serde_json::from_str::<Value>(r).ok()) else {
-        return default_bindings();
+        return defaults;
     };
     let mut out = Bindings::default();
-    let defaults = default_bindings();
     let mut any_valid = false;
     let mut any_invalid = false;
     for c in CONTROLS {
@@ -162,7 +206,7 @@ pub fn load_bindings(raw: Option<&str>) -> Bindings {
         }
     }
     if any_invalid && !any_valid {
-        return default_bindings();
+        return defaults;
     }
     for c in ADDED {
         if out.lists[index_of(c)].is_none() {
@@ -319,6 +363,8 @@ fn key_name(code: &str) -> Option<&'static str> {
         "AltRight" => "AltGr",
         "Enter" => "Enter",
         "Tab" => "Tab",
+        // no teclado brasileiro, o Ç
+        "Semicolon" => "Ç / ;",
         "Backspace" => "Backspace",
         "CapsLock" => "Caps Lock",
         "ArrowUp" => "Seta ↑",

@@ -16,10 +16,10 @@ use sf6_core::filters::{by_difficulty, ladder, ladder_neighbors};
 use sf6_core::history::{Pace, Tempo, pace, simulated, timed};
 use sf6_core::hud::Mode;
 use sf6_core::input::bindings::Binding;
-use sf6_core::input::combo::{parse_combo, parse_combo_for};
-use sf6_core::input::direction::{SOCD_KEY, SocdMode};
+use sf6_core::input::direction::SocdMode;
 use sf6_core::input::fight::judge_fight;
 use sf6_core::input::judge::{Break, StepStatus, judge, short_reason};
+use sf6_core::input::layout::Layout;
 use sf6_core::input::log::{FRAME_MS, frames};
 use sf6_core::input::recorder::{Recorder, SIMULTANEOUS_MS};
 use sf6_core::input::types::{Control, Entry, InputEvent};
@@ -68,12 +68,17 @@ const SWAP_MS: u64 = 900;
 #[component]
 pub fn Training(initial_combo: Option<String>) -> impl IntoView {
     let s = use_app();
+    // trocar de jogo sai do Treino: aqui dentro o jogo é sempre o mesmo
+    let layout = untrack(|| s.layout());
+    let content = untrack(|| s.content());
+    let character = move |id: &str| fighter_of(content, id);
+    let drills = drills(layout);
     let (first_char, first_combo) = first_combo(s, initial_combo.as_deref());
     let character_id = RwSignal::new(first_char);
     let combo_id = RwSignal::new(first_combo);
     // só os combos de uma situação; sem ela, a escada inteira
     let situation = RwSignal::new(None::<Situation>);
-    let calibration = Calibration::load();
+    let calibration = Calibration::load(layout);
     let bindings = calibration.bindings;
     let facing_right = RwSignal::new(true);
     let paused = RwSignal::new(false);
@@ -85,9 +90,12 @@ pub fn Training(initial_combo: Option<String>) -> impl IntoView {
     let kind = RwSignal::new(Kind::Combos);
     let drill_mode = Memo::new(move |_| kind.get() == Kind::Drills);
     let drill_idx = RwSignal::new(0usize);
-    let socd = RwSignal::new(SocdMode::load(storage::get(SOCD_KEY).as_deref()));
+    let socd = RwSignal::new(layout.load_socd(storage::get(layout.socd_key()).as_deref()));
     let recorder = StoredValue::new(Recorder::new(true));
-    recorder.update_value(|r| r.set_socd(socd.get_untracked()));
+    recorder.update_value(|r| {
+        r.set_layout(layout);
+        r.set_socd(socd.get_untracked());
+    });
     // o que está apertado agora, para o painel ao vivo (vale também na pausa)
     let held = RwSignal::new(BTreeSet::<Control>::new());
     // tempos do último acerto, para comparar o ritmo da tentativa seguinte
@@ -114,16 +122,16 @@ pub fn Training(initial_combo: Option<String>) -> impl IntoView {
     let rungs_of = move |fighter: &'static Character, situation: Option<Situation>| {
         let mut list = ladder(s.combos_of(fighter), situation);
         if kind.get() == Kind::Confirm {
-            list.retain(|c| decision(&parse_combo_for(fighter, &c.input)).is_some());
+            list.retain(|c| decision(&layout.parse(fighter, &c.input)).is_some());
         }
         list
     };
     let rungs = move || rungs_of(character(&character_id.get()), situation.get());
     let full_steps = Memo::new(move |_| {
         if drill_mode.get() {
-            parse_combo(DRILLS[drill_idx.get()].2)
+            layout.parse_plain(drills[drill_idx.get()].2)
         } else {
-            let mut steps = parse_combo_for(character(&character_id.get()), &current().input);
+            let mut steps = layout.parse(character(&character_id.get()), &current().input);
             s.history.with(|h| {
                 if let Some(p) = h.practice(&current_id.get()) {
                     p.prove(&mut steps);
@@ -413,7 +421,7 @@ pub fn Training(initial_combo: Option<String>) -> impl IntoView {
             return;
         }
         if drill_mode.get_untracked() {
-            drill_idx.update(|i| *i = (*i + 1) % DRILLS.len());
+            drill_idx.update(|i| *i = (*i + 1) % drills.len());
             return restart();
         }
         if mixing.get_untracked() {
@@ -597,7 +605,7 @@ pub fn Training(initial_combo: Option<String>) -> impl IntoView {
     };
     let pick_socd = move |mode: SocdMode| {
         socd.set(mode);
-        storage::set(SOCD_KEY, mode.id());
+        storage::set(layout.socd_key(), mode.id());
         recorder.update_value(|r| r.set_socd(mode));
     };
 
@@ -638,7 +646,7 @@ pub fn Training(initial_combo: Option<String>) -> impl IntoView {
         recorder.update_value(|r| r.feed(&e));
         clock.set(now());
         entries.set(recorder.with_value(|r| r.entries().to_vec()));
-        if e.down && !e.control.buttons().is_empty() {
+        if e.down && !layout.presses(e.control).is_empty() {
             set_timeout(
                 move || {
                     // a pessoa pode ter saído do Treino nesse meio-tempo
@@ -909,7 +917,7 @@ pub fn Training(initial_combo: Option<String>) -> impl IntoView {
     let pause_key = move || key_of(Control::Pause);
     let combo_name = Memo::new(move |_| {
         if drill_mode.get() {
-            return DRILLS[drill_idx.get()].1.to_owned();
+            return drills[drill_idx.get()].1.to_owned();
         }
         let name = current().name.clone();
         piece.get().map_or_else(|| name.clone(), |p| format!("{name}: {}", piece::label(p).to_lowercase()))
@@ -995,7 +1003,7 @@ pub fn Training(initial_combo: Option<String>) -> impl IntoView {
                 let done = s.review.get().filter(|_| !fighting.get())?;
                 let (fighter, combo) = s.find_combo(&done.combo_id)?;
                 let own_beats = move |i: usize| {
-                    let st = parse_combo_for(fighter, &combo.input);
+                    let st = layout.parse(fighter, &combo.input);
                     let tempo = s.history.with_untracked(|h| h.practice(&combo.id)?.tempo(st.len()));
                     beats_of(&fighter.id, &st, tempo.as_ref(), around(&st, i))
                 };
@@ -1020,7 +1028,7 @@ pub fn Training(initial_combo: Option<String>) -> impl IntoView {
                 inert=move || { fighting.get() && recorded.get() > 0 }
                 on:submit=|e| e.prevent_default()
             >
-                <div class="segmented segmented--three" role="group" aria-label="Modo de treino">
+                <div class="segmented" class:segmented--three=layout != Layout::Tekken role="group" aria-label="Modo de treino">
                     <button
                         type="button"
                         aria-pressed=move || (kind.get() == Kind::Combos).to_string()
@@ -1035,14 +1043,20 @@ pub fn Training(initial_combo: Option<String>) -> impl IntoView {
                     >
                         "Movimentos"
                     </button>
-                    <button
-                        type="button"
-                        aria-pressed=move || (kind.get() == Kind::Confirm).to_string()
-                        title="Terminar o combo no acerto e segurar na defesa"
-                        on:click=move |_| pick_kind(Kind::Confirm)
-                    >
-                        "Confirmação"
-                    </button>
+                    // no Tekken a notação não diz o que cancela o quê: não há onde decidir
+                    {(layout != Layout::Tekken)
+                        .then(|| {
+                            view! {
+                                <button
+                                    type="button"
+                                    aria-pressed=move || (kind.get() == Kind::Confirm).to_string()
+                                    title="Terminar o combo no acerto e segurar na defesa"
+                                    on:click=move |_| pick_kind(Kind::Confirm)
+                                >
+                                    "Confirmação"
+                                </button>
+                            }
+                        })}
                 </div>
                 {move || {
                     if drill_mode.get() {
@@ -1051,11 +1065,11 @@ pub fn Training(initial_combo: Option<String>) -> impl IntoView {
                                 <span>"Movimento"</span>
                                 <select on:change=move |e| {
                                     if let Ok(i) = event_target_value(&e).parse::<usize>() {
-                                        drill_idx.set(i.min(DRILLS.len() - 1));
+                                        drill_idx.set(i.min(drills.len() - 1));
                                         restart();
                                     }
                                 }>
-                                    {DRILLS
+                                    {drills
                                         .iter()
                                         .enumerate()
                                         .map(|(i, &(id, label, _))| {
@@ -1084,7 +1098,7 @@ pub fn Training(initial_combo: Option<String>) -> impl IntoView {
                                     pick_situation(situation.get_untracked().filter(|_| !none));
                                 }>
                                     <CharacterOptions
-                                        characters=with_combos().collect()
+                                        characters=with_combos(content).collect()
                                         selected=Signal::derive(move || character(&character_id.get()).id.clone())
                                     />
                                 </select>
@@ -1255,8 +1269,12 @@ pub fn Training(initial_combo: Option<String>) -> impl IntoView {
                         view! {
                             <div class="training__modern">
                                 <p class="page__lede">
-                                    <strong>"Moderno: "</strong>
-                                    "A leitura automática abaixo ainda usa os botões Clássicos."
+                                    <strong>{format!("{}: ", s.current_game().modern_label)}</strong>
+                                    {if layout == Layout::Sf6 {
+                                        "A leitura automática abaixo ainda usa os botões Clássicos."
+                                    } else {
+                                        "A leitura automática abaixo ainda usa os botões do controle CLASSIC."
+                                    }}
                                 </p>
                                 {match combo.modern_gap(s.current_game().modern_label) {
                                     Some(gap) => view! { <p class="combo__gap">{gap}</p> }.into_any(),
@@ -1394,7 +1412,7 @@ pub fn Training(initial_combo: Option<String>) -> impl IntoView {
                             };
                             if drill_mode.get() {
                                 let cur = drill_idx.get();
-                                let next_idx = (cur + 1) % DRILLS.len();
+                                let next_idx = (cur + 1) % drills.len();
                                 return view! {
                                     {format!("{goal_text}! Movimento limpo. ")}
                                     <button
@@ -1539,14 +1557,14 @@ pub fn Training(initial_combo: Option<String>) -> impl IntoView {
             </section>
 
             // os passos do guia são do menu do Street Fighter 6
-            <Show when=move || s.current_game().id == "sf6" && kind.get() == Kind::Combos && !fighting.get()>
+            <Show when=move || layout == Layout::Sf6 && kind.get() == Kind::Combos && !fighting.get()>
                 <SetupGuide combo=Signal::derive(current) steps=full_steps />
             </Show>
 
 
             <div class="reading">
-                <LiveInput held=held socd=socd />
-                <InputLog entries=entries />
+                <LiveInput held=held socd=socd layout=layout />
+                <InputLog entries=entries layout=layout />
             </div>
 
             <SessionPanel

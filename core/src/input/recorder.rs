@@ -1,6 +1,7 @@
 use std::collections::HashSet;
 
 use super::direction::{SocdMode, numpad_with_socd};
+use super::layout::Layout;
 use super::types::{Button, Dir, Entry, InputEvent};
 
 pub const SIMULTANEOUS_MS: f64 = 30.0;
@@ -14,6 +15,7 @@ pub struct Recorder {
     last_dir: u8,
     facing_right: bool,
     socd: SocdMode,
+    layout: Layout,
     /// Desde quando a direção de agora vale.
     dir_since: f64,
     /// Primeira mudança de direção ainda fora do histórico (feita na pausa).
@@ -28,9 +30,15 @@ impl Recorder {
             last_dir: 5,
             facing_right,
             socd: SocdMode::default(),
+            layout: Layout::default(),
             dir_since: 0.0,
             unrecorded: None,
         }
+    }
+
+    /// O jogo diz quais botões cada controle aperta.
+    pub fn set_layout(&mut self, layout: Layout) {
+        self.layout = layout;
     }
 
     pub fn set_socd(&mut self, socd: SocdMode) {
@@ -57,7 +65,7 @@ impl Recorder {
             return;
         }
         if e.down {
-            e.control.buttons().iter().for_each(|&button| self.press(button, e.t));
+            self.layout.presses(e.control).iter().for_each(|&button| self.press(button, e.t));
         }
     }
 

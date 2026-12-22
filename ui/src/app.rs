@@ -16,7 +16,7 @@ use crate::components::sidebar::Sidebar;
 use crate::components::toasts::{ToastStack, Toasts};
 use crate::pages::{
     character_detail::CharacterDetail, characters::Characters, combos::Combos, controls::Controls, frame_lab::FrameLab,
-    games::Games, home::Home, matchup::Matchup, quiz::Quiz, training::Training, training_preview::TrainingPreview,
+    games::Games, home::Home, matchup::Matchup, quiz::Quiz, training::Training,
 };
 use crate::state::{AppState, CombosView, PageId, ViewMemory};
 use crate::storage;
@@ -184,11 +184,7 @@ pub fn App() -> impl IntoView {
                             let initial = target
                                 .or_else(|| progress.with_untracked(|p| p.last_combo.clone()))
                                 .or_else(|| untrack(|| state.first_main_combo()));
-                            if state.current_game().reads_inputs {
-                                view! { <Training initial_combo=initial /> }.into_any()
-                            } else {
-                                view! { <TrainingPreview initial_combo=initial /> }.into_any()
-                            }
+                            view! { <Training initial_combo=initial /> }.into_any()
                         }
                     }
                 }}

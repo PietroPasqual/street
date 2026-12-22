@@ -8,4 +8,3 @@ pub mod home;
 pub mod matchup;
 pub mod quiz;
 pub mod training;
-pub mod training_preview;

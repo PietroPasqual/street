@@ -23,11 +23,7 @@ pub fn Games() -> impl IntoView {
                     .map(|g| {
                         if g.available {
                             let roster = content_for(g.id).characters().len();
-                            let text = if g.reads_inputs {
-                                format!("{roster} lutadores, combos e treino")
-                            } else {
-                                format!("{roster} lutadores e combos")
-                            };
+                            let text = format!("{roster} lutadores, combos e treino");
                             view! {
                                 <li>
                                     <button type="button" class="game" data-game=g.id on:click=move |_| s.choose_game(g)>

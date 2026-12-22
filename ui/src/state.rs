@@ -6,6 +6,7 @@ use sf6_core::filters::by_difficulty;
 use sf6_core::games::{GAME_KEY, GAMES, Game};
 use sf6_core::history::History;
 use sf6_core::hud::HudPrefs;
+use sf6_core::input::layout::Layout;
 use sf6_core::moves::has_frames;
 use sf6_core::notation::Notation;
 use sf6_core::own_combos::{OWN_KEY, OwnCombos, is_own};
@@ -274,6 +275,16 @@ impl AppState {
         content.characters().iter().find_map(|c| Some((c, c.combos.iter().find(|x| x.id == id)?)))
     }
 
+    /// O combo é de outro jogo?
+    pub fn is_elsewhere(&self, id: &str) -> bool {
+        let here = self.current_game().id;
+        self.find_combo(id).is_none()
+            && GAMES.iter().filter(|g| g.id != here).any(|g| {
+                self.own.with(|own| own.find(g.id, id).is_some())
+                    || content_for(g.id).characters().iter().any(|c| c.combos.iter().any(|x| x.id == id))
+            })
+    }
+
     /// Os combos que a pessoa escreveu para um lutador.
     pub fn own_combos_of(&self, fighter: &'static Character) -> Vec<&'static Combo> {
         self.own.with(|own| own.of(self.current_game().id, &fighter.id))
@@ -425,6 +436,11 @@ impl AppState {
     /// Jogo em uso; antes da escolha, o Street Fighter 6 (de onde vem o progresso de quem já usava o app).
     pub fn current_game(&self) -> &'static Game {
         self.game.get().unwrap_or(&GAMES[0])
+    }
+
+    /// Os botões e a leitura do jogo em uso.
+    pub fn layout(&self) -> Layout {
+        Layout::of(self.current_game().id)
     }
 
     pub fn content(&self) -> &'static Content {

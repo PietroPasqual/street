@@ -1,0 +1,212 @@
+//! O que muda de um jogo para outro na leitura: o nome dos botões, os atalhos, as teclas de fábrica e o parser.
+//! As posições (`Button`) são as mesmas nos três; cada jogo dá a elas o seu nome.
+use super::bindings::BINDINGS_KEY;
+use super::combo::{Step, parse_combo, parse_combo_for};
+use super::direction::{SOCD_KEY, SocdMode};
+use super::types::{Button, Control};
+use super::{strive, tekken};
+use crate::data::Character;
+
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum Layout {
+    #[default]
+    Sf6,
+    /// 1 e 2 são os socos, 3 e 4 os chutes.
+    Tekken,
+    /// P, K, S, H e D.
+    Strive,
+}
+
+const TEKKEN_CONTROLS: [Control; 20] = [
+    Control::Up,
+    Control::Down,
+    Control::Left,
+    Control::Right,
+    Control::LP,
+    Control::MP,
+    Control::LK,
+    Control::MK,
+    Control::HP,
+    Control::HK,
+    Control::Parry,
+    Control::Impact,
+    Control::Side,
+    Control::Pause,
+    Control::Mode,
+    Control::Hide,
+    Control::Next,
+    Control::Reset,
+    Control::Confirm,
+    Control::Rhythm,
+];
+
+const STRIVE_CONTROLS: [Control; 18] = [
+    Control::Up,
+    Control::Down,
+    Control::Left,
+    Control::Right,
+    Control::LP,
+    Control::LK,
+    Control::MP,
+    Control::HP,
+    Control::HK,
+    Control::Parry,
+    Control::Side,
+    Control::Pause,
+    Control::Mode,
+    Control::Hide,
+    Control::Next,
+    Control::Reset,
+    Control::Confirm,
+    Control::Rhythm,
+];
+
+impl Layout {
+    pub fn of(game: &str) -> Layout {
+        match game {
+            "tekken8" => Layout::Tekken,
+            "ggst" => Layout::Strive,
+            _ => Layout::Sf6,
+        }
+    }
+
+    /// Os botões do jogo, na ordem do painel ao vivo.
+    pub fn buttons(self) -> &'static [Button] {
+        match self {
+            Layout::Sf6 => &Button::ALL,
+            Layout::Tekken => &[Button::LP, Button::MP, Button::LK, Button::MK],
+            Layout::Strive => &[Button::LP, Button::LK, Button::MP, Button::HP, Button::HK],
+        }
+    }
+
+    pub fn button(self, b: Button) -> &'static str {
+        match (self, b) {
+            (Layout::Sf6, b) => b.id(),
+            (Layout::Tekken, Button::LP) => "1",
+            (Layout::Tekken, Button::MP) => "2",
+            (Layout::Tekken, Button::LK) => "3",
+            (Layout::Tekken, Button::MK) => "4",
+            // não existe no jogo: é como o app guarda o atalho da Rage Art
+            (Layout::Tekken, Button::HP | Button::HK) => "Rage Art",
+            (Layout::Strive, Button::LP) => "P",
+            (Layout::Strive, Button::LK) => "K",
+            (Layout::Strive, Button::MP) => "S",
+            (Layout::Strive, Button::HP) => "H",
+            (Layout::Strive, Button::HK | Button::MK) => "D",
+        }
+    }
+
+    /// "1+2" ou "P+K+S", na ordem do jogo.
+    pub fn names(self, press: &[Button]) -> String {
+        let known = self.buttons().iter().filter(|b| press.contains(b));
+        let rest = press.iter().filter(|b| !self.buttons().contains(b));
+        known.chain(rest).map(|&b| self.button(b)).collect::<Vec<_>>().join("+")
+    }
+
+    /// Os botões que um controle aperta: nos ombros ficam os atalhos que cada jogo tem.
+    pub fn presses(self, c: Control) -> &'static [Button] {
+        match (self, c) {
+            (Layout::Tekken, Control::HP) => &[Button::LP, Button::MP],
+            (Layout::Tekken, Control::HK) => &[Button::LK, Button::MK],
+            (Layout::Tekken, Control::Parry) => &[Button::MP, Button::LK],
+            (Layout::Tekken, Control::Impact) => &[Button::HP],
+            (Layout::Strive, Control::Parry) => &[Button::LP, Button::LK, Button::MP],
+            (Layout::Strive, Control::MK | Control::Impact) => &[],
+            (_, c) => c.buttons(),
+        }
+    }
+
+    /// Os controles que a calibração mostra.
+    pub fn controls(self) -> &'static [Control] {
+        match self {
+            Layout::Sf6 => &super::bindings::CONTROLS,
+            Layout::Tekken => &TEKKEN_CONTROLS,
+            Layout::Strive => &STRIVE_CONTROLS,
+        }
+    }
+
+    /// O nome do controle neste jogo; `None` nas direções e nos atalhos do app, iguais em todos.
+    pub fn control(self, c: Control) -> Option<&'static str> {
+        Some(match (self, c) {
+            (Layout::Tekken, Control::LP) => "1 (soco esquerdo)",
+            (Layout::Tekken, Control::MP) => "2 (soco direito)",
+            (Layout::Tekken, Control::LK) => "3 (chute esquerdo)",
+            (Layout::Tekken, Control::MK) => "4 (chute direito)",
+            (Layout::Tekken, Control::HP) => "Atalho 1+2",
+            (Layout::Tekken, Control::HK) => "Atalho 3+4",
+            (Layout::Tekken, Control::Parry) => "Heat (2+3)",
+            (Layout::Tekken, Control::Impact) => "Rage Art",
+            (Layout::Strive, Control::LP) => "P (Punch)",
+            (Layout::Strive, Control::LK) => "K (Kick)",
+            (Layout::Strive, Control::MP) => "S (Slash)",
+            (Layout::Strive, Control::HP) => "H (Heavy Slash)",
+            (Layout::Strive, Control::HK) => "D (Dust)",
+            (Layout::Strive, Control::Parry) => "Roman Cancel (P+K+S)",
+            (Layout::Sf6, Control::Parry) => "Drive Parry (MP+MK)",
+            (Layout::Sf6, Control::Impact) => "Drive Impact (HP+HK)",
+            (Layout::Sf6, Control::LP | Control::MP | Control::HP | Control::LK | Control::MK | Control::HK) => c.id(),
+            _ => return None,
+        })
+    }
+
+    /// A direção como o jogo a escreve: "3" ou "df".
+    pub fn dir(self, d: u8) -> String {
+        if self != Layout::Tekken {
+            return d.to_string();
+        }
+        match d {
+            1 => "db",
+            2 => "d",
+            3 => "df",
+            4 => "b",
+            6 => "f",
+            7 => "ub",
+            8 => "u",
+            9 => "uf",
+            _ => "n",
+        }
+        .to_owned()
+    }
+
+    /// Cada jogo tem os próprios botões, então cada um guarda a própria calibração.
+    pub fn bindings_key(self) -> &'static str {
+        match self {
+            Layout::Sf6 => BINDINGS_KEY,
+            Layout::Tekken => "hitconfirm:bindings:tekken8",
+            Layout::Strive => "hitconfirm:bindings:ggst",
+        }
+    }
+
+    pub fn socd_key(self) -> &'static str {
+        match self {
+            Layout::Sf6 => SOCD_KEY,
+            Layout::Tekken => "hitconfirm:socd:tekken8",
+            Layout::Strive => "hitconfirm:socd:ggst",
+        }
+    }
+
+    /// Cima e baixo juntos: no Strive o padrão é cima; no SF6 e no Tekken, neutro.
+    pub fn load_socd(self, raw: Option<&str>) -> SocdMode {
+        match raw {
+            None if self == Layout::Strive => SocdMode::UpPriority,
+            raw => SocdMode::load(raw),
+        }
+    }
+
+    /// Os passos de um combo do lutador.
+    pub fn parse(self, fighter: &Character, input: &str) -> Vec<Step> {
+        match self {
+            Layout::Sf6 => parse_combo_for(fighter, input),
+            _ => self.parse_plain(input),
+        }
+    }
+
+    /// O mesmo, sem lutador: movimentos soltos e combos próprios.
+    pub fn parse_plain(self, input: &str) -> Vec<Step> {
+        match self {
+            Layout::Sf6 => parse_combo(input),
+            Layout::Tekken => tekken::parse(input),
+            Layout::Strive => strive::parse(input),
+        }
+    }
+}

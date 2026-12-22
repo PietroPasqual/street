@@ -3,14 +3,15 @@ use std::time::Duration;
 
 use leptos::prelude::*;
 use sf6_core::input::bindings::{
-    BINDINGS_KEY, Binding, Bindings, CONTROLS, binding_label, binding_owners, default_bindings, load_bindings,
-    save_bindings, set_binding,
+    Binding, Bindings, binding_label, binding_owners, default_bindings_for, load_bindings_for, save_bindings,
+    set_binding,
 };
 use sf6_core::input::deadzone::{
     DEADZONE_KEY, DEADZONE_MAX, DEADZONE_MIN, DEADZONE_STEP, DRIFT_MS, Drift, DriftTest, clamp_deadzone, load_deadzone,
     percent, save_deadzone,
 };
 use sf6_core::input::direction::SocdMode;
+use sf6_core::input::layout::Layout;
 use sf6_core::input::types::Control;
 
 use super::state::control_label;
@@ -31,18 +32,11 @@ struct Notice {
     undo: Bindings,
 }
 
-/// "Baixo e Cima": nomes dos controles numa frase.
-fn names(list: &[Control]) -> String {
-    list.iter().map(|c| control_label(*c)).collect::<Vec<_>>().join(" e ")
-}
-
-fn save(b: &Bindings) {
-    storage::set(BINDINGS_KEY, &save_bindings(b));
-}
-
 /// As ligações de agora e a troca em andamento.
 #[derive(Clone, Copy)]
 pub struct Calibration {
+    /// Cada jogo tem a sua calibração.
+    layout: Layout,
     pub bindings: RwSignal<Bindings>,
     /// O controle que espera uma tecla ou um botão.
     pub waiting: RwSignal<Option<Control>>,
@@ -52,9 +46,11 @@ pub struct Calibration {
 }
 
 impl Calibration {
-    pub fn load() -> Self {
+    pub fn load(layout: Layout) -> Self {
+        let saved = storage::get(layout.bindings_key());
         Calibration {
-            bindings: RwSignal::new(load_bindings(storage::get(BINDINGS_KEY).as_deref())),
+            layout,
+            bindings: RwSignal::new(load_bindings_for(layout, saved.as_deref())),
             waiting: RwSignal::new(None),
             sticks: Sticks {
                 zone: RwSignal::new(load_deadzone(storage::get(DEADZONE_KEY).as_deref())),
@@ -64,6 +60,15 @@ impl Calibration {
             notice: RwSignal::new(None),
             seq: StoredValue::new(0),
         }
+    }
+
+    /// "Baixo e Cima": nomes dos controles numa frase.
+    fn names(self, list: &[Control]) -> String {
+        list.iter().map(|c| control_label(self.layout, *c)).collect::<Vec<_>>().join(" e ")
+    }
+
+    fn save(self, b: &Bindings) {
+        storage::set(self.layout.bindings_key(), &save_bindings(b));
     }
 
     fn notify(self, text: String, undo: Bindings) {
@@ -84,16 +89,16 @@ impl Calibration {
 
     fn undo(self) {
         if let Some(n) = self.notice.get_untracked() {
-            save(&n.undo);
+            self.save(&n.undo);
             self.bindings.set(n.undo);
             self.notice.set(None);
         }
     }
 
     fn restore(self) {
-        let d = default_bindings();
+        let d = default_bindings_for(self.layout);
         let prev = self.bindings.get_untracked();
-        save(&d);
+        self.save(&d);
         self.bindings.set(d.clone());
         if prev != d {
             self.notify("Teclas e botões voltaram ao padrão.".to_owned(), prev);
@@ -102,13 +107,13 @@ impl Calibration {
 
     /// Chegou a tecla ou o botão que a calibração esperava; `None` quando a pessoa desistiu.
     pub fn capture(self, b: Option<Binding>) {
-        let Self { bindings, waiting, .. } = self;
+        let Self { layout, bindings, waiting, .. } = self;
         if let (Some(b), Some(c)) = (b, waiting.get_untracked()) {
             let prev = bindings.get_untracked();
             // a tecla (ou o botão) sai de quem a usava: avisa em vez de trocar calado
             let owners = binding_owners(&prev, &b, c);
             bindings.update(|p| *p = set_binding(p, c, b.clone()));
-            bindings.with_untracked(save);
+            bindings.with_untracked(|b| self.save(b));
             if !owners.is_empty() {
                 let key = matches!(b, Binding::Key { .. });
                 let empty: Vec<Control> = bindings.with_untracked(|now| {
@@ -118,11 +123,15 @@ impl Calibration {
                         .filter(|&o| !now.get(o).iter().any(|x| matches!(x, Binding::Key { .. }) == key))
                         .collect()
                 });
-                let mut text =
-                    format!("{} era de {}; agora é de {}.", binding_label(&b), names(&owners), control_label(c));
+                let mut text = format!(
+                    "{} era de {}; agora é de {}.",
+                    binding_label(&b),
+                    self.names(&owners),
+                    control_label(layout, c)
+                );
                 if !empty.is_empty() {
                     let what = if key { "tecla" } else { "botão de controle" };
-                    text.push_str(&format!(" {} ficou sem {what}.", names(&empty)));
+                    text.push_str(&format!(" {} ficou sem {what}.", self.names(&empty)));
                 }
                 self.notify(text, prev);
             }
@@ -220,7 +229,13 @@ pub fn CalibrationPanel(
     #[prop(into)] socd: Signal<SocdMode>,
     #[prop(into)] on_socd: Callback<SocdMode>,
 ) -> impl IntoView {
-    let Calibration { bindings, waiting, notice, .. } = calibration;
+    let Calibration { layout, bindings, waiting, notice, .. } = calibration;
+    let neutral = match layout {
+        Layout::Sf6 => "Neutro (como no SF6)",
+        Layout::Tekken => "Neutro (como no Tekken 8)",
+        Layout::Strive => "Neutro",
+    };
+    let up = if layout == Layout::Strive { "Cima vence (como no Strive)" } else { "Cima vence" };
     view! {
         <details class="calibrate">
             <summary>"Calibrar teclas e botões"</summary>
@@ -257,17 +272,18 @@ pub fn CalibrationPanel(
                     .map(|c| {
                         view! {
                             <p class="calibrate__wait" role="alert">
-                                {format!("Aperte a tecla ou o botão de {}. Esc cancela.", control_label(c))}
+                                {format!("Aperte a tecla ou o botão de {}. Esc cancela.", control_label(layout, c))}
                             </p>
                         }
                     })
             }}
             <table class="settings calibrate__table">
                 <tbody>
-                    {CONTROLS
+                    {layout
+                        .controls()
                         .iter()
                         .map(|&c| {
-                            let label = control_label(c);
+                            let label = control_label(layout, c);
                             view! {
                                 <tr>
                                     <th scope="row">{label}</th>
@@ -297,7 +313,7 @@ pub fn CalibrationPanel(
             <label class="calibrate__socd">
                 <span>"Cima e baixo apertados juntos"</span>
                 <select on:change=move |e| on_socd.run(SocdMode::load(Some(&event_target_value(&e))))>
-                    {[(SocdMode::Neutral, "Neutro (como no SF6)"), (SocdMode::UpPriority, "Cima vence")]
+                    {[(SocdMode::Neutral, neutral), (SocdMode::UpPriority, up)]
                         .into_iter()
                         .map(|(m, label)| {
                             view! { <option value=m.id() prop:selected=move || socd.get() == m>{label}</option> }

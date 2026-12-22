@@ -2,6 +2,8 @@
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
+use crate::input::layout::Layout;
+
 pub const DIARY_KEY: &str = "hitconfirm:diario";
 /// Lutas guardadas; passando disso, saem as mais antigas.
 pub const KEEP_NOTES: usize = 100;
@@ -17,6 +19,15 @@ pub const TAGS: [(&str, &str); 6] = [
     ("drive", "Fiquei sem Drive"),
     ("canto", "Preso no canto"),
 ];
+
+/// O texto da marca no jogo em uso: cada um tem a sua barra.
+pub fn tag_text(layout: Layout, id: &str) -> Option<&'static str> {
+    match (id, layout) {
+        ("drive", Layout::Tekken) => Some("Fiquei sem Heat"),
+        ("drive", Layout::Strive) => Some("Fiquei sem Tensão"),
+        _ => TAGS.iter().find(|(own, _)| *own == id).map(|(_, text)| *text),
+    }
+}
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]

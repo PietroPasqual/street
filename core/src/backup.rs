@@ -5,9 +5,9 @@ use serde_json::{Map, Value, json};
 use crate::diary::{DIARY_KEY, load_diary};
 use crate::games::{GAME_KEY, GAMES, load_game};
 use crate::history::{HISTORY_KEY, load_history};
-use crate::input::bindings::BINDINGS_KEY;
 use crate::input::deadzone::{DEADZONE_KEY, load_deadzone, percent};
-use crate::input::direction::{SOCD_KEY, SocdMode};
+use crate::input::direction::SocdMode;
+use crate::input::layout::Layout;
 use crate::own_combos::{OWN_KEY, OwnCombos};
 use crate::progress::load_progress;
 use crate::sheets::{SHEETS_KEY, Sheets};
@@ -24,7 +24,8 @@ pub fn backup_keys() -> Vec<&'static str> {
             keys.push(g.progress_key);
         }
     }
-    keys.extend([HISTORY_KEY, DIARY_KEY, SHEETS_KEY, OWN_KEY, BINDINGS_KEY, DEADZONE_KEY, HUD_KEY, SOCD_KEY]);
+    keys.extend([HISTORY_KEY, DIARY_KEY, SHEETS_KEY, OWN_KEY, DEADZONE_KEY, HUD_KEY]);
+    keys.extend(GAMES.iter().map(|g| Layout::of(g.id)).flat_map(|l| [l.bindings_key(), l.socd_key()]));
     keys
 }
 
@@ -83,12 +84,12 @@ impl Backup {
                 out.push(format!("Seus combos: {n} {}", if n == 1 { "rota" } else { "rotas" }));
             } else if *key == DEADZONE_KEY {
                 out.push(format!("Zona morta da alavanca: {}", percent(load_deadzone(Some(raw)))));
-            } else if *key == BINDINGS_KEY {
-                out.push("Calibração de teclas e botões".to_owned());
+            } else if let Some(g) = GAMES.iter().find(|g| Layout::of(g.id).bindings_key() == *key) {
+                out.push(format!("Calibração de teclas e botões: {}", g.name));
             } else if *key == HUD_KEY {
                 out.push("Preferências da janela compacta".to_owned());
-            } else if *key == SOCD_KEY {
-                out.push("Regra de Cima e baixo juntos".to_owned());
+            } else if let Some(g) = GAMES.iter().find(|g| Layout::of(g.id).socd_key() == *key) {
+                out.push(format!("Regra de Cima e baixo juntos: {}", g.name));
             }
         }
         out
@@ -117,7 +118,7 @@ pub fn read_backup(text: &str) -> Result<Backup, String> {
         };
         let ok = if key == GAME_KEY {
             load_game(Some(&raw)).is_some()
-        } else if key == SOCD_KEY {
+        } else if GAMES.iter().any(|g| Layout::of(g.id).socd_key() == key) {
             // gravada como texto, sem JSON
             SocdMode::load(Some(&raw)).id() == raw
         } else {

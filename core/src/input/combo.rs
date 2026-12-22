@@ -1,3 +1,4 @@
+use super::route::Need;
 use super::timing::{Charge, cancel_limit, charge_of};
 use super::types::Button;
 use crate::data::{Character, Move};
@@ -68,6 +69,8 @@ pub struct Step {
     pub proven: Option<u32>,
     /// Num golpe de carga: (versão comum, versão OD).
     pub charge: Option<(Charge, Charge)>,
+    /// O que o aperto precisa ter no Tekken e no Strive; `None` nos passos do Street Fighter 6.
+    pub need: Option<Need>,
 }
 
 impl Step {
@@ -107,7 +110,7 @@ fn loose(label: &str, motion: &str) -> Step {
 }
 
 /// Super por comando: dois quartos de círculo, carga dupla ou dois giros.
-fn is_super_motion(motion: &str) -> bool {
+pub(crate) fn is_super_motion(motion: &str) -> bool {
     let digits = motion.bytes().filter(u8::is_ascii_digit).count();
     digits >= if motion.starts_with('[') { 4 } else { 6 } || motion == "720"
 }

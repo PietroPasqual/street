@@ -1,11 +1,11 @@
 //! Depois da luta: o que mais quebrou, momento a momento, e o diário das lutas.
 use leptos::html::Section;
 use leptos::prelude::*;
-use sf6_core::data::{Character, Combo, characters, get_character};
-use sf6_core::diary::{FightNote, FightResult, TAGS};
+use sf6_core::data::{Character, Combo};
+use sf6_core::diary::{FightNote, FightResult, TAGS, tag_text};
 use sf6_core::history::date_label;
 use sf6_core::hud::Mode;
-use sf6_core::input::combo::parse_combo_for;
+use sf6_core::input::layout::Layout;
 use sf6_core::input::log::{direction_trail, frames};
 use sf6_core::input::types::Entry;
 use sf6_core::piece::around;
@@ -23,7 +23,7 @@ fn clock(seconds: u32) -> String {
 }
 
 /// Os apertos do momento, com as direções e os frames entre eles.
-fn trail(executed: &[Entry]) -> impl IntoView + use<> {
+fn trail(layout: Layout, executed: &[Entry]) -> impl IntoView + use<> {
     let presses: Vec<usize> =
         executed.iter().enumerate().filter(|(_, e)| !e.press.is_empty()).map(|(i, _)| i).collect();
     presses
@@ -34,7 +34,7 @@ fn trail(executed: &[Entry]) -> impl IntoView + use<> {
             view! {
                 <li class="moment__press">
                     {gap.map(|f| view! { <span class="log__gap">{format!("{f}f")}</span> })}
-                    {press_view(&direction_trail(executed, i), &executed[i])}
+                    {press_view(layout, &direction_trail(executed, i), &executed[i])}
                 </li>
             }
         })
@@ -56,8 +56,9 @@ pub fn FightReview(
     #[prop(into)] on_listen: Callback<usize>,
 ) -> impl IntoView {
     let s = use_app();
+    let layout = s.layout();
     let Recording { log, session, .. } = recording;
-    let steps = parse_combo_for(fighter, &combo.input);
+    let steps = layout.parse(fighter, &combo.input);
     let summary = summarize_fight(&steps, log.moments());
     let total = log.total();
     let verdict = summary.worst.as_ref().map_or_else(|| "Nenhum combo quebrou.".to_owned(), |w| w.text.clone());
@@ -102,7 +103,7 @@ pub fn FightReview(
                     <h3>{(kind == "ok").then(|| view! { <Tick /> })} {m.card.headline.clone()}</h3>
                     <p>{m.card.what_you_did.clone()}</p>
                     <p class="moment__fix">{m.card.how_to_improve.clone()}</p>
-                    <ol class="moment__trail" aria-label="O que você apertou">{trail(&m.executed)}</ol>
+                    <ol class="moment__trail" aria-label="O que você apertou">{trail(layout, &m.executed)}</ol>
                     {drill}
                 </div>
             </li>
@@ -193,7 +194,8 @@ fn DiaryForm(note: StoredValue<FightNote>) -> impl IntoView {
         })
         .collect_view();
     let chips = TAGS
-        .map(|(id, text)| {
+        .map(|(id, _)| {
+            let text = tag_text(s.layout(), id);
             let on = move || tags.with(|t| t.iter().any(|x| x == id));
             view! {
                 <button
@@ -225,7 +227,8 @@ fn DiaryForm(note: StoredValue<FightNote>) -> impl IntoView {
                     <span>"Rival"</span>
                     <select on:change=move |e| opponent.set(event_target_value(&e))>
                         <option value="">"Sem anotar"</option>
-                        {characters()
+                        {s.content()
+                            .characters()
                             .iter()
                             .map(|c| view! { <option value=c.id.clone()>{c.name.clone()}</option> })
                             .collect_view()}
@@ -253,12 +256,11 @@ pub fn FightDiary() -> impl IntoView {
         let head = [
             Some(date_label(n.day)),
             n.result.map(|r| r.label().to_owned()),
-            get_character(&n.opponent).map(|c| format!("contra {}", c.name)),
+            s.content().get_character(&n.opponent).map(|c| format!("contra {}", c.name)),
         ];
         let tally = sf6_core::session::Tally { attempts: n.attempts, hits: n.hits };
         let worst = n.worst.map(|w| format!(" Quebrou mais no passo {}.", w + 1)).unwrap_or_default();
-        let tags: Vec<&str> =
-            n.tags.iter().filter_map(|t| TAGS.iter().find(|(id, _)| id == t)).map(|(_, text)| *text).collect();
+        let tags: Vec<&str> = n.tags.iter().filter_map(|t| tag_text(s.layout(), t)).collect();
         view! {
             <li class="diary__note">
                 <div>
@@ -283,9 +285,16 @@ pub fn FightDiary() -> impl IntoView {
             </li>
         }
     };
-    let rows = move || s.diary.with(|d| d.notes().iter().enumerate().rev().map(|(i, n)| row(i, n)).collect_view());
+    // as lutas dos outros jogos ficam no Treino deles
+    let own = move || {
+        s.diary.with(|d| {
+            let notes = d.notes().iter().enumerate().rev();
+            notes.filter(|(_, n)| !s.is_elsewhere(&n.combo)).map(|(i, n)| (i, n.clone())).collect::<Vec<_>>()
+        })
+    };
+    let rows = move || own().iter().map(|(i, n)| row(*i, n)).collect_view();
     view! {
-        <Show when=move || s.diary.with(|d| !d.notes().is_empty())>
+        <Show when=move || !own().is_empty()>
             <section class="session diary" aria-labelledby="diario-titulo">
                 <h2 id="diario-titulo">"Diário das lutas"</h2>
                 <ol class="diary__list" aria-label="Lutas guardadas">{rows}</ol>

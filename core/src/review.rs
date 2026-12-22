@@ -138,6 +138,15 @@ fn failure(
                  seguidas: o jogo guarda o comando feito até 4 frames antes da hora."
             ),
         ),
+        (Break::Early | Break::Late, Some(Cause::JustFrame { off })) => (
+            if *off < 0 { "Cedo" } else { "Tarde" },
+            format!(
+                "O {label} é just frame e saiu {}f {} da janela.",
+                off.abs(),
+                if *off < 0 { "antes" } else { "depois" }
+            ),
+            format!("Repita só o {label}, sem o resto do combo, até o tempo entrar na mão."),
+        ),
         (Break::Early, _) => (
             "Cedo",
             format!("Você apertou {button} antes de {previous} acabar: o jogo ignorou o comando."),
@@ -170,6 +179,11 @@ fn failure(
         (Break::Button, Some(Cause::Button { expected, got })) => (
             "Botão errado",
             format!("No {label}, veio {} no lugar de {expected}.", names(got)),
+            format!("Repita só a passagem de {previous} para {label}, devagar, até o dedo trocar sozinho."),
+        ),
+        (Break::Button, Some(Cause::Other { expected, got })) => (
+            "Botão errado",
+            format!("No {label}, veio {got} no lugar de {expected}."),
             format!("Repita só a passagem de {previous} para {label}, devagar, até o dedo trocar sozinho."),
         ),
         (Break::Button, _) => (
@@ -254,6 +268,9 @@ fn motion(
             format!("Você apertou {button} com {} segurado, e saiu outro golpe: o {label} é em pé.", arrow(*held)),
             format!("Solte o {} antes de apertar {button}.", arrow(*held)),
         ),
+        Some(Cause::Missing(what)) => {
+            (format!("O {button} saiu, mas sem a preparação do {label}{on}."), format!("{what}."))
+        }
         Some(Cause::Spin) => (
             format!("O giro do {label} não passou por todas as direções."),
             format!("Comece o giro durante a animação de {previous} e só aperte {button} no fim dele."),

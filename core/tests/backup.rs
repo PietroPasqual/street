@@ -46,7 +46,7 @@ fn vai_e_volta_sem_perder_nada() {
             "Jogo escolhido: Guilty Gear -Strive-",
             "Street Fighter 6: 2 combos aprendidos",
             "Histórico de treino: 1 combo",
-            "Calibração de teclas e botões"
+            "Calibração de teclas e botões: Street Fighter 6"
         ]
     );
 }

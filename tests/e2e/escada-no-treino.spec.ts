@@ -55,29 +55,16 @@ test('no 10/10, marcar e ir para o próximo segue a escada', async ({ page }) =>
     .toContain('ryu-poke-com-hadoken');
 });
 
-strive('treino do Strive marca como aprendido e anda pela escada sem abrir a lista', async ({ page }) => {
+strive('treino do Strive anda pela escada sem abrir a lista', async ({ page }) => {
   await page.goto('/');
   await nav(page, 'Treino');
   await page.getByLabel('Personagem').selectOption({ label: 'Sol Badguy' });
-  await expect(page.locator('.preview__name')).toHaveText('Chute rápido');
-
-  const aprendido = page.locator('.preview').getByRole('button', { name: /aprendido/i });
-  await expect(aprendido).toHaveAttribute('aria-pressed', 'false');
-  await aprendido.click();
-  await expect(aprendido).toHaveAttribute('aria-pressed', 'true');
-  await expect(aprendido).toHaveText('Aprendido');
-
+  const aberto = comboSelect(page).locator('option:checked');
+  await expect(aberto).toHaveText('Chute rápido');
   await escada(page).getByRole('button', { name: 'Próximo' }).click();
-  await expect(page.locator('.preview__name')).toHaveText('Rasteira baixa');
-  await expect(aprendido).toHaveAttribute('aria-pressed', 'false');
+  await expect(aberto).toHaveText('Rasteira baixa');
   await escada(page).getByRole('button', { name: 'Anterior' }).click();
-  await expect(page.locator('.preview__name')).toHaveText('Chute rápido');
-  await expect(aprendido).toHaveAttribute('aria-pressed', 'true');
-
-  // o que foi marcado no Treino aparece na lista de combos
-  await nav(page, 'Combos');
-  await page.getByLabel('Personagem').selectOption({ label: 'Sol Badguy' });
-  await expect(page.locator('.combo', { hasText: 'Chute rápido' }).getByRole('button', { name: 'Aprendido' })).toBeVisible();
+  await expect(aberto).toHaveText('Chute rápido');
 });
 
 test('limpar filtros fica à mão enquanto houver filtro, não só na lista vazia', async ({ page }) => {

@@ -36,10 +36,10 @@ pub struct StepVerdict {
 }
 
 impl StepVerdict {
-    fn of(status: StepStatus) -> Self {
+    pub(crate) fn of(status: StepStatus) -> Self {
         StepVerdict { status, reason: None, gap: None, hint: None }
     }
-    fn fail(cause: &Cause) -> Self {
+    pub(crate) fn fail(cause: &Cause) -> Self {
         StepVerdict { reason: Some(cause.to_string()), ..StepVerdict::of(StepStatus::Fail) }
     }
 }
@@ -64,6 +64,10 @@ pub enum Break {
 pub enum Cause {
     /// Veio outro botão.
     Button { expected: String, got: Vec<Button> },
+    /// O mesmo no Tekken e no Strive, com os nomes dos botões do jogo.
+    Other { expected: String, got: String },
+    /// Just frame fora da janela: quantos frames faltaram (negativo) ou passaram.
+    JustFrame { off: i64 },
     /// Dois botões da mesma família: o jogo solta a versão OD.
     Overdrive { expected: String, got: Vec<Button> },
     /// Faltou uma direção do movimento.
@@ -103,6 +107,10 @@ impl fmt::Display for Cause {
         match self {
             Cause::Button { expected, got } => {
                 write!(f, "Botão errado: esperado {expected}, veio {}.", names(got))
+            }
+            Cause::Other { expected, got } => write!(f, "Botão errado: esperado {expected}, veio {got}."),
+            Cause::JustFrame { off } => {
+                write!(f, "Just frame: saiu {}f {}", off.abs(), if *off < 0 { "cedo" } else { "tarde" })
             }
             Cause::Overdrive { expected, got } => write!(f, "Saiu a versão OD ({}): aperte só {expected}.", names(got)),
             Cause::Motion { missing, motion } => {
@@ -173,6 +181,21 @@ pub struct Verdict {
     pub causes: Vec<Option<Cause>>,
     /// Quando o aperto que quebrou a tentativa anterior já abriu esta: o motivo da quebra.
     pub restarted_after: Option<String>,
+}
+
+impl Verdict {
+    pub(crate) fn blank(steps: usize, status: StepStatus) -> Verdict {
+        Verdict {
+            steps: vec![StepVerdict::of(status); steps],
+            done: false,
+            success: false,
+            started_at: None,
+            hits: 0,
+            finished: vec![],
+            causes: vec![],
+            restarted_after: None,
+        }
+    }
 }
 
 /// Tempo para o próximo golpe depois de um normal.
@@ -247,12 +270,12 @@ fn buttons_match(req: &str, press: &[Button]) -> bool {
 }
 
 #[derive(Clone, Copy)]
-struct Point {
-    t: f64,
-    dir: u8,
+pub(crate) struct Point {
+    pub(crate) t: f64,
+    pub(crate) dir: u8,
 }
 
-fn timeline(entries: &[Entry]) -> Vec<Point> {
+pub(crate) fn timeline(entries: &[Entry]) -> Vec<Point> {
     let mut out = vec![Point { t: f64::NEG_INFINITY, dir: 5 }];
     for e in entries {
         if e.dir != out[out.len() - 1].dir {
@@ -262,7 +285,7 @@ fn timeline(entries: &[Entry]) -> Vec<Point> {
     out
 }
 
-fn dir_at(line: &[Point], t: f64) -> u8 {
+pub(crate) fn dir_at(line: &[Point], t: f64) -> u8 {
     let mut dir = 5;
     for p in line {
         if p.t > t {
@@ -274,7 +297,7 @@ fn dir_at(line: &[Point], t: f64) -> u8 {
 }
 
 /// Direções vistas entre `from` e `to`, incluindo a que estava segurada em `from`.
-fn dirs_between(line: &[Point], from: f64, to: f64) -> Vec<u8> {
+pub(crate) fn dirs_between(line: &[Point], from: f64, to: f64) -> Vec<u8> {
     let mut out = vec![dir_at(line, from)];
     out.extend(line.iter().filter(|p| p.t > from && p.t <= to).map(|p| p.dir));
     out
@@ -303,7 +326,7 @@ fn digit_value(c: char) -> u8 {
 
 /// Em movimentos sem dígito repetido, ↓ aceita ↙/↘ e ↑ aceita ↖/↗ (no teclado, 6,3,6,3 é um Shoryuken).
 /// Movimentos como 22 continuam exatos.
-fn digit_matches(motion: &str, d: u8, digit: char) -> bool {
+pub(crate) fn digit_matches(motion: &str, d: u8, digit: char) -> bool {
     let mut seen: u16 = 0;
     let lenient = motion.bytes().all(|b| {
         if b.is_ascii_digit() {
@@ -670,17 +693,13 @@ impl Swallowed {
 /// Avalia a tentativa mais recente do combo a partir do histórico de inputs.
 /// Com `now`, o último aperto só é julgado quando já não pode mais ganhar um segundo botão
 /// ([`SIMULTANEOUS_MS`]): no teclado, os dois botões de um PP nunca chegam juntos.
+///
+/// Os passos do Tekken e do Strive vão para o juiz deles, que não conhece os tempos do jogo.
 pub fn judge(steps: &[Step], entries: &[Entry], now: Option<f64>) -> Verdict {
-    let blank = |status| Verdict {
-        steps: steps.iter().map(|_| StepVerdict::of(status)).collect(),
-        done: false,
-        success: false,
-        started_at: None,
-        hits: 0,
-        finished: vec![],
-        causes: vec![],
-        restarted_after: None,
-    };
+    if steps.iter().any(|s| s.need.is_some()) {
+        return super::route::judge(steps, entries, now);
+    }
+    let blank = |status| Verdict::blank(steps.len(), status);
     let Some(first) = steps.iter().position(|s| s.verifiable) else {
         return Verdict { done: true, ..blank(StepStatus::Skip) };
     };

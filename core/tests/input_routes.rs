@@ -1,0 +1,354 @@
+//! Os parsers e o juiz do Tekken 8 e do Strive.
+use sf6_core::data::content_for;
+use sf6_core::input::bindings::{default_bindings_for, load_bindings_for, save_bindings};
+use sf6_core::input::combo::{Link, Step};
+use sf6_core::input::fight::judge_fight;
+use sf6_core::input::judge::{Break, Cause, StepStatus, Verdict, judge};
+use sf6_core::input::layout::Layout;
+use sf6_core::input::log::FRAME_MS;
+use sf6_core::input::recorder::Recorder;
+use sf6_core::input::route::{Press, Stance};
+use sf6_core::input::types::Button::{self, HK, HP, LK, LP, MK, MP};
+use sf6_core::input::types::{Control, Entry, InputEvent};
+use sf6_core::piece::pieces;
+
+/// Um histórico montado à mão: direções e apertos no relógio dos frames.
+#[derive(Default)]
+struct Play {
+    t: f64,
+    dir: u8,
+    entries: Vec<Entry>,
+}
+
+impl Play {
+    fn new() -> Play {
+        Play { t: 1000.0, dir: 5, entries: vec![] }
+    }
+    fn wait(mut self, frames: f64) -> Play {
+        self.t += frames * FRAME_MS;
+        self
+    }
+    fn dir(mut self, dir: u8) -> Play {
+        self.dir = dir;
+        self.entries.push(Entry { t: self.t, dir, press: vec![] });
+        self
+    }
+    /// As direções, uma a cada 2 frames.
+    fn dirs(self, dirs: &str) -> Play {
+        dirs.bytes().fold(self, |p, d| p.wait(2.0).dir(d - b'0'))
+    }
+    fn press(mut self, press: &[Button]) -> Play {
+        self.entries.push(Entry { t: self.t, dir: self.dir, press: press.to_vec() });
+        self
+    }
+}
+
+fn tekken(input: &str) -> Vec<Step> {
+    Layout::Tekken.parse_plain(input)
+}
+fn strive(input: &str) -> Vec<Step> {
+    Layout::Strive.parse_plain(input)
+}
+fn labels(steps: &[Step]) -> Vec<&str> {
+    steps.iter().map(|s| s.label.as_str()).collect()
+}
+fn read(steps: &[Step], play: &Play) -> Verdict {
+    judge(steps, &play.entries, Some(play.t + 100.0))
+}
+#[track_caller]
+fn ok(steps: &[Step], play: &Play) {
+    let v = read(steps, play);
+    assert!(v.success, "{:?}: {:?}", labels(steps), v.steps);
+}
+#[track_caller]
+fn fails(steps: &[Step], play: &Play, broke: Break) -> Cause {
+    let v = read(steps, play);
+    let a = v.finished.last().unwrap_or_else(|| panic!("nada terminou: {:?}", v.steps));
+    assert_eq!(a.broke, Some(broke), "{:?}", v.causes);
+    v.causes.last().cloned().flatten().unwrap()
+}
+
+/// Faz o passo do jeito que ele está escrito.
+fn perform(step: &Step, play: Play) -> Play {
+    let Some(need) = &step.need else { return play.wait(10.0) };
+    let press = match &need.press {
+        Press::Exactly(b) => b.clone(),
+        Press::RomanCancel => vec![LP, LK, MP],
+    };
+    let mut play = play.wait(6.0);
+    play = match need.stance {
+        Stance::Instant => play.dirs("15"),
+        Stance::Sidestep => play.dirs("85"),
+        Stance::Running => play.dirs("6"),
+        _ => play.dirs("5"),
+    };
+    let motion: Vec<u8> = step.motion.bytes().filter(u8::is_ascii_digit).map(|d| d - b'0').collect();
+    for (i, &d) in motion.iter().enumerate() {
+        // dois toques na mesma direção passam pelo neutro
+        if i > 0 && motion[i - 1] == d {
+            play = play.dir(5).wait(1.0);
+        }
+        play = play.dir(d).wait(if i + 1 == motion.len() { 0.0 } else { 2.0 });
+    }
+    play.press(&press)
+}
+
+#[test]
+fn todo_combo_do_tekken_e_do_strive_e_lido_e_da_para_acertar() {
+    for (game, layout, total) in [("tekken8", Layout::Tekken, 483), ("ggst", Layout::Strive, 367)] {
+        let mut seen = 0;
+        for c in content_for(game).characters() {
+            for combo in &c.combos {
+                let steps = layout.parse(c, &combo.input);
+                let read = steps.iter().filter(|s| s.verifiable).count();
+                assert!(read > 0, "{}: nada a conferir em {}", combo.id, combo.input);
+                assert!(steps.iter().all(|s| s.verifiable == s.need.is_some() && !s.label.is_empty()));
+                let mut play = Play::new();
+                for s in &steps {
+                    let window = s.need.as_ref().and_then(|n| n.exact);
+                    play = perform(s, play);
+                    // os poucos just frames medidos do aperto anterior têm teste próprio
+                    if matches!(window, Some(sf6_core::input::route::Exact::After(Some(_)))) {
+                        play.entries.clear();
+                        break;
+                    }
+                }
+                if !play.entries.is_empty() {
+                    let v = judge(&steps, &play.entries, Some(play.t + 100.0));
+                    assert!(v.success, "{}: {} {:?}", combo.id, combo.input, v);
+                }
+                seen += 1;
+            }
+        }
+        assert_eq!(seen, total);
+    }
+}
+
+#[test]
+fn tekken_separa_a_sequencia_em_apertos() {
+    let s = tekken("df+2 > b+4,3~F > ZEN.1 T! > f,F+3 > 1+2");
+    assert_eq!(labels(&s), ["df+2", "b+4", "3", "F", "ZEN.1", "T!", "f,F+3", "1+2"]);
+    assert_eq!(s[1].link, Link::Link);
+    assert_eq!(s[2].link, Link::Chain);
+    assert_eq!((s[3].verifiable, s[3].motion.as_str()), (false, "6"));
+    assert!(!s[5].verifiable);
+    assert_eq!(s[6].motion, "66");
+    assert_eq!(labels(&tekken("uf+3+4~F~LFS.uf+4")), ["uf+3+4", "F", "LFS.uf+4"]);
+    assert_eq!(labels(&tekken("f,n,d,DF+4 > ws1,2 > qcf+1+2,H.F")), ["f,n,d,DF+4", "ws1", "2", "qcf+1+2", "H.F"]);
+    assert_eq!(labels(&tekken("f,hcf+1 > b,f+2,1,d+2")), ["f,hcf+1", "b,f+2", "1", "d+2"]);
+    assert_eq!(tekken("CD.df+1")[0].motion, "6523");
+    assert_eq!((tekken("DF~CD.2")[0].motion.as_str(), labels(&tekken("DSS.f:3"))), ("6523", vec!["DSS.f:3"]));
+    ok(&tekken("CD.1"), &Play::new().dirs("236").press(&[LP]));
+    fails(&tekken("f,n,d,df+1"), &Play::new().dirs("236").press(&[LP]), Break::Motion);
+}
+
+#[test]
+fn tekken_confere_o_botao_exato_e_a_direcao() {
+    let s = tekken("df+2 > 1,2");
+    let good = || Play::new().dirs("3").press(&[MP]).wait(5.0).dir(5).wait(30.0).press(&[LP]);
+    ok(&s, &good().wait(14.0).press(&[MP]));
+    // 1+2 é outro golpe
+    let v = fails(&s, &good().wait(14.0).press(&[LP, MP]), Break::Button);
+    assert_eq!(v.to_string(), "Botão errado: esperado 2, veio 1+2.");
+    // d+2 não é df+2
+    let v = fails(&s, &Play::new().dirs("2").press(&[MP]), Break::Motion);
+    assert!(matches!(v, Cause::Direction { got: 2, .. }), "{v:?}");
+    // agachado, o 1 vira outro golpe
+    let down = Play::new().dirs("3").press(&[MP]).wait(30.0).dir(2).wait(3.0).press(&[LP]);
+    assert_eq!(fails(&s, &down, Break::Motion), Cause::Standing { held: '2' });
+}
+
+#[test]
+fn electric_pede_o_soco_no_mesmo_frame_do_df() {
+    let s = tekken("EWGF");
+    ok(&s, &Play::new().dirs("6523").press(&[MP]));
+    // o jogo também aceita f,n,df
+    ok(&s, &Play::new().dirs("653").press(&[MP]));
+    // o soco um instante antes do df ainda é o mesmo frame
+    ok(&s, &Play::new().dirs("652").wait(2.0).press(&[MP]).wait(0.5).dir(3));
+    let late = Play::new().dirs("6523").wait(4.0).press(&[MP]);
+    let why = fails(&s, &late, Break::Late);
+    assert_eq!(why.to_string(), "Just frame: saiu 4f tarde");
+    // o Wind God Fist comum não pede o frame exato
+    ok(&tekken("f,n,d,df+2"), &late);
+    let no_neutral = Play::new().dirs("623").press(&[MP]);
+    assert!(matches!(fails(&s, &no_neutral, Break::Motion), Cause::Motion { .. }));
+}
+
+#[test]
+fn just_frame_entre_botoes_usa_a_janela_da_wiki() {
+    let s = tekken("OTG.d+4:1");
+    let at = |n: f64| Play::new().dirs("2").press(&[MK]).wait(1.0).dir(5).wait(n - 1.0).press(&[LP]);
+    ok(&s, &at(16.0));
+    assert_eq!(fails(&s, &at(8.0), Break::Early), Cause::JustFrame { off: -7 });
+    assert_eq!(fails(&s, &at(24.0), Break::Late), Cause::JustFrame { off: 6 });
+    // no meio de um combo o golpe pode ter ficado no buffer: o app só avisa
+    let s = tekken("1 > OTG.d+4:1");
+    let at = |n: f64| {
+        let open = Play::new().press(&[LP]).wait(20.0).dir(2).press(&[MK]);
+        open.wait(1.0).dir(5).wait(n - 1.0).press(&[LP])
+    };
+    assert!(read(&s, &at(24.0)).finished[0].edge.is_some());
+    fails(&s, &at(40.0), Break::Late);
+    // sem número que dê para medir, sai certo com um aviso
+    let s = tekken("3,4:4");
+    let v = read(&s, &Play::new().press(&[LK]).wait(12.0).press(&[MK]).wait(15.0).press(&[MK]));
+    assert!(v.success && v.steps[2].hint.unwrap().starts_with("Just frame"));
+    assert_eq!(v.finished[0].edge, None);
+}
+
+#[test]
+fn just_frame_de_direcao_conta_do_toque_ate_o_botao() {
+    let s = tekken("f:b+2");
+    ok(&s, &Play::new().dir(6).wait(2.0).dir(5).wait(1.0).dir(4).press(&[MP]));
+    let slow = Play::new().dir(6).wait(6.0).dir(5).wait(6.0).dir(4).press(&[MP]);
+    assert!(matches!(fails(&s, &slow, Break::Late), Cause::JustFrame { .. }));
+}
+
+#[test]
+fn levantando_correndo_e_passo_lateral() {
+    let after = |dirs: &str| Play::new().press(&[LP]).wait(20.0).dirs(dirs);
+    ok(&tekken("1 > iws2"), &after("15").press(&[MP]));
+    fails(&tekken("1 > iws2"), &after("5").press(&[MP]), Break::Motion);
+    assert_eq!(fails(&tekken("1 > ws2"), &after("2").press(&[MP]), Break::Motion), Cause::Standing { held: '2' });
+    ok(&tekken("1 > wr3"), &after("65656").press(&[LK]));
+    fails(&tekken("1 > wr3"), &after("65").press(&[LK]), Break::Motion);
+    ok(&tekken("1 > ss2"), &after("85").press(&[MP]));
+    fails(&tekken("1 > ss2"), &after("6").press(&[MP]), Break::Motion);
+}
+
+#[test]
+fn heat_e_rage_art_saem_pelos_atalhos() {
+    let l = Layout::Tekken;
+    ok(&tekken("1 > HB!"), &Play::new().press(&[LP]).wait(20.0).press(l.presses(Control::Parry)));
+    ok(&tekken("1 > R.df+1+2"), &Play::new().press(&[LP]).wait(20.0).press(l.presses(Control::Impact)));
+    ok(&tekken("1 > R.df+1+2"), &Play::new().press(&[LP]).wait(20.0).dir(3).press(&[LP, MP]));
+    ok(&tekken("1+2"), &Play::new().press(l.presses(Control::HP)));
+}
+
+#[test]
+fn strive_separa_gatling_corrida_e_repeticao() {
+    let s = strive("c.S > 5HH > 665H, 236[P] ~ 6S > 66RRC > dl.f.SS > 5[D]8");
+    assert_eq!(labels(&s), ["c.S", "5H", "H", "66", "5H", "236[P]", "6S", "66RRC", "dl.f.S", "S", "5[D]", "8"]);
+    assert_eq!((s[1].link, s[2].link, s[5].link), (Link::Cancel, Link::Chain, Link::Link));
+    assert_eq!(s[7].buttons, "RC");
+    assert!(!s[3].verifiable && !s[11].verifiable);
+    assert_eq!(labels(&strive("dc~dl. 5H")), ["dc", "dl.5H"]);
+}
+
+#[test]
+fn strive_le_gatling_especial_e_overdrive() {
+    let s = strive("c.S > 5H > 236S");
+    let open = || Play::new().press(&[MP]).wait(12.0).press(&[HP]).wait(12.0);
+    ok(&s, &open().dirs("236").press(&[MP]));
+    let v = fails(&s, &open().dirs("26").press(&[MP]), Break::Motion);
+    assert_eq!(v, Cause::Motion { missing: "3".into(), motion: "236".into() });
+    let v = fails(&s, &open().dirs("236").press(&[HP]), Break::Button);
+    assert_eq!(v.to_string(), "Botão errado: esperado S, veio H.");
+    ok(&strive("632146H"), &Play::new().dirs("632146").press(&[HP]));
+    ok(&strive("632146H"), &Play::new().dirs("6246").press(&[HP]));
+    // 6H é outro golpe; andar para a frente no c.S, não
+    fails(&strive("5H"), &Play::new().dir(6).press(&[HP]), Break::Motion);
+    ok(&strive("c.S"), &Play::new().dir(6).press(&[MP]));
+}
+
+#[test]
+fn carga_do_strive_pede_so_a_ordem() {
+    let s = strive("[4]6S");
+    ok(&s, &Play::new().dir(4).wait(40.0).dir(6).press(&[MP]));
+    assert_eq!(fails(&s, &Play::new().dir(6).press(&[MP]), Break::Motion), Cause::NoCharge { hold: '4', again: false });
+}
+
+#[test]
+fn roman_cancel_sao_tres_ataques_sem_o_dust() {
+    let s = strive("5H > RRC > 5K");
+    let open = || Play::new().press(&[HP]).wait(15.0);
+    for press in [[LP, LK, MP], [LK, MP, HP], [LP, MP, HP]] {
+        ok(&s, &open().press(&press).wait(30.0).press(&[LK]));
+    }
+    // os três com 40 ms entre o primeiro e o último
+    ok(&s, &open().press(&[LP, LK]).wait(2.4).press(&[MP]).wait(30.0).press(&[LK]));
+    // enquanto o terceiro botão ainda pode chegar, nada está errado
+    let half = open().press(&[LP, LK]);
+    let v = judge(&s, &half.entries, Some(half.t + 40.0));
+    assert!(!v.done && v.finished.is_empty());
+    let v = fails(&s, &open().press(&[LP, LK, HK]).wait(10.0), Break::Button);
+    assert_eq!(v.to_string(), "Botão errado: esperado três botões juntos, sem o D, veio P+K+D.");
+    // o Roman Cancel não é golpe
+    let v = read(&s, &open().press(&[LP, LK, MP]).wait(30.0).press(&[LK]));
+    assert_eq!(v.hits, 2);
+}
+
+#[test]
+fn o_golpe_que_nao_vem_e_o_recomeco() {
+    let s = strive("5K > 2D");
+    let open = Play::new().press(&[LK]);
+    assert!(!judge(&s, &open.entries, Some(open.t + 900.0)).done);
+    let v = judge(&s, &open.entries, Some(open.t + 5000.0));
+    assert_eq!((v.done, v.causes[0].clone()), (true, Some(Cause::NeverCame)));
+    // depois de um movimento que o app não vê, o que não serve é ignorado
+    let s = strive("5K > jc > j.H");
+    ok(&s, &Play::new().press(&[LK]).wait(20.0).press(&[LP]).wait(10.0).press(&[HP]));
+    // mas quem recomeça já está na tentativa seguinte
+    let v = read(&s, &Play::new().press(&[LK]).wait(20.0).press(&[LK]));
+    assert_eq!((v.done, v.finished.len()), (false, 1));
+    assert_eq!(v.steps[1].status, StepStatus::Skip);
+}
+
+#[test]
+fn a_luta_descobre_o_lado_no_tekken_e_no_strive() {
+    let s = strive("5K > 236S");
+    let left = Play::new().press(&[LK]).wait(12.0).dirs("214").press(&[MP]);
+    let fight = judge_fight(&s, &left.entries, Some(left.t + 100.0));
+    assert!(fight.attempts[0].attempt.success);
+    assert_eq!(fight.attempts[0].side, Some(sf6_core::session::Side::P2));
+    let s = tekken("df+2 > f,F+3");
+    let left = Play::new().dir(1).press(&[MP]).wait(20.0).dirs("5454").press(&[LK]);
+    assert!(judge_fight(&s, &left.entries, Some(left.t + 100.0)).attempts[0].attempt.success);
+}
+
+#[test]
+fn trechos_comecam_no_golpe_e_nao_no_meio_da_sequencia() {
+    let s = tekken("df+2 > 1,2,3");
+    assert_eq!(pieces(&s), [(0, 1), (1, 2), (1, 3)]);
+}
+
+#[test]
+fn cada_jogo_tem_os_proprios_nomes_e_teclas() {
+    assert_eq!(Layout::Tekken.names(&[MK, LP]), "1+4");
+    assert_eq!(Layout::Strive.names(&[MP, LP, LK]), "P+K+S");
+    assert_eq!(Layout::Tekken.dir(3), "df");
+    let keys = [Layout::Sf6, Layout::Tekken, Layout::Strive].map(Layout::bindings_key);
+    assert!(keys[0] != keys[1] && keys[1] != keys[2]);
+    for layout in [Layout::Tekken, Layout::Strive] {
+        let b = default_bindings_for(layout);
+        assert_eq!(load_bindings_for(layout, None), b);
+        assert_eq!(load_bindings_for(layout, Some(&save_bindings(&b))), b);
+        // nenhuma tecla ou botão em dois controles, e nada ligado ao que a tela não mostra
+        let all: Vec<_> = sf6_core::input::bindings::CONTROLS.iter().flat_map(|&c| b.get(c)).collect();
+        assert!(all.iter().enumerate().all(|(i, x)| !all[..i].contains(x)), "{layout:?}");
+        for c in sf6_core::input::bindings::CONTROLS {
+            assert!(layout.controls().contains(&c) || b.get(c).is_empty(), "{layout:?} {c:?}");
+        }
+    }
+}
+
+#[test]
+fn o_gravador_segue_os_botoes_do_jogo() {
+    let mut r = Recorder::new(true);
+    r.set_layout(Layout::Tekken);
+    r.feed(&InputEvent { t: 1.0, control: Control::Parry, down: true });
+    assert_eq!(r.entries()[0].press, [MP, LK]);
+}
+
+#[test]
+fn entradas_estranhas_nao_derrubam_o_parser() {
+    for text in ["", ">", "~~~", ":::", "+", "[", "]", "[[H]]", "f,", "H.", "j.", "dl.", "ç > é", "1+2+3+4:~,1", "66"]
+    {
+        let _ = (tekken(text), strive(text));
+        let play = Play::new().dir(3).press(&[LP]).wait(3.0).press(&[MP]);
+        for steps in [tekken(text), strive(text)] {
+            let _ = judge(&steps, &play.entries, Some(play.t + 9000.0));
+        }
+    }
+}

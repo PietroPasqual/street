@@ -2,6 +2,7 @@
 //! teclado e controle lidos com o jogo em foco, e a janela compacta por cima do jogo.
 
 pub mod backup;
+pub mod hid;
 pub mod keyboard;
 pub mod legacy;
 pub mod pads;

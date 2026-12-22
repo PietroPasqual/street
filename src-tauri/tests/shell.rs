@@ -2,6 +2,7 @@ use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
 use sf6_core::hud::{Mode, Monitor, Place};
+use sf6_guia_lib::hid::{Range, generic_pad, is_sony, is_xinput, pad_name, sony_pad};
 use sf6_guia_lib::keyboard::Filter;
 use sf6_guia_lib::pads::{Pad, Pads, XINPUT_NAME, Zone, calm, xinput_pad};
 use sf6_guia_lib::window::{Bounds, CompactState, Frame, toggle_compact};
@@ -178,6 +179,86 @@ fn xinput_todos_os_botoes() {
         assert!(p.buttons[i], "bit {bit:#06x} -> {i}");
         assert_eq!(p.buttons.iter().filter(|b| **b).count(), 1, "bit {bit:#06x}");
     }
+}
+
+fn on(p: &Pad) -> Vec<usize> {
+    p.buttons.iter().enumerate().filter(|(_, b)| **b).map(|(i, _)| i).collect()
+}
+
+/// Um relatório com as alavancas, o direcional e os botões a partir de `sticks` e `keys`.
+fn report(id: u8, len: usize, sticks: usize, keys: usize, pressed: [u8; 3]) -> Vec<u8> {
+    let mut r = vec![0; len];
+    r[0] = id;
+    r[sticks..sticks + 4].copy_from_slice(&[0, 255, 128, 128]);
+    r[keys..keys + 3].copy_from_slice(&pressed);
+    r
+}
+
+#[test]
+fn dualsense_e_dualshock_no_mapeamento_padrao() {
+    // direcional para baixo à direita, X e □; R1 e L2; botão PS
+    let keys = [0x20 | 0x10 | 3, 0x02 | 0x04, 0x01];
+    let cases = [
+        ("DualSense no cabo", 0x0ce6, report(0x01, 64, 1, 8, keys)),
+        ("DualSense por Bluetooth", 0x0ce6, report(0x31, 78, 2, 9, keys)),
+        ("DualSense por Bluetooth, modo simples", 0x0df2, report(0x01, 78, 1, 5, keys)),
+        ("DualShock 4 no cabo", 0x09cc, report(0x01, 64, 1, 5, keys)),
+        ("DualShock 4 por Bluetooth", 0x05c4, report(0x11, 547, 3, 7, keys)),
+        ("DualShock 4 por Bluetooth, modo simples", 0x05c4, report(0x01, 547, 1, 5, keys)),
+    ];
+    for (what, id, r) in cases {
+        let p = sony_pad("x", id, &r).unwrap_or_else(|| panic!("{what}"));
+        assert_eq!(on(&p), [0, 2, 5, 6, 13, 15, 16], "{what}");
+        assert_eq!((p.axes[0], p.axes[1]), (-1.0, 1.0), "{what}");
+        assert!(p.axes[2].abs() < 0.01, "{what}");
+    }
+    // 8 é o direcional solto
+    let idle = sony_pad("x", 0x0ce6, &report(0x01, 64, 1, 8, [8, 0, 0])).unwrap();
+    assert_eq!(on(&idle), Vec::<usize>::new());
+}
+
+#[test]
+fn relatorio_estranho_nao_derruba_a_leitura() {
+    for r in [&[][..], &[0x01], &[0x31, 0, 0], &[0x05; 64], &[0x11; 8]] {
+        assert_eq!(sony_pad("x", 0x0ce6, r), None);
+        assert_eq!(sony_pad("x", 0x09cc, r), None);
+    }
+}
+
+#[test]
+fn controle_directinput_generico() {
+    let p = generic_pad("Arcade", &[1, 12, 13, 0, 900], Some(7), [0.0, -1.0]);
+    // o 13º botão pula o direcional, que ocupa de 12 a 15
+    assert_eq!(on(&p), [0, 11, 12, 14, 16]);
+    assert_eq!(p.axes, [0.0, -1.0, 0.0, 0.0]);
+    assert_eq!(on(&generic_pad("Arcade", &[], None, [0.0; 2])), Vec::<usize>::new());
+}
+
+#[test]
+fn limites_que_o_aparelho_declara() {
+    let byte = Range { min: 0, max: 255, bits: 8 };
+    assert_eq!((byte.axis(0), byte.axis(255)), (-1.0, 1.0));
+    // com sinal, e o máximo de 16 bits escrito como -1
+    let signed = Range { min: -32768, max: 32767, bits: 16 };
+    assert_eq!((signed.axis(0x8000), signed.axis(0x7fff)), (-1.0, 1.0));
+    assert_eq!(Range { min: 0, max: -1, bits: 16 }.axis(65535), 1.0);
+    assert_eq!(Range::default().axis(5), 0.0);
+    // o direcional conta de 0 a 7, de 1 a 8 ou de 0 a 3
+    assert_eq!(Range { min: 0, max: 7, bits: 4 }.hat(15), None);
+    assert_eq!(Range { min: 1, max: 8, bits: 4 }.hat(1), Some(0));
+    assert_eq!(Range { min: 1, max: 8, bits: 4 }.hat(0), None);
+    assert_eq!(Range { min: 0, max: 3, bits: 4 }.hat(2), Some(4));
+}
+
+#[test]
+fn o_mesmo_controle_tem_o_mesmo_nome_no_navegador() {
+    let name = pad_name("Wireless Controller", 0x054c, 0x09cc);
+    assert_eq!(name, "Wireless Controller (STANDARD GAMEPAD Vendor: 054c Product: 09cc)");
+    assert_eq!(pad_name(" ", 0x0079, 0x0006), "Controle (Vendor: 0079 Product: 0006)");
+    assert!(is_sony(0x054c, 0x0ce6) && !is_sony(0x054c, 0x0268) && !is_sony(0x0079, 0x0ce6));
+    // esses o XInput já lê
+    assert!(is_xinput(r"\\?\HID#VID_045E&PID_028E&IG_00#8&1"));
+    assert!(!is_xinput(r"\\?\HID#VID_054C&PID_0CE6&MI_03#8&1"));
 }
 
 #[test]

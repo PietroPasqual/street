@@ -1,7 +1,8 @@
 //! Controles lidos pela casca, que funcionam com o jogo em foco. Mandam à interface o retrato de
 //! todos os controles, no mapeamento padrão da API de gamepad do navegador.
 //!
-//! - Windows: XInput direto (`XInputGetState`), consultado só durante o Treino.
+//! - Windows: XInput direto (`XInputGetState`) e, para DualShock 4, DualSense e DirectInput, os relatórios HID
+//!   ([`crate::hid`]); os dois na mesma thread e só durante o Treino.
 //! - Linux/macOS: gilrs, uma instância só, numa thread que dorme fora do Treino.
 //!
 //! Uma thread só para o app todo: ligar e desligar (cada visita ao Treino) só acorda e põe para dormir.
@@ -147,21 +148,26 @@ mod backend {
     use windows_sys::Win32::UI::Input::XboxController::{XINPUT_STATE, XInputGetState};
 
     use super::{Pad, Zone, calm, wait_active, xinput_pad};
+    use crate::hid::Devices;
 
     const POLL: Duration = Duration::from_millis(4);
-    /// Perguntar por um controle desconectado é caro no XInput: os vazios só de segundo em segundo.
+    /// Perguntar por um controle desconectado é caro no XInput, e a lista de aparelhos HID também: só de segundo
+    /// em segundo.
     const PROBE: Duration = Duration::from_secs(1);
 
     pub fn run(active: &AtomicBool, zone: &Zone, sink: &dyn Fn(&[Pad])) {
         loop {
             wait_active(active);
             let mut connected = [false; 4];
+            // fechados ao sair do Treino, com o fim desta volta
+            let mut devices = Devices::default();
             let mut next_probe = Instant::now();
             let mut last: Option<Vec<Pad>> = None;
             while active.load(Ordering::SeqCst) {
                 let probe = Instant::now() >= next_probe;
                 if probe {
                     next_probe = Instant::now() + PROBE;
+                    devices.probe();
                 }
                 let mut pads = Vec::new();
                 for (i, slot) in connected.iter_mut().enumerate() {
@@ -181,6 +187,7 @@ mod backend {
                         ));
                     }
                 }
+                pads.extend(devices.read());
                 let pads = calm(pads, zone.get());
                 if last.as_ref() != Some(&pads) {
                     sink(&pads);

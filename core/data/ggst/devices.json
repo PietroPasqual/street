@@ -116,8 +116,8 @@
   "glossary": [
     { "term": "1–9 (numpad)", "meaning": "Direções como no teclado numérico, com o personagem virado para a direita: 6 = frente, 4 = trás, 2 = baixo, 8 = cima, 5 = neutro." },
     { "term": "P K S H D", "meaning": "Os botões do Strive no Clássico: soco (Punch), chute (Kick), Slash, Heavy Slash e Dust." },
-    { "term": "L M H SP D (NEXUS)", "meaning": "Os botões no modo NEXUS: Leve (L), Médio (M), Forte (H), Especial (SP) e Dust (D). Repetir L, M ou H faz combo automático." },
-    { "term": "SP (NEXUS)", "meaning": "Botão dedicado de especial no modo NEXUS: combine com direção (ex.: 6SP, 2SP, 4SP) ou ataque (ex.: SP+M). Overdrive: SP+D." },
+    { "term": "L M H SP D (NEXUS)", "meaning": "Os botões no modo NEXUS: Leve (L), Médio (M), Forte (H), Especial (SP) e Dust (D). O L é o chute; com trás é o soco: 4L em pé, 1L agachado. Repetir L, M ou H faz combo automático." },
+    { "term": "SP (NEXUS)", "meaning": "Botão dedicado de especial no modo NEXUS: combine com direção (ex.: 6SP, 2SP, 4SP), com ataque (ex.: SP+M) ou com os dois (ex.: 6SP+L). Overdrive: SP+D ou direção + SP+D." },
     { "term": "236 / 214", "meaning": "Meia-lua para frente (↓↘→) e para trás (↓↙←). Ex.: 236P = Gun Flame do Sol." },
     { "term": "623", "meaning": "Movimento de Volcanic Viper ou Stun Dipper: frente, baixo, baixo+frente (→↓↘)." },
     { "term": "41236 / 632146", "meaning": "Meia-volta: de trás para frente por baixo, ou de frente para trás. Muitos Overdrives usam 632146." },

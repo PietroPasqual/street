@@ -10,7 +10,7 @@ Aplicativo desktop gratuito e offline de apoio para **Street Fighter 6**, **Tekk
 | :--- | :--- | :--- | :--- | :--- |
 | **Street Fighter 6** | 30 lutadores · 305 combos | Clássico e Moderno | Sim (teclado, XInput, Gamepad, simulação de frames e janela compacta) | Temporada 4 (SuperCombo, dez/2026) |
 | **Tekken 8** | 43 lutadores · 483 combos | Padrão Tekken (`1 2 3 4`) | Sim (os mesmos aparelhos, com just frames; sem simulação de frames) | Wavu Wiki (versão por lutador) |
-| **Guilty Gear -Strive-** | 35 lutadores · 367 combos | Clássico e NEXUS | Sim (gatlings, especiais e Roman Cancel; sem simulação de frames) | Ver. 2.04 / Battle 5.04 (Dustloop) |
+| **Guilty Gear -Strive-** | 35 lutadores · 367 combos | Clássico e NEXUS | Sim (gatlings, especiais e Roman Cancel; sem simulação de frames) | Ver. 2.04 / Battle 5.04 (Dustloop; NEXUS pela lista oficial de comandos) |
 
 ## Começo rápido
 

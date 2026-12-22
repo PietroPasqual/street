@@ -1,4 +1,4 @@
-use std::collections::HashSet;
+use std::collections::{HashMap, HashSet};
 
 use sf6_core::data::{
     Character, GlossaryItem, Situation, all_combos, characters, content_for, control_types, devices, get_character,
@@ -585,7 +585,7 @@ fn sem_versao_no_controle_o_combo_diz_por_que_e_fica_no_classico() {
     assert_eq!((com.input_for(Modern), com.is_modern_in(Modern), com.is_modern_in(Classic)), ("6H > SP", true, false));
     assert_eq!(com.modern_gap("Moderno"), None);
     let sem = characters().iter().flat_map(|c| &c.combos).filter(|c| !c.modern_missing.is_empty()).collect::<Vec<_>>();
-    assert_eq!(sem.len(), 18);
+    assert_eq!(sem.len(), 53);
     for c in &sem {
         assert_eq!(c.input_for(Modern), c.input);
         assert!(!c.is_modern_in(Modern));
@@ -595,4 +595,112 @@ fn sem_versao_no_controle_o_combo_diz_por_que_e_fica_no_classico() {
     assert!(dois.modern_gap("Moderno").unwrap().contains(" nem o "));
     let ggst = content_for("ggst").all_combos().iter().find(|c| c.combo.modern_input.is_none()).unwrap();
     assert!(ggst.combo.modern_gap("NEXUS").unwrap().contains("sem versão NEXUS"));
+}
+
+/// Os golpes de um combo escrito, com o sinal que vem antes de cada um.
+fn golpes(input: &str) -> Vec<(char, String)> {
+    let (mut out, mut sep, mut word) = (vec![], ' ', String::new());
+    for ch in input.chars().chain([' ']) {
+        if ch == '>' || ch == ',' || ch == '~' || ch == ' ' {
+            if !word.is_empty() {
+                out.push((sep, std::mem::take(&mut word)));
+                sep = ' ';
+            }
+            if ch != ' ' {
+                sep = ch;
+            }
+        } else {
+            word.push(ch);
+        }
+    }
+    out
+}
+
+/// O golpe sem o atraso e sem a marca de botão segurado.
+fn sem_marcas(golpe: &str) -> String {
+    let g = golpe.trim_start_matches("dl.");
+    match g.strip_suffix(']').and_then(|g| g.rsplit_once('[')) {
+        Some((dir, botao)) if !botao.starts_with(|c: char| c.is_ascii_digit()) => format!("{dir}{botao}"),
+        _ => g.to_string(),
+    }
+}
+
+#[test]
+fn a_versao_nexus_segue_a_lista_oficial_de_comandos() {
+    let tabela: HashMap<&str, HashMap<&str, &str>> = include_str!("nexus-oficial.txt")
+        .lines()
+        .filter(|l| !l.starts_with('#'))
+        .filter_map(|l| l.split_once(' '))
+        .map(|(id, l)| (id, l.split(' ').map(|p| p.rsplit_once('=').unwrap()).collect()))
+        .collect();
+    let mut conferidos = 0;
+    for c in content_for("ggst").characters() {
+        let oficial = &tabela[c.id.as_str()];
+        for combo in &c.combos {
+            let Some(nexus) = combo.modern_input.as_deref() else { continue };
+            let (classico, nexus) = (golpes(&combo.input), golpes(nexus));
+            assert_eq!(classico.len(), nexus.len(), "{}: número de golpes diferente", combo.id);
+            let mut antes = String::new();
+            for ((sep, golpe), (_, saiu)) in classico.iter().zip(&nexus) {
+                let (golpe, saiu) = (sem_marcas(golpe), sem_marcas(saiu));
+                let seguida = format!("{antes}~{golpe}");
+                antes = if *sep == '~' { seguida.clone() } else { golpe.clone() };
+                let esperado = oficial.get(seguida.as_str()).filter(|_| *sep == '~').or(oficial.get(golpe.as_str()));
+                if let Some(esperado) = esperado {
+                    assert_eq!(saiu, sem_marcas(esperado), "{}: {golpe}", combo.id);
+                    conferidos += 1;
+                }
+                // P, K e S não existem no NEXUS (o S só aparece no SP)
+                let sobra = saiu != "WS" && !saiu.ends_with("RC") && saiu.replace("SP", "").contains(['P', 'K', 'S']);
+                assert!(!sobra, "{}: sobrou {saiu}", combo.id);
+            }
+        }
+    }
+    assert!(conferidos > 600, "só {conferidos} golpes conferidos");
+}
+
+#[test]
+fn a_versao_moderna_so_usa_golpe_que_existe_no_moderno() {
+    let mut conferidos = 0;
+    for c in characters() {
+        let tabela = sf6_core::moves::fighter(&c.id).unwrap();
+        for combo in &c.combos {
+            let Some(moderno) = combo.modern_input.as_deref() else { continue };
+            let saidas = golpes(moderno);
+            for botao in ["LP", "MP", "HP", "LK", "MK", "HK", "PP", "KK"] {
+                assert!(!moderno.contains(botao), "{}: sobrou {botao}", combo.id);
+            }
+            let mut antes = String::new();
+            for (_, golpe) in golpes(&combo.input) {
+                let golpe = sem_marcas(&golpe);
+                let seguida = format!("{}~{golpe}", std::mem::replace(&mut antes, golpe.clone()));
+                // o Tatsumaki depois do 6HK do Ryu tem comando próprio
+                if tabela.moves.iter().any(|m| m.input == seguida) {
+                    continue;
+                }
+                // os leves saem em sequência mesmo sem comando próprio, e os supers do Dhalsim pedem direção depois
+                if golpe.len() < 3
+                    || ["236236MP", "214214K"].contains(&golpe.as_str())
+                    || golpe.ends_with("LP")
+                    || golpe.ends_with("LK")
+                {
+                    continue;
+                }
+                let mut nomes = tabela.moves.iter().filter(|m| m.input == golpe).peekable();
+                if nomes.peek().is_none() {
+                    continue;
+                }
+                let comandos: Vec<String> =
+                    nomes.filter(|m| !m.modern.is_empty()).map(|m| sem_marcas(&m.modern)).collect();
+                assert!(!comandos.is_empty(), "{}: {golpe} não existe no Moderno", combo.id);
+                assert!(
+                    saidas.iter().any(|(_, s)| comandos.contains(&sem_marcas(s))),
+                    "{}: {golpe} deveria sair com {comandos:?} em {moderno}",
+                    combo.id
+                );
+                conferidos += 1;
+            }
+        }
+    }
+    assert!(conferidos > 600, "só {conferidos} golpes conferidos");
 }

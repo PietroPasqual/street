@@ -98,7 +98,7 @@
     "situation": "confirmacao",
     "when": "Na pressão de perto: se o 2LK acertar, siga; se for bloqueado, pare nos leves.",
     "tip": "Encadeie os leves rápido e só cancele no Tatsumaki se acertar.",
-    "modern_input": "2L ~ 2L ~ 5L > 4SP"
+    "modern_missing": ["214LK"]
    },
    {
     "id": "ryu-poke-com-hadoken",
@@ -122,7 +122,7 @@
     "situation": "punicao",
     "when": "Depois de bloquear um golpe pesado ou um especial inseguro do rival.",
     "tip": "O 5MP liga no 2MP; cancele o 2MP no Shoryuken.",
-    "modern_input": "5M, 2M > 6SP"
+    "modern_input": "5M, Auto+M > 6SP"
    },
    {
     "id": "ryu-canto-com-od-tatsu",
@@ -148,7 +148,7 @@
     "situation": "canto",
     "when": "Rival no canto errou um Shoryuken ou um golpe muito inseguro.",
     "tip": "O link 5HK, 4HP é curto: aperte o 4HP assim que o 5HK acertar.",
-    "modern_input": "PC 5H, 4H > SP, 6SP"
+    "modern_missing": ["5HK", "4HP"]
    },
    {
     "id": "ryu-rasteira-com-drive-rush",
@@ -160,7 +160,7 @@
     "situation": "confirmacao",
     "when": "Para abrir a defesa: avance com Drive Rush e ataque baixo.",
     "tip": "A vantagem do Drive Rush faz o 5LK ligar depois do 2MK.",
-    "modern_input": "DR 2M, 5L > 4SP"
+    "modern_input": "DR 2M, Auto+L > 4SP"
    },
    {
     "id": "ryu-confirmacao-no-6hk",
@@ -172,7 +172,7 @@
     "situation": "confirmacao",
     "when": "No meio da tela, quando o 6HK passa por cima de um golpe baixo do rival.",
     "tip": "Veja se o 6HK acertou antes de cancelar no OD Tatsu.",
-    "modern_input": "6H > Auto+4SP"
+    "modern_input": "6H > Auto+SP"
    },
    {
     "id": "ryu-nivel-3-no-canto",
@@ -185,7 +185,7 @@
     "situation": "canto",
     "when": "Rival no canto, com 3 barras Drive e a Super Art 3 cheia: dano máximo.",
     "tip": "Link apertado entre 5HP e 4HP; o 623MP sai logo depois do Donkey Kick.",
-    "modern_input": "5H > DRC, 5H, 4H > SP, 6SP, SP+H"
+    "modern_missing": ["4HP"]
    },
    {
     "id": "ryu-plexo-com-donkey-kick-od",
@@ -347,7 +347,7 @@
     "when": "Quando o 2HP acerta de perto; derruba e deixa um pulo seguro.",
     "tip": "O 2HP inicia juggle; cancele no Jinrai forte.",
     "review": true,
-    "modern_input": "2H > SP"
+    "modern_input": "2H > 236H"
    },
    {
     "id": "ken-target-combo-do-5mk",
@@ -359,7 +359,7 @@
     "situation": "confirmacao",
     "when": "De média distância: o 5MK alcança longe e dá tempo de ver se acertou.",
     "tip": "Só aperte MK e HK se o primeiro chute acertar.",
-    "modern_input": "5M ~ M ~ H"
+    "modern_input": "5M ~ M ~ M"
    },
    {
     "id": "ken-2hp-com-od-dragonlash",
@@ -371,7 +371,7 @@
     "situation": "confirmacao",
     "when": "Quando o 2HP acerta e você tem 2 barras Drive para dano a mais.",
     "tip": "O OD Shoryuken pega o rival no ar logo depois do Dragonlash.",
-    "modern_input": "2H > SP, Auto+6SP, 6SP"
+    "modern_input": "2H > 236H, Auto+4SP, 623H"
    },
    {
     "id": "ken-jinrai-atrasado-no-canto",
@@ -384,7 +384,7 @@
     "situation": "canto",
     "when": "Rival no canto e você sem barra: dano alto só com execução.",
     "tip": "O dl.6LK tem janela de 1 frame: atrase o chute até o Jinrai quase acabar.",
-    "modern_input": "2H > SP ~ dl.6L, 6SP, 6SP"
+    "modern_input": "2H > 236H ~ dl.4SP, 623L, 623L"
    },
    {
     "id": "ken-punicao-com-drive-impact",
@@ -396,7 +396,7 @@
     "situation": "punicao",
     "when": "Quando o seu Drive Impact pega o rival no meio de um golpe (Punish Counter).",
     "tip": "Pule reto, acerte o j.HK e atrase o 6HK do Jinrai em 3 frames.",
-    "modern_input": "PC DI, 8 j.H, Auto+SP ~ dl.6H, Auto+SP ~ 6SP"
+    "modern_input": "PC DI, 8 j.H, Auto+2SP ~ dl.SP, M+H ~ 6SP"
    },
    {
     "id": "ken-leves-com-shoryuken",
@@ -565,7 +565,7 @@
     "situation": "confirmacao",
     "when": "Pressão agachada: segurando baixo, os leves já carregam o Spinning Bird Kick.",
     "tip": "Comece a segurar baixo antes dos leves para ter a carga pronta.",
-    "modern_input": "2L 2L > 2SP"
+    "modern_input": "2L 2L > [2]8L"
    },
    {
     "id": "chun-li-leves-em-lightning-kicks",
@@ -587,7 +587,7 @@
     "situation": "confirmacao",
     "when": "Leves que acertaram de perto, com trás seguro para carregar o Kikoken.",
     "tip": "O OD Kikoken deixa vantagem: o 2MK liga se você estiver perto.",
-    "modern_input": "2L 5L 5L > Auto+SP, 2M"
+    "modern_input": "2L 5L Auto+L > Auto+4SP, 2M"
    },
    {
     "id": "chun-li-drive-rush-cancel-no-canto",
@@ -599,7 +599,7 @@
     "situation": "canto",
     "when": "Rival no canto e você com 3 barras Drive depois de um médio que acertou.",
     "tip": "Cancele o 2MP em Drive Rush e ligue os médios com calma.",
-    "modern_input": "2M > DRC 5M, 4H > SP"
+    "modern_input": "Auto+M > DRC 5M, 4H > 236H"
    },
    {
     "id": "chun-li-od-spinning-bird-com-drive-rush",
@@ -610,7 +610,7 @@
     "situation": "confirmacao",
     "when": "No meio da tela, com barra Drive, para levar o rival mais longe.",
     "tip": "Segure baixo durante os leves; depois do OD SBK, avance com DR e ataque.",
-    "modern_input": "2L 2L > Auto+2SP, DR 5L > 4SP~M"
+    "modern_input": "2L 2L > [2]8L+M, DR 5L > 214L~2M"
    },
    {
     "id": "chun-li-od-spinning-bird-no-canto",
@@ -622,7 +622,7 @@
     "situation": "canto",
     "when": "Rival no canto: o Drive Rush depois do OD SBK estende o combo.",
     "tip": "Segure baixo desde o 2LK; o DR tem que sair logo que o rival cai.",
-    "modern_input": "2L 2L > Auto+2SP, DR 2L > SP"
+    "modern_missing": ["2LP"]
    },
    {
     "id": "chun-li-drive-impact-com-spinning-bird-kick",
@@ -744,7 +744,7 @@
     "situation": "confirmacao",
     "when": "Pressão agachada: os leves seguram baixo e o Flash Kick derruba.",
     "tip": "Os socos baixos já mantêm a carga para baixo.",
-    "modern_input": "2L > 2L > 2SP"
+    "modern_input": "2L > 2L > [2]8H"
    },
    {
     "id": "guile-confirmacao-no-4hp",
@@ -755,7 +755,7 @@
     "situation": "confirmacao",
     "when": "Quando o 4HP acerta de perto e você já segura trás.",
     "tip": "Segure trás antes do 4HP para o Sonic Boom sair carregado.",
-    "modern_input": "4H > SP"
+    "modern_input": "4H > [4]SP"
    },
    {
     "id": "guile-medios-em-flash-kick",
@@ -766,7 +766,7 @@
     "situation": "confirmacao",
     "when": "Na pressão de perto, quando o 5MP acerta.",
     "tip": "Comece a segurar baixo logo depois do 5MP para o Flash Kick ter carga.",
-    "modern_input": "5M, 2M > 2SP"
+    "modern_input": "Auto+H, Auto+M > [2]8H"
    },
    {
     "id": "guile-counter-hit-no-2mk",
@@ -777,7 +777,7 @@
     "situation": "counter",
     "when": "Quando o 2MK acerta o rival no meio de um golpe dele.",
     "tip": "Só funciona de perto: na ponta do 2MK o link não alcança.",
-    "modern_input": "CH 2M, 2M > 2SP"
+    "modern_input": "CH 2M, Auto+M > [2]8H"
    },
    {
     "id": "guile-leves-com-link-em-flash-kick",
@@ -788,7 +788,7 @@
     "situation": "confirmacao",
     "when": "Pressão de perto: confirma os leves num knockdown sem gastar barra.",
     "tip": "Segure baixo durante todos os leves; o 5LK é um link curto.",
-    "modern_input": "2L > 2L > 5L > 2SP"
+    "modern_missing": ["5LK"]
    },
    {
     "id": "guile-boom-loop-no-canto",
@@ -801,7 +801,7 @@
     "situation": "canto",
     "when": "Rival no canto depois de um pulo que acertou: dano máximo sem Super.",
     "tip": "Alterne a carga entre trás e baixo; cada Sonic Boom liga no golpe seguinte.",
-    "modern_input": "j.H, 5H > DR, 5H, 2M > SP, 2M > SP, 4H > SP, 2SP"
+    "modern_missing": ["5HP"]
    },
    {
     "id": "guile-recoil-cannon",
@@ -942,7 +942,7 @@
     "situation": "confirmacao",
     "when": "Leves de perto: o target combo dá tempo de ver se acertou e derruba.",
     "tip": "Aperte LP, MP, HP em ritmo e cancele no especial.",
-    "modern_input": "5L~M~H > 4SP"
+    "modern_input": "5L~L~L > 214H"
    },
    {
     "id": "luke-brutal-spike",
@@ -954,7 +954,7 @@
     "situation": "confirmacao",
     "when": "Quando o 6HP acerta: confirme no segundo golpe e termine no Flash Knuckle.",
     "tip": "Ótimo para punir golpes lentos.",
-    "modern_input": "6H~H > 4SP"
+    "modern_input": "6H~H > 214H"
    },
    {
     "id": "luke-target-combo-no-canto",
@@ -967,7 +967,7 @@
     "situation": "canto",
     "when": "Leves de perto com o rival no canto: mais dano que o Flash Knuckle.",
     "tip": "O 623LP pega o rival no ar logo depois do Sand Blast.",
-    "modern_input": "5L~M~H > SP, 6SP"
+    "modern_input": "5L~L~L > SP, 623L"
    },
    {
     "id": "luke-5mp-em-super-art-1",
@@ -990,7 +990,7 @@
     "situation": "confirmacao",
     "when": "Quando o 2HP acerta: o melhor dano sem gastar barra.",
     "tip": "Faça os Knuckles no tempo Perfect (o brilho) para o próximo ligar.",
-    "modern_input": "2H > 4SP, 4SP, 4SP"
+    "modern_input": "2H > 4SP, 214L, 214H"
    },
    {
     "id": "luke-punicao-com-nivel-3",
@@ -1001,7 +1001,7 @@
     "situation": "punicao",
     "when": "Rival errou um golpe inseguro e a sua Super Art 3 está cheia.",
     "tip": "Mesmo combo dos Knuckles, cancelando o último na Super.",
-    "modern_input": "PC 5H > 4SP, 4SP, 4SP > SP+H"
+    "modern_input": "PC Auto+H > 4SP, 214L, 214H > 2SP+H"
    },
    {
     "id": "luke-sequencia-do-5mp",
@@ -1127,7 +1127,7 @@
     "situation": "confirmacao",
     "when": "Pressão de perto: confirme os leves num combo que derruba.",
     "tip": "O 5LK~LK é um target combo; cancele no Arrow Kick forte.",
-    "modern_input": "2L, 5L~L > 6SP"
+    "modern_missing": ["5LK"]
    },
    {
     "id": "jamie-2hp-em-palm",
@@ -1139,7 +1139,7 @@
     "situation": "confirmacao",
     "when": "Quando o 2HP acerta de perto.",
     "tip": "Cancele o 2HP direto no especial assim que acertar.",
-    "modern_input": "2H > 4SP"
+    "modern_input": "2H > 214H"
    },
    {
     "id": "jamie-2hp-em-swagger-step",
@@ -1151,7 +1151,7 @@
     "situation": "confirmacao",
     "when": "Quando o 2HP acerta e você quer mais dano que o Palm.",
     "tip": "Mesmo cancelamento do 2HP, terminando no chute.",
-    "modern_input": "2H > SP"
+    "modern_input": "2H > 3SP"
    },
    {
     "id": "jamie-punicao-em-super-art-1",
@@ -1163,7 +1163,7 @@
     "situation": "punicao",
     "when": "Golpe do rival bloqueado com -16 ou pior e a Super Art 1 pronta.",
     "tip": "O 2MP liga depois do 6HK; cancele o 2MP na Super.",
-    "modern_input": "6H, 2M > SP+H"
+    "modern_missing": ["2MP"]
    },
    {
     "id": "jamie-drive-rush-com-super-art-2",
@@ -1175,7 +1175,7 @@
     "situation": "confirmacao",
     "when": "Funciona em qualquer lugar, mas custa caro: 5 barras Drive e a Super Art 2.",
     "tip": "Depois da Super, o 2HP pega o rival no chão; o DR liga o target combo.",
-    "modern_input": "2H > SP+H, 2H > DR 6H~4H~SP > Auto+4SP~6SP"
+    "modern_input": "2H > 4SP+H, 2H > DR 6H~4H~H > 214L+M~6L"
    },
    {
     "id": "jamie-punicao-com-drive-rush",
@@ -1187,7 +1187,7 @@
     "situation": "punicao",
     "when": "Golpe do rival com -15 ou pior, no meio da tela.",
     "tip": "O 5HP ligar na rasteira é o trecho difícil: aperte cedo.",
-    "modern_input": "PC 5H, DR Auto+2SP > j.H, 5H, 2H~SP~SP"
+    "modern_input": "PC Auto+H, DR 2M+H > j.H, 5H, 3H~H~H"
    },
    {
     "id": "jamie-5mp-com-bakkai",
@@ -1364,7 +1364,7 @@
     "situation": "confirmacao",
     "when": "Pressão de perto: leves que acertaram viram knockdown.",
     "tip": "Confirme o acerto antes de cancelar.",
-    "modern_input": "2L, 5L, 5L > 4SP"
+    "modern_missing": ["5LK"]
    },
    {
     "id": "kimberly-punicao-forte",
@@ -1376,7 +1376,7 @@
     "situation": "punicao",
     "when": "Golpe do rival bloqueado com bastante desvantagem: o 5HK pune forte.",
     "tip": "O 5HK liga no target combo médio.",
-    "modern_input": "5H, 5M~H > 4SP"
+    "modern_input": "Auto+H, 5M~M > 4SP"
    },
    {
     "id": "kimberly-leves-em-bushin-chain",
@@ -1388,7 +1388,7 @@
     "situation": "confirmacao",
     "when": "Pressão colada: o 2LP sai em 4 frames.",
     "tip": "Comece bem perto, senão o MP da corrente erra.",
-    "modern_input": "2L, 2L, 5L~M~H~H"
+    "modern_input": "2L, 2L, 5L~L~L~L"
    },
    {
     "id": "kimberly-punicao-de-longe-com-5lk",
@@ -1400,7 +1400,7 @@
     "situation": "punicao",
     "when": "Golpe do rival bloqueado com pouca desvantagem, longe demais para outro leve.",
     "tip": "Cancele o 5LK no especial logo que acertar.",
-    "modern_input": "PC 5L > SP"
+    "modern_missing": ["5LK"]
    },
    {
     "id": "kimberly-slide-com-link",
@@ -1424,7 +1424,7 @@
     "situation": "punicao",
     "when": "Contra Shoryuken ou Super muito inseguro, com spray pronto e a Super Art 3 cheia.",
     "tip": "O spray explode no 236MP; siga no ar com o OD e termine na Super.",
-    "modern_input": "2SP, PC 2H > SP, Auto+j.SP, 6H~j.M, SP > 2SP+H"
+    "modern_input": "22M, PC 2H > 236M, Auto+j.6SP, 6H~j.M, 236M > 2SP+H"
    },
    {
     "id": "kimberly-chute-baixo-com-5lk",
@@ -1583,7 +1583,7 @@
     "situation": "confirmacao",
     "when": "Pressão de perto: leves que acertaram terminam no Fuhajin.",
     "tip": "Ganha uma carga no fim.",
-    "modern_input": "2L~2L~2L > 4SP"
+    "modern_input": "Auto+L~2L~2L > 4SP"
    },
    {
     "id": "juri-medios-em-fuhajin",
@@ -1595,7 +1595,7 @@
     "situation": "confirmacao",
     "when": "Quando o rival não está colado: o 5MP liga no 2MP.",
     "tip": "O 5MP liga no 2MP.",
-    "modern_input": "5M, 2M > 4SP"
+    "modern_input": "5M, Auto+M > 4SP"
    },
    {
     "id": "juri-5mk-em-super",
@@ -1606,7 +1606,7 @@
     "situation": "punicao",
     "when": "Quando qualquer acerto do 5MK sai como Punish Counter e a Super Art 1 está pronta.",
     "tip": "Cancele o 5MK direto na Super Art 1.",
-    "modern_input": "PC 5M, SP+H"
+    "modern_missing": ["5MK"]
    },
    {
     "id": "juri-fuhajin-forte-em-super-art-2",
@@ -1617,7 +1617,7 @@
     "situation": "confirmacao",
     "when": "Quando o 2HP acerta e você tem a Super Art 2: o Fuhajin forte joga o rival para cima.",
     "tip": "Solte a Super logo que o Fuhajin levantar o rival.",
-    "modern_input": "2H > 4SP, SP+H"
+    "modern_input": "2H > 214H, 4SP+H"
    },
    {
     "id": "juri-poke-de-medio-em-fuhajin",
@@ -1628,7 +1628,7 @@
     "situation": "confirmacao",
     "when": "Na luta de distância: confirme o 2MP que acertou direto no especial.",
     "tip": "É confirmação de um acerto só: decida no reflexo.",
-    "modern_input": "2M > 4SP"
+    "modern_input": "Auto+M > 4SP"
    },
    {
     "id": "juri-poke-forte-em-fuhajin",
@@ -1639,7 +1639,7 @@
     "situation": "confirmacao",
     "when": "Quando o 5HP acerta de média distância.",
     "tip": "Confirme o 5HP no reflexo e cancele no Fuhajin forte.",
-    "modern_input": "5H > 4SP"
+    "modern_input": "Auto+H > 214H"
    },
    {
     "id": "juri-pulo-com-5hp",
@@ -1768,7 +1768,7 @@
     "situation": "confirmacao",
     "when": "Pressão de perto: leves que acertaram viram knockdown.",
     "tip": "Bom para se acostumar com os cancelamentos.",
-    "modern_input": "2L > 2L > SP"
+    "modern_missing": ["2LP"]
    },
    {
     "id": "manon-leves-em-degage",
@@ -1802,7 +1802,7 @@
     "situation": "counter",
     "when": "Quando o 2MP acerta o rival no meio de um golpe dele.",
     "tip": "O 4HP liga no OD Grand Fouetté; termine com a rasteira para derrubar.",
-    "modern_input": "CH 2M, 4H > Auto+SP~SP > 4H > SP, SP > 2H"
+    "modern_missing": ["2MP"]
    },
    {
     "id": "manon-pulo-em-lancamentos-duplos",
@@ -1813,7 +1813,7 @@
     "situation": "pulo",
     "when": "Depois de um pulo que acertou, com barra Drive e Super Art 2.",
     "tip": "Dois OD seguidos jogam o rival bem alto; termine na Super.",
-    "modern_input": "j.H, 4H > Auto+SP, Auto+SP, 4SP, SP+H"
+    "modern_input": "j.H, 4H > Auto+6SP, Auto+6SP, 214M, 4SP+H"
    },
    {
     "id": "manon-link-de-medio-em-leve",
@@ -1824,7 +1824,7 @@
     "situation": "confirmacao",
     "when": "Quando o 2MP acerta de perto: é o único link da Manon em acerto normal.",
     "tip": "Aperte o 5LK logo que o 2MP acertar e cancele no Rond-point.",
-    "modern_input": "2M, 5L > SP"
+    "modern_missing": ["2MP"]
    },
    {
     "id": "manon-pulo-com-medalha",
@@ -1965,7 +1965,7 @@
     "situation": "confirmacao",
     "when": "Pressão de perto: leves que acertaram terminam no Dimachaerus.",
     "tip": "O combo mais simples dela.",
-    "modern_input": "2L, 2L > 4SP~6SP"
+    "modern_input": "Auto+L, 2L > 214L~6L"
    },
    {
     "id": "marisa-punicao-com-6mp",
@@ -1977,7 +1977,7 @@
     "situation": "punicao",
     "when": "O 6MP pegou o rival no meio de um golpe (Punish Counter).",
     "tip": "Funciona também em Counter Hit; siga direto no 2LP.",
-    "modern_input": "PC 6M > 2L > 4SP~6SP"
+    "modern_input": "PC 6M > 2L > 214L~6L"
    },
    {
     "id": "marisa-medios-com-drive-rush",
@@ -1989,7 +1989,7 @@
     "situation": "confirmacao",
     "when": "Médio que acertou no meio da tela: leva o rival para o canto.",
     "tip": "Avance com DR logo depois do OD Dimachaerus e ligue o 4HP.",
-    "modern_input": "5M~M > Auto+4SP~6SP, DR 4H > 6SP"
+    "modern_input": "Auto+M~M > 214L+M~6L, DR 4H > 623H"
    },
    {
     "id": "marisa-4hp-com-drive-rush",
@@ -2001,7 +2001,7 @@
     "situation": "confirmacao",
     "when": "Quando o 4HP acerta perto do canto; deixa um pulo seguro depois.",
     "tip": "O DR sai do Dimachaerus; o segundo 4HP liga no Phalanx.",
-    "modern_input": "4H > 4SP~6SP, DR 4H > 6SP"
+    "modern_input": "4H > 214H~6L, DR 4H > 623H"
    },
    {
     "id": "marisa-6hk-com-drive-rush",
@@ -2012,7 +2012,7 @@
     "situation": "confirmacao",
     "when": "Um pouco além do meio da tela: o DR 6HK alcança o rival no ar.",
     "tip": "Mais perto do canto, troque o DR 6HK por DR 4HP.",
-    "modern_input": "6H > Auto+SP, DR 6H > 4SP~6SP"
+    "modern_input": "6H > Auto+2SP, DR 6H > 214H~6L"
    },
    {
     "id": "marisa-counter-hit-com-drive-rush-cancel",
@@ -2024,7 +2024,7 @@
     "situation": "counter",
     "when": "O 5LP~LP pegou o rival no meio de um golpe e você tem 3 barras Drive.",
     "tip": "Caro, mas garante bom dano; o 4HP tem que ligar no 5MK.",
-    "modern_input": "CH 5L~L > DRC 5M > 4H > 4SP~6SP"
+    "modern_input": "CH 5L~L > DRC 5M > 4H > 214H~6L"
    },
    {
     "id": "marisa-alvo-do-5mp-com-236mp",
@@ -2171,7 +2171,7 @@
     "situation": "confirmacao",
     "when": "Quando um golpe baixo leve acerta de perto: confirme e derrube.",
     "tip": "Confirmação baixa simples.",
-    "modern_input": "2L ~ 2L ~ 2L > SP"
+    "modern_input": "Auto+L ~ 2L ~ 2L > 1SP"
    },
    {
     "id": "jp-chute-forte-em-stribog",
@@ -2183,7 +2183,7 @@
     "situation": "confirmacao",
     "when": "Quando o 5HK acerta no meio da tela: o combo sem barra mais forte.",
     "tip": "Melhor combo sem barra no meio da tela.",
-    "modern_input": "5H, 2M > SP"
+    "modern_input": "5H, Auto+M > 2SP"
    },
    {
     "id": "jp-punicao-com-5hp",
@@ -2195,7 +2195,7 @@
     "situation": "punicao",
     "when": "Rival errou um golpe lento: o 5HP vira Punish Counter e o combo funciona em qualquer distância.",
     "tip": "Não gasta barra nenhuma.",
-    "modern_input": "PC 5H > SP, SP, 2SP"
+    "modern_input": "PC Auto+H > 3SP, 236M, 22H"
    },
    {
     "id": "jp-drive-impact-com-juggle",
@@ -2207,7 +2207,7 @@
     "situation": "punicao",
     "when": "Seu Drive Impact pegou o rival no meio de um golpe, no meio da tela.",
     "tip": "Gasta uma barra a mais por uns 300 de dano e leva o rival para perto do canto.",
-    "modern_input": "PC DI, j.M, DR~6H > SP, SP, 2SP"
+    "modern_input": "PC DI, j.M, DR~6H > 3SP, 236M, 22H"
    },
    {
     "id": "jp-extensao-do-6hk-no-canto",
@@ -2220,7 +2220,7 @@
     "situation": "canto",
     "when": "Rival no canto e o 6HK acertou: gaste Drive para mais dano.",
     "tip": "Dê um dash curto antes do 5HP.",
-    "modern_input": "6H > SP, dash 5H > Auto+SP, 2SP"
+    "modern_input": "6H > 3SP, dash Auto+H > 236L+M, 22L"
    },
    {
     "id": "jp-rota-de-3-barras-perto-do-canto",
@@ -2232,7 +2232,7 @@
     "situation": "confirmacao",
     "when": "Perto do canto, com Drive sobrando: o 5HK confirma e o combo leva o rival até a parede.",
     "tip": "Só fecha se você estiver razoavelmente perto do canto.",
-    "modern_input": "5H, 2M > Auto+SP, DR~6H > SP, 5H > 2SP"
+    "modern_input": "5H, Auto+M > Auto+2SP, DR~6H > 2SP, Auto+H > 22L"
    },
    {
     "id": "jp-punicao-depois-do-od-amnesia",
@@ -2243,7 +2243,7 @@
     "situation": "counter",
     "when": "O OD Amnesia (22KK) absorveu um golpe ou agarrão: o rival fica aberto para Punish Counter.",
     "tip": "Precisa de pelo menos +8 de vantagem depois do contra-ataque.",
-    "modern_input": "Auto+2SP, PC 5M > 4SP, SP, 2SP, SP, 2SP"
+    "modern_input": "Auto+6SP, PC 5M > 214H, 236M, 22H, 236M, 22H"
    },
    {
     "id": "jp-6hk-no-canto",
@@ -2370,7 +2370,7 @@
     "situation": "confirmacao",
     "when": "Quando o 2MP acerta de perto: o combo mais seguro do Zangief.",
     "tip": "O combo mais simples e confiável.",
-    "modern_input": "2M > Auto+SP"
+    "modern_input": "2M > 2SP"
    },
    {
     "id": "zangief-headbutt-em-lariat",
@@ -2382,7 +2382,7 @@
     "situation": "confirmacao",
     "when": "Quando o 6HP acerta de perto e você não quer gastar Super.",
     "tip": "O 6HP liga no 3MP.",
-    "modern_input": "6H, 3M > Auto+SP"
+    "modern_input": "Auto+H, 3M > 2SP"
    },
    {
     "id": "zangief-headbutt-em-super",
@@ -2394,7 +2394,7 @@
     "situation": "confirmacao",
     "when": "Quando o 6HP acerta e há 2 barras de Super: dano alto com um cancelamento só.",
     "tip": "Cancele direto no Cyclone Lariat (SA2).",
-    "modern_input": "6H > SP+H"
+    "modern_input": "Auto+H > 4SP+H"
    },
    {
     "id": "zangief-chute-forte-em-borscht-no-ar",
@@ -2406,7 +2406,7 @@
     "situation": "punicao",
     "when": "Para punir de média distância: o 5HK alcança e o agarrão aéreo OD pega o rival.",
     "tip": "Termine o 360 para cima para sair no ar logo. Na distância máxima o 3MP não liga.",
-    "modern_input": "5H, 3M, j.360Auto+SP"
+    "modern_missing": ["5HK"]
    },
    {
     "id": "zangief-drive-impact-em-sa1",
@@ -2430,7 +2430,7 @@
     "situation": "punicao",
     "when": "Depois de um Drive Impact, com 3 barras de Super: para tirar a última vida do round.",
     "tip": "O SA1 entra no fim do SA2; gasta todas as barras de Super.",
-    "modern_input": "DI, 3M > 6SP+H, SP+H"
+    "modern_input": "DI, 3M > 4SP+H, SP+H"
    },
    {
     "id": "zangief-leves-com-lariat-od",
@@ -2571,7 +2571,7 @@
     "situation": "confirmacao",
     "when": "Quando um soco leve acerta: confirme e deixe o rival sob pressão.",
     "tip": "Simples e deixa pressão depois.",
-    "modern_input": "5L~2L~2L > SP"
+    "modern_input": "5L~2L~2L > 6SP"
    },
    {
     "id": "dee-jay-medio-em-sobat-forte",
@@ -2583,7 +2583,7 @@
     "situation": "confirmacao",
     "when": "Quando o 5MP acerta: o HK Sobat dá mais dano e deixa você em vantagem.",
     "tip": "O HK Sobat dá mais dano.",
-    "modern_input": "5M, 5L > SP"
+    "modern_input": "5M, Auto+L > 236H"
    },
    {
     "id": "dee-jay-pulo-em-up-kicks",
@@ -2595,7 +2595,7 @@
     "situation": "pulo",
     "when": "Depois de um pulo que acerta: o 2HP deixa o rival em pé para o Up Kicks pegar.",
     "tip": "Guarde a carga para baixo durante o 2HP e o 2MP.",
-    "modern_input": "j.H, 2H, 2M > 2SP"
+    "modern_input": "j.H, 2H, Auto+M > [2]SP"
    },
    {
     "id": "dee-jay-chute-medio-em-sobat-forte",
@@ -2607,7 +2607,7 @@
     "situation": "confirmacao",
     "when": "Quando o 5MK acerta de média distância.",
     "tip": "O 2MP liga depois do 5MK; aperte no tempo.",
-    "modern_input": "5M, 2M > SP"
+    "modern_missing": ["5MK"]
    },
    {
     "id": "dee-jay-od-jus-cool-para-levar-ao-canto",
@@ -2619,7 +2619,7 @@
     "situation": "confirmacao",
     "when": "Quando o 5MK acerta e você quer empurrar o rival para o canto gastando pouco Drive.",
     "tip": "O HK sai do Jus Cool; o Sobat fecha no ar.",
-    "modern_input": "5M, 2M > Auto+4SP~H, SP"
+    "modern_missing": ["5MK"]
    },
    {
     "id": "dee-jay-up-kicks-no-canto",
@@ -2632,7 +2632,7 @@
     "situation": "canto",
     "when": "Rival no canto depois do 2HP: o Up Kicks médio deixa o Sobat pegar no ar.",
     "tip": "Só funciona no canto.",
-    "modern_input": "2H, 2M > 2SP, SP"
+    "modern_input": "2H, Auto+M > [2]8M, 236H"
    },
    {
     "id": "dee-jay-rota-longa-no-canto",
@@ -2645,7 +2645,7 @@
     "situation": "canto",
     "when": "Rival no canto e Drive cheio: rota de muito dano sem Super.",
     "tip": "Guarde a carga para trás logo depois do primeiro Jus Cool.",
-    "modern_input": "2H, 2M > Auto+4SP~H, Auto+SP, 4SP~H, SP"
+    "modern_input": "2H, Auto+M > Auto+SP~H, Auto+4SP, SP~H, 236H"
    },
    {
     "id": "dee-jay-super-2-de-punish-counter",
@@ -2787,7 +2787,7 @@
     "situation": "confirmacao",
     "when": "Quando o 2MP acerta, inclusive de média distância.",
     "tip": "Use o HK para mais dano.",
-    "modern_input": "2M > SP"
+    "modern_input": "Auto+M > 236H"
    },
    {
     "id": "cammy-forte-em-spiral-arrow",
@@ -2799,7 +2799,7 @@
     "situation": "confirmacao",
     "when": "Quando o 2HP acerta, por exemplo logo depois de um Spiral Arrow.",
     "tip": "O 2HP liga no 2MP.",
-    "modern_input": "2H, 2M > SP"
+    "modern_input": "2H, Auto+M > 236H"
    },
    {
     "id": "cammy-drive-impact-em-spiral-arrow",
@@ -2811,7 +2811,7 @@
     "situation": "punicao",
     "when": "Seu Drive Impact pegou o rival no meio de um golpe.",
     "tip": "Atrase um pouco o 5HP; o 236LK às vezes emenda no 236MK.",
-    "modern_input": "PC DI, dl.5H > SP, SP"
+    "modern_input": "PC DI, dl.Auto+H > 236L, SP"
    },
    {
     "id": "cammy-5hp-com-drive-rush-em-cannon-spike",
@@ -2823,7 +2823,7 @@
     "situation": "confirmacao",
     "when": "Quando o 5HP acerta e há 4 barras Drive: dano alto em qualquer ponto da tela.",
     "tip": "Dois Drive Rush seguidos; o segundo vem logo depois do 4HK.",
-    "modern_input": "5H > DR 4H, DR 5H > 4SP, SP, 6SP"
+    "modern_input": "Auto+H > DR 4H, DR Auto+H > 214L, 236L, 6SP"
    },
    {
     "id": "cammy-juggle-no-meio-da-tela-com-counter",
@@ -2835,7 +2835,7 @@
     "situation": "counter",
     "when": "Quando o 5MP pega o rival apertando botão (Counter Hit) no meio da tela.",
     "tip": "Dê um passo curto antes do segundo 4HK e segure o HK do Spiral Arrow um pouco.",
-    "modern_input": "CH 5M, 5H > DR~4H, 4H > SP, 6SP"
+    "modern_input": "CH 5M, Auto+H > DR~4H, 4H > 236H, 623H"
    },
    {
     "id": "cammy-cash-out-no-canto",
@@ -2848,7 +2848,7 @@
     "situation": "canto",
     "when": "Rival no canto, Punish Counter, Drive cheio e SA3: para fechar o round.",
     "tip": "Segure o HK do Cannon Spike antes de cancelar na SA3.",
-    "modern_input": "PC 2H, 5H > DR~4H, DR~5H > 4SP, DR~4H > DR~6H > 6SP > 2SP+H"
+    "modern_input": "PC 2H, Auto+H > DR~4H, DR~Auto+H > 214L, DR~4H > DR~6H > 623H > 2SP+H"
    },
    {
     "id": "cammy-pulo-basico",
@@ -2988,7 +2988,7 @@
     "situation": "confirmacao",
     "when": "Quando um golpe leve acerta: o combo sem recurso mais simples.",
     "tip": "O 623MP é o que mais alcança depois dos leves.",
-    "modern_input": "2L > 2L > L > 6SP"
+    "modern_input": "2L > 2L > 5L > 6SP"
    },
    {
     "id": "lily-punicao-com-5hp",
@@ -3000,7 +3000,7 @@
     "situation": "punicao",
     "when": "Rival errou um golpe: o 5HP alcança longe e pune sem gastar barra.",
     "tip": "Quase sempre alcança, mesmo de longe.",
-    "modern_input": "PC 5H > SP"
+    "modern_input": "PC 5H > 236H"
    },
    {
     "id": "lily-anti-aereo-com-2hp",
@@ -3012,7 +3012,7 @@
     "situation": "anti_aereo",
     "when": "O rival pulou em você: o 2HP pega no ar e o 236HK emenda.",
     "tip": "Em acerto normal, prefira não cancelar: o 236HK fica arriscado.",
-    "modern_input": "CH 2H > SP"
+    "modern_input": "CH 2H > 236H"
    },
    {
     "id": "lily-214mp-em-sa3",
@@ -3036,7 +3036,7 @@
     "situation": "anti_aereo",
     "when": "Para pegar o rival no alto pulando para frente e continuar o combo no ar.",
     "tip": "Atrase um pouco o segundo MP.",
-    "modern_input": "9 j.M~M, Auto+6SP > j.Auto+SP"
+    "modern_input": "9 j.M~M, Auto+6SP > Auto+j.SP"
    },
    {
     "id": "lily-leves-em-sa1-no-canto",
@@ -3049,7 +3049,7 @@
     "situation": "canto",
     "when": "Rival em pé no canto, bem de perto: o OD Condor Spire leva o rival até a Super.",
     "tip": "Comece colado no rival em pé para o 623PP acertar uma vez só.",
-    "modern_input": "2L > 2L > L > Auto+6SP > j.Auto+SP > SP+H"
+    "modern_input": "2L > 2L > 5L > Auto+6SP > Auto+j.SP > SP+H"
    },
    {
     "id": "lily-punicao-ideal-com-soco-leve",
@@ -3061,7 +3061,7 @@
     "situation": "punicao",
     "when": "Rival errou um golpe que só um leve pune: dois DRC e SA3 para o dano máximo.",
     "tip": "Os links entre os leves são curtos; treine cada DRC separado.",
-    "modern_input": "PC 5L > DRC~2H, 5L > 5L > DRC~L, 2H > 4SP > 2SP+H"
+    "modern_missing": ["DRC~LP"]
    },
    {
     "id": "lily-4hp-com-condor-spire-pesado",
@@ -3207,7 +3207,7 @@
     "situation": "confirmacao",
     "when": "Quando um golpe baixo leve acerta: confirme nos tapas e mantenha a pressão.",
     "tip": "Confirmação padrão dos leves agachado.",
-    "modern_input": "2L, 2L > 4SP"
+    "modern_input": "Auto+L, 2L > SP"
    },
    {
     "id": "e-honda-target-combo-em-headbutt",
@@ -3218,7 +3218,7 @@
     "situation": "confirmacao",
     "when": "Com carga para trás guardada: o Double Slap joga o rival para cima e o Headbutt pega.",
     "tip": "Segure para trás antes de começar para o [4]6HP sair.",
-    "modern_input": "5L > 5M > SP"
+    "modern_input": "5L > 5M > [4]6H"
    },
    {
     "id": "e-honda-leves-em-super-2",
@@ -3230,7 +3230,7 @@
     "situation": "confirmacao",
     "when": "Com 2 barras de Super: troque a Super 1 pela Super 2 para mais dano.",
     "tip": "Faça os leves segurando para trás (4LP, 4MP) para guardar a carga.",
-    "modern_input": "5L, 5M > SP+H"
+    "modern_input": "5L, 5M > [4]SP+H"
    },
    {
     "id": "e-honda-punicao-forte-no-canto",
@@ -3243,7 +3243,7 @@
     "situation": "canto",
     "when": "Rival no canto errou um golpe: o Punish Counter com 5HP leva até a Super.",
     "tip": "Funciona de perto, com o rival encostado no canto.",
-    "modern_input": "PC 5H, 5H > 4SP, SP+H"
+    "modern_input": "PC 5H, 5H > 214H, SP+H"
    },
    {
     "id": "e-honda-leves-com-drive-rush-cancel",
@@ -3255,7 +3255,7 @@
     "situation": "confirmacao",
     "when": "Quando os leves acertam e você quer mais dano gastando Drive em vez de Super.",
     "tip": "Carregue para trás logo depois do DRC e atrase um pouco o 5HP.",
-    "modern_input": "5L, 5M > DRC, dl.5H > SP"
+    "modern_input": "5L, 5M > DRC, dl.5H > [4]6H"
    },
    {
     "id": "e-honda-punicao-com-tapas-em-super",
@@ -3267,7 +3267,7 @@
     "situation": "punicao",
     "when": "Rival errou um golpe no meio da tela: Punish Counter, tapas e Super.",
     "tip": "O 5HP pode ser cancelado nos tapas bem tarde.",
-    "modern_input": "PC 5H > 4SP, 2L, 2L > SP+H"
+    "modern_input": "PC 5H > 214H, 2L, 2L > SP+H"
    },
    {
     "id": "e-honda-maos-com-sumo-slam",
@@ -3425,7 +3425,7 @@
     "situation": "confirmacao",
     "when": "Quando um golpe baixo leve acerta de perto.",
     "tip": "O combo básico.",
-    "modern_input": "2L~2L > 4SP"
+    "modern_input": "2L~2L > SP"
    },
    {
     "id": "blanka-leves-em-od-thunder",
@@ -3437,7 +3437,7 @@
     "situation": "confirmacao",
     "when": "Quando os leves acertam e você tem Drive para trocar por dano.",
     "tip": "Versão OD com mais dano.",
-    "modern_input": "2L~2L > Auto+4SP"
+    "modern_input": "2L~2L > Auto+SP"
    },
    {
     "id": "blanka-leves-em-super",
@@ -3461,7 +3461,7 @@
     "situation": "pulo",
     "when": "Depois de um pulo por cima (cross-up) que acerta alto ou cedo.",
     "tip": "Guarde a carga para trás enquanto cai do pulo.",
-    "modern_input": "j.M, 5H, 5L > SP"
+    "modern_input": "Auto+j.M, 5H, 5L > [4]SP"
    },
    {
     "id": "blanka-drive-rush-cancel-do-2mp",
@@ -3473,7 +3473,7 @@
     "situation": "confirmacao",
     "when": "Para punir um golpe errado de longe: 3 barras Drive por um combo garantido.",
     "tip": "Guarde a carga para baixo durante o fim do combo.",
-    "modern_input": "2M > DRC, 5H, 5H > Auto+2SP~SP, 2SP"
+    "modern_missing": ["2MP"]
    },
    {
     "id": "blanka-punicao-de-reversal-com-dash",
@@ -3485,7 +3485,7 @@
     "situation": "punicao",
     "when": "Depois de bloquear um reversal: o 6HP pune e o dash dá alcance para o 5HP.",
     "tip": "O dash precisa ser imediato; com Drive Rush o 5HP fica garantido.",
-    "modern_input": "6H, dash, 5H > Auto+2SP~SP, 2SP"
+    "modern_input": "6H, dash, Auto+H > 2M+H~L, [2]SP"
    },
    {
     "id": "blanka-od-blanka-ball-no-ar",
@@ -3497,7 +3497,7 @@
     "situation": "confirmacao",
     "when": "Ao punir um golpe errado com carga guardada: o OD Ball joga para cima e você pega no ar.",
     "tip": "Guarde a carga de novo durante o pulo para a Ball aérea sair.",
-    "modern_input": "2M > Auto+SP, j.M > j.SP"
+    "modern_missing": ["2MP"]
    },
    {
     "id": "blanka-4mk-com-electric-thunder",
@@ -3656,7 +3656,7 @@
     "situation": "confirmacao",
     "when": "Quando um golpe leve acerta e o rival pode tentar pular: o Yoga Blast derruba.",
     "tip": "Confirmação leve simples.",
-    "modern_input": "2L > 2L > 4SP"
+    "modern_missing": ["2LP"]
    },
    {
     "id": "dhalsim-leves-em-od-yoga-fire",
@@ -3667,7 +3667,7 @@
     "situation": "confirmacao",
     "when": "Quando um golpe leve acerta de perto: a derrubada mais confiável.",
     "tip": "Na dúvida sobre o que o rival vai fazer, escolha esta.",
-    "modern_input": "2L > 2L > Auto+SP"
+    "modern_missing": ["2LP"]
    },
    {
     "id": "dhalsim-leves-com-drive-rush",
@@ -3678,7 +3678,7 @@
     "situation": "confirmacao",
     "when": "Quando os leves acertam e você quer mais dano gastando Drive.",
     "tip": "O 4MP liga depois do 5LP do Drive Rush.",
-    "modern_input": "2L > 2L > DR~5L, 4M > 4SP"
+    "modern_missing": ["2LP"]
    },
    {
     "id": "dhalsim-od-yoga-flame-com-chute",
@@ -3689,7 +3689,7 @@
     "situation": "confirmacao",
     "when": "Quando o OD Yoga Flame acerta: o rival fica no ar e dá para emendar mais um golpe.",
     "tip": "O 2HK liga depois que a chama termina.",
-    "modern_input": "Auto+4SP, 2H"
+    "modern_input": "Auto+4SP, 3H"
    },
    {
     "id": "dhalsim-od-yoga-flame-em-sa1",
@@ -3700,7 +3700,7 @@
     "situation": "confirmacao",
     "when": "Quando o OD Yoga Flame acerta e há uma barra de Super.",
     "tip": "Use o MP de perto, o HP de mais longe e o LP de bem longe.",
-    "modern_input": "Auto+4SP, SP+H"
+    "modern_input": "Auto+4SP, SP+H~5"
    },
    {
     "id": "dhalsim-od-yoga-flame-em-sa2",
@@ -3711,7 +3711,7 @@
     "situation": "confirmacao",
     "when": "Quando o OD Yoga Flame acerta e há 2 barras de Super.",
     "tip": "A SA2 pode ser cancelada direto, sem precisar ligar.",
-    "modern_input": "Auto+4SP > SP+H"
+    "modern_input": "Auto+4SP > 4SP+H"
    }
   ],
   "patch": "Temporada 4 (17/12/2026)"
@@ -3807,7 +3807,7 @@
     "situation": "confirmacao",
     "when": "Quando um golpe baixo leve acerta: o Spinning Mixer é o final mais confiável.",
     "tip": "Confirmação leve básica.",
-    "modern_input": "2L 2L 5L > SP"
+    "modern_input": "2L Auto+L 5L > 236L"
    },
    {
     "id": "rashid-medio-em-eagle-spike",
@@ -3818,7 +3818,7 @@
     "situation": "confirmacao",
     "when": "Quando o 5MP acerta: o Eagle Spike dá mais dano e leva o rival para o canto.",
     "tip": "Cancele o soco médio direto no especial.",
-    "modern_input": "5M > 4SP"
+    "modern_input": "Auto+M > 2SP"
    },
    {
     "id": "rashid-pulo-em-eagle-spike",
@@ -3829,7 +3829,7 @@
     "situation": "pulo",
     "when": "Depois de um pulo que acerta: o jeito básico de ligar os golpes do Rashid.",
     "tip": "O 5MK liga no 5MP; aperte no tempo.",
-    "modern_input": "j.H, 5M, 5M > 4SP"
+    "modern_input": "j.H, 5M, Auto+M > 2SP"
    },
    {
     "id": "rashid-drive-impact-em-eagle-spike",
@@ -3840,7 +3840,7 @@
     "situation": "punicao",
     "when": "Seu Drive Impact pegou o rival no meio de um golpe.",
     "tip": "O combo mais simples depois do Drive Impact.",
-    "modern_input": "PC DI, 5H > 4SP"
+    "modern_input": "PC DI, Auto+H > 2SP"
    },
    {
     "id": "rashid-drive-impact-com-juggle",
@@ -3851,7 +3851,7 @@
     "situation": "punicao",
     "when": "Seu Drive Impact pegou o rival no meio de um golpe e você quer mais dano.",
     "tip": "Mais difícil que a versão com 5HP, mas dá mais dano.",
-    "modern_input": "PC DI, 8 j.H, 5H, 6M > SP"
+    "modern_input": "PC DI, 8 j.H, 5H, 6M > 236M"
    },
    {
     "id": "rashid-nail-assault-no-canto",
@@ -3863,7 +3863,7 @@
     "situation": "canto",
     "when": "Rival no canto bloqueou o Drive Impact e bateu na parede: o Nail Assault deixa um pulo seguro.",
     "tip": "O 6MP acerta uma vez só antes do cancelamento.",
-    "modern_input": "DI, 5M, 5H, 6M > 4SP~6SP~SP"
+    "modern_input": "DI, Auto+M, 5H, 6M > 214M~6L~6L"
    },
    {
     "id": "rashid-leves-com-drive-rush-cancel",
@@ -3874,7 +3874,7 @@
     "situation": "confirmacao",
     "when": "Quando um leve acerta e você quer garantir o Eagle Spike gastando Drive.",
     "tip": "Três links seguidos depois do DRC; cada um tem tempo curto.",
-    "modern_input": "5L > DRC, 5L, 5M, 5M > 4SP"
+    "modern_input": "5L > DRC, 5L, 5M, Auto+M > 2SP"
    },
    {
     "id": "rashid-punicao-de-shoryuken-com-drc",
@@ -3885,7 +3885,7 @@
     "situation": "punicao",
     "when": "Ao punir um Shoryuken bloqueado: a extensão com DRC de mais dano do Rashid.",
     "tip": "O Drive Rush dá o tempo extra para o 5HP ligar no HK Eagle Spike.",
-    "modern_input": "5H > DRC, 2H, 5H > 4SP"
+    "modern_input": "Auto+H > DRC, 2H, Auto+H > 3SP"
    }
   ],
   "patch": "Temporada 4 (17/12/2026)"
@@ -3984,7 +3984,7 @@
     "situation": "confirmacao",
     "when": "Quando um golpe baixo leve acerta: confirme e envenene o rival.",
     "tip": "Confirmação básica.",
-    "modern_input": "2L > 2L > 2L > 4SP"
+    "modern_input": "2L > 2L > 2L > 214H"
    },
    {
     "id": "aki-chute-forte-com-slide",
@@ -3995,7 +3995,7 @@
     "situation": "confirmacao",
     "when": "Quando o 5HK acerta: o combo básico da A.K.I., que continua depois do slide.",
     "tip": "Começa com 5HK e continua após o slide.",
-    "modern_input": "5H > Auto+2SP~SP, 2L > 2L, 5L > SP"
+    "modern_missing": ["5LK"]
    },
    {
     "id": "aki-drive-impact-com-drive-rush",
@@ -4006,7 +4006,7 @@
     "situation": "punicao",
     "when": "Depois de um Drive Impact que acerta.",
     "tip": "Do 2PP~P dá para continuar em uma Super.",
-    "modern_input": "DI, 5H > 4SP, DR 5H > Auto+2SP~SP"
+    "modern_input": "DI, Auto+H > 214H, DR Auto+H > 2M+H~5L"
    },
    {
     "id": "aki-anti-aereo-com-5hk",
@@ -4018,7 +4018,7 @@
     "situation": "anti_aereo",
     "when": "Quando o 5HK acerta o rival no ar como Punish Counter.",
     "tip": "Gasta 3 barras Drive.",
-    "modern_input": "PC 5H, Auto+4SP, DR 5H > Auto+2SP~SP"
+    "modern_input": "PC Auto+H, Auto+2SP, DR Auto+H > 2M+H~5L"
    },
    {
     "id": "aki-punish-counter-envenenado-no-canto",
@@ -4031,7 +4031,7 @@
     "situation": "canto",
     "when": "Rival no canto levou Punish Counter no 5HK: o veneno abre a rota principal de canto.",
     "tip": "O 2PP~P precisa envenenar o rival para o 5HK seguinte ligar.",
-    "modern_input": "PC 5H, Auto+2SP~SP, 5H > 4SP, DR 5H > Auto+2SP~SP"
+    "modern_input": "PC Auto+H, 2M+H~5L, Auto+H > 214H, DR Auto+H > 2M+H~5L"
    },
    {
     "id": "aki-rota-de-veneno-em-sa3",
@@ -4043,7 +4043,7 @@
     "situation": "confirmacao",
     "when": "Quando o 214MP acerta e você tem Drive e SA3 cheios: para fechar o round.",
     "tip": "Gasta 4 barras Drive; o veneno é o que faz os 5HK ligarem.",
-    "modern_input": "4SP, j.H, 5H > SP, 5H > Auto+SP, DR 5H > Auto+4SP, Auto+4SP~L > 2SP+H"
+    "modern_input": "214M, j.H, Auto+H > 236M, Auto+H > Auto+6SP, DR Auto+H > Auto+2SP, Auto+4SP~6L > 2SP+H"
    },
    {
     "id": "aki-anti-aereo-com-5hk-sem-drive-rush",
@@ -4158,7 +4158,7 @@
     "situation": "confirmacao",
     "when": "Quando o 5MP acerta em qualquer lugar: o combo básico, com pulo seguro depois.",
     "tip": "Combo médio confiável.",
-    "modern_input": "5M~H > 4SP"
+    "modern_input": "Auto+M~M > 4SP"
    },
    {
     "id": "ed-leves-em-blitz",
@@ -4170,7 +4170,7 @@
     "situation": "confirmacao",
     "when": "Quando um golpe leve acerta de perto.",
     "tip": "Confirmação leve.",
-    "modern_input": "2L 5L > 4SP"
+    "modern_input": "2L Auto+L > 214M"
    },
    {
     "id": "ed-pulo-com-super",
@@ -4182,7 +4182,7 @@
     "situation": "pulo",
     "when": "Depois de um pulo que acerta, com 3 barras de Super para fechar o round.",
     "tip": "Cancele o Blitz em SA3.",
-    "modern_input": "j.H, 5H, 5M~H > 4SP > SP+H"
+    "modern_input": "Auto+j.H, 5H, Auto+M~M > 4SP > 2SP+H"
    },
    {
     "id": "ed-target-combo-no-canto",
@@ -4195,7 +4195,7 @@
     "situation": "canto",
     "when": "Rival no canto e o 5MP acertou: mais dano que o combo básico.",
     "tip": "Atrase um pouco o 6P depois do KK.",
-    "modern_input": "5M~H > Auto+SP~dl.6SP, 6SP"
+    "modern_input": "Auto+M~M > M+H~dl.6L, 623H"
    },
    {
     "id": "ed-5hp-com-od-psycho-upper",
@@ -4207,7 +4207,7 @@
     "situation": "confirmacao",
     "when": "Quando o 5HP acerta: leva o rival para o canto e deixa pressão depois.",
     "tip": "Atrase o 6P depois do KK.",
-    "modern_input": "5H > Auto+SP, SP, Auto+SP~dl.6SP, 6H"
+    "modern_input": "Auto+H > Auto+2SP, 236H, M+H~dl.6L, 6H"
    },
    {
     "id": "ed-pulo-de-longe-com-2mk",
@@ -4219,7 +4219,7 @@
     "situation": "pulo",
     "when": "Pulo de distância máxima: o j.MK alcança mais longe que o j.HP.",
     "tip": "O 2MK liga logo depois de aterrissar.",
-    "modern_input": "j.M, 2M > Auto+SP~dl.6SP > 4SP"
+    "modern_missing": ["2MK"]
    },
    {
     "id": "ed-psycho-cannon-com-juggle",
@@ -4231,7 +4231,7 @@
     "situation": "confirmacao",
     "when": "Quando o 5HP acerta e há 2 barras de Super: muito dano e leva o rival para o canto.",
     "tip": "Não atrase o KK~6P se quiser uma versão mais fácil.",
-    "modern_input": "5H > SP+H, Auto+SP, 9, dl. j.H, Auto+SP~dl.6SP, 4SP"
+    "modern_input": "Auto+H > 4SP+H~6, M+H, 9, dl. j.H, M+H~dl.6L, 4SP"
    },
    {
     "id": "ed-pulo-basico",
@@ -4397,7 +4397,7 @@
     "situation": "confirmacao",
     "when": "Quando um golpe baixo leve acerta de perto.",
     "tip": "Confirmação simples com bom dano.",
-    "modern_input": "2L>2L>2L>6SP"
+    "modern_missing": ["2LP"]
    },
    {
     "id": "akuma-medios-em-adamant-flame",
@@ -4409,7 +4409,7 @@
     "situation": "confirmacao",
     "when": "Quando o 2MP acerta de média distância.",
     "tip": "Lembre do 6P no final.",
-    "modern_input": "2M,2M>4SP~6SP"
+    "modern_missing": ["2MP"]
    },
    {
     "id": "akuma-forte-em-adamant-flame",
@@ -4421,7 +4421,7 @@
     "situation": "punicao",
     "when": "Rival errou um golpe e o seu 5HP alcança.",
     "tip": "Para punir.",
-    "modern_input": "5H>4SP~6SP"
+    "modern_input": "5H>3SP~6L"
    },
    {
     "id": "akuma-drive-impact-em-tatsu",
@@ -4433,7 +4433,7 @@
     "situation": "punicao",
     "when": "Seu Drive Impact pegou o rival no meio de um golpe.",
     "tip": "Leva o rival bem perto do canto.",
-    "modern_input": "PC DI, 2H > 4SP"
+    "modern_input": "PC DI, 2H > 214H"
    },
    {
     "id": "akuma-pulo-em-shoryuken",
@@ -4445,7 +4445,7 @@
     "situation": "pulo",
     "when": "Depois de um pulo fundo que acerta: o melhor dano sem gastar nada.",
     "tip": "O 5MK liga depois do 5HK.",
-    "modern_input": "j.H, 5H, 5M > 4SP, 6SP"
+    "modern_input": "j.H, Auto+H, 5M > 214L, 6SP"
    },
    {
     "id": "akuma-punicao-de-shoryuken-no-canto",
@@ -4458,7 +4458,7 @@
     "situation": "canto",
     "when": "Rival no canto errou um Shoryuken: rota de dano enorme com SA3.",
     "tip": "Não exige links apertados.",
-    "modern_input": "PC 4SP, 2H > Auto+4SP~6SP, 2H > 4SP, 6SP > 2SP+H"
+    "modern_input": "PC 3SP, 2H > Auto+2SP~6L, 2H > 214M, 623L > 2SP+H"
    },
    {
     "id": "akuma-drive-impact-no-canto-em-sa3",
@@ -4471,7 +4471,7 @@
     "situation": "canto",
     "when": "Seu Drive Impact jogou o rival na parede do canto.",
     "tip": "Segure o HP da bola de fogo para o nível 2; o tempo do Tatsu é curto.",
-    "modern_input": "DI, 4H > SP, 4SP, 6SP > 2SP+H"
+    "modern_input": "DI, 4H > SP, 214M, 623L > 2SP+H"
    },
    {
     "id": "akuma-extensao-com-bola-nivel-2",
@@ -4484,7 +4484,7 @@
     "situation": "canto",
     "when": "O OD Adamant Flame jogou o rival na parede do canto.",
     "tip": "Segure o HP da bola para o nível 2 e entre em Drive Rush logo depois.",
-    "modern_input": "Auto+4SP~6SP, 4H > SP, DR 2H > 4SP, 6SP > 2SP+H"
+    "modern_input": "Auto+2SP~6L, 4H > SP, DR 2H > 214M, 623L > 2SP+H"
    },
    {
     "id": "akuma-2mp-com-alvo-do-5mp",
@@ -4606,7 +4606,7 @@
     "situation": "confirmacao",
     "when": "Quando um golpe leve acerta de perto: confirme e derrube.",
     "tip": "Confirmação leve.",
-    "modern_input": "2L > 2L > 5L > SP"
+    "modern_input": "2L > 2L > 5L > 6SP"
    },
    {
     "id": "m-bison-medios-em-backfist",
@@ -4617,7 +4617,7 @@
     "situation": "confirmacao",
     "when": "Quando o 5MP acerta: o combo básico do Bison, que deixa a mina no rival.",
     "tip": "Coloca a mina.",
-    "modern_input": "5M, 2M > 4SP"
+    "modern_input": "Auto+H, Auto+M > SP"
    },
    {
     "id": "m-bison-evil-knee-em-backfist",
@@ -4628,7 +4628,7 @@
     "situation": "confirmacao",
     "when": "Quando o Evil Knee (4HK) acerta: um dos melhores golpes do Bison para começar.",
     "tip": "Cancele direto no Backfist forte.",
-    "modern_input": "4H > 4SP"
+    "modern_input": "4H > 214H"
    },
    {
     "id": "m-bison-drive-impact-no-canto",
@@ -4640,7 +4640,7 @@
     "situation": "canto",
     "when": "Seu Drive Impact jogou o rival na parede do canto, acertando ou sendo bloqueado.",
     "tip": "Ande um pouco antes do 2HP se estiver longe.",
-    "modern_input": "DI, 2H > 4SP"
+    "modern_input": "DI, 2H > 214H"
    },
    {
     "id": "m-bison-od-psycho-crusher-com-drive-rush",
@@ -4651,7 +4651,7 @@
     "situation": "confirmacao",
     "when": "Quando o 5MP acerta e você guardou carga para trás: o OD Psycho Crusher abre o Drive Rush.",
     "tip": "Segure para trás já durante o 5MP.",
-    "modern_input": "5M, 2M > Auto+SP, DR~2H > 4SP"
+    "modern_input": "Auto+H, Auto+M > Auto+4SP, DR~2H > 214H"
    },
    {
     "id": "m-bison-punicao-com-carga-para-baixo",
@@ -4662,7 +4662,7 @@
     "situation": "punicao",
     "when": "Rival errou um golpe e o 5HK pegou: o melhor dano gastando pouco Drive.",
     "tip": "Guarde a carga para baixo durante o 5HK.",
-    "modern_input": "PC 5H, Auto+2SP~Auto+SP, DR~2H > 4SP"
+    "modern_missing": ["5HK"]
    },
    {
     "id": "m-bison-punicao-com-5hk-em-sa2-no-canto",
@@ -4674,7 +4674,7 @@
     "situation": "canto",
     "when": "Rival perto do canto errou um golpe e o 5HK pegou: a mina explode no meio do combo.",
     "tip": "O espaçamento do 5HK importa: funciona quando o Bison está longe do canto e o rival perto.",
-    "modern_input": "PC 5H, 2H > SP, Auto+4SP > 6SP+H"
+    "modern_missing": ["5HK"]
    },
    {
     "id": "m-bison-rota-mestre-da-bomba",
@@ -4685,7 +4685,7 @@
     "situation": "confirmacao",
     "when": "Quando o 5MP acerta e há Drive e 2 barras de Super: a rota mais forte e mais difícil do Bison.",
     "tip": "O 2HK detona a bomba do OD; guarde a carga para baixo antes dele.",
-    "modern_input": "5M, 2M > Auto+SP, 6H, 2H, 2SP~SP~SP, Auto+4SP > 6SP+H"
+    "modern_input": "Auto+H, Auto+M > Auto+6SP, 6H, 3H, [2]SP~L~L, Auto+SP > 4SP+H"
    }
   ],
   "patch": "Temporada 4 (17/12/2026)"
@@ -4781,7 +4781,7 @@
     "situation": "confirmacao",
     "when": "Quando a rasteira média (2MK) acerta de longe: o combo clássico do Terry.",
     "tip": "O clássico combo de rasteira.",
-    "modern_input": "2M>SP"
+    "modern_input": "2M>236L"
    },
    {
     "id": "terry-leves-em-rising-tackle",
@@ -4793,7 +4793,7 @@
     "situation": "confirmacao",
     "when": "Quando os socos leves acertam de perto.",
     "tip": "Derruba o rival.",
-    "modern_input": "5L>5L>5L>6SP"
+    "modern_input": "5L>5L>5L>623H"
    },
    {
     "id": "terry-baixos-em-burn-knuckle",
@@ -4805,7 +4805,7 @@
     "situation": "confirmacao",
     "when": "Quando um golpe baixo leve acerta: derrubada garantida.",
     "tip": "Derrubada garantida.",
-    "modern_input": "2L>2L>4SP"
+    "modern_input": "Auto+L>2L>214M"
    },
    {
     "id": "terry-target-combo-baixo-em-burn-knuckle",
@@ -4817,7 +4817,7 @@
     "situation": "confirmacao",
     "when": "Quando o 2MK acerta: o target combo baixo cancela direto no Burn Knuckle.",
     "tip": "Combo fácil que derruba.",
-    "modern_input": "2M~2H > 4SP"
+    "modern_input": "2M~2M > 214H"
    },
    {
     "id": "terry-target-combo-baixo-em-rising-tackle",
@@ -4829,7 +4829,7 @@
     "situation": "confirmacao",
     "when": "Quando o 2MK acerta e você quer mais dano sem barra.",
     "tip": "Atrase o 623HP, senão ele erra quando você não está no canto.",
-    "modern_input": "2M~2H > SP, 6SP"
+    "modern_input": "2M~2M > 3SP, 623H"
    },
    {
     "id": "terry-drive-rush-no-target-combo",
@@ -4841,7 +4841,7 @@
     "situation": "punicao",
     "when": "Rival errou um golpe fora do alcance do 5MP: o Drive Rush leva o target combo até ele.",
     "tip": "Saia no Drive Rush assim que o 5HK acertar.",
-    "modern_input": "5H, DR~5M~H~H"
+    "modern_input": "5H, DR~5M~6H~H"
    },
    {
     "id": "terry-gasta-tudo-no-meio-da-tela",
@@ -4853,7 +4853,7 @@
     "situation": "confirmacao",
     "when": "Quando o 5HP acerta no meio da tela com Drive e Super cheios: o combo de dano máximo.",
     "tip": "Atrase o segundo 236HP para o Drive Rush 2MP ligar.",
-    "modern_input": "5H > SP > dl.SP, DR~2M > DR~5H, DR~5L > SP, SP+H~Auto+SP~Auto+SP"
+    "modern_input": "Auto+H > 3SP > dl.236H, DR~Auto+M > DR~Auto+H, DR~5L > 2SP, 4SP+H~L+M~L+M"
    },
    {
     "id": "terry-gasta-tudo-no-canto",
@@ -4866,7 +4866,7 @@
     "situation": "canto",
     "when": "Rival no canto, Drive e Super cheios: para fechar o round.",
     "tip": "Deixe o 5HP acertar duas vezes antes do primeiro cancelamento.",
-    "modern_input": "5H > SP > SP, DR~5H > DR~5H, DR~5L > DR~5M > SP > SP+H"
+    "modern_input": "Auto+H > 3SP > 236H, DR~Auto+H > DR~Auto+H, DR~5L > DR~5M > 236H > 2SP+H"
    },
    {
     "id": "terry-5hp-que-leva-ao-canto",
@@ -5007,7 +5007,7 @@
     "situation": "confirmacao",
     "when": "Quando um golpe baixo leve acerta de perto.",
     "tip": "Confirmação leve.",
-    "modern_input": "2L~2L~2L > SP"
+    "modern_input": "Auto+L~2L~2L > 1SP"
    },
    {
     "id": "mai-target-combo-do-4hk",
@@ -5032,7 +5032,7 @@
     "situation": "canto",
     "when": "Rival no canto errou um golpe: dano bom sem gastar nada e vantagem depois.",
     "tip": "O 5HP liga depois do Punish Counter.",
-    "modern_input": "PC 5H, 5H > SP, 6SP"
+    "modern_input": "PC 5H, Auto+H > 1SP, 6SP"
    },
    {
     "id": "mai-punicao-com-dash",
@@ -5044,7 +5044,7 @@
     "situation": "punicao",
     "when": "Rival errou um golpe de longe: o dash garante o resto do combo.",
     "tip": "Funciona até da distância máxima do 5HK.",
-    "modern_input": "PC 5H, dash, 2L > SP"
+    "modern_input": "PC 5H, dash, 2L > 3SP"
    },
    {
     "id": "mai-overhead-com-drive-rush",
@@ -5068,7 +5068,7 @@
     "situation": "punicao",
     "when": "Rival errou um golpe lento e você tem Drive e SA3 cheios.",
     "tip": "Segure o PP do 236 um pouco antes de soltar.",
-    "modern_input": "PC 5H > Auto+SP, 5H > DRC~5H, 2M > DRC~5H, 2M > 4SP, SP > 2SP+H"
+    "modern_input": "PC Auto+H > Auto+SP, Auto+H > DRC~5H, Auto+M > DRC~5H, Auto+M > 214H, 1SP > 2SP+H"
    },
    {
     "id": "mai-drive-impact-no-canto-em-sa3",
@@ -5081,7 +5081,7 @@
     "situation": "canto",
     "when": "Seu Drive Impact amassou o rival perto do canto.",
     "tip": "Pule neutro logo depois do Drive Impact.",
-    "modern_input": "PC DI, 8 j.H, DR 5H > DRC, 5H > DRC, 5H > 4SP > 2SP+H"
+    "modern_input": "PC DI, 8 Auto+j.H, DR Auto+H > DRC, Auto+H > DRC, Auto+H > 214H > 2SP+H"
    },
    {
     "id": "mai-alvo-leve-com-pulo-seguro",
@@ -5209,7 +5209,7 @@
     "situation": "confirmacao",
     "when": "Quando um soco leve baixo acerta de perto.",
     "tip": "Confirmação leve.",
-    "modern_input": "2L, 2L, 5L > 4SP"
+    "modern_missing": ["5LP"]
    },
    {
     "id": "elena-5hp-com-rasteira-forte",
@@ -5221,7 +5221,7 @@
     "situation": "confirmacao",
     "when": "Quando o 5HP acerta de quase qualquer distância: derruba com boa vantagem.",
     "tip": "Só não funciona na ponta máxima do 5HP.",
-    "modern_input": "5H~H, 2H"
+    "modern_input": "5H~H, 3H"
    },
    {
     "id": "elena-punicao-com-5lk",
@@ -5233,7 +5233,7 @@
     "situation": "punicao",
     "when": "Rival errou um golpe que só um golpe rápido pune.",
     "tip": "O jeito mais seguro de garantir o dano.",
-    "modern_input": "PC 5L > SP"
+    "modern_input": "PC 5L > 236M"
    },
    {
     "id": "elena-target-medio-em-scratch-wheel",
@@ -5245,7 +5245,7 @@
     "situation": "confirmacao",
     "when": "Quando o 5MP acerta o rival em pé.",
     "tip": "Difícil de conferir; com Punish Counter fica seguro.",
-    "modern_input": "5M~M > SP"
+    "modern_input": "5M~M > 236M"
    },
    {
     "id": "elena-counter-hit-no-canto-em-super",
@@ -5258,7 +5258,7 @@
     "situation": "canto",
     "when": "Rival no canto levou Counter Hit no 2MP: o combo gasta tudo.",
     "tip": "O atraso do 5HP é bem específico; nem cedo nem tarde.",
-    "modern_input": "CH 2M > Auto+SP~6L, DR, 2L > DRC, 2H > DRC, dl.5H~H, 4SP~6SP~6M, SP > SP+H"
+    "modern_input": "CH Auto+M > Auto+2SP~6L, DR, 2L > DRC, 2H > DRC, dl.5H~H, 214M~2SP~6M, 236M > 2SP+H"
    },
    {
     "id": "elena-punicao-do-mallet-smash-no-canto",
@@ -5271,7 +5271,7 @@
     "situation": "canto",
     "when": "Perto do canto, quando o 214HK pega o rival como Punish Counter.",
     "tip": "Também serve depois de um reset com a Scythe.",
-    "modern_input": "PC 4SP~6SP~6L, DR, 2L > DRC, 5H~H, DR, 2H > DRC, dl.2H > 4SP~6SP~6M, SP > SP+H"
+    "modern_input": "PC 214H~2SP~6L, DR, 2L > DRC, 5H~H, DR, 2H > DRC, dl.2H > 214M~2SP~6M, 236M > 2SP+H"
    },
    {
     "id": "elena-counter-hit-no-2lp",
@@ -5412,7 +5412,7 @@
     "situation": "confirmacao",
     "when": "Quando os leves acertam: mais carga para o canto e vantagem que o final com Uppercut.",
     "tip": "Simples e rápido.",
-    "modern_input": "2L ~ 2L > SP"
+    "modern_input": "2L ~ 2L > 236L"
    },
    {
     "id": "sagat-medio-em-uppercut",
@@ -5424,7 +5424,7 @@
     "situation": "punicao",
     "when": "Rival errou um golpe de perto: punição padrão do Sagat.",
     "tip": "Punição padrão.",
-    "modern_input": "2M > 6SP"
+    "modern_input": "Auto+M > 623H"
    },
    {
     "id": "sagat-forte-em-super",
@@ -5436,7 +5436,7 @@
     "situation": "punicao",
     "when": "Rival errou um golpe e há 3 barras de Super: fecha o round.",
     "tip": "Cancele o Uppercut em SA3.",
-    "modern_input": "2H > 6SP > SP+H"
+    "modern_input": "2H > 623H > 2SP+H"
    },
    {
     "id": "sagat-baixo-leve-em-uppercut",
@@ -5448,7 +5448,7 @@
     "situation": "confirmacao",
     "when": "Quando o 2LK acerta: confirme por baixo e derrube.",
     "tip": "Funciona de perto; o 5LP alcança mais que o 2LP.",
-    "modern_input": "2L~5L~5L > 6SP"
+    "modern_input": "Auto+L~5L~5L > 623M"
    },
    {
     "id": "sagat-punicao-com-4hp",
@@ -5460,7 +5460,7 @@
     "situation": "punicao",
     "when": "Rival errou um golpe e o 4HP pegou; também vale depois de um anti-aéreo que deixa o rival no ar.",
     "tip": "Segure o HP do Uppercut para a versão carregada.",
-    "modern_input": "PC 4H > 6SP"
+    "modern_input": "PC 4H > 623H"
    },
    {
     "id": "sagat-counter-hit-em-sa1",
@@ -5472,7 +5472,7 @@
     "situation": "counter",
     "when": "Quando o 6HK pega o rival apertando botão (Counter Hit) em pé.",
     "tip": "Só funciona com o rival em pé.",
-    "modern_input": "CH 6H, 2M~H > SP+H"
+    "modern_input": "CH 6H, Auto+M~2H > SP+H"
    },
    {
     "id": "sagat-4hp-duas-vezes-com-drive-rush",
@@ -5484,7 +5484,7 @@
     "situation": "confirmacao",
     "when": "Quando o 4HP acerta e você quer dano alto gastando só uma barra Drive.",
     "tip": "Atrase o segundo 4HP 1 ou 2 frames; o 236HK precisa acertar no ponto doce.",
-    "modern_input": "4H > SP, DR~dl.4H > SP, 6SP"
+    "modern_input": "4H > 2SP, DR~dl.4H > 236H, 623M"
    },
    {
     "id": "sagat-punicao-no-canto-em-sa3",
@@ -5497,7 +5497,7 @@
     "situation": "canto",
     "when": "Rival no canto errou um golpe e há 3 barras de Super.",
     "tip": "O 4HP precisa sair o mais baixo possível; o 236HK precisa do ponto doce.",
-    "modern_input": "PC 2H > 4SP~6H, dl.4H > SP, 6SP > 2SP+H"
+    "modern_input": "PC 2H > 214H~6H, dl.4H > 236H, 623M > 2SP+H"
    },
    {
     "id": "sagat-5lk-de-longe-com-tiger-uppercut",
@@ -5636,7 +5636,7 @@
     "situation": "confirmacao",
     "when": "Quando o 5MP acerta: derrubada sem barra; um dash depois deixa você em vantagem.",
     "tip": "Combo médio básico.",
-    "modern_input": "5M, 2M > 4SP"
+    "modern_missing": ["5MP"]
    },
    {
     "id": "c-viper-medios-em-burning-kick",
@@ -5648,7 +5648,7 @@
     "situation": "confirmacao",
     "when": "Quando o 5MP acerta e você aceita gastar uma barra Drive por mais dano.",
     "tip": "O seguimento custa Drive.",
-    "modern_input": "5M, 2M > SP~Auto+SP"
+    "modern_missing": ["5MP"]
    },
    {
     "id": "c-viper-baixo-em-thunder-knuckle",
@@ -5660,7 +5660,7 @@
     "situation": "confirmacao",
     "when": "Quando o 2MK acerta: confirmação por baixo.",
     "tip": "Contra rival agachado de longe, cancele o 5LK mais cedo.",
-    "modern_input": "2M, 5L > 4SP"
+    "modern_input": "2M, Auto+L > 6SP"
    },
    {
     "id": "c-viper-seismo-com-super-pulo",
@@ -5672,7 +5672,7 @@
     "situation": "confirmacao",
     "when": "Quando o 2HP acerta: rota de 2 barras com boa vantagem depois.",
     "tip": "Cancele o Seismo no super pulo assim que ele acertar.",
-    "modern_input": "2H > 6SP > HJC~j.SP, 4SP~Auto+6SP"
+    "modern_input": "2H > 1SP > HJC~j.236H, 6SP~6L+M"
    },
    {
     "id": "c-viper-od-seismo-em-sa1",
@@ -5684,7 +5684,7 @@
     "situation": "confirmacao",
     "when": "Quando o 5MP acerta e há 1 barra de Super: a SA1 começa a recarregar o Drive.",
     "tip": "O SA1 sai logo depois que a Viper aterrissa.",
-    "modern_input": "5M, 2M > Auto+6SP > HJC~j.SP, SP+H"
+    "modern_missing": ["5MP"]
    },
    {
     "id": "c-viper-burning-kick-baixo-no-ar",
@@ -5696,7 +5696,7 @@
     "situation": "confirmacao",
     "when": "Quando o 2HP acerta e você quer mais dano que a rota básica do Seismo.",
     "tip": "O Burning Kick aéreo precisa sair bem perto do chão.",
-    "modern_input": "2H > 6SP > HJC~j.SP, 4SP~Auto+6SP"
+    "modern_input": "2H > 1SP > HJC~j.SP, 214M~6L+M"
    },
    {
     "id": "c-viper-tudo-no-canto",
@@ -5709,7 +5709,7 @@
     "situation": "canto",
     "when": "Rival no canto errou um golpe e você tem todos os recursos: o all-in da Viper.",
     "tip": "Três super pulos cancelados; treine cada parte separada.",
-    "modern_input": "PC 5H > HJC~j.H, 2H > Auto+6SP > HJC~j.SP, 5H > HJC~Auto+SP > 2SP+H"
+    "modern_missing": ["5HK"]
    },
    {
     "id": "c-viper-thunder-knuckle-od",
@@ -5843,7 +5843,7 @@
     "situation": "counter",
     "when": "Quando o overhead 6MP pega o rival apertando botão (Counter Hit).",
     "tip": "O 6MP liga no 2LP.",
-    "modern_input": "6M, 2L > 6SP"
+    "modern_missing": ["2LP"]
    },
    {
     "id": "alex-leves-em-slash-elbow",
@@ -5855,7 +5855,7 @@
     "situation": "confirmacao",
     "when": "Quando um soco leve acerta de perto.",
     "tip": "Outros golpes leves também começam o combo.",
-    "modern_input": "5L~5L~5L > 6SP"
+    "modern_input": "5L~5L~5L > 2SP"
    },
    {
     "id": "alex-punicao-com-2hp",
@@ -5867,7 +5867,7 @@
     "situation": "punicao",
     "when": "Rival errou um golpe e o 2HP pegou: a melhor punição sem barra no meio da tela.",
     "tip": "O HP sai logo depois do 2PP.",
-    "modern_input": "PC 2H > Auto+2SP > H, 6SP"
+    "modern_input": "PC 2H > 2M+H > H, 2SP"
    },
    {
     "id": "alex-2hp-com-od-em-seguida",
@@ -5879,7 +5879,7 @@
     "situation": "confirmacao",
     "when": "Quando o 2HP acerta sem Punish Counter.",
     "tip": "O 5LK liga depois do LP~HP.",
-    "modern_input": "2H > Auto+2SP > L~H, 5L > 6SP"
+    "modern_input": "2H > 2M+H > L~H, Auto+L > 2SP"
    },
    {
     "id": "alex-punicao-com-troca-de-lado",
@@ -5891,7 +5891,7 @@
     "situation": "punicao",
     "when": "O 236HP pegou o rival como Punish Counter: o combo leva o rival para trás de você.",
     "tip": "O link com 5MP no lugar do 2HP é mais fácil e funciona de mais longe.",
-    "modern_input": "PC SP, 2H > DR~2H > SP~Auto+4SP"
+    "modern_input": "PC 236H, 2H > DR~2H > 236H~Auto+4SP"
    },
    {
     "id": "alex-punicao-com-troca-de-lado-em-sa2",
@@ -5903,7 +5903,7 @@
     "situation": "punicao",
     "when": "O 236HP pegou o rival como Punish Counter e há 2 barras de Super.",
     "tip": "Faça a SA2 logo depois do agarrão OD.",
-    "modern_input": "PC SP, 2H > DR~2H > SP~Auto+4SP~6SP+H"
+    "modern_input": "PC 236H, 2H > DR~2H > 236H~Auto+4SP~4SP+H"
    },
    {
     "id": "alex-leves-com-slash-elbow",
@@ -6016,7 +6016,7 @@
     "situation": "confirmacao",
     "when": "Quando um golpe leve acerta de perto.",
     "tip": "Confirmação leve.",
-    "modern_input": "2L~5L~5L > SP"
+    "modern_input": "2L~Auto+L~Auto+L > 236M"
    },
    {
     "id": "ingrid-target-medio-em-sun-flare",
@@ -6028,7 +6028,7 @@
     "situation": "confirmacao",
     "when": "Quando o 5MP acerta: muito simples e pode render uma carga de Sun Crest.",
     "tip": "Muito simples e confiável.",
-    "modern_input": "5M~M > 4SP"
+    "modern_input": "Auto+H~H > 2SP"
    },
    {
     "id": "ingrid-leves-em-sa1",
@@ -6040,7 +6040,7 @@
     "situation": "confirmacao",
     "when": "Quando os leves acertam e há uma barra de Super para fechar o round.",
     "tip": "Cancele o último 5LP direto na Super.",
-    "modern_input": "2L~5L~5L > SP+H"
+    "modern_input": "2L~Auto+L~Auto+L > SP+H"
    },
    {
     "id": "ingrid-target-medio-no-canto",
@@ -6053,7 +6053,7 @@
     "situation": "canto",
     "when": "Rival no canto e o 5MP acertou: mais dano gastando Drive.",
     "tip": "Troque o 236MK por 214LP para ganhar carga e vantagem.",
-    "modern_input": "5M~M > Auto+4SP, SP > SP"
+    "modern_input": "Auto+H~H > Auto+2SP, 4SP > 236M"
    },
    {
     "id": "ingrid-sun-flare-com-drive-rush",
@@ -6065,7 +6065,7 @@
     "situation": "confirmacao",
     "when": "Quando o 5MP acerta e você quer mais dano gastando uma barra Drive.",
     "tip": "Só o primeiro acerto do 214HP; atrase um pouco o 2HP do Drive Rush.",
-    "modern_input": "5M~M > 4SP, DR~dl.2H > SP"
+    "modern_input": "Auto+H~H > 3SP, DR~dl.2H > 236M"
    },
    {
     "id": "ingrid-6hp-em-sa1",
@@ -6077,7 +6077,7 @@
     "situation": "confirmacao",
     "when": "Quando o 6HP acerta e há Drive e uma barra de Super.",
     "tip": "Atrase o j.214MP para acertar o mais perto possível do chão.",
-    "modern_input": "6H > Auto+j.SP, DR~2H > SP, dl. j.SP, SP+H"
+    "modern_input": "6H > Auto+j.SP, DR~2H > 236H, dl. j.SP, SP+H"
    },
    {
     "id": "ingrid-leves-com-236mk",

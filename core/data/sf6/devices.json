@@ -275,7 +275,7 @@
   },
   {
    "term": "SP / Auto (Moderno)",
-   "meaning": "SP = especial simplificado (combine com direção: SP, 6SP, 4SP, 2SP; Super: SP+H). Auto = botão de assistência para versões OD (Auto+SP) e combos automáticos."
+   "meaning": "SP = especial simplificado (combine com direção: SP, 6SP, 4SP, 2SP; Super: SP+H, 4SP+H, 2SP+H). Cada um sai numa força só; as outras saem pelo comando com L, M ou H (ex.: 236H). Auto = botão de assistência: versões OD (Auto+SP) e alguns golpes normais (Auto+M)."
   },
   {
    "term": "PP / KK",

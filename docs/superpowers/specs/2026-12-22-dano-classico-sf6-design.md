@@ -26,12 +26,16 @@ O dano do Moderno desses combos foi refeito. Outros combos cuja conta passou a f
 Calculados com a tabela de hoje sem um número antigo que confirme a conta: `marisa-counter-hit-com-drive-rush-cancel`,
 `zangief-maior-dano-no-chao` e `dee-jay-rota-longa-no-canto`.
 
+## Notação corrigida
+
+`ryu-overhead-depois-do-parry` era `PC DR 6MP, 5MP > 214MK`. A rota da wiki é `PDR` (Drive Rush depois do Parry), sem
+Punish Counter: agora é `DR 6MP, 5MP > 214MK`, com 2000 no Clássico e 1840 no Moderno.
+
 ## Sem confirmação
 
 - `5HK, DR~5MP~HK~HK` do Terry (2800): o último golpe ficou mais forte em 17/12/2026, mas a conta não fecha nem com a
   tabela antiga. O número real deve ser maior.
 - Combos que a conta não reproduz, mas cujos golpes não mudaram: o número ficou como estava.
-- `PC DR 6MP, 5MP > 214MK` do Ryu (2000): o número é da rota sem Punish Counter.
 
 ## Fora
 

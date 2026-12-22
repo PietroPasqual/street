@@ -208,15 +208,15 @@
    {
     "id": "ryu-overhead-depois-do-parry",
     "name": "Overhead depois do Parry",
-    "input": "PC DR 6MP, 5MP > 214MK",
+    "input": "DR 6MP, 5MP > 214MK",
     "difficulty": 2,
     "resource": "drive",
     "damage": 2000,
-    "modern_damage": 1850,
+    "modern_damage": 1840,
     "situation": "confirmacao",
     "when": "Depois de um Parry: corra com Drive Rush e ataque por cima com o 6MP.",
     "tip": "Misture com o DR 2MK: um acerta por cima, o outro por baixo.",
-    "modern_input": "PC DR 6M, 5M > 4SP"
+    "modern_input": "DR 6M, 5M > 4SP"
    },
    {
     "id": "ryu-6hk-com-tatsumaki",

@@ -712,6 +712,7 @@ fn o_dano_do_classico_e_o_do_patch_atual() {
     let combos = content.all_combos();
     for (id, dano) in [
         ("ryu-poke-com-hadoken", 1060),             // 2MK 500 + 236HP 700 a 80%
+        ("ryu-overhead-depois-do-parry", 2000),     // sem Punish Counter
         ("ryu-nivel-3-no-canto", 5403),             // começa no 5HP, não no 2MK
         ("lily-anti-aereo-no-ar-com-condor", 3360), // com o j.PPP no fim
         ("dee-jay-super-2-de-punish-counter", 4130),

@@ -25,6 +25,9 @@ export const toque = (quando: number, tecla: string): Toque[] => [
   [quando + 25, tecla, false],
 ];
 
+/** O app acusa o erro antes de o 2MK acabar (38 frames), e um 2MK novo nesse meio-tempo não sairia no jogo. */
+export const fimDoGolpe = (page: Page) => page.waitForTimeout(350);
+
 /** 2MK > 236HP do Ryu. `certo: false` pula a diagonal; `espera` é o tempo entre os dois apertos. */
 export const poke = (page: Page, { certo = true, frente = 'd', soco = 'o', espera = 160 } = {}) =>
   tocar(page, [

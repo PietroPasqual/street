@@ -155,6 +155,8 @@
   pointer-events: auto;
 }
 .toasts:hover .toast { --step: 4.6rem; scale: 1; }
+/* o aviso pode nascer em cima do botão que está sendo apertado: o clique termina nele, e não no aviso */
+body:has(:is(button, a, label, input, select):active) .toast { pointer-events: none; }
 .toast > .tick, .toast > .icon { grid-row: 1 / -1; width: 1.3rem; height: 1.3rem; color: var(--good); }
 .toast--failed { border-left-color: var(--bad); }
 .toast--failed > .icon { color: var(--bad); }

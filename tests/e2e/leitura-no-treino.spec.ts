@@ -1,5 +1,5 @@
 import { expect, test, type Page } from './fixtures';
-import { poke, tocar, toque, type Toque } from './teclas';
+import { fimDoGolpe, poke, tocar, toque, type Toque } from './teclas';
 
 const open = async (page: Page) => {
   await page.goto('/');
@@ -27,6 +27,7 @@ test('o passo da vez fica destacado e anda com o combo', async ({ page }) => {
 
   await k.up('s');
   await expect(page.getByRole('status')).toContainText('Errou');
+  await fimDoGolpe(page);
   await poke(page);
   await expect(page.getByRole('status')).toContainText('Acertou');
   // tentativa terminada: nenhum passo é "o da vez"

@@ -1,5 +1,5 @@
 import { expect, test, type Page } from './fixtures';
-import { poke, tocar, toque } from './teclas';
+import { fimDoGolpe, poke, tocar, toque } from './teclas';
 
 const open = async (page: Page, combo = 'Poke com Hadoken') => {
   await page.goto('/');
@@ -66,6 +66,7 @@ test('esbarrar num botão com o golpe correndo não recomeça; sem o golpe certo
   await tocar(page, [[0, 's', true], ...toque(20, 'k'), ...toque(200, 'k'), [240, 's', false]]);
   await expect(page.getByRole('status')).toContainText('Errou: Botão errado: esperado HP, veio MK');
   await expect(page.locator('.board__stats')).toHaveText('0/1 (0%)');
+  await fimDoGolpe(page);
   await poke(page);
   await expect(page.getByRole('status')).toContainText('Acertou');
   await expect(page.locator('.board__stats')).toHaveText('1/2 (50%)');

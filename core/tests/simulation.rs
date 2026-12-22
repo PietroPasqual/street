@@ -165,3 +165,21 @@ fn o_que_a_pessoa_viu_pegar_vale_mais_que_a_simulacao() {
     history.forget_confirmed("x");
     assert_eq!(history.practice("x").map(|p| p.taught(2)), Some(0));
 }
+
+// O 2MK do Ryu acaba em 38f, e a tentativa sem o Hadoken cai antes disso.
+#[test]
+fn recomecar_so_vale_quando_o_golpe_que_falhou_termina() {
+    let steps = combo("ryu", "2MK > 236HP");
+    let again = |at: f64| {
+        let mut e = vec![p(0.0, 2, MK), p(at, 2, MK)];
+        e.extend(hadoken(at + 10.0, HP));
+        read(&steps, &e, 200.0)
+    };
+    assert_eq!(end(&read(&steps, &[p(0.0, 2, MK)], 31.0)).0, Some(Break::Missing));
+    // no jogo este 2MK não sai
+    let early = again(26.0);
+    assert_eq!((early.success, early.finished.len()), (false, 1));
+    // a partir daqui o jogo guarda o aperto, e a tentativa nova vale
+    let v = again(35.0);
+    assert_eq!((v.success, v.finished.len()), (true, 2));
+}

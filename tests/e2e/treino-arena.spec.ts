@@ -1,5 +1,5 @@
 import { expect, test, type Page } from './fixtures';
-import { poke } from './teclas';
+import { fimDoGolpe, poke } from './teclas';
 
 const abrir = async (page: Page, combo = 'Poke com Hadoken') => {
   await page.goto('/');
@@ -43,6 +43,7 @@ test('o feixe corre no passo da vez, acende em verde o que já foi e pula para o
   // combo fechado: o feixe volta para o passo que abre a próxima tentativa
   await page.keyboard.up('s');
   await expect(page.getByRole('status')).toContainText('Errou');
+  await fimDoGolpe(page);
   await acertar(page);
   await expect(passos(page).nth(0)).toHaveClass(/step--beam/);
   await expect(page.locator('.step--beam')).toHaveCount(1);

@@ -1,3 +1,9 @@
+//! O Treino: lê o que a pessoa aperta, julga contra o combo aberto e mostra onde ele quebrou.
+mod calibration;
+mod rhythm;
+mod session_panel;
+mod state;
+
 use std::collections::BTreeSet;
 use std::rc::Rc;
 use std::time::Duration;
@@ -5,14 +11,11 @@ use std::time::Duration;
 use leptos::html;
 use leptos::prelude::*;
 use sf6_core::confirm::{Outcome, Round, Score, decision, review, signal_after, time_to_decide};
-use sf6_core::data::{Character, Combo, Situation, characters, situation_label};
+use sf6_core::data::{Character, Situation, situation_label};
 use sf6_core::filters::{by_difficulty, ladder, ladder_neighbors};
 use sf6_core::history::{Pace, Tempo, pace, simulated, timed};
 use sf6_core::hud::Mode;
-use sf6_core::input::bindings::{
-    BINDINGS_KEY, Binding, Bindings, CONTROLS, binding_label, binding_owners, default_bindings, load_bindings,
-    save_bindings, set_binding,
-};
+use sf6_core::input::bindings::Binding;
 use sf6_core::input::combo::{parse_combo, parse_combo_for};
 use sf6_core::input::direction::{SOCD_KEY, SocdMode};
 use sf6_core::input::fight::judge_fight;
@@ -26,9 +29,13 @@ use sf6_core::rhythm::{Source, rhythm};
 use sf6_core::session::{Session, Side, Tally};
 use sf6_core::tones::Tone;
 
+use self::calibration::{Calibration, CalibrationPanel};
+use self::rhythm::Metronome;
+use self::session_panel::{SessionPanel, Sources};
+use self::state::*;
 use crate::arcade_audio;
 use crate::components::character_options::CharacterOptions;
-use crate::components::compact_button::{Compact, CompactButton, CompactHud, CompactLook, HudButton};
+use crate::components::compact_button::{Compact, CompactButton, CompactHud, HudButton};
 use crate::components::confirm_panel::ConfirmPanel;
 use crate::components::icon::{Icon, IconName, Tick};
 use crate::components::input_log::InputLog;
@@ -36,11 +43,10 @@ use crate::components::input_string::InputString;
 use crate::components::ladder_nav::LadderNav;
 use crate::components::live_input::LiveInput;
 use crate::components::notes::NotesButton;
-use crate::components::practice_history::PracticeHistory;
 use crate::components::rhythm_strip::RhythmStrip;
 use crate::components::rolling_number::RollingNumber;
 use crate::components::setup_guide::SetupGuide;
-use crate::components::step_accuracy_chart::{Drill, StepAccuracyChart};
+use crate::components::step_accuracy_chart::Drill;
 use crate::components::training_hud::HudSteps;
 use crate::components::versus_bar::{GOAL, SIDE_GOAL, VersusBar};
 use crate::idle::Idle;
@@ -52,38 +58,12 @@ const TICK_MS: u64 = 150;
 /// Quando o último aperto já pode ser julgado: passada a espera por um segundo botão.
 const SETTLE_MS: u64 = SIMULTANEOUS_MS as u64 + 4;
 
-const DRILLS: [(&str, &str, &str); 7] = [
-    ("qcf", "Meia-lua para frente (236P)", "236P"),
-    ("dp", "Shoryuken / DP (623P)", "623P"),
-    ("qcb", "Meia-lua para trás (214K)", "214K"),
-    ("charge-bf", "Carga trás → frente ([4]6P)", "[4]6P"),
-    ("charge-du", "Carga baixo → cima ([2]8K)", "[2]8K"),
-    ("dd", "Baixo, baixo (22P)", "22P"),
-    ("spd", "Giro 360° (360P)", "360P"),
-];
-
-/// Quanto tempo o aviso da calibração (com o "Desfazer") fica na tela.
-const NOTICE_MS: u64 = 10_000;
-
 /// Quanto tempo o resultado de um combo fica aceso durante a luta.
 const FLASH_MS: u64 = 2_000;
 /// Até quantas letras o motivo do erro cabe inteiro na janela compacta de Treino.
 const LINE_CHARS: usize = 62;
-/// Respiro entre pedir o ritmo e o primeiro clique.
-const LEAD_MS: f64 = 300.0;
-/// Quanto cada passo fica aceso com o clique dele.
-const LIT_MS: f64 = 160.0;
 /// Nos combos misturados, o tempo para ver o resultado antes de o combo trocar.
 const SWAP_MS: u64 = 900;
-
-/// O que se treina.
-#[derive(Clone, Copy, PartialEq, Eq)]
-enum Kind {
-    Combos,
-    Drills,
-    /// Terminar no acerto e segurar na defesa.
-    Confirm,
-}
 
 /// O que acabou de acontecer na luta.
 #[derive(Clone, PartialEq)]
@@ -91,83 +71,6 @@ struct Flash {
     id: u32,
     success: bool,
     text: String,
-}
-
-/// Aviso da calibração, com as ligações de antes para o "Desfazer".
-#[derive(Clone)]
-struct Notice {
-    id: u32,
-    text: String,
-    undo: Bindings,
-}
-
-/// "Baixo e Cima": nomes dos controles numa frase.
-fn names(list: &[Control]) -> String {
-    list.iter().map(|c| control_label(*c)).collect::<Vec<_>>().join(" e ")
-}
-
-fn with_combos() -> impl Iterator<Item = &'static Character> {
-    characters().iter().filter(|c| !c.combos.is_empty())
-}
-
-fn character(id: &str) -> &'static Character {
-    with_combos().find(|c| c.id == id).or_else(|| with_combos().next()).expect("há personagens com combos")
-}
-
-fn combo_of(ch: &'static Character, id: &str) -> &'static Combo {
-    ch.combos.iter().find(|c| c.id == id).unwrap_or(by_difficulty(&ch.combos)[0])
-}
-
-fn find_combo(id: Option<&str>) -> (String, String) {
-    for c in with_combos() {
-        if let Some(combo) = c.combos.iter().find(|x| Some(x.id.as_str()) == id) {
-            return (c.id.clone(), combo.id.clone());
-        }
-    }
-    let first = character("");
-    (first.id.clone(), by_difficulty(&first.combos)[0].id.clone())
-}
-
-fn control_label(c: Control) -> &'static str {
-    match c {
-        Control::Up => "Cima",
-        Control::Down => "Baixo",
-        Control::Left => "Esquerda",
-        Control::Right => "Direita",
-        Control::Side => "Trocar lado",
-        Control::Pause => "Pausar leitura",
-        Control::Parry => "Drive Parry (MP+MK)",
-        Control::Impact => "Drive Impact (HP+HK)",
-        Control::Mode => "Treino / Luta",
-        Control::Hide => "Esconder janela compacta",
-        Control::Next => "Próximo combo",
-        Control::Reset => "Zerar",
-        Control::Confirm => "Pegou no jogo",
-        Control::Rhythm => "Ouvir o ritmo",
-        other => other.id(),
-    }
-}
-
-fn status_text(s: StepStatus) -> &'static str {
-    match s {
-        StepStatus::Pending => "",
-        StepStatus::Ok => "Certo",
-        StepStatus::Fail => "Errado",
-        StepStatus::Skip => "Não verificado",
-    }
-}
-
-fn shortcut(b: &Bindings, c: Control) -> Option<String> {
-    b.get(c).iter().find(|x| matches!(x, Binding::Key { .. })).map(binding_label)
-}
-
-/// O nome do botão com a tecla dele, quando há uma: "Zerar (F9)".
-fn with_key(label: &str, key: Option<String>) -> String {
-    key.map_or_else(|| label.to_owned(), |k| format!("{label} ({k})"))
-}
-
-fn save(b: &Bindings) {
-    storage::set(BINDINGS_KEY, &save_bindings(b));
 }
 
 #[component]
@@ -178,10 +81,10 @@ pub fn Training(initial_combo: Option<String>) -> impl IntoView {
     let combo_id = RwSignal::new(first_combo);
     // só os combos de uma situação; sem ela, a escada inteira
     let situation = RwSignal::new(None::<Situation>);
-    let bindings = RwSignal::new(load_bindings(storage::get(BINDINGS_KEY).as_deref()));
+    let calibration = Calibration::load();
+    let bindings = calibration.bindings;
     let facing_right = RwSignal::new(true);
     let paused = RwSignal::new(false);
-    let calibrating = RwSignal::new(None::<Control>);
     let entries = RwSignal::new(Vec::<Entry>::new());
     let clock = RwSignal::new(now());
     let streak = RwSignal::new(0u32);
@@ -347,44 +250,13 @@ pub fn Training(initial_combo: Option<String>) -> impl IntoView {
         }
         own
     });
-    let slow = RwSignal::new(false);
-    let lit = RwSignal::new(None::<usize>);
-    let rhythm_seq = StoredValue::new(0u32);
-    let stop_rhythm = move || {
-        rhythm_seq.update_value(|n| *n += 1);
-        lit.set(None);
-        arcade_audio::hush();
-    };
+    let metronome = Metronome::new();
     let play_rhythm = move || {
-        let beats = beats.get_untracked();
-        if beats.is_empty() {
-            return s.toasts.failed("Este treino não tem um ritmo para ouvir.");
+        if !metronome.play(&beats.get_untracked()) {
+            s.toasts.failed("Este treino não tem um ritmo para ouvir.");
         }
-        stop_rhythm();
-        let id = rhythm_seq.get_value();
-        let speed = if slow.get_untracked() { 2.0 } else { 1.0 };
-        let mut at = LEAD_MS;
-        let mut clicks = Vec::new();
-        for beat in beats {
-            at += f64::from(beat.frames) * FRAME_MS * speed;
-            clicks.push(at / 1000.0);
-            let light = move |on: Option<usize>, from: Option<usize>, after: f64| {
-                set_timeout(
-                    move || {
-                        let playing = rhythm_seq.try_get_value() == Some(id);
-                        if playing && from.is_none_or(|step| lit.get_untracked() == Some(step)) {
-                            lit.set(on);
-                        }
-                    },
-                    Duration::from_millis(after as u64),
-                );
-            };
-            light(Some(beat.step), None, at);
-            light(None, Some(beat.step), at + LIT_MS);
-        }
-        arcade_audio::play_rhythm(&clicks);
     };
-    on_cleanup(arcade_audio::hush);
+    let lit = metronome.lit;
     // os golpes certos da tentativa, para comparar com o ritmo
     let played = Memo::new(move |_| {
         verdict.with(|v| {
@@ -493,7 +365,7 @@ pub fn Training(initial_combo: Option<String>) -> impl IntoView {
     let restart = move || {
         idle.wake();
         clear_reading();
-        stop_rhythm();
+        metronome.stop();
         streak.set(0);
         score.set(Score::default());
         session.set(Session::new(&train_steps.get_untracked()));
@@ -719,58 +591,8 @@ pub fn Training(initial_combo: Option<String>) -> impl IntoView {
             );
         }
     });
-    let notice = RwSignal::new(None::<Notice>);
-    let notice_seq = StoredValue::new(0u32);
-    let notify = move |text: String, undo: Bindings| {
-        let id = notice_seq.get_value() + 1;
-        notice_seq.set_value(id);
-        notice.set(Some(Notice { id, text, undo }));
-        set_timeout(
-            move || {
-                // a pessoa pode ter saído do Treino antes de o aviso vencer
-                if notice.try_with_untracked(|n| n.as_ref().map(|n| n.id)).flatten() == Some(id) {
-                    let _ = notice.try_set(None);
-                }
-            },
-            Duration::from_millis(NOTICE_MS),
-        );
-    };
-    let undo = move |_| {
-        if let Some(n) = notice.get_untracked() {
-            save(&n.undo);
-            bindings.set(n.undo);
-            notice.set(None);
-        }
-    };
-
-    let on_capture = Rc::new(move |b: Option<Binding>| {
-        if let (Some(b), Some(c)) = (b, calibrating.get_untracked()) {
-            let prev = bindings.get_untracked();
-            // a tecla (ou o botão) sai de quem a usava: avisa em vez de trocar calado
-            let owners = binding_owners(&prev, &b, c);
-            bindings.update(|p| *p = set_binding(p, c, b.clone()));
-            bindings.with_untracked(save);
-            if !owners.is_empty() {
-                let key = matches!(b, Binding::Key { .. });
-                let empty: Vec<Control> = bindings.with_untracked(|now| {
-                    owners
-                        .iter()
-                        .copied()
-                        .filter(|&o| !now.get(o).iter().any(|x| matches!(x, Binding::Key { .. }) == key))
-                        .collect()
-                });
-                let mut text =
-                    format!("{} era de {}; agora é de {}.", binding_label(&b), names(&owners), control_label(c));
-                if !empty.is_empty() {
-                    let what = if key { "tecla" } else { "botão de controle" };
-                    text.push_str(&format!(" {} ficou sem {what}.", names(&empty)));
-                }
-                notify(text, prev);
-            }
-        }
-        calibrating.set(None);
-    });
-    let inputs = use_inputs(bindings, calibrating, on_event, on_capture);
+    let on_capture = Rc::new(move |b: Option<Binding>| calibration.capture(b));
+    let inputs = use_inputs(bindings, calibration.waiting, on_event, on_capture);
 
     // relógio para perceber quando o próximo golpe não veio a tempo — só durante uma tentativa em andamento
     let running = Memo::new(move |_| {
@@ -916,16 +738,6 @@ pub fn Training(initial_combo: Option<String>) -> impl IntoView {
         }
         settled.set(Some((r.started_at, end)));
     });
-
-    let restore_defaults = move |_| {
-        let d = default_bindings();
-        let prev = bindings.get_untracked();
-        save(&d);
-        bindings.set(d.clone());
-        if prev != d {
-            notify("Teclas e botões voltaram ao padrão.".to_owned(), prev);
-        }
-    };
 
     // o que os passos mostram: na confirmação, segurar na defesa é o certo e terminar nela é o erro
     let shown_verdict = Memo::new(move |_| {
@@ -1498,7 +1310,7 @@ pub fn Training(initial_combo: Option<String>) -> impl IntoView {
                         played=played
                         offset=offset
                         lit=lit
-                        slow=slow
+                        slow=metronome.slow
                         key=Signal::derive(move || key_of(Control::Rhythm))
                         on_play=move |()| play_rhythm()
                     />
@@ -1657,128 +1469,33 @@ pub fn Training(initial_combo: Option<String>) -> impl IntoView {
                 <SetupGuide combo=Signal::derive(current) steps=full_steps />
             </Show>
 
+
             <div class="reading">
                 <LiveInput held=held socd=socd />
                 <InputLog entries=entries />
             </div>
 
-            // a confirmação tem a própria conta, no quadro
-            <Show when=move || !confirming.get()>
-                <StepAccuracyChart session=shown steps=steps mode=mode offset=offset drill=drill />
-            </Show>
-            <Show when=move || !drill_mode.get() && !confirming.get()>
-                <PracticeHistory
-                    practice=practice
-                    steps=full_steps
-                    key=Signal::derive(move || key_of(Control::Confirm))
-                    on_forget=forget_confirmed
-                />
-            </Show>
+            <SessionPanel
+                session=shown
+                steps=steps
+                full_steps=full_steps
+                mode=mode
+                offset=offset
+                drill=drill
+                practice=practice
+                show_session=Signal::derive(move || !confirming.get())
+                show_history=Signal::derive(move || !drill_mode.get() && !confirming.get())
+                confirm_key=Signal::derive(move || key_of(Control::Confirm))
+                on_forget=forget_confirmed
+            />
+            <Sources inputs=inputs />
 
-            <p class="sources">
-                {move || {
-                    format!(
-                        "Teclado: {}. Controle: {}.",
-                        if inputs.global.get() {
-                            "lido em qualquer janela, inclusive com o jogo em foco"
-                        } else {
-                            "só com esta janela em foco"
-                        },
-                        inputs
-                            .pad
-                            .get()
-                            .map(|p| format!("conectado ({p})"))
-                            .unwrap_or_else(|| "nenhum detectado; aperte um botão dele para acordar".to_owned()),
-                    )
-                }}
-            </p>
-
-            <details class="calibrate">
-                <summary>"Calibrar teclas e botões"</summary>
-                <p class="calibrate__intro">
-                    "Use as mesmas teclas que você configurou no jogo. Clique em Trocar e aperte a tecla ou o botão. Cada controle guarda uma tecla e um botão de controle."
-                </p>
-                <p class="calibrate__intro">
-                    "O jogo também recebe o que você aperta. Se for ligar um atalho do app (Treino / Luta, Próximo combo, Zerar...) a um botão do controle, escolha um que não faça nada no jogo."
-                </p>
-                // monitor ao vivo: mostra o que chega, até o que não está ligado a nada
-                <p class="calibrate__live" data-testid="monitor">
-                    <span class="calibrate__live-label">"Detectado: "</span>
-                    {move || {
-                        inputs.raw.get().unwrap_or_else(|| "nada ainda. Aperte uma tecla ou um botão do controle.".to_owned())
-                    }}
-                </p>
-                <div class="calibrate__notices" aria-live="polite">
-                    {move || {
-                        notice
-                            .get()
-                            .map(|n| {
-                                view! {
-                                    <p class="calibrate__notice">
-                                        <span>{n.text}</span>
-                                        <button type="button" class="link" on:click=undo>"Desfazer"</button>
-                                    </p>
-                                }
-                            })
-                    }}
-                </div>
-                {move || {
-                    calibrating
-                        .get()
-                        .map(|c| {
-                            view! {
-                                <p class="calibrate__wait" role="alert">
-                                    {format!("Aperte a tecla ou o botão de {}. Esc cancela.", control_label(c))}
-                                </p>
-                            }
-                        })
-                }}
-                <table class="settings calibrate__table">
-                    <tbody>
-                        {CONTROLS
-                            .iter()
-                            .map(|&c| {
-                                let label = control_label(c);
-                                view! {
-                                    <tr>
-                                        <th scope="row">{label}</th>
-                                        <td data-testid=format!("binding-{}", c.id())>
-                                            {move || {
-                                                let l = bindings.with(|b| b.get(c).iter().map(binding_label).collect::<Vec<_>>().join(" · "));
-                                                if l.is_empty() { "Nada".to_owned() } else { l }
-                                            }}
-                                        </td>
-                                        <td>
-                                            <button
-                                                type="button"
-                                                class="link"
-                                                aria-label=format!("Trocar {label}")
-                                                aria-pressed=move || (calibrating.get() == Some(c)).to_string()
-                                                on:click=move |_| calibrating.set(Some(c))
-                                            >
-                                                "Trocar"
-                                            </button>
-                                        </td>
-                                    </tr>
-                                }
-                            })
-                            .collect_view()}
-                    </tbody>
-                </table>
-                <label class="calibrate__socd">
-                    <span>"Cima e baixo apertados juntos"</span>
-                    <select on:change=move |e| pick_socd(SocdMode::load(Some(&event_target_value(&e))))>
-                        {[(SocdMode::Neutral, "Neutro (como no SF6)"), (SocdMode::UpPriority, "Cima vence")]
-                            .into_iter()
-                            .map(|(m, label)| {
-                                view! { <option value=m.id() prop:selected=move || socd.get() == m>{label}</option> }
-                            })
-                            .collect_view()}
-                    </select>
-                </label>
-                <CompactLook />
-                <button type="button" class="link" on:click=restore_defaults>"Restaurar o padrão"</button>
-            </details>
+            <CalibrationPanel
+                calibration=calibration
+                raw=inputs.raw
+                socd=socd
+                on_socd=move |mode| pick_socd(mode)
+            />
 
             <CompactHud
                 compact=compact

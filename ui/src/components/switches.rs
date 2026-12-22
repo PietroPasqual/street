@@ -51,13 +51,18 @@ fn DeviceSwitch(metal: bool) -> impl IntoView {
             </button>
         }
     };
-    let letters = move || !metal && s.layout() == Layout::Strive && s.control_mode() == ControlMode::Modern;
+    let letters = move || {
+        !metal
+            && device() == Device::Keyboard
+            && s.layout() == Layout::Strive
+            && s.control_mode() == ControlMode::Modern
+    };
     view! {
         <div class=format!("{} segmented--three", plate(metal)) role="group" aria-label="Aparelho">
             {Device::ALL.map(option)}
         </div>
         {move || letters().then(|| view! {
-            <p class="notation__note">"O NEXUS segue nas letras: não achamos os botões de fábrica dele."</p>
+            <p class="notation__note">"No teclado o NEXUS segue nas letras: o jogo não publicou as teclas dele."</p>
         })}
     }
 }

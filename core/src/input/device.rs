@@ -50,11 +50,20 @@ pub struct Press {
 }
 
 /// O Moderno de fábrica: (sigla, botão do controle, tecla). A calibração do app é a do Clássico e não vale aqui.
-const MODERN: [(&str, u32, &str); 6] =
-    [("L", 2, "KeyU"), ("M", 0, "KeyJ"), ("H", 1, "KeyK"), ("SP", 3, "KeyI"), ("Auto", 7, "KeyL"), ("DI", 4, "KeyY")];
+const MODERN: [(&str, u32, Option<&str>); 6] = [
+    ("L", 2, Some("KeyU")),
+    ("M", 0, Some("KeyJ")),
+    ("H", 1, Some("KeyK")),
+    ("SP", 3, Some("KeyI")),
+    ("Auto", 7, Some("KeyL")),
+    ("DI", 4, Some("KeyY")),
+];
+/// O NEXUS de fábrica, pela imagem oficial da versão 2.04. O jogo não publicou as teclas dele.
+const NEXUS: [(&str, u32, Option<&str>); 5] =
+    [("L", 2, None), ("M", 3, None), ("H", 1, None), ("SP", 5, None), ("D", 0, None)];
 
 /// O que apertar para uma sigla; mais de um item é tudo junto. `None` quando ela não é um botão (`DR`, `SA1`), quando
-/// não há botão conhecido (o NEXUS) ou quando a pessoa deixou o golpe sem botão neste aparelho.
+/// não há botão conhecido (o NEXUS no teclado) ou quando a pessoa deixou o golpe sem botão neste aparelho.
 pub fn presses(
     layout: Layout,
     simplified: bool,
@@ -63,9 +72,14 @@ pub fn presses(
     token: &str,
 ) -> Option<Vec<Press>> {
     if simplified {
-        let &(_, index, code) = MODERN.iter().find(|m| m.0 == token && layout == Layout::Sf6)?;
-        let of = [Binding::Pad { index }, Binding::Key { code: code.to_owned() }];
-        let name = of.iter().find_map(|b| device.name(b))?;
+        let own: &[_] = match layout {
+            Layout::Sf6 => &MODERN,
+            Layout::Strive => &NEXUS,
+            Layout::Tekken => &[],
+        };
+        let &(_, index, code) = own.iter().find(|m| m.0 == token)?;
+        let key = code.map(|code| Binding::Key { code: code.to_owned() });
+        let name = [Some(Binding::Pad { index }), key].iter().flatten().find_map(|b| device.name(b))?;
         return Some(vec![Press { button: token.to_owned(), name }]);
     }
     let on = |control: Control| bindings.get(control).iter().find_map(|b| device.name(b));

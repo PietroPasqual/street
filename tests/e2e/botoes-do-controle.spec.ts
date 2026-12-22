@@ -54,13 +54,18 @@ test('no Moderno valem os botões do Moderno', async ({ page }) => {
   await expect(aperta(page, 'H')).toHaveText('B');
 });
 
-test('no Strive o CLASSIC tem os botões e o NEXUS fica nas letras, com o motivo', async ({ page }) => {
+test('no Strive o CLASSIC e o NEXUS têm cada um os seus botões; no teclado o NEXUS fica nas letras', async ({ page }) => {
   await combos(page, 'ggst', { notation: 'buttons', device: 'playstation' });
+  const aviso = menu(page).getByText('o NEXUS segue nas letras');
   await expect(aperta(page, 'D')).toHaveText('R1');
   await expect(aperta(page, 'H')).toHaveText('círculo');
-  await expect(menu(page).getByText('O NEXUS segue nas letras')).toHaveCount(0);
   await botao(page, 'NEXUS').click();
-  await expect(menu(page).getByText('O NEXUS segue nas letras')).toBeVisible();
+  await expect(aperta(page, 'SP')).toHaveText('R1');
+  await expect(aperta(page, 'M')).toHaveText('triângulo');
+  await expect(aperta(page, 'D')).toHaveText('xis');
+  await expect(aviso).toHaveCount(0);
+  await botao(page, 'Teclado').click();
+  await expect(aviso).toBeVisible();
   await expect(page.locator('.combo .cap--special').first()).toHaveText('SP');
 });
 

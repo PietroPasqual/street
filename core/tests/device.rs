@@ -91,10 +91,20 @@ fn botoes_de_fabrica_do_tekken_e_do_strive() {
 }
 
 #[test]
-fn o_nexus_fica_nas_letras() {
-    for sigla in ["L", "M", "H", "SP", "D"] {
-        assert_eq!(nomes(Layout::Strive, true, Device::Xbox, sigla), "-", "{sigla}");
-    }
+fn botoes_de_fabrica_do_nexus() {
+    // no teclado o jogo não publicou as teclas: ficam as letras
+    confere(
+        Layout::Strive,
+        true,
+        &[
+            ("L", "X", "□", "-"),
+            ("M", "Y", "△", "-"),
+            ("H", "B", "○", "-"),
+            ("D", "A", "✕", "-"),
+            ("SP", "RB", "R1", "-"),
+            ("RRC", "-", "-", "-"),
+        ],
+    );
 }
 
 #[test]
@@ -124,19 +134,20 @@ fn atalho_calibrado_do_tekken_vira_um_botao_so() {
     assert_eq!(nomes_com(&b, Layout::Tekken, false, Device::Keyboard, "1+2"), Some(vec!["U".into(), "I".into()]));
 }
 
-/// Todo botão escrito num combo, fora os do NEXUS, tem o seu botão nos três aparelhos.
+/// Todo botão escrito num combo tem o seu nos três aparelhos; o NEXUS, só nos dois controles.
 #[test]
 fn todo_botao_dos_combos_tem_o_seu() {
     for game in GAMES {
         let layout = Layout::of(game.id);
         let b = default_bindings_for(layout);
         for x in content_for(game.id).all_combos() {
-            let modern = x.combo.modern_input.as_deref().filter(|_| layout == Layout::Sf6);
+            let modern = x.combo.modern_input.as_deref();
             let versoes =
                 [Some((x.combo.input.as_str(), game.notation, false)), modern.map(|m| (m, game.modern_notation, true))];
             for (input, notation, simples) in versoes.into_iter().flatten() {
                 for t in tokenize_with(input, notation).iter().filter(|t| t.kind == TokenKind::Button) {
-                    for d in Device::ALL {
+                    let nexus = simples && layout == Layout::Strive;
+                    for d in Device::ALL.into_iter().filter(|d| !nexus || *d != Device::Keyboard) {
                         let achou = presses(layout, simples, d, &b, &t.value);
                         assert!(achou.is_some(), "{}: {} ({d:?})", x.combo.id, t.value);
                     }

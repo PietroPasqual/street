@@ -281,6 +281,9 @@ O executável não é assinado, então o Windows SmartScreen pode avisar na prim
 ("Mais informações" → "Executar assim mesmo"). Se o Windows não tiver o WebView2 (o 10 antigo),
 o instalador baixa.
 
+As imagens do instalador ficam em `src-tauri/instalador`: `lateral.bmp` (164 × 314, boas-vindas e conclusão), `topo.bmp`
+(150 × 57, telas do meio) e o ícone do desinstalador.
+
 Cada push no GitHub também roda os testes e gera o `.exe` em **Actions → Testes e build Windows → Artifacts**.
 
 ### Publicar uma versão

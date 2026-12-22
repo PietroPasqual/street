@@ -1,7 +1,7 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
   "productName": "Hit Confirm",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "identifier": "br.sf6guia.app",
   "build": {
     "frontendDist": "../ui/dist",
@@ -33,10 +33,19 @@
     "active": true,
     "targets": ["nsis"],
     "category": "Game",
-    "shortDescription": "Hit Confirm: guia e treino de combos para Street Fighter 6 e Guilty Gear -Strive-",
+    "shortDescription": "Hit Confirm: guia e treino de combos para Street Fighter 6, Tekken 8 e Guilty Gear -Strive-",
+    "copyright": "Hit Confirm, projeto de fã",
     "icon": ["icons/32x32.png", "icons/128x128.png", "icons/128x128@2x.png", "icons/icon.png", "icons/icon.ico"],
     "windows": {
-      "nsis": { "installMode": "currentUser", "compression": "lzma", "languages": ["PortugueseBR"] }
+      "nsis": {
+        "installMode": "currentUser",
+        "compression": "lzma",
+        "languages": ["PortugueseBR"],
+        "sidebarImage": "instalador/lateral.bmp",
+        "headerImage": "instalador/topo.bmp",
+        "installerIcon": "icons/icon.ico",
+        "uninstallerIcon": "instalador/desinstalar.ico"
+      }
     }
   }
 }

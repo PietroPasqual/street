@@ -141,6 +141,17 @@ Atalhos: **F2** troca o lado da tela (o combo é sempre lido com o personagem ol
 e **F4** pausa a leitura. A tecla aparece dentro do próprio botão e acende quando ele está ligado.
 Os dois podem ser recalibrados.
 
+Para conferir a leitura num olhar, o **painel ao vivo** embaixo do combo acende a alavanca e os botões que
+estão apertados, mesmo com a leitura pausada. Cada golpe certo mostra os frames desde o anterior e, ao lado,
+os do seu último acerto, para você ver se adiantou ou atrasou.
+
+Como o juiz lê:
+- Num golpe de dois botões (`PP`, `KK`), espera até 30 ms pelo segundo antes de julgar.
+- Cada movimento vale para um golpe só: um `236` já usado, mesmo na tentativa anterior, não serve para o seguinte.
+- Se você erra e já recomeça do primeiro golpe, a tentativa quebrada conta e a nova é lida desde o começo.
+- Depois de especial, pulo, Drive Impact ou Super, dá mais tempo para o próximo golpe, por causa da animação.
+- Cima e baixo juntos dão neutro, como no SF6. Dá para trocar para "Cima vence" na calibração.
+
 O que ele lê e o que não lê:
 - Lê só o **seu** dispositivo, nunca a memória do jogo. Não sabe se o golpe acertou o rival.
 - O teclado é lido mesmo com o jogo em foco, mas **só na tela de Treino e só as teclas calibradas**.

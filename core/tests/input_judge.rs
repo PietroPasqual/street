@@ -355,3 +355,140 @@ fn ignora_double_tap_no_link_para_outro_botao() {
     let e = play(&[(0.0, C::MP, DN), (10.0, C::MP, UP), (60.0, C::MP, DN), (10.0, C::MP, UP), (120.0, C::HP, DN)]);
     assert_eq!(statuses(&judge(&parse_combo("5MP, 5HP"), &e, None)), [Ok, Ok]);
 }
+
+/// O histórico tal como o juiz o vê logo depois de cada evento, com o relógio daquele instante.
+fn live(input: &str, seq: &[(f64, Control, bool)]) -> Vec<sf6_core::input::judge::Verdict> {
+    let steps = parse_combo(input);
+    (1..=seq.len())
+        .map(|n| {
+            let t = 1000.0 + seq[..n].iter().map(|s| s.0).sum::<f64>();
+            judge(&steps, &play(&seq[..n]), Some(t))
+        })
+        .collect()
+}
+
+#[test]
+fn o_primeiro_botao_de_um_golpe_de_dois_nao_reprova_antes_do_segundo_chegar() {
+    // no teclado, KK nunca chega no mesmo instante: LK vem, e MK uns milissegundos depois
+    let seq = [
+        (0.0, C::MP, DN),
+        (100.0, C::Down, DN),
+        (30.0, C::Left, DN),
+        (30.0, C::Down, UP),
+        (20.0, C::LK, DN),
+        (12.0, C::MK, DN),
+    ];
+    let all = live("5MP > 214KK", &seq);
+    assert!(all.iter().all(|v| v.finished.is_empty()), "nada termina enquanto o golpe está saindo");
+    let v = judge(&parse_combo("5MP > 214KK"), &play(&seq), Some(1300.0));
+    assert!(v.success);
+    assert_eq!(v.finished.len(), 1);
+}
+
+#[test]
+fn golpe_que_espera_o_segundo_botao_nao_conta_como_demora() {
+    let v = judge(&parse_combo("5MP, 5HP"), &[p(0.0, 5, &[MP]), p(890.0, 5, &[HP])], Some(905.0));
+    assert!(!v.done);
+}
+
+#[test]
+fn recomecar_o_combo_no_meio_vale_como_tentativa_nova() {
+    let combo = parse_combo("5MP, 2HP");
+    let e = [p(0.0, 5, &[MP]), p(300.0, 5, &[MP]), d(500.0, 2), p(520.0, 2, &[HP])];
+    let v = judge(&combo, &e, None);
+    assert!(v.success, "o segundo 5MP abre a tentativa que deu certo");
+    let got: Vec<(f64, bool)> = v.finished.iter().map(|a| (a.started_at, a.success)).collect();
+    assert_eq!(got, [(0.0, false), (300.0, true)], "a tentativa quebrada também conta");
+    let v = judge(&combo, &e[..2], None);
+    assert!(!v.done);
+    assert!(v.restarted_after.as_deref().unwrap().contains("Botão errado"));
+}
+
+#[test]
+fn um_movimento_nao_vale_para_dois_golpes() {
+    let e = [d(0.0, 2), d(30.0, 3), d(60.0, 6), p(80.0, 6, &[LP]), p(250.0, 6, &[HP])];
+    assert_eq!(judge(&parse_combo("236LP, 236HP"), &e, None).steps[1].status, Fail);
+    let mut e = e[..4].to_vec();
+    e.extend([d(300.0, 2), d(330.0, 3), d(360.0, 6), p(380.0, 6, &[HP])]);
+    assert!(judge(&parse_combo("236LP, 236HP"), &e, None).success);
+}
+
+#[test]
+fn a_mesma_carga_nao_vale_para_dois_golpes() {
+    let e = [d(0.0, 4), d(700.0, 6), p(720.0, 6, &[LP]), p(850.0, 6, &[HP])];
+    assert_eq!(judge(&parse_combo("[4]6LP, [4]6HP"), &e, None).steps[1].status, Fail);
+}
+
+#[test]
+fn depois_do_super_e_do_drive_impact_ha_tempo_para_a_animacao() {
+    let e = [p(0.0, 5, &[HP]), p(200.0, 5, &[LP]), p(4500.0, 5, &[MP])];
+    assert!(judge(&parse_combo("5HP > SA2, 5MP"), &e, None).success);
+    let e = [p(0.0, 5, &[HP]), p(200.0, 5, &[HP, HK]), p(2000.0, 5, &[MP])];
+    assert!(judge(&parse_combo("5HP > DI, 5MP"), &e, None).success);
+}
+
+#[test]
+fn dois_socos_num_especial_de_um_soco_e_a_versao_od() {
+    let e = [d(0.0, 2), d(30.0, 3), d(60.0, 6), p(80.0, 6, &[LP, MP])];
+    let v = judge(&parse_combo("236LP"), &e, None);
+    assert!(v.steps[0].reason.as_deref().unwrap().contains("OD"));
+    assert!(judge(&parse_combo("236PP"), &e, None).success);
+}
+
+#[test]
+fn golpe_em_pe_nao_sai_pulando() {
+    let v = judge(&parse_combo("5HP"), &[d(0.0, 9), p(10.0, 9, &[HP])], None);
+    assert_eq!(v.steps[0].reason.as_deref(), Some("Esse golpe é em pé: solte o ↑."));
+}
+
+#[test]
+fn cada_golpe_certo_traz_o_tempo_desde_o_anterior() {
+    let v = judge(&parse_combo("5MP > DR 5HP"), &[p(0.0, 5, &[MP]), p(80.0, 5, &[MP, MK]), p(300.0, 5, &[HP])], None);
+    assert_eq!(v.steps.iter().map(|s| s.gap).collect::<Vec<_>>(), [None, None, Some(300.0)]);
+}
+
+#[test]
+fn soltar_a_carga_durante_a_pausa_nao_deixa_a_carga_valendo() {
+    let mut r = Recorder::new(true);
+    r.feed(&InputEvent { t: 1000.0, control: C::Left, down: true });
+    r.track(&InputEvent { t: 1100.0, control: C::Left, down: false });
+    r.sync();
+    r.feed(&InputEvent { t: 5010.0, control: C::Right, down: true });
+    r.feed(&InputEvent { t: 5020.0, control: C::LP, down: true });
+    assert!(!judge(&parse_combo("[4]6P"), r.entries(), None).success);
+}
+
+#[test]
+fn zerar_segurando_a_direcao_continua_a_carga_dali() {
+    let mut r = Recorder::new(true);
+    r.feed(&InputEvent { t: 1000.0, control: C::Left, down: true });
+    r.reset();
+    r.sync();
+    r.sync();
+    assert_eq!(r.entries().len(), 1, "só grava quando a direção está diferente");
+    r.feed(&InputEvent { t: 1800.0, control: C::Right, down: true });
+    r.feed(&InputEvent { t: 1801.0, control: C::Left, down: false });
+    r.feed(&InputEvent { t: 1810.0, control: C::LP, down: true });
+    assert!(judge(&parse_combo("[4]6P"), r.entries(), None).success);
+}
+
+#[test]
+fn o_movimento_da_tentativa_anterior_nao_vale_para_a_seguinte() {
+    // 2MK > 236HP certo e, logo depois, de novo sem a diagonal
+    let e = play(&[
+        (0.0, C::Down, DN),
+        (5.0, C::MK, DN),
+        (140.0, C::Right, DN),
+        (2.0, C::Down, UP),
+        (3.0, C::HP, DN),
+        (4.0, C::Right, UP),
+        (150.0, C::Down, DN),
+        (5.0, C::MK, DN),
+        (140.0, C::Down, UP),
+        (2.0, C::Right, DN),
+        (3.0, C::HP, DN),
+    ]);
+    let v = judge(&hadoken(), &e, None);
+    assert_eq!(v.finished.iter().map(|a| a.success).collect::<Vec<_>>(), [true, false]);
+    assert!(v.steps[1].reason.as_deref().unwrap().contains('↘'));
+}

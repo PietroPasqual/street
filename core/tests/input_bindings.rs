@@ -3,8 +3,8 @@ use std::collections::BTreeSet;
 use serde_json::{Value, json};
 use sf6_core::input::bindings::{
     BINDINGS_KEY, Binding, CONTROLS, PadSnapshot, binding_label, binding_owners, controls_for_key, default_bindings,
-    describe_pad_change, diff_controls, key_codes, load_bindings, merge_pads, pad_capture, pad_controls, save_bindings,
-    set_binding,
+    describe_pad_change, diff_controls, key_codes, key_controls, load_bindings, merge_pads, pad_capture, pad_controls,
+    save_bindings, set_binding,
 };
 use sf6_core::input::types::{Control, InputEvent};
 
@@ -224,4 +224,27 @@ fn um_controle_estragado_nao_apaga_os_outros() {
     let b = load_bindings(Some(raw));
     assert_eq!(b.get(Control::LP), [Binding::Key { code: "KeyQ".into() }]);
     assert_eq!(b.get(Control::MP), default_bindings().get(Control::MP));
+}
+
+#[test]
+fn duas_teclas_do_mesmo_controle_so_soltam_juntas() {
+    let b = default_bindings();
+    let codes = ["Space".to_owned(), "KeyW".to_owned()];
+    assert_eq!(key_controls(&codes, &b), set(&[Control::Up]));
+    assert_eq!(key_controls(&codes[1..], &b), set(&[Control::Up]));
+    assert!(key_controls(&codes[..0], &b).is_empty());
+}
+
+#[test]
+fn o_analogico_divide_o_circulo_em_oito_fatias_iguais() {
+    let b = default_bindings();
+    let at = |deg: f64| {
+        let (y, x) = deg.to_radians().sin_cos();
+        pad_controls(Some(&pad(&[], &[x, y], 17)), &b)
+    };
+    assert_eq!(at(20.0), set(&[Control::Right]));
+    assert_eq!(at(25.0), set(&[Control::Right, Control::Down]));
+    assert_eq!(at(65.0), set(&[Control::Right, Control::Down]));
+    assert_eq!(at(70.0), set(&[Control::Down]));
+    assert!(pad_controls(Some(&pad(&[], &[0.3, 0.3], 17)), &b).is_empty(), "inclinação fraca não conta");
 }

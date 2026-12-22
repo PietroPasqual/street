@@ -46,8 +46,8 @@
       "settings": [
         {
           "label": "SOCD (direções opostas)",
-          "value": "Esquerda + Direita = neutro · Cima + Baixo = cima",
-          "why": "É o padrão aceito em torneios. Modos em que \"a última tecla vence\" costumam ser proibidos."
+          "value": "Esquerda + Direita = neutro · Cima + Baixo = neutro",
+          "why": "É assim que o próprio jogo resolve. Modos em que \"a última tecla vence\" costumam ser proibidos."
         },
         {
           "label": "Rollover (NKRO)",
@@ -168,8 +168,8 @@
       "settings": [
         {
           "label": "SOCD",
-          "value": "Esquerda + Direita = neutro · Cima + Baixo = cima",
-          "why": "É o padrão de torneio e o que a maioria dos hitboxes usa de fábrica."
+          "value": "Esquerda + Direita = neutro · Cima + Baixo = neutro",
+          "why": "É assim que o próprio jogo resolve. Alguns hitboxes vêm de fábrica com \"cima vence\"; dá para trocar no modo SOCD do aparelho."
         },
         {
           "label": "Modo do hitbox",

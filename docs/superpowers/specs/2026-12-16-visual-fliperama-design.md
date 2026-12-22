@@ -1,5 +1,9 @@
 # Visual "fliperama de rua à noite" — design
 
+> **Histórico.** Descreve uma versão anterior do app, em Electron, React e TypeScript. O app de hoje é todo em Rust (Leptos na
+> interface, Tauri 2 na casca) e atende Street Fighter 6, Tekken 8 e Guilty Gear -Strive-. Para o estado atual, veja o `README.md`.
+
+
 ## Intenção
 O app funciona, mas o visual está chapado e sem graça (roxo escuro liso, um único destaque amarelo, caixas planas iguais).
 O usuário quer mais personalidade, **sempre pensando no uso**: o app continua sendo consultado rápido e aberto ao lado

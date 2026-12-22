@@ -1,5 +1,9 @@
 # SF6 Guia — aplicativo desktop de apoio ao Street Fighter 6
 
+> **Histórico.** Descreve uma versão anterior do app, em Electron, React e TypeScript. O app de hoje é todo em Rust (Leptos na
+> interface, Tauri 2 na casca) e atende Street Fighter 6, Tekken 8 e Guilty Gear -Strive-. Para o estado atual, veja o `README.md`.
+
+
 ## Intenção
 Ajudar jogadores de Street Fighter 6 (principalmente iniciantes e intermediários) a evoluir:
 configurar bem o controle, entender cada personagem e treinar combos. Aplicativo para PC

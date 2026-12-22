@@ -1,21 +1,48 @@
-// Contraste do tema, lido do próprio CSS da interface (mesmas regras da versão anterior).
-use sf6_core::data::characters;
+// Contraste dos três temas, lido do próprio CSS da interface.
+use sf6_core::data::content_for;
 
-const CSS: &str = include_str!("../../ui/styles.css");
+const TOKENS: &str = include_str!("../../ui/styles/tokens.css");
+const SHEETS: [(&str, &str); 5] = [
+    ("base.css", include_str!("../../ui/styles/base.css")),
+    ("arena-layout.css", include_str!("../../ui/styles/arena-layout.css")),
+    ("combo-hud.css", include_str!("../../ui/styles/combo-hud.css")),
+    ("panels.css", include_str!("../../ui/styles/panels.css")),
+    ("signature.css", include_str!("../../ui/styles/signature.css")),
+];
+const GAMES: [&str; 3] = ["sf6", "tekken8", "ggst"];
+const SURFACES: [&str; 3] = ["bg-canvas", "bg-surface", "bg-elevated"];
+const KEYS: [&str; 14] =
+    ["lp", "mp", "hp", "lk", "mk", "hk", "p", "k", "drive", "steel", "sp", "slash", "heavy", "dust"];
 
-fn root() -> &'static str {
-    let start = CSS.find(":root").expect(":root");
-    let open = CSS[start..].find('{').unwrap() + start + 1;
-    let close = CSS[open..].find('}').unwrap() + open;
-    &CSS[open..close]
+fn block(selector: &str) -> &'static str {
+    let needle = format!("{selector} {{");
+    let open = TOKENS.find(&needle).unwrap_or_else(|| panic!("{selector} em tokens.css")) + needle.len();
+    let close = TOKENS[open..].find('}').unwrap() + open;
+    &TOKENS[open..close]
 }
 
-fn token(name: &str) -> Option<String> {
+fn declared(scope: &str, name: &str) -> Option<String> {
     let needle = format!("--{name}:");
-    let at = root().find(&needle)? + needle.len();
-    let rest = root()[at..].trim_start();
-    let hex: String = rest.chars().take(7).collect();
-    (hex.len() == 7 && hex.starts_with('#') && hex[1..].chars().all(|c| c.is_ascii_hexdigit())).then_some(hex)
+    let at = scope.find(&needle)? + needle.len();
+    Some(scope[at..].split(';').next().unwrap().trim().to_owned())
+}
+
+/// Valor do token no tema: o do jogo ou, na falta dele, o comum a todos.
+fn value(game: &str, name: &str) -> String {
+    declared(block(&format!("[data-game='{game}']")), name)
+        .or_else(|| declared(block(":root"), name))
+        .unwrap_or_else(|| panic!("--{name} em {game}"))
+}
+
+fn hex(game: &str, name: &str) -> String {
+    let v = value(game, name);
+    assert!(v.len() == 7 && v.starts_with('#'), "--{name} em {game} é hex: {v}");
+    v
+}
+
+fn pct(name: &str) -> f64 {
+    let v = declared(block(":root"), name).unwrap_or_else(|| panic!("--{name}"));
+    v.trim_end_matches('%').parse::<f64>().unwrap_or_else(|_| panic!("--{name} em %: {v}")) / 100.0
 }
 
 fn rgb(hex: &str) -> [f64; 3] {
@@ -43,25 +70,145 @@ fn mix(a: &str, b: &str, pa: f64) -> String {
     format!("#{}", parts.concat())
 }
 
-fn t(name: &str) -> String {
-    token(name).unwrap_or_else(|| panic!("--{name} definido em hex"))
-}
-
-/// Porcentagem de um token (`--nome: 35%`), na primeira vez que ele aparece no CSS.
-fn pct(name: &str) -> f64 {
-    let needle = format!("--{name}:");
-    let at = CSS.find(&needle).unwrap_or_else(|| panic!("--{name} definido")) + needle.len();
-    let value = CSS[at..].trim_start().split('%').next().unwrap().trim();
-    value.parse::<f64>().unwrap_or_else(|_| panic!("--{name} em %")) / 100.0
+fn assert_aa(game: &str, fg: &str, bg: &str, min: f64) {
+    let c = contrast(&hex(game, fg), &hex(game, bg));
+    assert!(c >= min, "--{fg} sobre --{bg} em {game}: {c:.2}");
 }
 
 #[test]
-fn as_faixas_do_banner_nao_tiram_o_resumo_do_aa_em_nenhum_lutador() {
-    let (tint, stripe) = (pct("tint"), pct("stripe"));
-    for c in characters() {
-        for base in [t("surface"), mix(&c.color, &t("bg"), tint)] {
-            let under = mix(&c.color, &base, stripe);
-            assert!(contrast(&t("text"), &under) >= 4.5, "{} ({})", c.name, c.color);
+fn texto_tem_contraste_aa_sobre_os_fundos_dos_tres_temas() {
+    for game in GAMES {
+        for bg in SURFACES {
+            for fg in ["text", "soft", "muted", "accent", "accent-2", "accent-3", "link", "good", "bad", "warn"] {
+                assert_aa(game, fg, bg, 4.5);
+            }
+        }
+        for fg in ["text", "soft", "muted"] {
+            assert_aa(game, fg, "bg-control", 4.5);
+        }
+    }
+}
+
+#[test]
+fn cada_degrau_das_quatro_superficies_e_mais_claro_que_o_anterior() {
+    for game in GAMES {
+        let l = ["bg-canvas", "bg-surface", "bg-elevated", "bg-control"].map(|n| luminance(&hex(game, n)));
+        assert!(l.windows(2).all(|w| w[1] > w[0]), "{game}: {l:?}");
+    }
+}
+
+#[test]
+fn foco_e_borda_dos_campos_se_destacam_do_fundo() {
+    for game in GAMES {
+        for bg in SURFACES {
+            assert_aa(game, "line-field", bg, 3.0);
+            assert_aa(game, "accent", bg, 3.0);
+        }
+    }
+}
+
+#[test]
+fn texto_dos_botoes_tem_aa() {
+    for game in GAMES {
+        for plate in ["accent-fill", "accent-fill-hover", "accent-fill-press"] {
+            assert_aa(game, "on-accent", plate, 4.5);
+        }
+        for plate in ["good-fill", "good-fill-hover"] {
+            assert_aa(game, "white", plate, 4.5);
+        }
+        for plate in ["light", "white", "light-press"] {
+            assert_aa(game, "on-light", plate, 4.5);
+        }
+        assert_aa(game, "text", "bg-control", 4.5);
+    }
+}
+
+/// Quanto da cor do jogo entra numa mistura comum aos temas: `color-mix(in srgb, var(--accent-2) 82%, black)`.
+fn share(name: &str) -> f64 {
+    let v = declared(TOKENS, name).unwrap_or_else(|| panic!("--{name}"));
+    let before = v.split('%').next().unwrap();
+    before.rsplit(' ').next().unwrap().parse::<f64>().unwrap_or_else(|_| panic!("--{name}: {v}")) / 100.0
+}
+
+#[test]
+fn placas_de_lado_e_de_dominado_tem_letra_aa() {
+    for game in GAMES {
+        for side in ["side-1", "side-2"] {
+            assert_aa(game, "key-ink", side, 4.5);
+            assert_aa(game, side, "bg-surface", 4.5);
+        }
+        let (ink, metal) = (hex(game, "key-ink"), hex(game, "accent-2"));
+        let light = mix(&metal, "#ffffff", share("medal-light"));
+        let dark = mix(&metal, "#000000", share("medal-dark"));
+        for tone in [light, metal, dark] {
+            assert!(contrast(&ink, &tone) >= 4.5, "Dominado em {game} sobre {tone}: {:.2}", contrast(&ink, &tone));
+        }
+    }
+}
+
+#[test]
+fn todo_botao_de_ataque_tem_texto_aa_e_se_destaca_do_cartao() {
+    for game in GAMES {
+        for key in KEYS {
+            let key = format!("key-{key}");
+            assert_aa(game, "key-ink", &key, 4.5);
+            assert_aa(game, &key, "bg-surface", 3.0);
+        }
+        assert_aa(game, "key-ink", "light", 4.5);
+    }
+}
+
+#[test]
+fn cada_forca_e_cada_botao_tem_a_propria_cor() {
+    let distinct = |game: &str, keys: &[&str]| {
+        let colors: std::collections::HashSet<_> = keys.iter().map(|k| hex(game, &format!("key-{k}"))).collect();
+        assert_eq!(colors.len(), keys.len(), "{game}: {keys:?}");
+    };
+    distinct("sf6", &["lp", "mp", "hp", "drive", "sp"]);
+    distinct("tekken8", &["lp", "hp", "lk", "hk"]);
+    distinct("ggst", &["p", "k", "slash", "heavy", "dust"]);
+}
+
+#[test]
+fn super_art_e_marcas_tracejadas_tem_texto_aa() {
+    for game in GAMES {
+        for stop in ["accent-2", "accent-3"] {
+            assert_aa(game, "key-ink", stop, 4.5);
+        }
+        for bg in SURFACES {
+            assert_aa(game, "key-drive", bg, 4.5);
+            assert_aa(game, "warn", bg, 4.5);
+        }
+    }
+}
+
+#[test]
+fn o_texto_do_palco_fica_aa_em_todo_lutador() {
+    // pior caso somado: tinta do lutador, faixa diagonal e o nome gigante passando por trás
+    let (tint, stripe, mark, chip) = (pct("stage-tint"), pct("stage-stripe"), pct("stage-mark"), pct("stage-chip"));
+    for game in GAMES {
+        for c in content_for(game).characters() {
+            for base in [hex(game, "bg-surface"), mix(&c.color, &hex(game, "bg-canvas"), tint)] {
+                let under = mix("#ffffff", &mix(&c.color, &base, stripe), mark);
+                let v = contrast(&hex(game, "text"), &under);
+                assert!(v >= 4.5, "--text no palco de {} ({}) em {game}: {v:.2}", c.name, c.color);
+                let label = mix(&hex(game, "bg-canvas"), &under, chip);
+                for fg in ["text", "good", "warn", "bad"] {
+                    let v = contrast(&hex(game, fg), &label);
+                    assert!(v >= 4.5, "--{fg} na etiqueta de {} ({}) em {game}: {v:.2}", c.name, c.color);
+                }
+            }
+        }
+    }
+}
+
+#[test]
+fn o_verde_do_acerto_fica_aa_sobre_o_respingo() {
+    for game in GAMES {
+        for side in ["side-1", "side-2"] {
+            let under = mix(&hex(game, side), &hex(game, "bg-surface"), pct("splat"));
+            let v = contrast(&hex(game, "good"), &under);
+            assert!(v >= 4.5, "--good sobre o respingo de --{side} em {game}: {v:.2}");
         }
     }
 }
@@ -69,11 +216,17 @@ fn as_faixas_do_banner_nao_tiram_o_resumo_do_aa_em_nenhum_lutador() {
 #[test]
 fn o_texto_do_destaque_fica_aa_na_cor_de_qualquer_lutador() {
     let (tint, stripe) = (pct("hero-tint"), pct("hero-stripe"));
-    for c in characters() {
-        let base = mix(&c.color, &t("surface"), tint);
-        for under in [base.clone(), mix(&c.color, &base, stripe)] {
-            for fg in ["text", "soft"] {
-                assert!(contrast(&t(fg), &under) >= 4.5, "--{fg} no destaque de {} ({})", c.name, c.color);
+    for game in GAMES {
+        let mut colors: Vec<(String, String)> =
+            content_for(game).characters().iter().map(|c| (c.name.clone(), c.color.clone())).collect();
+        colors.push(("sem lutador".into(), hex(game, "accent")));
+        for (name, color) in colors {
+            let base = mix(&color, &hex(game, "bg-surface"), tint);
+            for under in [base.clone(), mix(&color, &base, stripe)] {
+                for fg in ["text", "soft"] {
+                    let v = contrast(&hex(game, fg), &under);
+                    assert!(v >= 4.5, "--{fg} no destaque de {name} ({color}) em {game}: {v:.2}");
+                }
             }
         }
     }
@@ -83,46 +236,84 @@ fn o_texto_do_destaque_fica_aa_na_cor_de_qualquer_lutador() {
 fn o_nome_branco_na_capa_dos_cards_fica_legivel_em_todo_lutador() {
     // nome grande (2 rem, peso 900): texto grande pede 3:1
     for stop in [pct("art-hi"), pct("art-lo")] {
-        for c in characters() {
-            let art = mix(&c.color, &t("bg"), stop);
-            assert!(contrast("#ffffff", &art) >= 3.0, "{} ({}) a {stop}", c.name, c.color);
+        for game in GAMES {
+            for c in content_for(game).characters() {
+                let art = mix(&c.color, &hex(game, "bg-canvas"), stop);
+                let v = contrast("#ffffff", &art);
+                assert!(v >= 3.0, "{} ({}) a {stop} em {game}: {v:.2}", c.name, c.color);
+            }
         }
     }
 }
 
 #[test]
-fn texto_tem_contraste_aa_sobre_os_fundos() {
-    for fg in ["text", "muted", "signal"] {
-        for bg in ["bg", "rail", "surface", "surface-2"] {
-            assert!(contrast(&t(fg), &t(bg)) >= 4.5, "--{fg} sobre --{bg}");
+fn o_nome_e_o_contador_do_elenco_ficam_legiveis_sobre_qualquer_retrato() {
+    // o retrato pode ter branco puro embaixo do texto; quem garante a leitura é o degradê escuro
+    for game in GAMES {
+        let canvas = hex(game, "bg-canvas");
+        let name = mix(&canvas, "#ffffff", pct("veil-name"));
+        let meta = mix(&canvas, "#ffffff", pct("veil-meta"));
+        assert!(contrast("#ffffff", &name) >= 3.0, "nome em {game}: {:.2}", contrast("#ffffff", &name));
+        for fg in ["text", "soft", "good", "warn", "bad"] {
+            let v = contrast(&hex(game, fg), &meta);
+            assert!(v >= 4.5, "--{fg} no pé do cartão em {game}: {v:.2}");
         }
     }
 }
 
 #[test]
-fn texto_dos_botoes_tem_aa() {
-    assert!(contrast(&t("bg"), &t("p1")) >= 4.5, "escuro sobre o magenta do principal");
-    assert!(contrast(&t("bg"), &t("p1-2")) >= 4.5, "escuro sobre o magenta do hover");
-    assert!(contrast("#ffffff", &t("green")) >= 4.5, "branco sobre o verde de aprendido");
-    assert!(contrast("#ffffff", &t("green-2")) >= 4.5, "branco sobre o verde do hover");
-    assert!(contrast(&t("text"), &t("surface-3")) >= 4.5, "claro sobre --surface-3");
-    assert!(contrast(&t("bg"), &t("light")) >= 4.5, "escuro sobre o botão claro");
+fn canais_rgb_batem_com_a_cor() {
+    for game in GAMES {
+        for name in ["accent", "accent-2", "accent-3", "side-1", "side-2", "good", "bad", "warn"] {
+            let [r, g, b] = rgb(&hex(game, name));
+            assert_eq!(value(game, &format!("{name}-rgb")), format!("{r} {g} {b}"), "--{name}-rgb em {game}");
+        }
+        let [r, g, b] = rgb(&hex(game, "bg-canvas"));
+        assert_eq!(value(game, "canvas-rgb"), format!("{r} {g} {b}"), "--canvas-rgb em {game}");
+    }
 }
 
 #[test]
-fn o_respingo_do_acerto_nao_apaga_o_texto() {
-    // o respingo é magenta a 24% de opacidade atrás do "Combo completo!" (verde) no painel
-    let at = CSS.find("fill-opacity='.").expect("opacidade do respingo") + "fill-opacity='".len();
-    let opacity: f64 = CSS[at..].split('\'').next().unwrap().parse().unwrap();
-    let under = mix(&t("p1"), &t("surface"), opacity);
-    assert!(contrast(&t("good"), &under) >= 4.5, "verde sobre o respingo");
+fn os_tres_temas_definem_os_mesmos_tokens() {
+    let names = |game: &str| {
+        let mut list: Vec<String> = block(&format!("[data-game='{game}']"))
+            .lines()
+            .filter_map(|l| l.trim().strip_prefix("--")?.split(':').next().map(str::to_owned))
+            .collect();
+        list.sort();
+        list
+    };
+    for game in &GAMES[1..] {
+        assert_eq!(names(game), names(GAMES[0]), "{game}");
+    }
 }
 
 #[test]
-fn define_os_tokens_do_tema() {
-    for name in
-        ["p1", "p2", "signal", "soft", "art-hi", "art-lo", "hero-tint", "hero-stripe", "cut", "versus", "halftone"]
-    {
-        assert!(root().contains(&format!("--{name}:")), "--{name}");
+fn nenhuma_cor_hex_fora_de_tokens() {
+    for (file, css) in SHEETS {
+        for (i, line) in css.lines().enumerate() {
+            let found = line.match_indices('#').any(|(at, _)| {
+                let digits = line[at + 1..].chars().take_while(char::is_ascii_hexdigit).count();
+                let next = line[at + 1 + digits..].chars().next();
+                [3, 4, 6, 8].contains(&digits) && !next.is_some_and(|c| c.is_ascii_alphanumeric() || c == '-')
+            });
+            assert!(!found, "{file}:{}: {line}", i + 1);
+        }
+    }
+}
+
+#[test]
+fn todo_token_usado_existe() {
+    let defined = |name: &str| {
+        let needle = format!("--{name}:");
+        TOKENS.contains(&needle)
+            || SHEETS.iter().any(|(_, css)| css.contains(&needle) || css.contains(&format!("@property --{name} ")))
+    };
+    let from_markup = ["fighter", "ambient", "i", "len", "d", "v", "n"];
+    for (file, css) in SHEETS.iter().chain([&("tokens.css", TOKENS)]) {
+        for (at, _) in css.match_indices("var(--") {
+            let name: String = css[at + 6..].chars().take_while(|c| c.is_ascii_alphanumeric() || *c == '-').collect();
+            assert!(defined(&name) || from_markup.contains(&name.as_str()), "{file}: --{name}");
+        }
     }
 }

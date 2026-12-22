@@ -2,6 +2,7 @@ use leptos::html::H1;
 use leptos::prelude::*;
 use sf6_core::quiz::{Level, QUESTIONS, level_from_answers};
 
+use crate::components::rolling_number::RollingNumber;
 use crate::state::{PageId, use_app};
 
 fn blurb(level: Level) -> &'static str {
@@ -20,6 +21,9 @@ pub fn Quiz() -> impl IntoView {
     let step = move || answers.with(Vec::len);
     let done = move || step() >= QUESTIONS.len();
     let level = move || answers.with(|a| level_from_answers(a));
+    let points = Memo::new(move |_| answers.with(|a| a.iter().copied().map(u32::from).sum::<u32>()));
+    // cada resposta vale o lugar dela na lista, então a última de cada pergunta é a que vale mais
+    let most: usize = QUESTIONS.iter().map(|q| q.answers.len() - 1).sum();
     let title = NodeRef::<H1>::new();
 
     let answer = move |points: u8| {
@@ -45,11 +49,17 @@ pub fn Quiz() -> impl IntoView {
 
     view! {
         <div class="page quiz">
-            <p class="quiz__step">
-                {move || {
-                    if done() { "Pronto".to_owned() } else { format!("Pergunta {} de {}", step() + 1, QUESTIONS.len()) }
-                }}
-            </p>
+            <div class="quiz__top">
+                <p class="quiz__step">
+                    {move || {
+                        if done() { "Pronto".to_owned() } else { format!("Pergunta {} de {}", step() + 1, QUESTIONS.len()) }
+                    }}
+                </p>
+                <p class="quiz__score" data-testid="pontos">
+                    <RollingNumber value=points />
+                    {format!(" de {most} pontos")}
+                </p>
+            </div>
             <div class="quiz__pips" aria-hidden="true">
                 {pips}
             </div>

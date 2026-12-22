@@ -1,13 +1,12 @@
 use std::collections::HashSet;
 
 use sf6_core::data::{
-    Character, Situation, all_combos, characters, content_for, control_types, devices, get_character, glossary,
-    situation_label, slug,
+    Character, GlossaryItem, Situation, all_combos, characters, content_for, control_types, devices, get_character,
+    glossary, situation_label, slug,
 };
 use sf6_core::games::GAMES;
 use sf6_core::input::combo::parse_combo;
-use sf6_core::notation::tokenize;
-use sf6_core::notation::{TokenKind, tokenize_with};
+use sf6_core::notation::{GGST, SF6, TEKKEN, TokenKind, tokenize, tokenize_with};
 
 const LAUNCH: [&str; 18] = [
     "ryu", "ken", "chun-li", "guile", "luke", "jamie", "kimberly", "juri", "manon", "marisa", "jp", "zangief",
@@ -509,6 +508,47 @@ fn controle_mostra_os_botoes_do_xbox_e_do_playstation() {
         assert!(pad.layout_title.as_deref().is_some_and(|t| t.starts_with("Botões padrão")), "{}", g.id);
         for face in ["X / □", "Y / △", "A / ✕", "B / ○"] {
             assert!(pad.layout.iter().any(|k| k.key == face), "{}: falta {face}", g.id);
+        }
+    }
+}
+
+#[test]
+fn o_glossario_explica_uma_palavra_da_notacao() {
+    let sf6 = content_for("sf6");
+    assert!(sf6.explain("SA2").unwrap().starts_with("Super Arts"));
+    assert!(sf6.explain("DRC").unwrap().starts_with("Drive Rush Cancel"));
+    assert!(sf6.explain("dl.").unwrap().starts_with("Atrasar"));
+    assert_eq!(sf6.explain("inexistente"), None);
+    assert!(ggst().explain("dl.").unwrap().contains("dl. = atrasar"));
+    assert!(ggst().explain("RRC").unwrap().starts_with("Roman Cancel"));
+    assert!(tekken().explain("T!").unwrap().contains("Tornado"));
+    assert!(tekken().explain("ZEN.").unwrap().contains("Zenshin"));
+}
+
+#[test]
+fn a_legenda_de_um_combo_traz_so_as_siglas_dele_na_ordem() {
+    let terms = |items: Vec<&GlossaryItem>| items.iter().map(|g| g.term.clone()).collect::<Vec<_>>();
+    let sf6 = content_for("sf6");
+    let input = "PC 5HP > DRC, dl. 5HP > SA3, DRC";
+    assert_eq!(terms(sf6.explained_in([input], &SF6)), ["CH / PC", "DRC", "dl.", "SA1 / SA2 / SA3"]);
+    assert!(sf6.explained_in(["5LP, 5LP"], &SF6).is_empty());
+
+    // no Tekken, das posturas só entram as do lutador
+    let jin = tekken().get_character("jin").unwrap();
+    let inputs = jin.combos.iter().map(|c| c.input.as_str()).chain(jin.key_moves.iter().map(|m| m.input.as_str()));
+    let own: Vec<_> = tekken().explained_in(inputs, &TEKKEN).into_iter().filter(|g| g.is_stance()).collect();
+    assert!(own.iter().any(|g| g.term.starts_with("ZEN")), "{own:?}");
+    assert!(own.iter().all(|g| g.meaning.contains("Jin")), "{own:?}");
+    assert!(tekken().glossary().iter().filter(|g| g.is_stance()).count() > 60);
+}
+
+#[test]
+fn cada_jogo_explica_os_sinais_de_ligacao_no_glossario() {
+    for (game, notation) in [("sf6", &SF6), ("tekken8", &TEKKEN), ("ggst", &GGST)] {
+        let links = content_for(game).glossary().iter().filter(|g| g.is_link()).map(|g| g.term.as_str());
+        let text = links.collect::<Vec<_>>().join(" ");
+        for sign in notation.link_signs() {
+            assert!(text.contains(sign), "{game} não explica {sign}: {text}");
         }
     }
 }

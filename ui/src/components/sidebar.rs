@@ -1,11 +1,11 @@
 use leptos::prelude::*;
-use sf6_core::progress::{ControlMode, NotationMode};
 
 use crate::components::backup::BackupDialog;
 use crate::components::icon::{BrandMark, Icon, IconName};
+use crate::components::switches::{ControlSwitch, NotationSwitch};
 use crate::state::{NAV_ITEMS, PageId, use_app};
 
-fn icon_for(page: PageId) -> IconName {
+pub fn icon_for(page: PageId) -> IconName {
     match page {
         PageId::Inicio | PageId::Jogos | PageId::Quiz => IconName::Home,
         PageId::Controles => IconName::Pad,
@@ -22,8 +22,6 @@ pub fn Sidebar() -> impl IntoView {
         PageId::Personagem => PageId::Personagens,
         p => p,
     };
-    let notation = move || s.progress.with(|p| p.notation);
-    let control_mode = move || s.control_mode();
     let level = move || s.progress.with(|p| p.level);
     let game_tag = move || s.game.get().map(|g| format!("para {}", g.name)).unwrap_or_default();
     let items = NAV_ITEMS
@@ -58,51 +56,31 @@ pub fn Sidebar() -> impl IntoView {
                     <span class="brand__tag">{game_tag}</span>
                 </span>
             </div>
+            <button
+                type="button"
+                class="find"
+                aria-keyshortcuts="Control+K"
+                aria-haspopup="dialog"
+                on:click=move |_| s.palette.set(true)
+            >
+                <Icon name=IconName::Search />
+                <span class="find__label">"Buscar em tudo"</span>
+                <kbd class="nav__key" aria-hidden="true">"Ctrl K"</kbd>
+            </button>
             <nav aria-label="Seções">{items}</nav>
             <div class="notation" role="group" aria-labelledby="notation-label">
                 <span id="notation-label" class="notation__label">
                     "Mostrar comandos em"
                 </span>
-                <div class="segmented">
-                    <button
-                        type="button"
-                        aria-pressed=move || (notation() == NotationMode::Arrows).to_string()
-                        on:click=move |_| s.set_notation(NotationMode::Arrows)
-                    >
-                        "Setas"
-                    </button>
-                    <button
-                        type="button"
-                        aria-pressed=move || (notation() == NotationMode::Numpad).to_string()
-                        on:click=move |_| s.set_notation(NotationMode::Numpad)
-                    >
-                        "Números"
-                    </button>
-                </div>
+                <NotationSwitch />
             </div>
             {move || {
-                let g = s.current_game();
-                g.has_modern.then(|| view! {
+                s.current_game().has_modern.then(|| view! {
                     <div class="notation" role="group" aria-labelledby="control-mode-label">
                         <span id="control-mode-label" class="notation__label">
                             "Combos no controle"
                         </span>
-                        <div class="segmented">
-                            <button
-                                type="button"
-                                aria-pressed=move || (control_mode() == ControlMode::Classic).to_string()
-                                on:click=move |_| s.set_control_mode(ControlMode::Classic)
-                            >
-                                "Clássico"
-                            </button>
-                            <button
-                                type="button"
-                                aria-pressed=move || (control_mode() == ControlMode::Modern).to_string()
-                                on:click=move |_| s.set_control_mode(ControlMode::Modern)
-                            >
-                                {g.modern_label}
-                            </button>
-                        </div>
+                        <ControlSwitch />
                     </div>
                 })
             }}

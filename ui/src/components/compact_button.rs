@@ -1,11 +1,11 @@
 use leptos::prelude::*;
 use send_wrapper::SendWrapper;
-use sf6_core::hud::{
-    HUD_KEY, HudPrefs, HudShape, MAX_OPACITY, MIN_OPACITY, OPACITY_STEP, RELEASE_SHORTCUT, load_hud, save_hud,
-};
+use sf6_core::hud::{HudPrefs, HudShape, MAX_OPACITY, MIN_OPACITY, OPACITY_STEP, RELEASE_SHORTCUT};
 use wasm_bindgen::{JsCast, JsValue};
 
-use crate::{bridge, storage};
+use crate::bridge;
+use crate::components::icon::{Icon, IconName};
+use crate::state::use_app;
 
 /// Classes e transparência no `<html>`: o CSS esconde o resto do app e pinta o fundo com a opacidade escolhida.
 fn apply_root(on: bool, prefs: HudPrefs) {
@@ -32,11 +32,12 @@ fn set_compact(on: bool, shape: HudShape) {
 
 /// Botão "Janela compacta": deixa o app pequeno e por cima do jogo. Só aparece no app desktop;
 /// ao sair da tela, a janela volta ao tamanho normal. Compacta, ganha uma barra com o formato
-/// (cartão ou faixa), a opacidade do fundo e a opção de deixar os cliques passarem para o jogo.
+/// (cartão ou faixa), a opacidade do fundo, a opção de deixar os cliques passarem para o jogo e a de desligar os efeitos.
 #[component]
 pub fn CompactButton() -> impl IntoView {
     let compact = RwSignal::new(false);
-    let prefs = RwSignal::new(load_hud(storage::get(HUD_KEY).as_deref()));
+    let app = use_app();
+    let prefs = app.hud;
     let shape = Memo::new(move |_| prefs.get().shape);
     let click_through = RwSignal::new(false);
     let error = RwSignal::new(None::<String>);
@@ -50,15 +51,14 @@ pub fn CompactButton() -> impl IntoView {
         next
     });
     Effect::new(move |_| apply_root(compact.get(), prefs.get()));
-    Effect::new(move |first: Option<()>| {
-        let p = prefs.get();
-        if first.is_some() {
-            storage::set(HUD_KEY, &save_hud(&p));
-        }
-    });
     // sair da janela compacta devolve os cliques (a casca também faz isso por conta própria)
     Effect::new(move |_| {
-        if !compact.get() {
+        if compact.get() {
+            // a janela encolhe: o placar tem de estar à vista, não o botão que ficou lá embaixo
+            if let Some(main) = app.main_ref.get_untracked() {
+                main.set_scroll_top(0);
+            }
+        } else {
             click_through.set(false);
             error.set(None);
         }
@@ -160,6 +160,17 @@ pub fn CompactButton() -> impl IntoView {
                             " devolve os cliques"
                         </span>
                     </Show>
+                    <button
+                        type="button"
+                        class="hud__seg hud__calm"
+                        aria-label="Desempenho máximo"
+                        aria-pressed=move || prefs.get().calm.to_string()
+                        title="Desliga o feixe, os brilhos e o que se move sozinho, para a placa de vídeo ficar toda para o jogo"
+                        on:click=move |_| prefs.update(|p| p.calm = !p.calm)
+                    >
+                        <Icon name=IconName::Combos />
+                        <span class="hud__word">"Desempenho máximo"</span>
+                    </button>
                     <button type="button" class="hud__exit" on:click=move |_| compact.set(false)>
                         "Sair"
                     </button>

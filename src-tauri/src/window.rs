@@ -40,7 +40,7 @@ pub const COMPACT: (f64, f64) = (620.0, 340.0);
 pub const STRIP: (f64, f64) = (720.0, 140.0);
 const NORMAL_MIN: (f64, f64) = (720.0, 560.0);
 /// O fundo da janela normal (o mesmo do `tauri.conf.json`).
-const BACKGROUND: Color = Color(0x0f, 0x11, 0x13, 0xff);
+const BACKGROUND: Color = Color(0x08, 0x0a, 0x0f, 0xff);
 
 /// Atalho global que devolve os cliques à janela compacta quando eles passam para o jogo.
 pub use sf6_core::hud::RELEASE_SHORTCUT;

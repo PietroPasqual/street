@@ -1,0 +1,248 @@
+/* Hit Confirm — identidade "Arena 2.0".
+   Cada jogo tem a própria atmosfera: Street Fighter 6 é transmissão de torneio à noite (ciano e âmbar),
+   Tekken 8 é a eletricidade dos Mishima (violeta e ouro), Guilty Gear -Strive- é aço e brasa (carmesim e laranja).
+   O jogo entra como data-game no <html> (theme.js, antes do primeiro desenho), e um pedaço da tela pode levar o
+   data-game de outro jogo, como os cartões da escolha de jogo. Toda cor em hex do app mora neste arquivo. */
+:root {
+  --ui: 'Segoe UI Variable Text', 'Segoe UI', 'Atkinson Hyperlegible', system-ui, sans-serif;
+  --ui-display: 'Segoe UI Variable Display', 'Segoe UI', 'Atkinson Hyperlegible', system-ui, sans-serif;
+  /* letra de jogo: comandos, nomes dos lutadores e títulos grandes */
+  --display: 'Big Shoulders Display', 'Arial Narrow', sans-serif;
+
+  /* corte diagonal dos cantos (cartões de destaque e capas) */
+  --cut: 18px;
+  --r-control: 6px;
+  --r-key: 0.55rem;
+  --r-pill: 999px;
+
+  --t-press: 90ms;
+  --t-fast: 140ms;
+  --t-move: 240ms;
+  --t-panel: 320ms;
+  --t-roll: 420ms;
+  --t-spring: 620ms;
+  /* tempo de cada aviso na tela, igual ao de components/toasts.rs */
+  --t-toast: 3600ms;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in: cubic-bezier(0.7, 0, 0.84, 0);
+  --spring: linear(0, 0.009, 0.035 2.1%, 0.141, 0.281 6.7%, 0.723 12.9%, 0.938 16.7%, 1.017, 1.077, 1.121, 1.149 24.3%, 1.159, 1.163, 1.161, 1.154 29.9%, 1.129 32.8%, 1.051 39.6%, 1.017 43.1%, 0.991, 0.977 51%, 0.974 53.8%, 0.975 57.1%, 0.997 69.8%, 1.003 76.9%, 1.004 83.8%, 1);
+
+  --white: #ffffff;
+  --light: #e6ebf2;
+  --light-press: #c5ccd6;
+  --on-light: #0a0c12;
+
+  /* verde só quer dizer "deu certo" (golpe certo, combo aprendido) */
+  --good: #34d399;
+  --good-rgb: 52 211 153;
+  --good-soft: #c4f2df;
+  --good-line: #2b8f68;
+  --good-fill: #0f7a52;
+  --good-fill-hover: #11855a;
+  --bad: #ff8a73;
+  --bad-rgb: 255 138 115;
+  --warn: #ffc93d;
+  --warn-rgb: 255 201 61;
+
+  --hud-rgb: 9 11 16;
+
+  --key-ink: #0a0c12;
+  --key-steel: #cbd5e1;
+  --key-sp: #c4a1ff;
+  --key-slash: #22c55e;
+  --key-dust: #f97316;
+
+  /* "arte de capa" dos cards: quanto da cor do lutador entra no ponto mais claro e no mais escuro.
+     Medidos por core/tests/theme.rs contra todos os lutadores: o nome branco fica legível até na Kimberly */
+  --art-hi: 60%;
+  --art-lo: 30%;
+  /* destaque do Início: tinta de fundo e faixas, baixas o bastante para o texto ficar AA em cima */
+  --hero-tint: 14%;
+  --hero-stripe: 10%;
+  /* palco do lutador: tinta de fundo, faixas, nome gigante ao fundo e o escuro das etiquetas, medidos juntos */
+  --stage-tint: 28%;
+  --stage-stripe: 16%;
+  --stage-mark: 5%;
+  --stage-chip: 60%;
+  /* respingo do acerto, atrás do texto verde */
+  --splat: 22%;
+  /* elenco: escuro atrás do nome e atrás das linhas pequenas, por cima de qualquer retrato */
+  --veil-name: 70%;
+  --veil-meta: 90%;
+
+  color-scheme: dark;
+}
+
+:root,
+[data-game='sf6'] {
+  --bg-canvas: #080a0f;
+  --canvas-rgb: 8 10 15;
+  --bg-surface: #111520;
+  --bg-elevated: #1a2030;
+  --bg-control: #252d42;
+  --line: #2a3348;
+  --line-strong: #3f4b69;
+  --line-field: #64728f;
+  --text: #f2f6fb;
+  --soft: #c9d2e0;
+  --muted: #a3aec2;
+
+  --accent: #00e5ff;
+  --accent-rgb: 0 229 255;
+  --accent-2: #ffb800;
+  --accent-2-rgb: 255 184 0;
+  --accent-3: #ff2e93;
+  --accent-3-rgb: 255 46 147;
+  --accent-fill: #00e5ff;
+  --accent-fill-hover: #5cf0ff;
+  --accent-fill-press: #00b4cc;
+  --on-accent: #061318;
+  --link: #00e5ff;
+  --sheen-rgb: 255 255 255;
+  --sheen-a: 0.55;
+
+  --side-1: #ff2e93;
+  --side-1-rgb: 255 46 147;
+  --side-2: #00e5ff;
+  --side-2-rgb: 0 229 255;
+  --chart-1: #ff2e93;
+  --chart-2: #0ea5c6;
+
+  --key-lp: #38bdf8;
+  --key-mp: #fbbf24;
+  --key-hp: #f43f5e;
+  --key-lk: #38bdf8;
+  --key-mk: #fbbf24;
+  --key-hk: #f43f5e;
+  --key-p: #cbd5e1;
+  --key-k: #cbd5e1;
+  --key-drive: #10b981;
+  --key-heavy: #f43f5e;
+
+  --skew: -14deg;
+  --r-plate: 3px;
+  --r-surface: 10px;
+  /* retícula de quadrinho */
+  --texture: radial-gradient(circle, rgb(0 0 0 / 0.38) 0 1.15px, transparent 1.6px) 0 0 / 6px 6px;
+}
+
+[data-game='tekken8'] {
+  --bg-canvas: #090810;
+  --canvas-rgb: 9 8 16;
+  --bg-surface: #131120;
+  --bg-elevated: #1d1a2f;
+  --bg-control: #2a2642;
+  --line: #2f2b49;
+  --line-strong: #48416d;
+  --line-field: #6f6796;
+  --text: #f4f2fb;
+  --soft: #cfcae2;
+  --muted: #aca6c6;
+
+  --accent: #9d7bff;
+  --accent-rgb: 157 123 255;
+  --accent-2: #ffc23d;
+  --accent-2-rgb: 255 194 61;
+  --accent-3: #ff4b5c;
+  --accent-3-rgb: 255 75 92;
+  --accent-fill: #9d7bff;
+  --accent-fill-hover: #b79dff;
+  --accent-fill-press: #8a66f0;
+  --on-accent: #0d0722;
+  --link: #b79dff;
+  --sheen-rgb: 255 255 255;
+  --sheen-a: 0.5;
+
+  --side-1: #9d7bff;
+  --side-1-rgb: 157 123 255;
+  --side-2: #ffc23d;
+  --side-2-rgb: 255 194 61;
+  --chart-1: #9d7bff;
+  --chart-2: #c98500;
+
+  --key-lp: #f472b6;
+  --key-mp: #34d399;
+  --key-hp: #34d399;
+  --key-lk: #60a5fa;
+  --key-mk: #60a5fa;
+  --key-hk: #f87171;
+  --key-p: #cbd5e1;
+  --key-k: #cbd5e1;
+  --key-drive: #7dd3fc;
+  --key-heavy: #f87171;
+
+  --skew: -10deg;
+  --r-plate: 2px;
+  --r-surface: 6px;
+  --texture:
+    repeating-linear-gradient(60deg, rgb(0 0 0 / 0.32) 0 1.5px, transparent 1.5px 8px),
+    repeating-linear-gradient(-60deg, rgb(0 0 0 / 0.24) 0 1.5px, transparent 1.5px 8px);
+}
+
+[data-game='ggst'] {
+  --bg-canvas: #0b0809;
+  --canvas-rgb: 11 8 9;
+  --bg-surface: #161113;
+  --bg-elevated: #22191c;
+  --bg-control: #33262a;
+  --line: #352a2d;
+  --line-strong: #544347;
+  --line-field: #85696f;
+  --text: #f8f3f1;
+  --soft: #d9cdc9;
+  --muted: #bbadaa;
+
+  --accent: #ff2a3c;
+  --accent-rgb: 255 42 60;
+  --accent-2: #ff7a00;
+  --accent-2-rgb: 255 122 0;
+  --accent-3: #e8dfd8;
+  --accent-3-rgb: 232 223 216;
+  --accent-fill: #d91a2e;
+  --accent-fill-hover: #c5162a;
+  --accent-fill-press: #a80f22;
+  --on-accent: #fff7f7;
+  --link: #ff9a4d;
+  --sheen-rgb: 0 0 0;
+  --sheen-a: 0.34;
+
+  --side-1: #ff2a3c;
+  --side-1-rgb: 255 42 60;
+  --side-2: #e8dfd8;
+  --side-2-rgb: 232 223 216;
+  --chart-1: #ff2a3c;
+  --chart-2: #4f93d2;
+
+  --key-lp: #38bdf8;
+  --key-mp: #fbbf24;
+  --key-hp: #ef4444;
+  --key-lk: #38bdf8;
+  --key-mk: #fbbf24;
+  --key-hk: #ef4444;
+  --key-p: #ec4899;
+  --key-k: #3b82f6;
+  --key-drive: #ff7a00;
+  --key-heavy: #ef4444;
+
+  --skew: -16deg;
+  --r-plate: 0px;
+  --r-surface: 2px;
+  --texture: repeating-linear-gradient(0deg, rgb(0 0 0 / 0.4) 0 1px, transparent 1px 4px);
+}
+
+:root,
+[data-game] {
+  /* barra "versus": P1 encontra P2 */
+  --versus: linear-gradient(90deg, var(--side-1), var(--side-2));
+  --control-hover: color-mix(in srgb, var(--white) 9%, var(--bg-control));
+  --control-press: color-mix(in srgb, var(--bg-canvas) 48%, var(--bg-control));
+  --control-on: color-mix(in srgb, var(--accent) 22%, var(--bg-surface));
+  --control-on-hover: color-mix(in srgb, var(--accent) 30%, var(--bg-surface));
+  /* placa de "Dominado": o metal na segunda cor do jogo, com a letra escura das teclas por cima */
+  --medal-light: color-mix(in srgb, var(--accent-2) 55%, var(--white));
+  --medal-dark: color-mix(in srgb, var(--accent-2) 82%, black);
+  --hero-glow:
+    radial-gradient(62% 74% at 64% 38%, rgb(var(--accent-rgb) / 0.42), transparent 72%),
+    radial-gradient(56% 58% at 96% 96%, rgb(var(--accent-2-rgb) / 0.34), transparent 72%);
+  --flute: repeating-linear-gradient(90deg, rgb(255 255 255 / 0.2) 0 1px, rgb(255 255 255 / 0.05) 1px 4px, rgb(0 0 0 / 0.26) 8px 9px, rgb(255 255 255 / 0.02) 9px 10px);
+}

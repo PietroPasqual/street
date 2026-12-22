@@ -9,6 +9,10 @@ pub enum IconName {
     Combos,
     Target,
     Star,
+    Warning,
+    Search,
+    Note,
+    Swap,
 }
 
 impl IconName {
@@ -27,6 +31,15 @@ impl IconName {
             IconName::Star => {
                 r#"<path d="m12 3.2 2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 17l-5.4 2.9 1.1-6.1-4.5-4.2 6.1-.8z"/>"#
             }
+            IconName::Warning => concat!(
+                r#"<path d="M12 4 2.8 20h18.4z"/><path d="M12 10v4.6"/>"#,
+                r#"<circle cx="12" cy="17.3" r=".9" fill="currentColor" stroke="none"/>"#,
+            ),
+            IconName::Search => r#"<circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.4 15.4 5.1 5.1"/>"#,
+            IconName::Note => {
+                r#"<path d="M5 3.5h9.5L19 8v12.5H5z"/><path d="M14.5 3.5V8H19M8.5 12.5h7M8.5 16.5h4.5"/>"#
+            }
+            IconName::Swap => r#"<path d="M4 8.5h15M15 4.5l4 4-4 4M20 15.5H5M9 11.5l-4 4 4 4"/>"#,
             IconName::Target => concat!(
                 r#"<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/>"#,
                 r#"<circle cx="12" cy="12" r="1" fill="currentColor" stroke="none"/>"#,
@@ -52,13 +65,23 @@ pub fn Icon(name: IconName) -> impl IntoView {
     }
 }
 
+/// Visto que se desenha sozinho ao aparecer, como um risco de caneta (`pathLength` deixa o traço medindo 1).
+#[component]
+pub fn Tick() -> impl IntoView {
+    view! {
+        <svg class="tick" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4.5 12.8 9.6 18 19.5 6.6" pathLength="1" />
+        </svg>
+    }
+}
+
 /// Desenho da marca Hit Confirm: botão de fliperama visto de cima, cortado na diagonal,
-/// metade P1 (magenta) e metade P2 (ciano). O mesmo desenho gera o ícone do app (`src-tauri/icons`).
+/// metade P1 e metade P2, nas cores do jogo. O ícone do app (`src-tauri/icons`) usa o mesmo desenho em magenta e ciano.
 pub const BRAND_SVG: &str = concat!(
-    r##"<circle cx="16" cy="16" r="14" fill="#ff3d8b"/>"##,
-    r##"<path d="M25.9 6.1A14 14 0 0 1 6.1 25.9z" fill="#27d3f2"/>"##,
-    r##"<path d="M27.5 4.5 4.5 27.5" stroke="#0f1113" stroke-width="2.4"/>"##,
-    r##"<circle cx="16" cy="16" r="8.5" fill="none" stroke="#ffffff" stroke-opacity=".45" stroke-width="1.6"/>"##,
+    r##"<circle cx="16" cy="16" r="14" fill="var(--side-1)"/>"##,
+    r##"<path d="M25.9 6.1A14 14 0 0 1 6.1 25.9z" fill="var(--side-2)"/>"##,
+    r##"<path d="M27.5 4.5 4.5 27.5" stroke="var(--bg-canvas)" stroke-width="2.4"/>"##,
+    r##"<circle cx="16" cy="16" r="8.5" fill="none" stroke="var(--white)" stroke-opacity=".45" stroke-width="1.6"/>"##,
 );
 
 #[component]

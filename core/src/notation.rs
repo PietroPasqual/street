@@ -96,6 +96,106 @@ pub const TEKKEN: Notation = Notation {
     ],
 };
 
+/// O que liga um golpe ao próximo. O mesmo sinal muda de sentido conforme o jogo: no Tekken `>` só separa os golpes.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub enum Link {
+    /// O próximo golpe interrompe este.
+    Cancel,
+    /// Este golpe termina antes de o próximo sair.
+    Link,
+    /// Um botão logo depois do outro.
+    Chain,
+    /// Próximo golpe do combo, no Tekken.
+    Next,
+    /// Próximo botão da mesma sequência, no Tekken.
+    Same,
+    /// Próximo botão no frame exato.
+    Exact,
+}
+
+impl Link {
+    pub const ALL: [Link; 6] = [Link::Cancel, Link::Link, Link::Chain, Link::Next, Link::Same, Link::Exact];
+
+    pub fn id(self) -> &'static str {
+        match self {
+            Link::Cancel => "cancel",
+            Link::Link => "link",
+            Link::Chain => "chain",
+            Link::Next => "next",
+            Link::Same => "same",
+            Link::Exact => "exact",
+        }
+    }
+
+    /// Lido entre os dois golpes por quem usa leitor de tela.
+    pub fn label(self) -> &'static str {
+        match self {
+            Link::Cancel => "cancela em",
+            Link::Link => "link para",
+            Link::Chain => "emendado em",
+            Link::Next => "depois",
+            Link::Same => "em sequência",
+            Link::Exact => "no frame exato",
+        }
+    }
+
+    pub fn meaning(self) -> &'static str {
+        match self {
+            Link::Cancel => "Cancele: aperte o próximo golpe enquanto este ainda acerta.",
+            Link::Link => "Link: espere este golpe terminar e aperte o próximo no tempo certo.",
+            Link::Chain => "Emende: aperte o próximo logo em seguida, sem pausa.",
+            Link::Next => "Próximo golpe: termine este e comece o outro.",
+            Link::Same => "Mesma sequência: o próximo botão sai logo depois deste.",
+            Link::Exact => "Just frame: aperte o próximo botão no frame exato.",
+        }
+    }
+}
+
+/// Família de uma palavra da notação, que define a placa em que ela aparece.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub enum WordTone {
+    Plain,
+    /// Mecânica que estende o combo: Drive Rush, Roman Cancel, Tornado.
+    Drive,
+    /// O que gasta a barra grande: Super Art, Heat, Rage.
+    Super,
+    /// Tipo de acerto que o combo pede: Counter Hit, Punish Counter.
+    Counter,
+    /// Espere um pouco antes do próximo golpe.
+    Delay,
+}
+
+impl Notation {
+    /// Os sinais de ligação que a comunidade do jogo escreve, na ordem da legenda.
+    pub fn link_signs(&self) -> &'static [&'static str] {
+        if self.style == Style::Tekken { &[">", ",", "~", ":"] } else { &[">", ",", "~"] }
+    }
+
+    pub fn link(&self, sep: &str) -> Link {
+        match (self.style, sep) {
+            (_, "~") => Link::Chain,
+            (_, ":") => Link::Exact,
+            (Style::Tekken, ",") => Link::Same,
+            (Style::Tekken, _) => Link::Next,
+            (Style::Numpad, ",") => Link::Link,
+            (Style::Numpad, _) => Link::Cancel,
+        }
+    }
+
+    pub fn word_tone(&self, word: &str) -> WordTone {
+        let tekken = self.style == Style::Tekken;
+        match word {
+            "dl." => WordTone::Delay,
+            "CH" | "PC" | "CL" => WordTone::Counter,
+            "SA1" | "SA2" | "SA3" | "CA" => WordTone::Super,
+            "H." | "H!" | "HB!" | "R." if tekken => WordTone::Super,
+            "DR" | "DRC" | "DI" | "DP" | "YRC" | "PRC" | "RRC" | "BRC" | "RC" if !tekken => WordTone::Drive,
+            _ if tekken && word.ends_with('!') => WordTone::Drive,
+            _ => WordTone::Plain,
+        }
+    }
+}
+
 /// Direções do Tekken, das mais longas para as mais curtas. Maiúscula é segurada (`F` = segure para frente).
 const TEKKEN_DIRS: [(&str, &str); 26] = [
     ("d/f", "↘"),

@@ -2,21 +2,35 @@ use leptos::ev;
 use leptos::html::Main;
 use leptos::prelude::*;
 use sf6_core::games::{GAME_KEY, GAMES, load_game};
+use sf6_core::hud::{HUD_KEY, load_hud, save_hud};
 use sf6_core::progress::{load_progress, save_progress};
 use wasm_bindgen::JsCast;
 
+use crate::components::command_palette::{CommandPalette, opens_palette};
+use crate::components::detail_drawer::DetailDrawer;
 use crate::components::sidebar::Sidebar;
+use crate::components::toasts::{ToastStack, Toasts};
 use crate::pages::{
     character_detail::CharacterDetail, characters::Characters, combos::Combos, controls::Controls, games::Games,
     home::Home, quiz::Quiz, training::Training, training_preview::TrainingPreview,
 };
-use crate::state::{AppState, NAV_ITEMS, PageId, ViewMemory};
+use crate::state::{AppState, CombosView, NAV_ITEMS, PageId, ViewMemory};
 use crate::storage;
 
 /// Num campo de texto, o número é texto, não atalho.
 fn typing(target: Option<web_sys::EventTarget>) -> bool {
     let Some(el) = target.and_then(|t| t.dyn_into::<web_sys::HtmlElement>().ok()) else { return false };
     el.is_content_editable() || el.closest("input, select, textarea").ok().flatten().is_some()
+}
+
+/// Alguma janela de diálogo aberta: os atalhos do app esperam ela fechar.
+fn dialog_open() -> bool {
+    document().query_selector("dialog[open]").ok().flatten().is_some()
+}
+
+/// Na janela compacta só cabe o Treino.
+fn compact() -> bool {
+    document().document_element().is_some_and(|root| root.class_list().contains("compact"))
 }
 
 #[component]
@@ -32,15 +46,61 @@ pub fn App() -> impl IntoView {
     let views = StoredValue::new(ViewMemory::default());
     let learned_set =
         Memo::new(move |_| progress.with(|p| p.learned.iter().cloned().collect::<std::collections::HashSet<String>>()));
-    let state = AppState { progress, learned_set, route, game, main_ref, views };
+    let hud = RwSignal::new(load_hud(storage::get(HUD_KEY).as_deref()));
+    let state = AppState {
+        progress,
+        learned_set,
+        route,
+        game,
+        main_ref,
+        views,
+        combos: RwSignal::new(CombosView::default()),
+        in_view: RwSignal::new(None),
+        palette: RwSignal::new(false),
+        drawer: RwSignal::new(None),
+        toasts: Toasts::default(),
+        hud,
+    };
     provide_context(state);
 
     Effect::new(move |_| progress.with(|p| storage::set(progress_key(), &save_progress(p))));
+    // o tema do primeiro desenho vem do theme.js; daqui em diante ele acompanha o jogo escolhido
+    Effect::new(move |_| {
+        if let Some(root) = document().document_element() {
+            let _ = root.set_attribute("data-game", state.current_game().id);
+        }
+    });
 
+    Effect::new(move |first: Option<()>| {
+        let prefs = hud.get();
+        if first.is_some() {
+            storage::set(HUD_KEY, &save_hud(&prefs));
+        }
+        if let Some(root) = document().document_element() {
+            let _ = if prefs.calm { root.set_attribute("data-fx", "off") } else { root.remove_attribute("data-fx") };
+        }
+    });
+
+    // Ctrl+K abre a busca em qualquer tela com menu, e Esc fecha a gaveta.
     // Atalhos 1–5 para as telas do menu. No Treino as teclas são do jogo; num campo, o número é texto;
     // na escolha de jogo e no quiz não há menu, então não há atalho.
     let keys = window_event_listener(ev::keydown, move |e| {
-        if e.default_prevented() || e.repeat() || e.ctrl_key() || e.alt_key() || e.meta_key() || e.shift_key() {
+        if e.default_prevented() || e.repeat() || dialog_open() {
+            return;
+        }
+        if opens_palette(&e) {
+            if !untrack(|| state.full_screen()) && !compact() {
+                e.prevent_default();
+                state.palette.set(true);
+            }
+            return;
+        }
+        if e.key() == "Escape" && state.drawer.with_untracked(Option::is_some) {
+            e.prevent_default();
+            state.drawer.set(None);
+            return;
+        }
+        if e.ctrl_key() || e.alt_key() || e.meta_key() || e.shift_key() {
             return;
         }
         let page = state.route.with_untracked(|r| r.0);
@@ -65,7 +125,8 @@ pub fn App() -> impl IntoView {
             (PageId::Inicio, _) => progress.with(|p| p.last_character.clone()),
             _ => None,
         };
-        id.and_then(|id| state.content().get_character(&id)).map_or_else(|| "var(--p1)".to_owned(), |c| c.color.clone())
+        id.and_then(|id| state.content().get_character(&id))
+            .map_or_else(|| "var(--accent)".to_owned(), |c| c.color.clone())
     });
 
     view! {
@@ -105,6 +166,11 @@ pub fn App() -> impl IntoView {
                     }
                 }}
             </main>
+            <DetailDrawer />
         </div>
+        <Show when=move || state.palette.get()>
+            <CommandPalette />
+        </Show>
+        <ToastStack toasts=state.toasts />
     }
 }

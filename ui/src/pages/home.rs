@@ -30,7 +30,7 @@ fn feature_card(c: &'static Character, text: String) -> impl IntoView {
             <button
                 type="button"
                 class="feature"
-                style=format!("--accent: {};", c.color)
+                style=format!("--fighter: {};", c.color)
                 on:click=move |_| s.go(PageId::Personagem, Some(id.clone()))
             >
                 <span class="feature__art">
@@ -111,8 +111,8 @@ pub fn Home() -> impl IntoView {
         })
         .collect_view();
 
-    // o destaque ganha a cor do último lutador aberto; sem histórico, o verde do app
-    let accent = move || last.get().map_or_else(|| "var(--p1)".to_owned(), |c| c.color.clone());
+    // o destaque ganha a cor do último lutador aberto; sem histórico, a do jogo
+    let fighter = move || last.get().map_or_else(|| "var(--accent)".to_owned(), |c| c.color.clone());
     let art = move || match last.get() {
         // nome gigante atrás e o lutador na frente, como na tela de seleção
         Some(c) => view! {
@@ -199,7 +199,7 @@ pub fn Home() -> impl IntoView {
                     class="hero"
                     class:hero--fighter=move || last.get().is_some()
                     aria-labelledby="hero-title"
-                    style=move || format!("--accent: {};", accent())
+                    style=move || format!("--fighter: {};", fighter())
                 >
                     <div class="hero__art" aria-hidden="true">
                         {art}

@@ -5,88 +5,94 @@ use sf6_core::data::{
     ComboWithCharacter, Resource, Situation, difficulty_label, normalize, resource_label, situation_label,
 };
 use sf6_core::filters::{ComboFilter, filter_combos};
+use sf6_core::mechanics::mechanics_for;
 
 use crate::components::combo_row::ComboRow;
 use crate::state::{CombosView, use_app};
+
+/// Uma lista de filtro; a primeira opção é a que não filtra nada.
+fn filter_list(
+    view: RwSignal<CombosView>,
+    label: &'static str,
+    any: &'static str,
+    options: Vec<(String, String)>,
+    get: fn(&CombosView) -> &str,
+    set: fn(&mut CombosView, String),
+) -> impl IntoView {
+    let option = move |value: String, text: String| {
+        let v = value.clone();
+        view! { <option value=value prop:selected=move || view.with(|x| get(x) == v)>{text}</option> }
+    };
+    view! {
+        <label>
+            <span>{label}</span>
+            <select on:change=move |e| view.update(|v| set(v, event_target_value(&e)))>
+                {option(String::new(), any.into())}
+                {options.into_iter().map(|(value, text)| option(value, text)).collect_view()}
+            </select>
+        </label>
+    }
+}
+
+fn filter_check(
+    view: RwSignal<CombosView>,
+    label: &'static str,
+    get: fn(&CombosView) -> bool,
+    set: fn(&mut CombosView, bool),
+) -> impl IntoView {
+    view! {
+        <label class="check">
+            <input
+                type="checkbox"
+                prop:checked=move || view.with(get)
+                on:change=move |e| view.update(|v| set(v, event_target_checked(&e)))
+            />
+            <span>{label}</span>
+        </label>
+    }
+}
 
 #[component]
 pub fn Combos(initial_character: Option<String>) -> impl IntoView {
     let s = use_app();
     let content = s.content();
     let game = s.current_game();
-    // filtros de antes, a menos que a tela tenha sido aberta já para um lutador
-    let start = match initial_character {
-        Some(character) => CombosView { character, ..CombosView::default() },
-        None => s.views.with_value(|v| v.combos.clone()),
-    };
-    let character_id = RwSignal::new(start.character);
-    let difficulty = RwSignal::new(start.difficulty);
-    let resource = RwSignal::new(start.resource);
-    let situation = RwSignal::new(start.situation);
-    let only_pending = RwSignal::new(start.only_pending);
-    let only_mains = RwSignal::new(start.only_mains);
-    let query = RwSignal::new(start.query);
-    Effect::new(move |_| {
-        let now = CombosView {
-            character: character_id.get(),
-            difficulty: difficulty.get(),
-            resource: resource.get(),
-            situation: situation.get(),
-            only_pending: only_pending.get(),
-            only_mains: only_mains.get(),
-            query: query.get(),
-        };
-        s.views.update_value(|v| v.combos = now);
-    });
+    let mechanics = mechanics_for(game.id);
+    let view = s.combos;
+    // aberta já para um lutador: os filtros de antes não valem
+    if let Some(character) = initial_character {
+        view.set(CombosView { character, ..CombosView::default() });
+    }
 
     let shown = Memo::new(move |_| {
-        let only = only_pending.get();
-        let mains_only = only_mains.get();
-        let learned: HashSet<String> = if only { s.learned_set.get() } else { HashSet::new() };
-        let mains: HashSet<String> =
-            if mains_only { s.progress.with(|p| p.favorites.iter().cloned().collect()) } else { HashSet::new() };
-        let q = normalize(&query.get());
-        let f = ComboFilter {
-            character_id: Some(character_id.get()).filter(|x| !x.is_empty()),
-            difficulty: difficulty.get().parse().ok(),
-            resource: Resource::from_id(&resource.get()),
-            situation: Situation::from_id(&situation.get()),
-            only_pending: only,
-        };
-        filter_combos(content.all_combos(), &f, &learned)
-            .into_iter()
-            .filter(|c| !mains_only || mains.contains(&c.character_id))
-            .filter(|c| {
-                q.is_empty()
-                    || normalize(&c.combo.name).contains(&q)
-                    || normalize(&c.combo.input).contains(&q)
-                    || c.combo.modern_input.as_deref().is_some_and(|m| normalize(m).contains(&q))
-                    || content.get_character(&c.character_id).is_some_and(|ch| normalize(&ch.name).contains(&q))
-            })
-            .collect::<Vec<&'static ComboWithCharacter>>()
+        view.with(|v| {
+            let learned: HashSet<String> = if v.only_pending { s.learned_set.get() } else { HashSet::new() };
+            let mains: HashSet<String> =
+                if v.only_mains { s.progress.with(|p| p.favorites.iter().cloned().collect()) } else { HashSet::new() };
+            let q = normalize(&v.query);
+            let f = ComboFilter {
+                character_id: Some(v.character.clone()).filter(|x| !x.is_empty()),
+                difficulty: v.difficulty.parse().ok(),
+                resource: Resource::from_id(&v.resource),
+                situation: Situation::from_id(&v.situation),
+                mechanic: mechanics.iter().find(|m| m.id == v.mechanic),
+                only_pending: v.only_pending,
+            };
+            filter_combos(content.all_combos(), &f, &learned)
+                .into_iter()
+                .filter(|c| !v.only_mains || mains.contains(&c.character_id))
+                .filter(|c| {
+                    q.is_empty()
+                        || normalize(&c.combo.name).contains(&q)
+                        || normalize(&c.combo.input).contains(&q)
+                        || c.combo.modern_input.as_deref().is_some_and(|m| normalize(m).contains(&q))
+                        || content.get_character(&c.character_id).is_some_and(|ch| normalize(&ch.name).contains(&q))
+                })
+                .collect::<Vec<&'static ComboWithCharacter>>()
+        })
     });
-    let filtering = move || {
-        !character_id.with(String::is_empty)
-            || !difficulty.with(String::is_empty)
-            || !resource.with(String::is_empty)
-            || !situation.with(String::is_empty)
-            || !query.with(String::is_empty)
-            || only_pending.get()
-            || only_mains.get()
-    };
-    let reset = move |_| {
-        character_id.set(String::new());
-        difficulty.set(String::new());
-        resource.set(String::new());
-        situation.set(String::new());
-        query.set(String::new());
-        only_pending.set(false);
-        only_mains.set(false);
-    };
-    let option = move |signal: RwSignal<String>, value: String, label: String| {
-        let v = value.clone();
-        view! { <option value=value prop:selected=move || signal.get() == v>{label}</option> }
-    };
+    let filtering = move || view.with(|v| *v != CombosView::default());
+    let reset = move |_| view.set(CombosView::default());
 
     view! {
         <div class="page">
@@ -103,54 +109,52 @@ pub fn Combos(initial_character: Option<String>) -> impl IntoView {
                     <input
                         type="search"
                         placeholder="Nome, golpe ou lutador"
-                        prop:value=move || query.get()
-                        on:input=move |e| query.set(event_target_value(&e))
+                        prop:value=move || view.with(|v| v.query.clone())
+                        on:input=move |e| view.update(|v| v.query = event_target_value(&e))
                     />
                 </label>
-                <label>
-                    <span>"Personagem"</span>
-                    <select on:change=move |e| character_id.set(event_target_value(&e))>
-                        {option(character_id, String::new(), "Todos".into())}
-                        {content.characters().iter().map(|c| option(character_id, c.id.clone(), c.name.clone())).collect_view()}
-                    </select>
-                </label>
-                <label>
-                    <span>"Dificuldade"</span>
-                    <select on:change=move |e| difficulty.set(event_target_value(&e))>
-                        {option(difficulty, String::new(), "Todas".into())}
-                        {[1u8, 2, 3].map(|d| option(difficulty, d.to_string(), difficulty_label(d).into())).collect_view()}
-                    </select>
-                </label>
-                <label>
-                    <span>"Recurso"</span>
-                    <select on:change=move |e| resource.set(event_target_value(&e))>
-                        {option(resource, String::new(), "Qualquer".into())}
-                        {game.resources.iter().map(|&r| option(resource, r.id().into(), resource_label(r).into())).collect_view()}
-                    </select>
-                </label>
-                <label>
-                    <span>"Situação"</span>
-                    <select on:change=move |e| situation.set(event_target_value(&e))>
-                        {option(situation, String::new(), "Qualquer".into())}
-                        {game.situations.iter().map(|&x| option(situation, x.id().into(), situation_label(x).into())).collect_view()}
-                    </select>
-                </label>
-                <label class="check">
-                    <input
-                        type="checkbox"
-                        prop:checked=move || only_pending.get()
-                        on:change=move |e| only_pending.set(event_target_checked(&e))
-                    />
-                    <span>"Só os que faltam"</span>
-                </label>
-                <label class="check">
-                    <input
-                        type="checkbox"
-                        prop:checked=move || only_mains.get()
-                        on:change=move |e| only_mains.set(event_target_checked(&e))
-                    />
-                    <span>"Só meus mains"</span>
-                </label>
+                {filter_list(
+                    view,
+                    "Personagem",
+                    "Todos",
+                    content.characters().iter().map(|c| (c.id.clone(), c.name.clone())).collect(),
+                    |v| &v.character,
+                    |v, x| v.character = x,
+                )}
+                {filter_list(
+                    view,
+                    "Dificuldade",
+                    "Todas",
+                    [1u8, 2, 3].map(|d| (d.to_string(), difficulty_label(d).into())).to_vec(),
+                    |v| &v.difficulty,
+                    |v, x| v.difficulty = x,
+                )}
+                {filter_list(
+                    view,
+                    "Mecânica",
+                    "Qualquer",
+                    mechanics.iter().map(|m| (m.id.into(), m.label.into())).collect(),
+                    |v| &v.mechanic,
+                    |v, x| v.mechanic = x,
+                )}
+                {filter_list(
+                    view,
+                    "Recurso",
+                    "Qualquer",
+                    game.resources.iter().map(|&r| (r.id().into(), resource_label(r).into())).collect(),
+                    |v| &v.resource,
+                    |v, x| v.resource = x,
+                )}
+                {filter_list(
+                    view,
+                    "Situação",
+                    "Qualquer",
+                    game.situations.iter().map(|&x| (x.id().into(), situation_label(x).into())).collect(),
+                    |v| &v.situation,
+                    |v, x| v.situation = x,
+                )}
+                {filter_check(view, "Só os que faltam", |v| v.only_pending, |v, on| v.only_pending = on)}
+                {filter_check(view, "Só meus mains", |v| v.only_mains, |v, on| v.only_mains = on)}
             </form>
 
             <div class="count">

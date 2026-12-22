@@ -1,11 +1,15 @@
 use leptos::prelude::*;
-use sf6_core::notation::{Motion, MotionPart, Token, TokenKind, motion_name, motions, tokenize_with, word_motion};
+use sf6_core::data::Content;
+use sf6_core::notation::{
+    Motion, MotionPart, Notation, Token, TokenKind, WordTone, arrow_for, motion_name, motions, tokenize_with,
+    word_motion,
+};
 use sf6_core::progress::NotationMode;
 
 use crate::state::use_app;
 
 fn button_class(value: &str) -> String {
-    // Tekken: 1 e 2 são socos, 3 e 4 chutes; o membro esquerdo leva o miolo escuro, o direito o miolo cheio
+    // Tekken: 1 e 2 são socos, 3 e 4 chutes; cada um dos quatro membros tem a sua cor
     if value.starts_with(|c: char| c.is_ascii_digit()) {
         let punches = value.contains('1') || value.contains('2');
         let kicks = value.contains('3') || value.contains('4');
@@ -184,43 +188,115 @@ fn motion_direction(parts: &[MotionPart], arrows: &str) -> AnyView {
 }
 
 fn direction(value: &str, arrows: &str) -> AnyView {
-    // numpad (só números e colchetes da carga): meia-lua, Shoryuken e giro viram desenho
-    if value.chars().all(|c| c.is_ascii_digit() || c == '[' || c == ']') {
+    // carga (`[4]6`): a direção segurada numa tecla e, na outra, a que dispara o golpe
+    if let Some((held, rest)) = value.strip_prefix('[').and_then(|v| v.split_once(']')) {
+        let glyphs = |digits: &str| digits.chars().map(arrow_for).collect::<String>();
+        let after = (!rest.is_empty()).then(|| direction(rest, &glyphs(rest)));
+        return view! {
+            {arrow_cap(&glyphs(held), true)}
+            {after}
+        }
+        .into_any();
+    }
+    // numpad: meia-lua, Shoryuken e giro viram desenho
+    if value.chars().all(|c| c.is_ascii_digit()) {
         let parts = motions(value);
         if parts.iter().any(|p| !matches!(p.motion, Motion::Arrows(_))) {
             return motion_direction(&parts, arrows);
         }
     }
-    let parts = arrows_of(arrows);
     // Tekken: direção em maiúscula é segurada
-    let held = value.chars().any(|c| c.is_ascii_uppercase());
+    arrow_cap(arrows, value.chars().any(|c| c.is_ascii_uppercase()))
+}
+
+fn arrow_cap(arrows: &str, held: bool) -> AnyView {
+    let spoken = if held { format!("segure {arrows}") } else { arrows.to_owned() };
     view! {
         <span class="cap cap--dir" class:cap--hold=held title=held.then_some("Segure")>
-            <span class="sr">{arrows.to_string()}</span>
-            {parts}
+            <span class="sr">{spoken}</span>
+            {arrows_of(arrows)}
         </span>
     }
     .into_any()
 }
 
-fn render(t: &Token, numpad: bool) -> AnyView {
+/// O que `render` precisa saber além do pedaço: o modo escolhido e as regras do jogo.
+struct Drawing {
+    numpad: bool,
+    notation: &'static Notation,
+    content: &'static Content,
+}
+
+fn word(value: &str, d: &Drawing) -> AnyView {
+    let class = match d.notation.word_tone(value) {
+        WordTone::Plain => "word",
+        WordTone::Drive => "word word--drive",
+        WordTone::Super => "word word--super",
+        WordTone::Counter => "word word--counter",
+        WordTone::Delay => "word word--delay",
+    };
+    let title = d.content.explain(value).map(str::to_owned);
+    view! { <span class=class title=title>{value.to_owned()}</span> }.into_any()
+}
+
+/// A ligação é desenhada pelo CSS, mas o sinal da comunidade continua no texto (selecionar e copiar leva junto).
+fn joint(sep: &str, d: &Drawing) -> AnyView {
+    let link = d.notation.link(sep);
+    view! {
+        <span class=format!("joint joint--{}", link.id()) role="img" aria-label=link.label() title=link.meaning()>
+            {sep.to_owned()}
+        </span>
+    }
+    .into_any()
+}
+
+fn render(t: &Token, d: &Drawing) -> AnyView {
     match t.kind {
         TokenKind::Dir if t.arrow.is_empty() => ().into_any(),
-        TokenKind::Dir if numpad => view! { <span class="cap cap--dir">{t.value.clone()}</span> }.into_any(),
+        TokenKind::Dir if d.numpad => view! { <span class="cap cap--dir">{t.value.clone()}</span> }.into_any(),
         TokenKind::Dir => direction(&t.value, &t.arrow),
         TokenKind::Button => view! { <span class=button_class(&t.value)>{t.value.clone()}</span> }.into_any(),
-        TokenKind::Sep => view! { <span class="sep">{t.value.clone()}</span> }.into_any(),
+        TokenKind::Sep => joint(&t.value, d),
         // Tekken: qcf, hcb... por extenso viram o desenho da meia-lua no modo de setas
-        TokenKind::Text if !numpad => match word_motion(&t.value) {
+        TokenKind::Text if !d.numpad => match word_motion(&t.value) {
             Some(part) => motion_direction(&[part], &t.value),
-            None => view! { <span class="word">{t.value.clone()}</span> }.into_any(),
+            None => word(&t.value, d),
         },
-        TokenKind::Text => view! { <span class="word">{t.value.clone()}</span> }.into_any(),
+        TokenKind::Text => word(&t.value, d),
     }
 }
 
-/// Mostra um comando como botões de fliperama: socos em magenta, chutes em ciano
-/// (no Strive, Slash, Heavy Slash e Dust têm cor própria; em Moderno/NEXUS, SP tem cor própria).
+fn render_all(tokens: &[Token], d: &Drawing) -> Vec<AnyView> {
+    let mut out = Vec::with_capacity(tokens.len());
+    let mut rest = tokens;
+    while let Some(t) = rest.first() {
+        // Strive: `[S]` é o botão segurado
+        if let [open, button, close, after @ ..] = rest
+            && !d.numpad
+            && (open.value.as_str(), button.kind, close.value.as_str()) == ("[", TokenKind::Button, "]")
+        {
+            out.push(held_button(&button.value));
+            rest = after;
+            continue;
+        }
+        out.push(render(t, d));
+        rest = &rest[1..];
+    }
+    out
+}
+
+fn held_button(value: &str) -> AnyView {
+    view! {
+        <span class=format!("{} cap--hold", button_class(value)) title="Segure">
+            <span class="sr">"segure "</span>
+            {value.to_owned()}
+        </span>
+    }
+    .into_any()
+}
+
+/// Mostra um comando como teclas de fliperama: cada força (SF6), membro (Tekken) ou botão (Strive) tem a sua cor,
+/// socos são redondos, chutes têm canto reto e as direções ficam em grafite.
 #[component]
 pub fn InputString(
     #[prop(into)] input: String,
@@ -229,14 +305,12 @@ pub fn InputString(
 ) -> impl IntoView {
     let s = use_app();
     let notation = if modern { s.current_game().modern_notation } else { s.notation() };
+    let content = s.content();
     let tokens = tokenize_with(&input, notation);
     let numpad = move || s.progress.with(|p| p.notation == NotationMode::Numpad);
     view! {
         <span class=if large { "input input--large" } else { "input" }>
-            {move || {
-                let np = numpad();
-                tokens.iter().map(|t| render(t, np)).collect_view()
-            }}
+            {move || render_all(&tokens, &Drawing { numpad: numpad(), notation, content })}
         </span>
     }
 }

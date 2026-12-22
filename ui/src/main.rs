@@ -1,7 +1,9 @@
-//! Interface do Hit Confirm em Rust: mesmas telas, mesmo HTML e mesmo CSS da versão anterior.
+//! Interface do Hit Confirm em Rust (Leptos), com o visual em `ui/styles`.
 mod app;
+mod arcade_audio;
 mod bridge;
 mod components;
+mod idle;
 mod input;
 mod pages;
 mod state;

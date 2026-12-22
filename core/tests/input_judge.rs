@@ -492,3 +492,47 @@ fn o_movimento_da_tentativa_anterior_nao_vale_para_a_seguinte() {
     assert_eq!(v.finished.iter().map(|a| a.success).collect::<Vec<_>>(), [true, false]);
     assert!(v.steps[1].reason.as_deref().unwrap().contains('↘'));
 }
+
+#[test]
+fn passo_que_o_leitor_nao_confere_diz_por_que() {
+    let why =
+        |input: &str| -> Vec<Option<&'static str>> { parse_combo(input).iter().map(|s| s.unread_reason()).collect() };
+    assert_eq!(why("2MK > 236P"), [None, None]);
+    let mixed = why("DI, 8 j.HK, 236236P, 5MP");
+    assert!(mixed[0].unwrap().contains("mecânica ou condição"));
+    assert!(mixed[1].unwrap().contains("direção solta"));
+    assert!(mixed[2].unwrap().contains("golpe no ar"));
+    assert!(mixed[3].unwrap().contains("Super por comando"));
+    assert_eq!(mixed[4], None);
+}
+
+#[test]
+fn todo_passo_dos_combos_ou_e_conferido_ou_diz_por_que_nao() {
+    for c in all_combos() {
+        for s in parse_combo(&c.combo.input) {
+            assert_eq!(s.verifiable, s.unread_reason().is_none(), "{}: {}", c.combo.id, s.label);
+        }
+    }
+}
+
+#[test]
+fn a_tentativa_terminada_diz_em_que_passo_quebrou() {
+    let steps = parse_combo("5LP, 5MP, 5HP");
+    // LP, MP e o botão errado; depois, só o LP e nada mais; e uma inteira
+    let entries = [
+        p(0.0, 5, &[LP]),
+        p(200.0, 5, &[MP]),
+        p(400.0, 5, &[LK]),
+        p(3000.0, 5, &[LP]),
+        p(6000.0, 5, &[LP]),
+        p(6200.0, 5, &[MP]),
+        p(6400.0, 5, &[HP]),
+    ];
+    let v = judge(&steps, &entries, Some(7000.0));
+    assert_eq!(v.finished.iter().map(|a| a.failed_step).collect::<Vec<_>>(), [Some(2), Some(1), None]);
+
+    // o primeiro golpe com o movimento errado também é uma quebra, no primeiro passo
+    let hadoken = parse_combo("236P, 5HP");
+    let v = judge(&hadoken, &[p(0.0, 5, &[LP])], Some(1000.0));
+    assert_eq!(v.finished.iter().map(|a| a.failed_step).collect::<Vec<_>>(), [Some(0)]);
+}

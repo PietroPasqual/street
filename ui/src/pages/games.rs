@@ -21,7 +21,6 @@ pub fn Games() -> impl IntoView {
                 {GAMES
                     .iter()
                     .map(|g| {
-                        let style = format!("--accent: {};", g.color);
                         if g.available {
                             let roster = content_for(g.id).characters().len();
                             let text = if g.reads_inputs {
@@ -31,7 +30,7 @@ pub fn Games() -> impl IntoView {
                             };
                             view! {
                                 <li>
-                                    <button type="button" class="game" style=style on:click=move |_| s.choose_game(g)>
+                                    <button type="button" class="game" data-game=g.id on:click=move |_| s.choose_game(g)>
                                         <span class="game__art">
                                             <Portrait id=g.cover.to_owned() class="game__portrait" game=g.id />
                                             <span class="game__name">{g.name}</span>
@@ -43,7 +42,7 @@ pub fn Games() -> impl IntoView {
                                 .into_any()
                         } else {
                             view! {
-                                <li class="game game--soon" style=style>
+                                <li class="game game--soon" data-game=g.id>
                                     <span class="game__art">
                                         <span class="game__name">{g.name}</span>
                                     </span>

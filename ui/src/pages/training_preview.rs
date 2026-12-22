@@ -6,7 +6,8 @@ use crate::components::character_options::CharacterOptions;
 use crate::components::compact_button::CompactButton;
 use crate::components::input_string::InputString;
 use crate::components::ladder_nav::LadderNav;
-use crate::state::use_app;
+use crate::components::notes::NotesButton;
+use crate::state::{InView, use_app};
 
 fn with_combos(content: &'static Content) -> impl Iterator<Item = &'static Character> {
     content.characters().iter().filter(|c| !c.combos.is_empty())
@@ -50,6 +51,12 @@ pub fn TrainingPreview(initial_combo: Option<String>) -> impl IntoView {
 
     // da próxima vez, o Treino abre neste combo
     Effect::new(move |_| s.set_last_combo(&current_id.get()));
+    // de quem é a nota e que siglas a gaveta explica primeiro
+    Effect::new(move |_| {
+        let fighter = character(content, &character_id.get());
+        s.in_view.set(Some(InView { fighter, input: Some(current().input_for(s.control_mode())) }));
+    });
+    on_cleanup(move || s.in_view.set(None));
 
     view! {
         <div class="page training">
@@ -123,6 +130,7 @@ pub fn TrainingPreview(initial_combo: Option<String>) -> impl IntoView {
                         {move || if learned() { "Aprendido" } else { "Marcar como aprendido" }}
                     </button>
                     <CompactButton />
+                    <NotesButton />
                 </div>
             </section>
         </div>

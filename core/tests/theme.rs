@@ -123,9 +123,9 @@ fn texto_dos_botoes_tem_aa() {
     }
 }
 
-/// Quanto da cor do jogo entra numa mistura do bloco derivado: `color-mix(in srgb, var(--accent-2) 82%, black)`.
+/// Quanto da cor do jogo entra numa mistura comum aos temas: `color-mix(in srgb, var(--accent-2) 82%, black)`.
 fn share(name: &str) -> f64 {
-    let v = declared(block(":root,\n[data-game]"), name).unwrap_or_else(|| panic!("--{name}"));
+    let v = declared(TOKENS, name).unwrap_or_else(|| panic!("--{name}"));
     let before = v.split('%').next().unwrap();
     before.rsplit(' ').next().unwrap().parse::<f64>().unwrap_or_else(|_| panic!("--{name}: {v}")) / 100.0
 }

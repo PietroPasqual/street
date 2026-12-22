@@ -1,5 +1,9 @@
 # Treino com leitura de inputs — design
 
+> **Histórico.** Descreve uma versão anterior do app, em Electron, React e TypeScript. O app de hoje é todo em Rust (Leptos na
+> interface, Tauri 2 na casca) e atende Street Fighter 6, Tekken 8 e Guilty Gear -Strive-. Para o estado atual, veja o `README.md`.
+
+
 ## Intenção
 Mostrar ao jogador, enquanto ele joga SF6, o que ele apertou e onde o combo escolhido falhou.
 Fonte dos inputs: o próprio controle do jogador (teclado, controle, hitbox), lido em paralelo ao jogo.

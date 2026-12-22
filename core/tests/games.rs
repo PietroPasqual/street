@@ -36,7 +36,6 @@ fn textos_por_jogo() {
     assert_eq!(GAMES[2].progress_key, "hitconfirm:progress:ggst");
     assert_eq!((GAMES[0].supers_title, GAMES[2].supers_title), ("Super Arts", "Overdrives"));
     assert_eq!((GAMES[0].cover, GAMES[2].cover), ("ryu", "sol"));
-    assert!(GAMES[0].reads_inputs && !GAMES[2].reads_inputs);
     assert_eq!(GAMES[2].resources, [Resource::Nenhum, Resource::Tension]);
     assert_eq!(GAMES[0].resources, [Resource::Nenhum, Resource::Drive, Resource::Super]);
     assert!(GAMES[2].reference.starts_with("Guilty Gear -Strive-"));
@@ -54,7 +53,6 @@ fn tekken_tem_heat_parede_e_notacao_propria() {
     assert!(!t.situations.contains(&Situation::Canto) && !t.situations.contains(&Situation::Pulo));
     assert_eq!(t.notation.style, sf6_core::notation::Style::Tekken);
     assert!(t.reference.contains("Wavu"));
-    assert!(!t.reads_inputs);
     // SF6 e Strive continuam com as seis situações de antes
     assert_eq!(GAMES[0].situations.len(), 6);
     assert_eq!(GAMES[2].situations, GAMES[0].situations);

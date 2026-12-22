@@ -1,5 +1,9 @@
 # SF6 Guia em Rust — design
 
+> **Histórico.** É o plano da passagem de Electron e React para Rust, já feita. "O app hoje", neste texto, é a versão antiga. O app
+> atual se chama Hit Confirm e atende três jogos: veja o `README.md`.
+
+
 ## Intenção
 
 O usuário pediu: "refazer tudo em Rust", "tanto para otimizar quanto para poder ser rápido", "da maneira que achar que fique melhor".

@@ -3,6 +3,7 @@ use std::collections::BTreeSet;
 use serde::{Deserialize, Serialize};
 use serde_json::{Map, Value};
 
+use super::layout::Layout;
 use super::types::{Control, InputEvent};
 
 #[derive(Clone, Debug, PartialEq, Eq, Hash, Serialize, Deserialize)]
@@ -64,6 +65,8 @@ const ADDED: [Control; 8] = [
     Control::Confirm,
     Control::Rhythm,
 ];
+/// Marca, no que é salvo, a tabela de fábrica já conferida com o manual do SF6.
+const CHECKED: &str = "checked";
 const AXIS_DEADZONE: f64 = 0.5;
 /// Quanto da inclinação cabe a cada eixo para ele contar (seno de 22,5°): divide o círculo em oito
 /// fatias iguais. Olhando cada eixo sozinho, a diagonal ficava com metade do espaço das retas.
@@ -127,8 +130,8 @@ pub fn default_bindings() -> Bindings {
     b.set(Control::Side, vec![key("F2")]);
     b.set(Control::Pause, vec![key("F4")]);
     // os atalhos de dois botões que o jogo já traz nos ombros e no teclado
-    b.set(Control::Parry, vec![key("KeyH"), btn(4)]);
-    b.set(Control::Impact, vec![key("KeyY"), btn(6)]);
+    b.set(Control::Parry, vec![key("KeyH"), btn(6)]);
+    b.set(Control::Impact, vec![key("KeyY"), btn(4)]);
     // no controle todo botão já faz algo no jogo: estes ficam só no teclado até a pessoa calibrar
     b.set(Control::Mode, vec![key("F6")]);
     b.set(Control::Hide, vec![key("F7")]);
@@ -139,13 +142,56 @@ pub fn default_bindings() -> Bindings {
     b
 }
 
+/// As teclas e os botões de fábrica de cada jogo; os atalhos do app são os mesmos em todos.
+pub fn default_bindings_for(layout: Layout) -> Bindings {
+    let mut b = default_bindings();
+    if layout == Layout::Sf6 {
+        return b;
+    }
+    b.set(Control::Up, vec![key("KeyW"), btn(12), axis(1, -1)]);
+    let own: [(Control, Vec<Binding>); 8] = if layout == Layout::Tekken {
+        [
+            (Control::LP, vec![key("KeyU"), btn(2)]),
+            (Control::MP, vec![key("KeyI"), btn(3)]),
+            (Control::LK, vec![key("KeyJ"), btn(0)]),
+            (Control::MK, vec![key("KeyK"), btn(1)]),
+            (Control::HP, vec![]),
+            (Control::HK, vec![]),
+            (Control::Parry, vec![key("KeyP"), btn(5)]),
+            // o Ç do teclado brasileiro
+            (Control::Impact, vec![key("Semicolon"), btn(7)]),
+        ]
+    } else {
+        [
+            (Control::LP, vec![key("KeyJ"), btn(2)]),
+            (Control::LK, vec![key("KeyU"), btn(0)]),
+            (Control::MP, vec![key("KeyI"), btn(3)]),
+            (Control::HP, vec![key("KeyO"), btn(1)]),
+            (Control::HK, vec![key("KeyL"), btn(5)]),
+            // o jogo não traz um botão de Roman Cancel
+            (Control::Parry, vec![]),
+            (Control::MK, vec![]),
+            (Control::Impact, vec![]),
+        ]
+    };
+    for (control, list) in own {
+        b.set(control, list);
+    }
+    b
+}
+
 /// Lê a calibração salva; um controle estragado volta ao padrão sem apagar os demais.
 pub fn load_bindings(raw: Option<&str>) -> Bindings {
+    load_bindings_for(Layout::Sf6, raw)
+}
+
+/// O mesmo, com o padrão do jogo.
+pub fn load_bindings_for(layout: Layout, raw: Option<&str>) -> Bindings {
+    let defaults = default_bindings_for(layout);
     let Some(Value::Object(data)) = raw.and_then(|r| serde_json::from_str::<Value>(r).ok()) else {
-        return default_bindings();
+        return defaults;
     };
     let mut out = Bindings::default();
-    let defaults = default_bindings();
     let mut any_valid = false;
     let mut any_invalid = false;
     for c in CONTROLS {
@@ -162,7 +208,20 @@ pub fn load_bindings(raw: Option<&str>) -> Bindings {
         }
     }
     if any_invalid && !any_valid {
-        return default_bindings();
+        return defaults;
+    }
+    // o padrão antigo do SF6 trazia o Parry no LB e o Impact no LT, ao contrário do jogo
+    let (parry, impact) = (index_of(Control::Parry), index_of(Control::Impact));
+    if layout == Layout::Sf6
+        && !data.contains_key(CHECKED)
+        && out.get(Control::Parry).contains(&btn(4))
+        && out.get(Control::Impact).contains(&btn(6))
+    {
+        for (i, old, new) in [(parry, 4, 6), (impact, 6, 4)] {
+            for binding in out.lists[i].iter_mut().flatten().filter(|b| **b == btn(old)) {
+                *binding = btn(new);
+            }
+        }
     }
     for c in ADDED {
         if out.lists[index_of(c)].is_none() {
@@ -185,6 +244,7 @@ pub fn save_bindings(b: &Bindings) -> String {
             map.insert(c.id().to_string(), serde_json::to_value(list).unwrap_or(Value::Null));
         }
     }
+    map.insert(CHECKED.to_owned(), Value::Bool(true));
     Value::Object(map).to_string()
 }
 
@@ -298,8 +358,8 @@ fn pad_name(i: u32) -> Option<&'static str> {
         "RT/R2",
         "Back/Share",
         "Start/Options",
-        "L3",
-        "R3",
+        "LS/L3",
+        "RS/R3",
         "D-pad ↑",
         "D-pad ↓",
         "D-pad ←",
@@ -319,6 +379,8 @@ fn key_name(code: &str) -> Option<&'static str> {
         "AltRight" => "AltGr",
         "Enter" => "Enter",
         "Tab" => "Tab",
+        // no teclado brasileiro, o Ç
+        "Semicolon" => "Ç / ;",
         "Backspace" => "Backspace",
         "CapsLock" => "Caps Lock",
         "ArrowUp" => "Seta ↑",

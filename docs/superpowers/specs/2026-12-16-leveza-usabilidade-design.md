@@ -1,5 +1,9 @@
 # Leveza e usabilidade — design (curto)
 
+> **Histórico.** Descreve uma versão anterior do app, em Electron, React e TypeScript. O app de hoje é todo em Rust (Leptos na
+> interface, Tauri 2 na casca) e atende Street Fighter 6, Tekken 8 e Guilty Gear -Strive-. Para o estado atual, veja o `README.md`.
+
+
 ## Intenção
 O usuário pediu: melhorar a usabilidade e fazer o app "não pesar ao ser usado" (ele fica aberto ao lado do jogo), com otimizações.
 Aprovou seguir a lista proposta.

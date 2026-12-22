@@ -1,5 +1,9 @@
 # Botões vivos — design (curto)
 
+> **Histórico.** Descreve uma versão anterior do app, em Electron, React e TypeScript. O app de hoje é todo em Rust (Leptos na
+> interface, Tauri 2 na casca) e atende Street Fighter 6, Tekken 8 e Guilty Gear -Strive-. Para o estado atual, veja o `README.md`.
+
+
 ## Intenção
 O usuário achou os botões "feios, sem graça e com vibe de site dos anos 2000". Vale para os dois tipos:
 - **teclas dos comandos** (setas e LP/MP/HP/LK/MK/HK, inclusive o ↓↘→ P grande do Início): degradê de vidro e cúpula com reflexo = estética web 2.0;

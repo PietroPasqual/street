@@ -5,6 +5,10 @@ version.workspace = true
 edition.workspace = true
 license.workspace = true
 
+[features]
+# sem os retratos oficiais: só as iniciais (ver ui/Trunk.sem-arte.toml)
+sem-arte = []
+
 [dependencies]
 sf6-core = { path = "../core" }
 leptos = { version = "0.8", features = ["csr"] }

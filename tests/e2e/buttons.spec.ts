@@ -254,7 +254,7 @@ for (const [w, h] of [[720, 560], [1280, 800]]) {
   test(`o filete do botão Setas/Números não encosta no texto (${w}x${h})`, async ({ page }) => {
     await page.setViewportSize({ width: w, height: h });
     await page.goto('/');
-    for (const nome of ['Setas', 'Números']) {
+    for (const nome of ['Setas', 'Números', 'Botões']) {
       const botao = page.locator('.segmented').getByRole('button', { name: nome, exact: true });
       await botao.click();
       await expect(botao).toHaveAttribute('aria-pressed', 'true');

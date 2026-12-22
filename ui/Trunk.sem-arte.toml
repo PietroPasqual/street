@@ -1,0 +1,9 @@
+# O app sem nenhuma arte oficial: nem a mostra, nem a leva no instalador.
+# trunk build --release --config ui/Trunk.sem-arte.toml
+[build]
+target = "sem-arte.html"
+html_output = "index.html"
+features = ["sem-arte"]
+dist = "dist"
+public_url = "./"
+filehash = true

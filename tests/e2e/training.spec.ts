@@ -69,7 +69,7 @@ test('calibra HP para a tecla Z e usa a nova tecla', async ({ page }) => {
   await page.keyboard.press('z');
   await expect(page.getByTestId('binding-HP')).toContainText('Z');
   await pokeHadoken(page, 'z');
-  await expect(page.getByRole('status')).toContainText('Acertou');
+  await expect(page.locator('.board__status')).toContainText('Acertou');
 
   // a calibração fica salva
   await page.reload();

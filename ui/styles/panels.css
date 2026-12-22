@@ -163,3 +163,86 @@ body:has(:is(button, a, label, input, select):active) .toast { pointer-events: n
 .toast__text { font-weight: 600; line-height: 1.3; }
 .toast__detail { grid-column: 2; overflow: hidden; color: var(--muted); font-size: 0.85rem; white-space: nowrap; text-overflow: ellipsis; }
 .toast:not(:has(.toast__detail)) { grid-template-rows: auto; }
+
+/* ---------- frames ---------- */
+
+.lab__number { width: 9rem; }
+.lab__patch { margin-bottom: 1rem; color: var(--muted); font-size: 0.9rem; }
+.lab__source { margin-top: 2rem; color: var(--muted); font-size: 0.875rem; }
+.lab__note { margin-top: 1.25rem; max-width: 46rem; color: var(--muted); font-size: 0.9rem; }
+.lab__more { margin-top: 0.75rem; }
+/* a tabela larga rola por dentro na janela estreita */
+.lab__scroll { overflow-x: auto; }
+.lab__table { font-variant-numeric: tabular-nums; }
+.lab__table td { max-width: 11rem; }
+.lab__table tbody th { width: auto; white-space: normal; min-width: 10rem; }
+.lab__table td:last-child { color: inherit; font-size: inherit; }
+.lab__changed { color: var(--accent-2); font-weight: 600; }
+.lab__old { display: block; font-size: 0.8rem; font-weight: 400; color: var(--muted); }
+
+.lab__verdict { padding: 0.8rem 1rem; border-left: 4px solid var(--line-field); background: var(--bg-surface); max-width: 58rem; }
+.lab__verdict strong { font-size: 1.1rem; }
+.lab__verdict--plus { border-color: var(--bad); }
+.lab__verdict--safe { border-color: var(--warn); }
+.lab__verdict--punish { border-color: var(--good); }
+.lab__group { margin: 1.5rem 0 0.6rem; font-size: 1.05rem; }
+.lab__moves { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); gap: 0.5rem; }
+.lab__move { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 0.25rem 0.75rem; padding: 0.6rem 0.8rem; border: 1px solid var(--line); border-radius: var(--r-control); background: var(--bg-surface); }
+.lab__name { grid-row: 2; font-size: 0.85rem; color: var(--muted); }
+.lab__start { font-size: 0.875rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.lab__combos { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.5rem; max-width: 58rem; }
+.lab__combos li { padding: 0.75rem 1rem; border: 1px solid var(--line); border-radius: var(--r-control); background: var(--bg-surface); }
+.lab__combo { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 0.9rem; margin-bottom: 0.5rem; }
+.lab__combo .btn { margin-left: auto; }
+
+.fquiz { max-width: 44rem; }
+.fquiz__score { display: flex; align-items: baseline; gap: 0.35rem; margin-bottom: 0.75rem; font-weight: 600; color: var(--muted); }
+.fquiz__score .roll { font-family: var(--display); font-weight: 900; font-size: 1.6rem; color: var(--accent); }
+.fquiz__streak { margin-left: 0.75rem; color: var(--good); }
+.fquiz__card { display: flex; align-items: center; gap: 1.25rem; padding: 1.25rem; border: 1px solid var(--line); border-left: 4px solid var(--fighter); border-radius: var(--r-surface); background: var(--bg-surface); }
+.fquiz__face { width: 5rem; height: 5rem; object-fit: cover; flex-shrink: 0; border-radius: var(--r-control); background: var(--bg-control); }
+.fquiz__who, .fquiz__name { color: var(--muted); }
+.fquiz__move { margin: 0.4rem 0; font-size: 1.3rem; }
+.fquiz__options { list-style: none; margin: 1rem 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); gap: 0.75rem; }
+.fquiz__option { width: 100%; height: 100%; flex-direction: column; align-items: flex-start; gap: 0.2rem; padding-block: 0.8rem; text-align: left; white-space: normal; }
+.fquiz__option span { font-size: 0.85rem; font-weight: 400; color: var(--soft); }
+.fquiz__option[data-state='certa'] { --ring: inset 0 0 0 2px var(--good); --edge: var(--good); }
+.fquiz__option[data-state='errada'] { --ring: inset 0 0 0 2px var(--bad); --edge: var(--bad); }
+.fquiz__after { min-height: 3.5rem; }
+
+/* ---------- ficha de matchup ---------- */
+
+.sheet__title { display: flex; align-items: center; gap: 0.7rem; margin-top: 1rem; font-size: 1.6rem; }
+.sheet__face { width: 2.6rem; height: 2.6rem; object-fit: cover; border-radius: var(--r-control); background: var(--bg-control); }
+.sheet__reminders { margin: 0 0 1rem; padding: 0; list-style: none; counter-reset: lembrete; max-width: 58rem; }
+.sheet__reminders li { counter-increment: lembrete; display: flex; align-items: baseline; gap: 0.9rem; padding: 0.7rem 0; border-bottom: 1px solid var(--line); font-size: 1.15rem; }
+.sheet__reminders li::before { content: counter(lembrete); font-family: var(--display); font-weight: 900; font-size: 1.5rem; color: var(--accent); }
+.sheet__reminders li > span { flex: 1; overflow-wrap: anywhere; }
+.sheet__answers, .sheet__replays, .sheet__links { margin: 0 0 1rem; padding: 0; list-style: none; max-width: 58rem; }
+.sheet__answers li, .sheet__replays li { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.9rem; padding: 0.7rem 0; border-bottom: 1px solid var(--line); }
+/* a seta entre o golpe dele e a resposta */
+.sheet__to { width: 1.6rem; height: 0; border-top: 3px solid var(--accent); position: relative; }
+.sheet__to::after { content: ''; position: absolute; right: -2px; top: -8px; border: 6.5px solid transparent; border-left-color: var(--accent); border-right-width: 0; }
+.sheet__note { flex: 1; min-width: 10rem; color: var(--muted); overflow-wrap: anywhere; }
+.sheet__code { font-size: 1.05rem; font-weight: 600; letter-spacing: 0.08em; }
+.sheet__form { margin-bottom: 0.5rem; }
+.sheet__form input { width: 11rem; }
+.sheet__wide { flex: 1 1 16rem; max-width: 30rem; }
+.sheet__wide input { width: 100%; }
+.sheet__hint { min-height: 1.5em; color: var(--muted); font-size: 0.9rem; max-width: 46rem; }
+.sheet__error { color: var(--bad); font-weight: 600; }
+.sheet__links { display: flex; flex-wrap: wrap; gap: 0.5rem 1.25rem; }
+.sheet > .link { margin-top: 1.25rem; }
+.sheet__open { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+
+/* ---------- meus combos ---------- */
+
+.own__row { margin-top: 1rem; }
+.own__form { display: grid; gap: 0.75rem; max-width: 40rem; margin-top: 1rem; padding: 1.25rem; border: 1px solid var(--line-strong); border-radius: var(--r-surface); background: var(--bg-surface); }
+.own__form label { display: grid; gap: 0.35rem; justify-items: start; }
+.own__form label > span { font-size: 0.85rem; color: var(--muted); }
+.own__form input { width: 100%; }
+.own__preview { overflow-x: auto; padding-block: 0.25rem; }
+.own__wrong { color: var(--warn); font-size: 0.9rem; }
+.own__refused { margin: 0.4rem 0 0; padding-left: 1.2rem; color: var(--muted); font-size: 0.9rem; }
+.own__refused:empty { display: none; }

@@ -18,7 +18,7 @@ pub enum Mode {
     /// Repetir um combo no Training Mode: cada aperto é julgado na hora.
     #[default]
     Train,
-    /// Durante a luta: quieto, só fala quando o combo sai ou quebra.
+    /// Durante a luta: só grava. O que saiu e o que quebrou aparecem na revisão, depois dela.
     Fight,
 }
 
@@ -49,7 +49,7 @@ impl Mode {
     pub fn size(self) -> (u32, u32) {
         match self {
             Mode::Train => (560, 110),
-            Mode::Fight => (360, 44),
+            Mode::Fight => (220, 36),
         }
     }
 }
@@ -128,6 +128,9 @@ pub struct HudPrefs {
     /// "Desempenho máximo": sem feixe, sem brilho e sem nada que se mova sozinho.
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub calm: bool,
+    /// As iniciais do lutador no lugar do retrato oficial. Vale para o app todo.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub monogram: bool,
     /// Onde a pessoa deixou a janela em cada modo.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub train_at: Option<Place>,
@@ -137,7 +140,14 @@ pub struct HudPrefs {
 
 impl Default for HudPrefs {
     fn default() -> Self {
-        HudPrefs { mode: Mode::Train, opacity: DEFAULT_OPACITY, calm: false, train_at: None, fight_at: None }
+        HudPrefs {
+            mode: Mode::Train,
+            opacity: DEFAULT_OPACITY,
+            calm: false,
+            monogram: false,
+            train_at: None,
+            fight_at: None,
+        }
     }
 }
 

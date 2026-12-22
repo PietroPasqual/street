@@ -2,8 +2,9 @@ use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
 use sf6_core::hud::{Mode, Monitor, Place};
+use sf6_guia_lib::hid::{Range, generic_pad, is_sony, is_xinput, pad_name, sony_pad};
 use sf6_guia_lib::keyboard::Filter;
-use sf6_guia_lib::pads::{Pad, Pads, XINPUT_NAME, xinput_pad};
+use sf6_guia_lib::pads::{Pad, Pads, XINPUT_NAME, Zone, calm, xinput_pad};
 use sf6_guia_lib::window::{Bounds, CompactState, Frame, toggle_compact};
 
 fn codes(list: &[&str]) -> Vec<String> {
@@ -112,6 +113,50 @@ fn xinput_no_mapeamento_padrao() {
 }
 
 #[test]
+fn a_zona_morta_configurada_vale_para_as_alavancas() {
+    let zone = Zone::default();
+    assert_eq!(zone.get(), 0.15);
+    // 20% de drift na horizontal
+    let drift = || vec![xinput_pad(0, 0, 0, [6553, 0, 0, 0])];
+    assert!((drift()[0].axes[0] - 0.2).abs() < 0.001);
+    assert!(calm(drift(), zone.get())[0].axes[0] > 0.0);
+    zone.set(0.25);
+    assert_eq!(calm(drift(), zone.get())[0].axes, [0.0; 4]);
+    // zero mostra a alavanca crua, para o teste de drift
+    zone.set(0.0);
+    assert!(calm(drift(), zone.get())[0].axes[0] > 0.0);
+    // nada fora dos limites entra
+    zone.set(f64::NAN);
+    assert_eq!(zone.get(), 0.0);
+    zone.set(7.0);
+    assert_eq!(zone.get(), 0.8);
+}
+
+#[test]
+fn trocar_a_zona_morta_nao_acorda_a_leitura() {
+    let pads = Pads::default();
+    pads.set_deadzone(0.4);
+    assert_eq!(pads.threads_started(), 0);
+}
+
+#[test]
+fn video_so_abre_com_id_de_video() {
+    for bad in ["", "https://exemplo.com", "dQw4w9WgXc&", "-x"] {
+        assert!(sf6_guia_lib::releases::open_video(bad, None).is_err(), "{bad}");
+    }
+}
+
+#[test]
+fn arquivo_de_combos_leva_o_nome_do_lutador() {
+    use sf6_guia_lib::backup::combos_path;
+    let dir = std::path::Path::new("/tmp/x");
+    assert_eq!(combos_path(dir, "m-bison", |_| false), dir.join("hit-confirm-combos-m-bison.json"));
+    for bad in ["../../etc/x", "", "A", "a/b", "a\\b"] {
+        assert_eq!(combos_path(dir, bad, |_| false), dir.join("hit-confirm-combos.json"), "{bad}");
+    }
+}
+
+#[test]
 fn xinput_todos_os_botoes() {
     let bits = [
         (0x1000, 0),
@@ -134,6 +179,86 @@ fn xinput_todos_os_botoes() {
         assert!(p.buttons[i], "bit {bit:#06x} -> {i}");
         assert_eq!(p.buttons.iter().filter(|b| **b).count(), 1, "bit {bit:#06x}");
     }
+}
+
+fn on(p: &Pad) -> Vec<usize> {
+    p.buttons.iter().enumerate().filter(|(_, b)| **b).map(|(i, _)| i).collect()
+}
+
+/// Um relatório com as alavancas, o direcional e os botões a partir de `sticks` e `keys`.
+fn report(id: u8, len: usize, sticks: usize, keys: usize, pressed: [u8; 3]) -> Vec<u8> {
+    let mut r = vec![0; len];
+    r[0] = id;
+    r[sticks..sticks + 4].copy_from_slice(&[0, 255, 128, 128]);
+    r[keys..keys + 3].copy_from_slice(&pressed);
+    r
+}
+
+#[test]
+fn dualsense_e_dualshock_no_mapeamento_padrao() {
+    // direcional para baixo à direita, X e □; R1 e L2; botão PS
+    let keys = [0x20 | 0x10 | 3, 0x02 | 0x04, 0x01];
+    let cases = [
+        ("DualSense no cabo", 0x0ce6, report(0x01, 64, 1, 8, keys)),
+        ("DualSense por Bluetooth", 0x0ce6, report(0x31, 78, 2, 9, keys)),
+        ("DualSense por Bluetooth, modo simples", 0x0df2, report(0x01, 78, 1, 5, keys)),
+        ("DualShock 4 no cabo", 0x09cc, report(0x01, 64, 1, 5, keys)),
+        ("DualShock 4 por Bluetooth", 0x05c4, report(0x11, 547, 3, 7, keys)),
+        ("DualShock 4 por Bluetooth, modo simples", 0x05c4, report(0x01, 547, 1, 5, keys)),
+    ];
+    for (what, id, r) in cases {
+        let p = sony_pad("x", id, &r).unwrap_or_else(|| panic!("{what}"));
+        assert_eq!(on(&p), [0, 2, 5, 6, 13, 15, 16], "{what}");
+        assert_eq!((p.axes[0], p.axes[1]), (-1.0, 1.0), "{what}");
+        assert!(p.axes[2].abs() < 0.01, "{what}");
+    }
+    // 8 é o direcional solto
+    let idle = sony_pad("x", 0x0ce6, &report(0x01, 64, 1, 8, [8, 0, 0])).unwrap();
+    assert_eq!(on(&idle), Vec::<usize>::new());
+}
+
+#[test]
+fn relatorio_estranho_nao_derruba_a_leitura() {
+    for r in [&[][..], &[0x01], &[0x31, 0, 0], &[0x05; 64], &[0x11; 8]] {
+        assert_eq!(sony_pad("x", 0x0ce6, r), None);
+        assert_eq!(sony_pad("x", 0x09cc, r), None);
+    }
+}
+
+#[test]
+fn controle_directinput_generico() {
+    let p = generic_pad("Arcade", &[1, 12, 13, 0, 900], Some(7), [0.0, -1.0]);
+    // o 13º botão pula o direcional, que ocupa de 12 a 15
+    assert_eq!(on(&p), [0, 11, 12, 14, 16]);
+    assert_eq!(p.axes, [0.0, -1.0, 0.0, 0.0]);
+    assert_eq!(on(&generic_pad("Arcade", &[], None, [0.0; 2])), Vec::<usize>::new());
+}
+
+#[test]
+fn limites_que_o_aparelho_declara() {
+    let byte = Range { min: 0, max: 255, bits: 8 };
+    assert_eq!((byte.axis(0), byte.axis(255)), (-1.0, 1.0));
+    // com sinal, e o máximo de 16 bits escrito como -1
+    let signed = Range { min: -32768, max: 32767, bits: 16 };
+    assert_eq!((signed.axis(0x8000), signed.axis(0x7fff)), (-1.0, 1.0));
+    assert_eq!(Range { min: 0, max: -1, bits: 16 }.axis(65535), 1.0);
+    assert_eq!(Range::default().axis(5), 0.0);
+    // o direcional conta de 0 a 7, de 1 a 8 ou de 0 a 3
+    assert_eq!(Range { min: 0, max: 7, bits: 4 }.hat(15), None);
+    assert_eq!(Range { min: 1, max: 8, bits: 4 }.hat(1), Some(0));
+    assert_eq!(Range { min: 1, max: 8, bits: 4 }.hat(0), None);
+    assert_eq!(Range { min: 0, max: 3, bits: 4 }.hat(2), Some(4));
+}
+
+#[test]
+fn o_mesmo_controle_tem_o_mesmo_nome_no_navegador() {
+    let name = pad_name("Wireless Controller", 0x054c, 0x09cc);
+    assert_eq!(name, "Wireless Controller (STANDARD GAMEPAD Vendor: 054c Product: 09cc)");
+    assert_eq!(pad_name(" ", 0x0079, 0x0006), "Controle (Vendor: 0079 Product: 0006)");
+    assert!(is_sony(0x054c, 0x0ce6) && !is_sony(0x054c, 0x0268) && !is_sony(0x0079, 0x0ce6));
+    // esses o XInput já lê
+    assert!(is_xinput(r"\\?\HID#VID_045E&PID_028E&IG_00#8&1"));
+    assert!(!is_xinput(r"\\?\HID#VID_054C&PID_0CE6&MI_03#8&1"));
 }
 
 #[test]
@@ -256,7 +381,7 @@ fn compacta_abre_no_pe_da_tela_ou_onde_a_pessoa_deixou_e_volta_ao_mesmo_lugar() 
     assert!(w.see_through.get() && w.overlay.get(), "sem barra de título e com o fundo por conta da interface");
     // trocar de modo não perde o tamanho normal
     toggle_compact(&st, &w, true, Mode::Fight, Some(Place { x: 30, y: 40 }));
-    assert_eq!(seen(&w), Some((30, 40, 360, 44)));
+    assert_eq!(seen(&w), Some((30, 40, 220, 36)));
     toggle_compact(&st, &w, false, Mode::Fight, None);
     assert_eq!(w.bounds(), Some(NORMAL));
     assert!(!w.see_through.get() && !w.on_top.get() && !w.overlay.get() && !w.maximized.get());

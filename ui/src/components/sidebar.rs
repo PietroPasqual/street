@@ -3,7 +3,7 @@ use leptos::prelude::*;
 use crate::components::backup::BackupDialog;
 use crate::components::icon::{BrandMark, Icon, IconName};
 use crate::components::switches::{ControlSwitch, NotationSwitch};
-use crate::state::{NAV_ITEMS, PageId, use_app};
+use crate::state::{PageId, use_app};
 use crate::update;
 
 pub fn icon_for(page: PageId) -> IconName {
@@ -13,6 +13,8 @@ pub fn icon_for(page: PageId) -> IconName {
         PageId::Personagens | PageId::Personagem => IconName::Fighter,
         PageId::Combos => IconName::Combos,
         PageId::Treino => IconName::Target,
+        PageId::Frames => IconName::Rhythm,
+        PageId::Fichas => IconName::Note,
     }
 }
 
@@ -20,34 +22,36 @@ pub fn icon_for(page: PageId) -> IconName {
 pub fn Sidebar() -> impl IntoView {
     let s = use_app();
     let active = move || match s.page() {
-        PageId::Personagem => PageId::Personagens,
+        PageId::Personagem | PageId::Fichas => PageId::Personagens,
         p => p,
     };
     let level = move || s.progress.with(|p| p.level);
     let game_tag = move || s.game.get().map(|g| format!("para {}", g.name)).unwrap_or_default();
-    let items = NAV_ITEMS
-        .iter()
-        .enumerate()
-        .map(|(i, &(id, label))| {
-            let n = i + 1;
-            view! {
-                <button
-                    type="button"
-                    class="nav__item"
-                    aria-current=move || (active() == id).then_some("page")
-                    aria-keyshortcuts=n.to_string()
-                    title=format!("Atalho: {n}")
-                    on:click=move |_| s.go(id, None)
-                >
-                    <Icon name=icon_for(id) />
-                    <span class="nav__label">{label}</span>
-                    <kbd class="nav__key" aria-hidden="true">
-                        {n}
-                    </kbd>
-                </button>
-            }
-        })
-        .collect_view();
+    let items = move || {
+        s.nav_items()
+            .iter()
+            .enumerate()
+            .map(|(i, &(id, label))| {
+                let n = i + 1;
+                view! {
+                    <button
+                        type="button"
+                        class="nav__item"
+                        aria-current=move || (active() == id).then_some("page")
+                        aria-keyshortcuts=n.to_string()
+                        title=format!("Atalho: {n}")
+                        on:click=move |_| s.go(id, None)
+                    >
+                        <Icon name=icon_for(id) />
+                        <span class="nav__label">{label}</span>
+                        <kbd class="nav__key" aria-hidden="true">
+                            {n}
+                        </kbd>
+                    </button>
+                }
+            })
+            .collect_view()
+    };
     view! {
         <aside class="sidebar">
             <div class="brand">

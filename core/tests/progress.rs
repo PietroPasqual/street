@@ -1,4 +1,5 @@
 use serde_json::{Value, json};
+use sf6_core::input::device::Device;
 use sf6_core::progress::{
     ControlMode, MAX_FAVORITES, NotationMode, PROGRESS_KEY, Progress, load_progress, save_progress, start_for,
     toggle_favorite, toggle_learned, with_last_character, with_last_combo, with_level,
@@ -149,10 +150,10 @@ fn nivel_estragado_descarta_so_ele() {
 
 #[test]
 fn progresso_novo_herda_a_notacao() {
-    let novo = start_for(None, NotationMode::Numpad);
+    let novo = start_for(None, &p(&[], NotationMode::Numpad, None, None));
     assert_eq!(novo.notation, NotationMode::Numpad);
     assert!(novo.learned.is_empty() && novo.level.is_none());
-    let salvo = start_for(Some(r#"{"learned":["a"],"notation":"arrows"}"#), NotationMode::Numpad);
+    let salvo = start_for(Some(r#"{"learned":["a"],"notation":"arrows"}"#), &p(&[], NotationMode::Numpad, None, None));
     assert_eq!(salvo.notation, NotationMode::Arrows);
     assert_eq!(salvo.learned, ["a"]);
 }
@@ -189,4 +190,24 @@ fn mains_estragados_descartam_so_eles() {
     let p =
         load_progress(Some(r#"{"learned":[],"notation":"arrows","favorites":["ryu",1,"ryu","","ken","jp","luke"]}"#));
     assert_eq!(p.favorites, ["ryu", "ken", "jp"]);
+}
+
+#[test]
+fn modo_botoes_e_aparelho_sao_salvos() {
+    let com = Progress { notation: NotationMode::Buttons, device: Some(Device::Playstation), ..default() };
+    let texto = save_progress(&com);
+    assert_eq!(serde_json::from_str::<Value>(&texto).unwrap()["device"], "playstation");
+    assert_eq!(load_progress(Some(&texto)), com);
+    let estragado = load_progress(Some(r#"{"learned":["a"],"notation":"buttons","device":"dreamcast"}"#));
+    assert_eq!((estragado.notation, estragado.device), (NotationMode::Buttons, None));
+    assert_eq!(estragado.learned, ["a"]);
+}
+
+#[test]
+fn o_aparelho_acompanha_a_troca_de_jogo() {
+    let antes = Progress { device: Some(Device::Keyboard), ..default() };
+    assert_eq!(start_for(None, &antes).device, Some(Device::Keyboard));
+    assert_eq!(start_for(Some(r#"{"learned":[]}"#), &antes).device, Some(Device::Keyboard));
+    let dele = start_for(Some(r#"{"learned":[],"device":"xbox"}"#), &antes);
+    assert_eq!(dele.device, Some(Device::Xbox));
 }

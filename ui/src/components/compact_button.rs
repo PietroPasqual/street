@@ -146,7 +146,8 @@ impl Compact {
         }
     }
 
-    fn say(self, text: String, error: bool) {
+    /// Um aviso por cima da janela compacta, por uns segundos.
+    pub fn say(self, text: String, error: bool) {
         let Some(id) = self.seq.try_get_value().map(|n| n + 1) else { return };
         self.seq.set_value(id);
         self.note.set(Some(Note { id, text, error }));

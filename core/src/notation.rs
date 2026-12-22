@@ -65,7 +65,7 @@ pub const SF6: Notation = Notation {
 pub const SF6_MODERN: Notation = Notation {
     style: Style::Numpad,
     buttons: &["SP", "L", "M", "H"],
-    mechanics: &["Auto", "SA1", "SA2", "SA3", "CA", "DRC", "DR", "DI", "DP", "OD", "PC", "TC", "j.", "dl."],
+    mechanics: &["Auto", "SA1", "SA2", "SA3", "CA", "DRC", "DR", "DI", "DP", "OD", "PC", "TC", "HJC", "j.", "dl."],
 };
 
 /// Guilty Gear -Strive-: P, K, S, H (Heavy Slash) e D (Dust), mais os Roman Cancels e os prefixos de posição.

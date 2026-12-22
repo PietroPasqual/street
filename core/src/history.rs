@@ -233,6 +233,19 @@ impl History {
         }
     }
 
+    /// Os golpes do combo mudaram: o ritmo da rota antiga não serve para a nova. Os dias de treino ficam.
+    pub fn forget_rhythm(&mut self, combo_id: &str) {
+        self.forget_confirmed(combo_id);
+        if let Some(practice) = self.combos.get_mut(combo_id) {
+            practice.hits.clear();
+        }
+    }
+
+    /// O combo foi apagado: outro com o mesmo nome começa do zero.
+    pub fn forget(&mut self, combo_id: &str) {
+        self.combos.remove(combo_id);
+    }
+
     /// Combos treinados e parados há dias, dos mais treinados para os menos.
     pub fn stale(&self, today: i32) -> Vec<Stale> {
         let mut out: Vec<Stale> = self

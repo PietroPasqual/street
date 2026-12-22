@@ -1,5 +1,6 @@
 import { expect, test, type Page } from './fixtures-ggst';
 import { test as limpo } from '@playwright/test';
+import { tocar, toque } from './teclas';
 
 const nav = (page: Page, name: string) => page.getByRole('navigation').getByRole('button', { name, exact: true }).click();
 const trocarPara = async (page: Page, jogo: RegExp) => {
@@ -88,16 +89,65 @@ test('último lutador de outro jogo não quebra o início nem o treino', async (
   await expect(page.getByRole('heading', { name: 'Treine o que importa.' })).toBeVisible();
   await expect(page.getByRole('button', { name: /^Continuar com/ })).toHaveCount(0);
   await nav(page, 'Treino');
-  await expect(page.getByText(/chega na próxima versão/)).toBeVisible();
+  await expect(page.getByTestId('live')).toBeVisible();
 });
 
-test('treino do Strive só mostra o combo', async ({ page }) => {
+test('treino do Strive lê gatling, especial e Roman Cancel', async ({ page }) => {
   await page.goto('/');
   await nav(page, 'Treino');
-  await expect(page.getByText(/A leitura dos comandos do Guilty Gear -Strive- chega na próxima versão/)).toBeVisible();
-  await expect(page.locator('.input .cap--btn').first()).toBeVisible();
-  await expect(page.getByRole('button', { name: /Calibrar/ })).toHaveCount(0);
-  await expect(page.getByRole('button', { name: /Estou do lado direito/ })).toHaveCount(0);
+  await expect(page.getByTestId('live').locator('[data-button]')).toHaveText(['P', 'K', 'S', 'H', 'D']);
+  await page.getByRole('button', { name: 'Movimentos' }).click();
+  // W/A/S/D; J U I O L = P K S H D
+  await tocar(page, [
+    [0, 's', true],
+    [40, 'd', true],
+    [80, 's', false],
+    ...toque(110, 'j'),
+    [160, 'd', false],
+  ]);
+  await expect(page.locator('.board__status')).toHaveText('Acertou!');
+  await page.getByLabel('Movimento').selectOption({ label: 'Roman Cancel (5H > RC)' });
+  await tocar(page, [...toque(0, 'o'), ...toque(200, 'j'), ...toque(202, 'u'), ...toque(204, 'i')]);
+  await expect(page.locator('.board__status')).toHaveText('Acertou!');
+  await expect(page.locator('.steps .step[data-status="ok"]')).toHaveCount(2);
+});
+
+test('no Strive cima vence baixo, e a escolha não muda a do Street Fighter 6', async ({ page }) => {
+  await page.goto('/');
+  await nav(page, 'Treino');
+  await page.getByText('Calibrar teclas e botões').click();
+  const regra = page.getByLabel('Cima e baixo apertados juntos');
+  await expect(regra).toHaveValue('up');
+  await regra.selectOption('neutral');
+  const chaves = await page.evaluate(() => [localStorage.getItem('hitconfirm:socd:ggst'), localStorage.getItem('hitconfirm:socd')]);
+  expect(chaves).toEqual(['neutral', null]);
+  await expect(page.getByRole('row', { name: /Roman Cancel \(P\+K\+S\)/ })).toContainText('Nada');
+});
+
+test('a luta do Strive só grava e a revisão fala os botões do Strive', async ({ page }) => {
+  await page.goto('/');
+  await nav(page, 'Treino');
+  await page.getByLabel('Personagem').selectOption({ label: 'Sol Badguy' });
+  await page.getByRole('combobox', { name: 'Combo', exact: true }).selectOption({ label: 'Chute rápido' });
+  await page.getByRole('group', { name: 'Modo da leitura' }).getByRole('button', { name: 'Luta' }).click();
+  // 5K > 6S > 214S, mas no fim veio 214H
+  await tocar(page, [
+    ...toque(0, 'u'),
+    [100, 'd', true],
+    ...toque(200, 'i'),
+    [240, 'd', false],
+    [260, 's', true],
+    [300, 'a', true],
+    [340, 's', false],
+    ...toque(380, 'o'),
+    [420, 'a', false],
+  ]);
+  await page.waitForTimeout(700);
+  await expect(page.locator('.board__status')).toHaveText('Gravando a luta.');
+  await page.getByRole('button', { name: 'Encerrar e revisar' }).click();
+  const revisao = page.getByRole('region', { name: 'Revisão da luta' });
+  await expect(revisao).toContainText('veio H no lugar de S');
+  await expect(revisao).not.toContainText(/\b[LMH][PK]\b/);
 });
 
 test('controles do Strive sem Clássico ou Moderno', async ({ page }) => {
@@ -158,7 +208,7 @@ test('treino do Strive tem janela compacta por cima do jogo no app desktop', asy
 test('no navegador o treino do Strive não oferece janela compacta', async ({ page }) => {
   await page.goto('/');
   await nav(page, 'Treino');
-  await expect(page.getByText(/chega na próxima versão/)).toBeVisible();
+  await expect(page.getByTestId('live')).toBeVisible();
   await expect(page.getByRole('button', { name: 'Janela compacta' })).toHaveCount(0);
 });
 
@@ -169,5 +219,5 @@ test('início e controle do Guilty Gear -Strive-: novidades anunciadas e botões
   await page.getByRole('navigation').getByRole('button', { name: 'Controles', exact: true }).click();
   await page.getByRole('tab', { name: 'Controle e Arcade Stick' }).click();
   await expect(page.getByRole('heading', { name: 'Botões padrão do jogo' })).toBeVisible();
-  await expect(page.getByText('RB / R1', { exact: true })).toBeVisible();
+  await expect(page.locator('.keymap').first().getByText('RB / R1', { exact: true })).toBeVisible();
 });

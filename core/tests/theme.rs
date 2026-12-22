@@ -326,11 +326,21 @@ fn todo_token_usado_existe() {
         TOKENS.contains(&needle)
             || SHEETS.iter().any(|(_, css)| css.contains(&needle) || css.contains(&format!("@property --{name} ")))
     };
-    let from_markup = ["at", "fighter", "ambient", "i", "len", "d", "v", "n"];
+    let from_markup = ["at", "fighter", "ambient", "i", "len", "letters", "d", "v", "n"];
     for (file, css) in SHEETS.iter().chain([&("tokens.css", TOKENS)]) {
         for (at, _) in css.match_indices("var(--") {
             let name: String = css[at + 6..].chars().take_while(|c| c.is_ascii_alphanumeric() || *c == '-').collect();
             assert!(defined(&name) || from_markup.contains(&name.as_str()), "{file}: --{name}");
         }
     }
+}
+
+/// Sem animação presa à rolagem (WebKitGTK), o esmaecido das pontas da fita ficaria parado no lado errado.
+#[test]
+fn a_ponta_esmaecida_da_fita_so_vale_onde_ha_animacao_por_rolagem() {
+    let css = SHEETS.iter().find(|(name, _)| *name == "signature.css").unwrap().1;
+    let guard = css.find("@supports (animation-timeline: scroll(self inline))").expect("a guarda do @supports");
+    let masks: Vec<usize> = css.match_indices("var(--fade-l), black").map(|(at, _)| at).collect();
+    assert_eq!(masks.len(), 1);
+    assert!(masks[0] > guard && css[guard..masks[0]].matches('}').count() == 0, "a máscara fica dentro do @supports");
 }

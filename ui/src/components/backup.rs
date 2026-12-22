@@ -12,7 +12,7 @@ fn now_iso() -> String {
 }
 
 /// No navegador: baixa o texto como arquivo.
-fn download(name: &str, text: &str) -> Option<()> {
+pub fn download(name: &str, text: &str) -> Option<()> {
     let parts = js_sys::Array::of1(&JsValue::from_str(text));
     let opts = web_sys::BlobPropertyBag::new();
     opts.set_type("application/json");
@@ -119,7 +119,7 @@ pub fn BackupDialog() -> impl IntoView {
         <dialog class="backup" node_ref=dialog aria-labelledby="backup-title">
             <h2 id="backup-title">"Backup"</h2>
             <p class="backup__lede">
-                "O Hit Confirm guarda tudo só neste computador. O backup junta num arquivo o jogo escolhido, o progresso de cada jogo, o histórico de treino e a calibração, para levar a outro PC ou guardar antes de formatar."
+                "O Hit Confirm guarda tudo só neste computador. O backup junta num arquivo o jogo escolhido, o progresso de cada jogo, o histórico de treino, os seus combos, as fichas de matchup e a calibração, para levar a outro PC ou guardar antes de formatar."
             </p>
             <div class="backup__row">
                 <button type="button" class="btn btn--primary btn--small" on:click=export>"Exportar backup"</button>

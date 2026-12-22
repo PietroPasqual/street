@@ -94,9 +94,15 @@ pub struct Combo {
     /// Versão simplificada do combo (Moderno no SF6, NEXUS no Strive).
     #[serde(default)]
     pub modern_input: Option<String>,
+    /// Golpes que o controle simplificado não tem: com eles, o combo só sai no Clássico.
+    #[serde(default)]
+    pub modern_missing: Vec<String>,
     pub difficulty: u8,
     pub resource: Resource,
     pub damage: Option<u32>,
+    /// Dano nos botões do controle simplificado (ver docs/superpowers/specs/2026-12-22-dano-moderno-nexus-design.md).
+    #[serde(default)]
+    pub modern_damage: Option<u32>,
     pub position: Option<String>,
     pub tip: String,
     pub review: Option<bool>,
@@ -113,6 +119,31 @@ impl Combo {
             crate::progress::ControlMode::Modern => self.modern_input.as_deref().unwrap_or(&self.input),
             crate::progress::ControlMode::Classic => &self.input,
         }
+    }
+
+    /// Está escrito nos botões do controle simplificado? Sem versão nele, o combo aparece no Clássico.
+    pub fn is_modern_in(&self, mode: crate::progress::ControlMode) -> bool {
+        mode == crate::progress::ControlMode::Modern && self.modern_input.is_some()
+    }
+
+    /// Dano da versão mostrada. Sem número para o controle simplificado, não mostra o do Clássico no lugar.
+    pub fn damage_for(&self, mode: crate::progress::ControlMode) -> Option<u32> {
+        if self.is_modern_in(mode) { self.modern_damage } else { self.damage }
+    }
+
+    /// Por que o combo não tem versão no controle simplificado (`label`: "Moderno", "NEXUS").
+    pub fn modern_gap(&self, label: &str) -> Option<String> {
+        if self.modern_input.is_some() {
+            return None;
+        }
+        Some(match self.modern_missing.as_slice() {
+            [] if crate::own_combos::is_own(&self.id) => {
+                format!("Você não escreveu a versão {label}. Os botões acima são do Clássico.")
+            }
+            [] => format!("Ainda sem versão {label} conferida. Os botões acima são do Clássico."),
+            [one] => format!("Só sai no Clássico: o {label} não tem o {one}."),
+            [rest @ .., last] => format!("Só sai no Clássico: o {label} não tem o {} nem o {last}.", rest.join(", o ")),
+        })
     }
 }
 
@@ -165,8 +196,17 @@ pub struct DeviceGuide {
     #[serde(default, rename = "layoutTitle")]
     pub layout_title: Option<String>,
     pub layout: Vec<LayoutKey>,
+    /// Outras listas de teclas: o controle simplificado e as ações de mais de um botão.
+    #[serde(default)]
+    pub more: Vec<LayoutGroup>,
     pub settings: Vec<Setting>,
     pub tips: Vec<String>,
+}
+
+#[derive(Clone, Debug, PartialEq, Deserialize)]
+pub struct LayoutGroup {
+    pub title: String,
+    pub layout: Vec<LayoutKey>,
 }
 
 #[derive(Clone, Debug, PartialEq, Deserialize)]
@@ -348,6 +388,11 @@ pub fn characters() -> &'static [Character] {
     content().characters()
 }
 
+/// O combo e de quem ele é.
+pub fn get_combo(id: &str) -> Option<(&'static Character, &'static Combo)> {
+    characters().iter().find_map(|c| Some((c, c.combos.iter().find(|x| x.id == id)?)))
+}
+
 pub fn get_character(id: &str) -> Option<&'static Character> {
     content().get_character(id)
 }
@@ -437,6 +482,16 @@ pub fn slug(s: &str) -> String {
         }
     }
     out
+}
+
+/// As iniciais que tomam o lugar do retrato: "Sol Badguy" → "SB", "Ryu" → "RY".
+pub fn monogram(name: &str) -> String {
+    let mut words = name.split(|c: char| !c.is_alphanumeric()).filter(|w| !w.is_empty());
+    let first = words.next().unwrap_or_default();
+    let start = first.chars().take(1);
+    let next: String =
+        words.next().map_or_else(|| first.chars().skip(1).take(1).collect(), |w| w.chars().take(1).collect());
+    start.chain(next.chars()).flat_map(char::to_uppercase).collect()
 }
 
 /// Para a busca: sem acento, sem pontos, espaços e hífens, em minúsculas ("E. Honda" → "ehonda").

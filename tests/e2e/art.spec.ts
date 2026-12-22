@@ -64,3 +64,29 @@ test('o texto da faixa não passa por cima do retrato', async ({ page }) => {
     expect(box.x + box.width, sel).toBeLessThanOrEqual(img.x + img.width * 0.2);
   }
 });
+
+test('as iniciais tomam o lugar dos retratos em todo o app, e a escolha fica', async ({ page }) => {
+  await fresh(page);
+  await nav(page, 'Personagens');
+  await page.keyboard.press('Control+k');
+  await page.getByRole('combobox').fill('iniciais');
+  await page.getByRole('option', { name: 'Mostrar iniciais no lugar dos retratos' }).click();
+  const elenco = page.getByRole('list', { name: 'Elenco' });
+  await expect(elenco.locator('.tile__portrait.monogram')).toHaveCount(30);
+  await expect(elenco.locator('.tile__portrait').first()).toHaveAttribute('aria-hidden', 'true');
+
+  // ao abrir de novo, nenhuma imagem oficial é pedida
+  const pedidas: string[] = [];
+  page.on('request', (r) => r.url().includes('/art/') && pedidas.push(r.url()));
+  await page.goto('/');
+  await nav(page, 'Personagens');
+  await page.getByRole('button', { name: /^Chun-Li/ }).click();
+  await expect(page.locator('.detail__portrait')).toHaveText('CL');
+  await nav(page, 'Início');
+  await expect(page.locator('.hero__portrait')).toHaveText('CL');
+  await nav(page, 'Combos');
+  await expect(page.locator('.combo__face').first()).toHaveText('RY');
+  await page.getByRole('button', { name: 'Trocar jogo' }).click();
+  await expect(page.locator('.game__portrait')).toHaveText(['SF6', 'T8', 'GGST']);
+  expect(pedidas).toEqual([]);
+});

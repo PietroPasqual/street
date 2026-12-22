@@ -1,6 +1,8 @@
 # Janela compacta com Treino e Luta, e leitura mais fiel
 
 Estado: aprovado pelo dono do projeto em 22/12/2026. Plano em `docs/superpowers/plans/2026-12-22-treino-luta.md`.
+O modo Luta descrito aqui (360 × 44, conta e resultado aceso) foi trocado pela gravação muda com revisão depois:
+`2026-12-22-revisao-pos-luta-design.md`.
 
 ## Por quê
 

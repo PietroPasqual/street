@@ -16,10 +16,10 @@ test('primeira abertura mostra a escolha de jogo sem menu', async ({ page }) => 
   await expect(jogos(page).getByText('Em breve')).toHaveCount(0);
 });
 
-test('tekken 8 abre com 43 lutadores, só combos', async ({ page }) => {
+test('tekken 8 abre com 43 lutadores', async ({ page }) => {
   await page.goto('/');
   const tekken = jogos(page).getByRole('button', { name: /Tekken 8/ });
-  await expect(tekken).toContainText('43 lutadores e combos');
+  await expect(tekken).toContainText('43 lutadores, combos e treino');
   await tekken.click();
   expect(await page.evaluate(() => localStorage.getItem('hitconfirm:jogo'))).toBe('tekken8');
 });

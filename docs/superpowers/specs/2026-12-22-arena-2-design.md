@@ -1,5 +1,10 @@
 # Hit Confirm — Redesign Visual "Arena 2.0"
 
+> **Histórico.** Este documento orientou o visual, mas os trechos de código e as listas de arquivos dele não valem mais. O app vigente
+> é Leptos/Rust com 3 jogos (Street Fighter 6, Tekken 8 e Guilty Gear -Strive-): as cores ficam em `ui/styles/tokens.css` e os
+> componentes em `ui/src/components/`. Não use os exemplos daqui como base; para o estado atual, veja o `README.md`.
+
+
 Documento de direção de arte, UX e especificação técnica para transformar o visual do **Hit Confirm** (desktop Tauri / WebView2 para *Street Fighter 6* e *Guilty Gear Strive*) em uma interface chamativa, memorável e com presença de **broadcast de torneio + HUD de arcade**, mantendo leveza real em jogo (`720×560`, DPI alto e overlay flutuante `F2`/`F4`).
 
 ---

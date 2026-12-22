@@ -36,8 +36,6 @@ pub struct Game {
     /// Rótulo do controle simplificado (ex.: "Moderno", "NEXUS").
     pub modern_label: &'static str,
     pub modern_notation: &'static Notation,
-    /// O Treino lê teclado, controle e hitbox neste jogo.
-    pub reads_inputs: bool,
 }
 
 /// Situações dos jogos 2D (SF6 e Strive).
@@ -69,7 +67,6 @@ pub const GAMES: [Game; 3] = [
         has_modern: true,
         modern_label: "Moderno",
         modern_notation: &notation::SF6_MODERN,
-        reads_inputs: true,
     },
     Game {
         id: "tekken8",
@@ -89,7 +86,6 @@ pub const GAMES: [Game; 3] = [
         has_modern: false,
         modern_label: "",
         modern_notation: &notation::TEKKEN,
-        reads_inputs: false,
     },
     Game {
         id: "ggst",
@@ -109,7 +105,6 @@ pub const GAMES: [Game; 3] = [
         has_modern: true,
         modern_label: "NEXUS",
         modern_notation: &notation::GGST_NEXUS,
-        reads_inputs: false,
     },
 ];
 

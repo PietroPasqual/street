@@ -1,16 +1,25 @@
 use leptos::html::Main;
 use leptos::prelude::*;
-use sf6_core::data::{Character, Content, content_for};
+use sf6_core::data::{Character, Combo, Content, content_for};
+use sf6_core::diary::Diary;
 use sf6_core::filters::by_difficulty;
 use sf6_core::games::{GAME_KEY, GAMES, Game};
 use sf6_core::history::History;
 use sf6_core::hud::HudPrefs;
+use sf6_core::input::bindings::{Bindings, load_bindings_for};
+use sf6_core::input::device::Device;
+use sf6_core::input::layout::Layout;
+use sf6_core::moves::has_frames;
 use sf6_core::notation::Notation;
+use sf6_core::own_combos::{OWN_KEY, OwnCombos, is_own};
 use sf6_core::progress::{
     ControlMode, MAX_FAVORITES, NotationMode, Progress, start_for, toggle_favorite, toggle_learned,
     with_last_character, with_last_combo, with_level,
 };
 use sf6_core::quiz::Level;
+use sf6_core::review::FightLog;
+use sf6_core::session::Session;
+use sf6_core::sheets::{Pair, SHEETS_KEY, Sheet, Sheets};
 use sf6_core::version::Updates;
 use wasm_bindgen::JsCast;
 use web_sys::{Element, HtmlElement};
@@ -26,19 +35,27 @@ pub enum PageId {
     Personagem,
     Combos,
     Treino,
+    /// Tabela de frames, punição, okizeme e quiz. O alvo da rota é a aba.
+    Frames,
+    /// Ficha de matchup, sem lugar no menu. O alvo da rota é "meu-lutador/rival"; sem rival, a ficha geral.
+    Fichas,
     /// Escolha do jogo de luta (tela cheia, sem menu).
     Jogos,
     /// Quiz de nível (tela cheia, sem menu).
     Quiz,
 }
 
-/// Telas do menu, na ordem dos atalhos 1–5.
-pub const NAV_ITEMS: [(PageId, &str); 5] = [
+/// O armazenamento do navegador não aceitou.
+const NO_ROOM: &str = "Não deu para guardar: o armazenamento do app está cheio ou bloqueado.";
+
+/// Telas do menu, na ordem dos atalhos 1–6. A última só existe nos jogos com tabela de frames.
+const NAV_ITEMS: [(PageId, &str); 6] = [
     (PageId::Inicio, "Início"),
     (PageId::Controles, "Controles"),
     (PageId::Personagens, "Personagens"),
     (PageId::Combos, "Combos"),
     (PageId::Treino, "Treino"),
+    (PageId::Frames, "Frames"),
 ];
 
 /// Filtros da lista de Combos, guardados enquanto o app está aberto; trocar de jogo os zera.
@@ -141,15 +158,30 @@ pub struct Drawer {
     pub unread: Option<(String, &'static str)>,
 }
 
+/// Uma luta gravada: durante a luta ela só cresce; depois, é o que a revisão mostra.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Recording {
+    pub combo_id: String,
+    pub log: FightLog,
+    pub session: Session,
+}
+
 /// O dia de hoje no fuso do computador, contado desde 01/01/1970.
 pub fn today() -> i32 {
     let now = js_sys::Date::new_0();
     ((now.get_time() - now.get_timezone_offset() * 60_000.0) / 86_400_000.0).floor() as i32
 }
 
+/// A calibração salva de um jogo.
+pub fn saved_keys(layout: Layout) -> Bindings {
+    load_bindings_for(layout, storage::get(layout.bindings_key()).as_deref())
+}
+
 #[derive(Clone, Copy)]
 pub struct AppState {
     pub progress: RwSignal<Progress>,
+    /// A calibração do jogo em uso; o modo Botões mostra os botões dela.
+    pub keys: RwSignal<Bindings>,
     pub learned_set: Memo<std::collections::HashSet<String>>,
     pub route: RwSignal<Route>,
     /// Jogo escolhido; `None` até a pessoa passar pela tela de escolha.
@@ -165,6 +197,13 @@ pub struct AppState {
     pub hud: RwSignal<HudPrefs>,
     /// Os acertos de cada combo, por dia.
     pub history: RwSignal<History>,
+    /// A última luta gravada, enquanto a pessoa não fecha a revisão. Sair do Treino não a perde.
+    pub review: RwSignal<Option<Recording>>,
+    pub diary: RwSignal<Diary>,
+    /// Os combos que a pessoa escreveu.
+    pub own: RwSignal<OwnCombos>,
+    /// Fichas de matchup; `None` até alguma tela precisar delas.
+    pub sheets: RwSignal<Option<Sheets>>,
     /// A última versão publicada que o app viu.
     pub updates: RwSignal<Updates>,
 }
@@ -220,16 +259,115 @@ impl AppState {
 
     pub fn toggle(&self, combo_id: &str) {
         self.progress.update(|p| *p = toggle_learned(p, combo_id));
-        let content = content_for(self.game.get_untracked().unwrap_or(&GAMES[0]).id);
-        let Some(row) = content.all_combos().iter().find(|c| c.combo.id == combo_id) else { return };
-        let Some(fighter) = content.get_character(&row.character_id) else { return };
+        let Some((fighter, combo)) = untrack(|| self.find_combo(combo_id)) else { return };
         let (now, done) = self.progress.with_untracked(|p| {
             let learned = |id: &str| p.learned.iter().any(|x| x == id);
             (learned(combo_id), fighter.combos.iter().filter(|c| learned(&c.id)).count())
         });
         let what = if now { "aprendido" } else { "voltou para os que faltam" };
-        let count = format!("{}: {done} de {} combos aprendidos", fighter.name, fighter.combos.len());
-        self.toasts.done(format!("{}: {what}", row.combo.name), Some(count));
+        // os próprios não entram na conta do lutador
+        let count = (!is_own(combo_id))
+            .then(|| format!("{}: {done} de {} combos aprendidos", fighter.name, fighter.combos.len()));
+        self.toasts.done(format!("{}: {what}", combo.name), count);
+    }
+
+    /// O combo e de quem ele é, do app ou escrito pela pessoa, no jogo em uso.
+    pub fn find_combo(&self, id: &str) -> Option<(&'static Character, &'static Combo)> {
+        let content = self.content();
+        if is_own(id) {
+            let game = self.current_game().id;
+            return self.own.with(|own| {
+                let (fighter, combo) = own.find(game, id)?;
+                Some((content.get_character(fighter)?, combo))
+            });
+        }
+        content.characters().iter().find_map(|c| Some((c, c.combos.iter().find(|x| x.id == id)?)))
+    }
+
+    /// O combo é de outro jogo?
+    pub fn is_elsewhere(&self, id: &str) -> bool {
+        let here = self.current_game().id;
+        self.find_combo(id).is_none()
+            && GAMES.iter().filter(|g| g.id != here).any(|g| {
+                self.own.with(|own| own.find(g.id, id).is_some())
+                    || content_for(g.id).characters().iter().any(|c| c.combos.iter().any(|x| x.id == id))
+            })
+    }
+
+    /// Os combos que a pessoa escreveu para um lutador.
+    pub fn own_combos_of(&self, fighter: &'static Character) -> Vec<&'static Combo> {
+        self.own.with(|own| own.of(self.current_game().id, &fighter.id))
+    }
+
+    /// Os combos de um lutador: os do app e, depois, os da pessoa.
+    pub fn combos_of(&self, fighter: &'static Character) -> Vec<&'static Combo> {
+        fighter.combos.iter().chain(self.own_combos_of(fighter)).collect()
+    }
+
+    /// Muda os combos próprios e guarda. Sem espaço no armazenamento, nada muda.
+    pub fn change_own<T>(&self, change: impl FnOnce(&mut OwnCombos) -> Result<T, String>) -> Result<T, String> {
+        let mut own = self.own.get_untracked();
+        let out = change(&mut own)?;
+        if !storage::try_set(OWN_KEY, &own.save()) {
+            return Err(NO_ROOM.to_owned());
+        }
+        self.own.set(own);
+        Ok(out)
+    }
+
+    /// Lê as fichas guardadas, se nenhuma tela precisou delas ainda.
+    pub fn load_sheets(&self) {
+        if self.sheets.with_untracked(Option::is_none) {
+            self.sheets.set(Some(Sheets::load(storage::get(SHEETS_KEY).as_deref())));
+        }
+    }
+
+    pub fn sheet(&self, pair: &Pair) -> Sheet {
+        self.sheets.with(|s| s.as_ref().map(|s| s.open(pair)).unwrap_or_default())
+    }
+
+    /// Os pares com ficha no jogo em uso, com os lutadores que ainda existem. Sem rival, a ficha geral.
+    pub fn sheet_pairs(&self) -> Vec<(&'static Character, Option<&'static Character>)> {
+        let content = self.content();
+        let pairs = self.sheets.with(|s| s.as_ref().map(|s| s.pairs(self.current_game().id)).unwrap_or_default());
+        pairs
+            .iter()
+            .filter_map(|p| {
+                let rival = content.get_character(&p.rival);
+                (p.rival.is_empty() || rival.is_some()).then_some((content.get_character(&p.me)?, rival))
+            })
+            .collect()
+    }
+
+    /// Muda uma ficha e guarda. Sem espaço, nada muda.
+    pub fn change_sheet(&self, pair: &Pair, change: impl FnOnce(&mut Sheet)) -> Result<(), String> {
+        self.load_sheets();
+        let mut sheets = self.sheets.get_untracked().unwrap_or_default();
+        let mut sheet = sheets.open(pair);
+        change(&mut sheet);
+        if !sheets.put(pair, sheet) {
+            return Err("Você chegou ao limite de fichas. Apague uma que não usa.".to_owned());
+        }
+        if !storage::try_set(SHEETS_KEY, &sheets.save()) {
+            return Err(NO_ROOM.to_owned());
+        }
+        self.sheets.set(Some(sheets));
+        Ok(())
+    }
+
+    pub fn open_sheet(&self, me: &'static Character, rival: Option<&'static Character>) {
+        let rival = rival.map_or("", |r| r.id.as_str());
+        self.go(PageId::Fichas, Some(format!("{}/{rival}", me.id)));
+    }
+
+    /// Com quem a pessoa enfrenta este rival: o primeiro main, senão o lutador do último combo treinado ou o de uma
+    /// ficha que ela já escreveu. A tela da ficha deixa trocar.
+    pub fn me_against(&self, rival: &Character) -> &'static Character {
+        let last = self.progress.with(|p| p.last_combo.clone()).and_then(|id| self.find_combo(&id)).map(|x| x.0);
+        let written = self.sheet_pairs().into_iter().map(|x| x.0);
+        let known = self.mains().into_iter().chain(last).chain(written).chain([self.my_fighter()]);
+        let mut all = known.chain(self.content().characters());
+        all.find(|c| c.id != rival.id).unwrap_or_else(|| self.my_fighter())
     }
 
     pub fn is_main(&self, character_id: &str) -> bool {
@@ -253,6 +391,10 @@ impl AppState {
     /// Primeiro degrau do primeiro main com combos: onde o Treino abre quando ainda não há último combo.
     pub fn first_main_combo(&self) -> Option<String> {
         self.mains().into_iter().find(|c| !c.combos.is_empty()).map(|c| by_difficulty(&c.combos)[0].id.clone())
+    }
+
+    pub fn set_device(&self, device: Device) {
+        self.progress.update(|p| p.device = Some(device));
     }
 
     pub fn set_notation(&self, notation: NotationMode) {
@@ -309,6 +451,11 @@ impl AppState {
         self.game.get().unwrap_or(&GAMES[0])
     }
 
+    /// Os botões e a leitura do jogo em uso.
+    pub fn layout(&self) -> Layout {
+        Layout::of(self.current_game().id)
+    }
+
     pub fn content(&self) -> &'static Content {
         content_for(self.current_game().id)
     }
@@ -326,9 +473,10 @@ impl AppState {
             self.combos.set(CombosView::default());
         }
         if self.game.get_untracked().unwrap_or(&GAMES[0]).progress_key != game.progress_key {
-            let notation = self.progress.with_untracked(|p| p.notation);
-            self.progress.set(start_for(storage::get(game.progress_key).as_deref(), notation));
+            let next = self.progress.with_untracked(|p| start_for(storage::get(game.progress_key).as_deref(), p));
+            self.progress.set(next);
         }
+        self.keys.set(saved_keys(Layout::of(game.id)));
         self.game.set(Some(game));
         let next = if self.progress.with_untracked(|p| p.level.is_none() && !p.quiz_skipped) {
             PageId::Quiz
@@ -338,7 +486,22 @@ impl AppState {
         self.go(next, None);
     }
 
-    /// Telas sem menu lateral e sem atalhos 1–5.
+    /// As telas do menu no jogo em uso.
+    pub fn nav_items(&self) -> &'static [(PageId, &'static str)] {
+        let all = if has_frames(self.current_game().id) { NAV_ITEMS.len() } else { NAV_ITEMS.len() - 1 };
+        &NAV_ITEMS[..all]
+    }
+
+    /// Com que lutador a pessoa joga: o último aberto, senão o primeiro main, senão o primeiro da lista.
+    pub fn my_fighter(&self) -> &'static Character {
+        let content = self.content();
+        self.progress
+            .with(|p| p.last_character.as_deref().and_then(|id| content.get_character(id)))
+            .or_else(|| self.mains().into_iter().next())
+            .unwrap_or(&content.characters()[0])
+    }
+
+    /// Telas sem menu lateral e sem atalhos 1–6.
     pub fn full_screen(&self) -> bool {
         matches!(self.page(), PageId::Jogos | PageId::Quiz)
     }

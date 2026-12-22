@@ -79,6 +79,20 @@ fn o_acerto_confirmado_vence_o_costume_ate_ser_esquecido() {
 }
 
 #[test]
+fn mudar_a_rota_esquece_o_ritmo_e_apagar_esquece_tudo() {
+    let mut h = History::default();
+    h.record("meu-x", 100, Mode::Train, true, 1);
+    (0..MIN_HITS).for_each(|_| h.hit("meu-x", &gaps(200.0, 300.0)));
+    h.confirm("meu-x");
+    h.teach("meu-x", 3, 1, 250.0);
+    h.forget_rhythm("meu-x");
+    let p = h.practice("meu-x").unwrap();
+    assert_eq!((p.tempo(3), p.taught(3), p.total(Mode::Train)), (None, 0, tally(1, 1)));
+    h.forget("meu-x");
+    assert!(h.practice("meu-x").is_none());
+}
+
+#[test]
 fn cedo_e_tarde_a_partir_de_cinco_frames() {
     let at = |g: f64| pace(g * FRAME_MS, 30.0 * FRAME_MS);
     assert_eq!(at(25.0), Some(Pace::Early(5)));

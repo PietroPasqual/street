@@ -41,7 +41,11 @@ fn tras_segurado_nao_da_drive_rush() {
         let v = judge(&steps, &rush(dir), Some(400.0 * FRAME_MS));
         assert!(v.done && !v.success);
         assert_eq!(v.finished[0].failed_step, Some(1));
-        assert_eq!(v.reasons[0].as_deref(), Some("Trás segurado: o Drive Rush não sai."), "{dir}");
+        assert_eq!(
+            v.causes[0].as_ref().map(ToString::to_string).as_deref(),
+            Some("Trás segurado: o Drive Rush não sai."),
+            "{dir}"
+        );
     }
 }
 

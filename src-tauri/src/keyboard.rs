@@ -6,15 +6,17 @@
 
 use std::collections::HashSet;
 use std::sync::mpsc::{Receiver, Sender, channel};
-use std::sync::{Arc, Mutex};
-use std::time::{SystemTime, UNIX_EPOCH};
+use std::sync::{Arc, Mutex, OnceLock};
+use std::time::Instant;
 
 use serde::Serialize;
 use tauri::{AppHandle, Emitter, Runtime};
 
-/// Hora do sistema em ms desde 1970: a interface converte para o seu `performance.now()`.
-pub fn epoch_ms() -> f64 {
-    SystemTime::now().duration_since(UNIX_EPOCH).map(|d| d.as_secs_f64() * 1000.0).unwrap_or(0.0)
+/// Ms desde a primeira leitura, num relógio que só anda para a frente: acertar a hora do Windows no meio do treino não
+/// mexe nele. A interface acha a diferença para o `performance.now()` dela (`sf6_core::clock`).
+pub fn clock_ms() -> f64 {
+    static START: OnceLock<Instant> = OnceLock::new();
+    START.get_or_init(Instant::now).elapsed().as_secs_f64() * 1000.0
 }
 
 /// Deixa passar só as teclas calibradas e tira a repetição automática.
@@ -62,6 +64,14 @@ pub struct StartResult {
     pub ok: bool,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub error: Option<String>,
+    /// A hora da resposta em [`clock_ms`]: a primeira medida da diferença entre os relógios.
+    pub at: f64,
+}
+
+impl StartResult {
+    fn of(result: Result<(), String>) -> Self {
+        StartResult { ok: result.is_ok(), error: result.err(), at: clock_ms() }
+    }
 }
 
 /// Estado do leitor global.
@@ -75,7 +85,7 @@ pub struct Keyboard {
 impl Keyboard {
     pub fn start<R: Runtime>(&mut self, app: &AppHandle<R>, codes: &[String]) -> StartResult {
         if !sf6_core::bridge::valid_codes(codes) {
-            return StartResult { ok: false, error: Some("teclas inválidas".into()) };
+            return StartResult::of(Err("teclas inválidas".into()));
         }
         self.filter.lock().unwrap_or_else(|e| e.into_inner()).set_allowed(codes);
         let tx = self.tx.get_or_insert_with(|| {
@@ -88,20 +98,20 @@ impl Keyboard {
                 Ok(h) => self.backend = Some(h),
                 Err(e) => {
                     self.filter.lock().unwrap_or_else(|e| e.into_inner()).clear();
-                    return StartResult { ok: false, error: Some(e) };
+                    return StartResult::of(Err(e));
                 }
             }
         }
-        StartResult { ok: true, error: None }
+        StartResult::of(Ok(()))
     }
 
     /// Atualiza as teclas permitidas sem reiniciar o gancho de teclado do sistema.
     pub fn set_codes(&mut self, codes: &[String]) -> StartResult {
         if !sf6_core::bridge::valid_codes(codes) {
-            return StartResult { ok: false, error: Some("teclas inválidas".into()) };
+            return StartResult::of(Err("teclas inválidas".into()));
         }
         self.filter.lock().unwrap_or_else(|e| e.into_inner()).set_allowed(codes);
-        StartResult { ok: true, error: None }
+        StartResult::of(Ok(()))
     }
 
     pub fn stop(&mut self) {
@@ -129,7 +139,7 @@ fn spawn_forwarder<R: Runtime>(app: AppHandle<R>, filter: Arc<Mutex<Filter>>, rx
 #[cfg(not(windows))]
 mod backend {
     use std::sync::mpsc::{Sender, channel};
-    use std::time::{Duration, UNIX_EPOCH};
+    use std::time::Duration;
 
     use super::Raw;
 
@@ -152,12 +162,7 @@ mod backend {
                     _ => return,
                 };
                 if let Some(code) = sf6_core::keymap::dom_code(&format!("{key:?}")) {
-                    let at = e
-                        .time
-                        .duration_since(UNIX_EPOCH)
-                        .map(|d| d.as_secs_f64() * 1000.0)
-                        .unwrap_or_else(|_| super::epoch_ms());
-                    let _ = tx.send((code, down, at));
+                    let _ = tx.send((code, down, super::clock_ms()));
                 }
             });
             if let Err(e) = r {
@@ -217,7 +222,7 @@ mod backend {
                     && let Ok(sink) = SINK.lock()
                     && let Some(tx) = sink.as_ref()
                 {
-                    let _ = tx.send((dom.to_owned(), down, super::epoch_ms()));
+                    let _ = tx.send((dom.to_owned(), down, super::clock_ms()));
                 }
             }
         }

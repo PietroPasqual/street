@@ -46,7 +46,7 @@ const abrir = async (page: Page) => {
 const modo = (page: Page, nome: 'Treino' | 'Luta') =>
   page.getByRole('group', { name: 'Modo da leitura' }).last().getByRole('button', { name: nome }).click();
 
-const TAMANHO = { Treino: { width: 560, height: 110 }, Luta: { width: 360, height: 44 } };
+const TAMANHO = { Treino: { width: 560, height: 110 }, Luta: { width: 220, height: 36 } };
 
 const compactar = async (page: Page, nome: 'Treino' | 'Luta' = 'Treino') => {
   await abrir(page);
@@ -109,12 +109,11 @@ test('um golpe tarde demais aparece em frames, curto', async ({ page }) => {
   await expect(hud(page).getByRole('status')).toHaveText(/^Tarde: \d+f depois, não cancela$/);
 });
 
-test('na Luta, um golpe solto não conta, o acerto conta dos dois lados e o aviso some sozinho', async ({ page }) => {
+test('na Luta, um golpe solto não conta e o combo conta dos dois lados', async ({ page }) => {
   await compactar(page, 'Luta');
-  const conta = page.getByTestId('hud-tally');
-  const agora = hud(page).getByRole('status');
-  await expect(conta).toHaveText('0');
-  await dentro(page, conta);
+  const selo = page.getByTestId('hud-rec');
+  await expect(selo).toHaveText('Gravando · 0 momentos');
+  await dentro(page, selo);
 
   const k = page.keyboard;
   await k.down('s');
@@ -124,16 +123,14 @@ test('na Luta, um golpe solto não conta, o acerto conta dos dois lados e o avis
   }
   await k.up('s');
   await page.waitForTimeout(1200);
-  await expect(conta).toHaveText('0');
+  await expect(selo).toHaveText('Gravando · 0 momentos');
 
   await poke(page);
-  await expect(agora).toHaveText('Saiu');
-  await expect(conta).toHaveText('1 de 1');
+  await expect(selo).toHaveText('Gravando · 1 momento');
   await page.waitForTimeout(700);
   // olhando para a esquerda, sem avisar o app
   await poke(page, { frente: 'a' });
-  await expect(conta).toHaveText('2 de 2');
-  await expect(hud(page).getByRole('list', { name: 'Passos do combo' })).toBeVisible({ timeout: 4000 });
+  await expect(selo).toHaveText('Gravando · 2 momentos');
 });
 
 test('combo comprido termina em "…" em vez de um passo cortado', async ({ page }) => {
@@ -171,7 +168,7 @@ test('atalhos trocam o modo, o combo e a conta sem mouse', async ({ page }) => {
   await page.keyboard.press('F8');
   await expect(linha).not.toHaveText('Poke com Hadoken');
   await page.keyboard.press('F6');
-  await expect(page.getByTestId('hud-tally')).toBeVisible();
+  await expect(page.getByTestId('hud-rec')).toBeVisible();
   await page.keyboard.press('F6');
   await expect(page.getByTestId('hud-streak')).toBeVisible();
 });
@@ -232,7 +229,7 @@ test('o fundo da janela compacta se ajusta na calibração e não mexe no resto 
   const fundo = page.getByRole('slider', { name: 'Fundo da janela compacta' });
   await expect(fundo).toHaveValue('92');
   await fundo.fill('80');
-  await expect(page.locator('.look__value')).toHaveText('80%');
+  await expect(page.locator('.look', { hasText: 'Fundo' }).locator('.look__value')).toHaveText('80%');
   await page.getByRole('button', { name: 'Janela compacta', exact: true }).click();
   await page.setViewportSize(TAMANHO.Treino);
   await expect(page.locator('html')).toHaveCSS('--hud-alpha', '0.80');

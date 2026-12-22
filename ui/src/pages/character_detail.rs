@@ -4,6 +4,8 @@ use sf6_core::filters::by_difficulty;
 
 use crate::components::combo_row::ComboRow;
 use crate::components::input_string::InputString;
+use crate::components::own_combos::OwnCombosBlock;
+use crate::components::sheet_links::SheetLinks;
 use crate::components::stage::Stage;
 use crate::state::{Drawer, InView, PageId, use_app};
 
@@ -157,6 +159,9 @@ pub fn CharacterDetail(id: String) -> impl IntoView {
                 <h2>"Combos"</h2>
                 {combos}
             </section>
+
+            <OwnCombosBlock character=c />
+            <SheetLinks character=c />
 
             <section class="block">
                 <h2>"Minhas notas"</h2>

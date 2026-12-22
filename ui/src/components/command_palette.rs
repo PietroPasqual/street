@@ -1,19 +1,21 @@
 use leptos::ev::{KeyboardEvent, MouseEvent};
 use leptos::html::{Dialog, Div, Input};
 use leptos::prelude::*;
-use sf6_core::data::{Character, Move};
+use sf6_core::data::{Character, Combo, Move};
 use sf6_core::games::{GAMES, Game};
 use sf6_core::mechanics::{Mechanic, mechanics_for};
+use sf6_core::moves::has_frames;
 use sf6_core::palette::score_with_aliases;
 use sf6_core::progress::{ControlMode, NotationMode};
 use wasm_bindgen::JsCast;
 
 use crate::bridge;
-use crate::components::art::Face;
+use crate::components::art::{Face, OFFICIAL_ART};
 use crate::components::icon::{Icon, IconName};
 use crate::components::input_string::InputString;
 use crate::components::sidebar::icon_for;
-use crate::state::{AppState, CombosView, Drawer, NAV_ITEMS, PageId, use_app};
+use crate::pages::frame_lab::Tab;
+use crate::state::{AppState, CombosView, Drawer, PageId, use_app};
 use crate::update;
 
 /// Ctrl+K (ou Cmd+K) abre a paleta.
@@ -26,11 +28,18 @@ enum Action {
     Fighter(&'static Character),
     Move(&'static Character, &'static Move),
     Mechanic(&'static Mechanic),
+    /// Ficha de matchup: o meu lutador e o rival.
+    Sheet(&'static Character, Option<&'static Character>),
+    /// Um combo escrito pela pessoa: abre no Treino.
+    Own(&'static Combo),
     Page(PageId),
+    Frames(Tab),
     Game(&'static Game),
     Notation(NotationMode),
     Control(ControlMode),
     Calm(bool),
+    /// As iniciais no lugar dos retratos oficiais.
+    Monogram(bool),
     /// Liga ou desliga o aviso de versão nova.
     Updates(bool),
     Notes,
@@ -62,6 +71,14 @@ fn entry(label: impl Into<String>, aliases: impl Into<String>, detail: impl Into
     Entry { label: label.into(), aliases: aliases.into(), detail: detail.into(), action }
 }
 
+fn notation_name(mode: NotationMode) -> &'static str {
+    match mode {
+        NotationMode::Arrows => "setas",
+        NotationMode::Numpad => "números",
+        NotationMode::Buttons => "botões",
+    }
+}
+
 /// Tudo o que a paleta alcança no jogo em uso, com quem a pessoa usa mais em primeiro lugar.
 fn groups(s: AppState) -> Vec<Group> {
     let (game, content) = (s.current_game(), s.content());
@@ -83,14 +100,17 @@ fn groups(s: AppState) -> Vec<Group> {
         entry(m.label, m.aliases, format!("{count} combos"), Action::Mechanic(m))
     });
 
-    let mut settings = vec![match notation {
-        NotationMode::Arrows => {
-            entry("Mostrar comandos em números", "setas numpad notação", "", Action::Notation(NotationMode::Numpad))
-        }
-        NotationMode::Numpad => {
-            entry("Mostrar comandos em setas", "números numpad notação", "", Action::Notation(NotationMode::Arrows))
-        }
-    }];
+    let mut settings: Vec<Entry> = [
+        (NotationMode::Arrows, "setas numpad notação"),
+        (NotationMode::Numpad, "números numpad notação"),
+        (NotationMode::Buttons, "botões notação siglas xbox playstation teclado"),
+    ]
+    .into_iter()
+    .filter(|(mode, _)| *mode != notation)
+    .map(|(mode, aliases)| {
+        entry(format!("Mostrar comandos em {}", notation_name(mode)), aliases, "", Action::Notation(mode))
+    })
+    .collect();
     if game.has_modern {
         let (mode, name) = match s.control_mode() {
             ControlMode::Classic => (ControlMode::Modern, game.modern_label),
@@ -107,6 +127,12 @@ fn groups(s: AppState) -> Vec<Group> {
         "",
         Action::Calm(!calm),
     ));
+    if OFFICIAL_ART {
+        let plain = s.hud.with(|h| h.monogram);
+        let label = if plain { "Mostrar os retratos dos lutadores" } else { "Mostrar iniciais no lugar dos retratos" };
+        let aliases = "arte oficial imagem foto monograma rosto";
+        settings.push(entry(label, aliases, "", Action::Monogram(!plain)));
+    }
     if bridge::available() {
         let on = s.updates.with(|u| !u.off);
         let verb = if on { "Desligar" } else { "Ligar" };
@@ -130,6 +156,28 @@ fn groups(s: AppState) -> Vec<Group> {
         .filter(|g| g.available && g.id != game.id)
         .map(|g| entry(format!("Trocar para {}", g.name), format!("{} jogo", g.short), "", Action::Game(g)));
 
+    // as fichas que já existem primeiro, depois um "contra" para cada rival
+    s.load_sheets();
+    let sheet_entry = |me: &'static Character, rival: Option<&'static Character>| {
+        let label = rival.map_or_else(|| format!("Ficha de {}", me.name), |r| format!("Contra {}", r.name));
+        let aliases = format!("ficha matchup vs {}", rival.map_or("", |r| r.name.as_str()));
+        entry(label, aliases, format!("com {}", me.name), Action::Sheet(me, rival))
+    };
+    let known = s.sheet_pairs();
+    let mut sheets: Vec<Entry> = known.iter().map(|&(me, rival)| sheet_entry(me, rival)).collect();
+    sheets.extend(content.characters().iter().filter_map(|rival| {
+        let me = s.me_against(rival);
+        let listed = known.iter().any(|(a, b)| a.id == me.id && b.is_some_and(|b| b.id == rival.id));
+        (!listed).then(|| sheet_entry(me, Some(rival)))
+    }));
+    let own = s.own.with(|own| {
+        let of = |(who, combo): (&str, &'static Combo)| {
+            let who = content.get_character(who)?.name.clone();
+            Some(entry(combo.name.clone(), who.clone(), who, Action::Own(combo)))
+        };
+        own.in_game(game.id).into_iter().filter_map(of).collect::<Vec<_>>()
+    });
+
     let group = |title, entries: Vec<Entry>, at_rest: usize, max, min_letters| Group {
         title,
         at_rest: at_rest.min(entries.len()),
@@ -137,6 +185,12 @@ fn groups(s: AppState) -> Vec<Group> {
         max,
         min_letters,
     };
+    let mut screens: Vec<Entry> =
+        s.nav_items().iter().map(|&(page, label)| entry(label, "ir tela", "", Action::Page(page))).collect();
+    screens.push(entry("Fichas de matchup", "ir tela rival contra lembretes", "", Action::Page(PageId::Fichas)));
+    if has_frames(game.id) {
+        screens.extend(Tab::ALL.map(|t| entry(t.title(), t.aliases(), "", Action::Frames(t))));
+    }
     vec![
         group(
             "Lutadores",
@@ -149,15 +203,11 @@ fn groups(s: AppState) -> Vec<Group> {
             1,
         ),
         group("Combos por mecânica", mechanics.collect(), 9, 9, 1),
+        group("Meus combos", own, 0, 5, 1),
         group("Golpes", moves.collect(), 0, 6, 2),
+        group("Fichas de matchup", sheets, 0, 4, 2),
         group("Ajustes", settings, 9, 9, 1),
-        group(
-            "Telas",
-            NAV_ITEMS.iter().map(|&(page, label)| entry(label, "ir tela", "", Action::Page(page))).collect(),
-            9,
-            9,
-            1,
-        ),
+        group("Telas", screens, 11, 11, 1),
         group("Jogos", games.collect(), 9, 9, 1),
     ]
 }
@@ -196,11 +246,13 @@ fn perform(s: AppState, action: Action, typed: String) {
         }
         Action::Search => s.show_combos(CombosView { query: typed, ..CombosView::default() }),
         Action::Page(page) => s.go(page, None),
+        Action::Sheet(me, rival) => s.open_sheet(me, rival),
+        Action::Own(combo) => s.go(PageId::Treino, Some(combo.id.clone())),
+        Action::Frames(tab) => s.go(PageId::Frames, Some(tab.id().to_owned())),
         Action::Game(game) => s.choose_game(game),
         Action::Notation(mode) => {
             s.set_notation(mode);
-            let how = if mode == NotationMode::Arrows { "setas" } else { "números" };
-            s.toasts.done(format!("Comandos em {how}"), None);
+            s.toasts.done(format!("Comandos em {}", notation_name(mode)), None);
         }
         Action::Control(mode) => {
             s.set_control_mode(mode);
@@ -212,6 +264,10 @@ fn perform(s: AppState, action: Action, typed: String) {
             s.hud.update(|h| h.calm = on);
             let state = if on { "ligado: sem brilho e sem movimento" } else { "desligado" };
             s.toasts.done(format!("Desempenho máximo {state}"), None);
+        }
+        Action::Monogram(on) => {
+            s.hud.update(|h| h.monogram = on);
+            s.toasts.done(if on { "Iniciais no lugar dos retratos" } else { "Retratos de volta" }, None);
         }
         Action::Updates(on) => {
             update::turn(s, on);
@@ -351,11 +407,15 @@ pub fn CommandPalette() -> impl IntoView {
         let icon = |name| view! { <Icon name=name /> }.into_any();
         let icon = match e.action {
             Action::Fighter(c) | Action::Move(c, _) => face(c),
-            Action::Mechanic(_) => icon(IconName::Combos),
+            Action::Mechanic(_) | Action::Own(_) => icon(IconName::Combos),
+            Action::Sheet(me, rival) => face(rival.unwrap_or(me)),
             Action::Page(page) => icon(icon_for(page)),
+            Action::Frames(_) => icon(icon_for(PageId::Frames)),
             Action::Game(_) => icon(IconName::Pad),
             Action::Notes => icon(IconName::Note),
-            Action::Notation(_) | Action::Control(_) | Action::Calm(_) | Action::Updates(_) => icon(IconName::Swap),
+            Action::Notation(_) | Action::Control(_) | Action::Calm(_) | Action::Monogram(_) | Action::Updates(_) => {
+                icon(IconName::Swap)
+            }
             Action::Search => icon(IconName::Search),
         };
         let command = match e.action {

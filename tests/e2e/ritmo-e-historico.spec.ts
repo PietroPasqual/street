@@ -146,6 +146,8 @@ test('o histórico fica salvo, sobrevive ao Zerar e a reabrir o app, e separa a 
 
   await page.keyboard.press('F6');
   await headbutt(page, CERTO);
+  await expect(page.getByTestId('tally')).toHaveText('1 momento');
+  await page.keyboard.press('F6');
   await expect(historico(page)).toContainText('Na luta: 1 acerto em 1 tentativa.');
   await expect(historico(page)).toContainText('Hoje: 1 acerto em 1 tentativa (100%).');
 

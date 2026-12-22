@@ -17,19 +17,16 @@ pub fn HudSteps(
     /// Certo, errado ou em aberto, por passo.
     #[prop(into)]
     status: Signal<Vec<StepStatus>>,
-    /// O passo da vez; sem ele, todos têm o mesmo peso.
+    /// O passo da vez.
     #[prop(into)]
-    focus: Signal<Option<usize>>,
+    focus: Signal<usize>,
 ) -> impl IntoView {
     let list = NodeRef::<Ol>::new();
     let more = RwSignal::new(false);
-    let seen = move |i: usize, count: usize| match focus.get() {
+    let seen = move |i: usize, count: usize| {
         // perto do fim, a linha continua cheia: mostra os últimos
-        Some(f) => {
-            let first = f.saturating_sub(BEFORE).min(count.saturating_sub(BEFORE + 1 + AFTER));
-            (first..=first + BEFORE + AFTER).contains(&i)
-        }
-        None => true,
+        let first = focus.get().saturating_sub(BEFORE).min(count.saturating_sub(BEFORE + 1 + AFTER));
+        (first..=first + BEFORE + AFTER).contains(&i)
     };
     // mede depois do desenho: um passo que foi para a segunda linha não aparece
     Effect::new(move |_| {
@@ -65,7 +62,7 @@ pub fn HudSteps(
                             <li
                                 class=move || {
                                     // com o combo certo inteiro, não há passo da vez
-                                    let turn = focus.get() == Some(i) && st() != StepStatus::Ok;
+                                    let turn = focus.get() == i && st() != StepStatus::Ok;
                                     let state = if turn { " hudstep--focus" } else { "" };
                                     format!("hudstep hudstep--{}{state}", st().id())
                                 }

@@ -26,7 +26,7 @@ fn inverte_frente_e_tras_do_lado_direito_da_tela() {
 #[test]
 fn resolve_direcoes_opostas_no_padrao_de_torneio() {
     assert_eq!(numpad(&held(&[Dir::Left, Dir::Right]), true), 5);
-    assert_eq!(numpad(&held(&[Dir::Up, Dir::Down]), true), 8);
+    assert_eq!(numpad(&held(&[Dir::Up, Dir::Down]), true), 5);
     assert_eq!(numpad(&held(&[Dir::Left, Dir::Right, Dir::Down]), true), 2);
 }
 

@@ -128,17 +128,14 @@ fn Legend(fighter: Signal<Option<&'static Character>>) -> impl IntoView {
             }
         })
         .collect_view();
-    let reads = s.current_game().reads_inputs;
     view! {
         <section class="drawer__part">
             <h3>"Entre um golpe e outro"</h3>
             <ul class="drawer__links">{links}</ul>
-            {reads.then(|| view! {
-                <p class="drawer__dashed">
-                    <span class="drawer__sample" aria-hidden="true"></span>
-                    "Passo tracejado: o app não consegue conferir. Clique no aviso dele, no Treino, para saber por quê."
-                </p>
-            })}
+            <p class="drawer__dashed">
+                <span class="drawer__sample" aria-hidden="true"></span>
+                "Passo tracejado: o app não consegue conferir. Clique no aviso dele, no Treino, para saber por quê."
+            </p>
         </section>
         {move || {
             let content = s.content();

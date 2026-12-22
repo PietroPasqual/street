@@ -15,9 +15,15 @@
 @container combo (max-width: 44rem) {
   .ribbon__scroll {
     scrollbar-width: auto;
-    mask-image: linear-gradient(90deg, transparent, black var(--fade-l), black calc(100% - var(--fade-r)), transparent);
-    animation: ribbon-edges linear both;
-    animation-timeline: scroll(self inline);
+  }
+  /* o WebKitGTK (Linux) ainda não prende animação à rolagem: sem isso ela pararia no fim e esconderia a ponta
+     errada. Lá a fita fica inteira, só com a barra de rolagem */
+  @supports (animation-timeline: scroll(self inline)) {
+    .ribbon__scroll {
+      mask-image: linear-gradient(90deg, transparent, black var(--fade-l), black calc(100% - var(--fade-r)), transparent);
+      animation: ribbon-edges linear both;
+      animation-timeline: scroll(self inline);
+    }
   }
   .ribbon__scroll::-webkit-scrollbar { height: 4px; }
   .ribbon__scroll::-webkit-scrollbar-thumb { border-radius: 2px; background: transparent; }

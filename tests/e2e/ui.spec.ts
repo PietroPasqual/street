@@ -23,7 +23,7 @@ test('controles alterna entre teclado, controle e hitbox', async ({ page }) => {
   await page.getByRole('tab', { name: 'Controle e Arcade Stick' }).click();
   // o controle mostra os botões de fábrica com o nome no Xbox e no PlayStation
   await expect(page.getByRole('heading', { name: 'Botões padrão do jogo (Clássico)' })).toBeVisible();
-  await expect(page.getByText('RB / R1')).toBeVisible();
+  await expect(page.locator('.keymap').first().getByText('RB / R1')).toBeVisible();
   await expect(page.getByText('D-pad (digital)')).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Clássico ou Moderno?' })).toBeVisible();
 });
@@ -61,7 +61,7 @@ test('página do personagem mostra especiais e combos, e a notação alterna', a
   await expect(shoryuken.locator('.motion[title="Shoryuken"]')).toBeVisible();
   await page.getByRole('group', { name: 'Mostrar comandos em' }).getByRole('button', { name: 'Números' }).click();
   await expect(hadoken).toContainText('236');
-  await expect(page.getByRole('heading', { name: 'Combos' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Combos', exact: true })).toBeVisible();
 });
 
 test('marcar combo como aprendido persiste após recarregar', async ({ page }) => {

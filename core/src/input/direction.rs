@@ -59,8 +59,8 @@ pub fn numpad_with_socd(held: &HashSet<Dir>, facing_right: bool, socd: SocdMode)
 }
 
 /// Direção em notação numpad (1–9) a partir das direções seguradas.
-/// SOCD no padrão hitbox clássico: esquerda+direita = neutro, cima+baixo = cima.
+/// Direções opostas seguem a regra padrão do app, a do SF6: as duas juntas = neutro.
 /// Do lado direito da tela, frente é a esquerda.
 pub fn numpad(held: &HashSet<Dir>, facing_right: bool) -> u8 {
-    numpad_with_socd(held, facing_right, SocdMode::UpPriority)
+    numpad_with_socd(held, facing_right, SocdMode::default())
 }

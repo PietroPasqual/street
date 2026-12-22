@@ -704,3 +704,27 @@ fn a_versao_moderna_so_usa_golpe_que_existe_no_moderno() {
     }
     assert!(conferidos > 600, "só {conferidos} golpes conferidos");
 }
+
+#[test]
+fn o_dano_segue_o_controle_escolhido() {
+    use sf6_core::progress::ControlMode::{Classic, Modern};
+    for (game, nexus) in [("sf6", false), ("ggst", true)] {
+        for c in content_for(game).all_combos().iter().map(|c| &c.combo) {
+            assert_eq!(c.damage_for(Classic), c.damage, "{}", c.id);
+            let (Some(classico), Some(input)) = (c.damage, c.modern_input.as_deref()) else {
+                assert_eq!(c.modern_damage, None, "{}", c.id);
+                continue;
+            };
+            let dano = c.modern_damage.unwrap_or_else(|| panic!("{} sem dano no controle simplificado", c.id));
+            assert_eq!(c.damage_for(Modern), Some(dano));
+            if nexus {
+                assert_eq!(dano, (classico * 8 + 5) / 10, "{}", c.id);
+            } else if input.contains("SP") {
+                // só o golpe com SP perde 20%: o total fica entre 80% e o dano cheio
+                assert!(dano <= classico && dano * 100 >= classico * 79, "{}: {classico} e {dano}", c.id);
+            } else {
+                assert_eq!(dano, classico, "{} não usa SP", c.id);
+            }
+        }
+    }
+}

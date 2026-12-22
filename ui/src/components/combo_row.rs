@@ -114,7 +114,9 @@ pub fn ComboRow(
                 {move || is_modern().then(|| view! { <span class="combo__mode">{game.modern_label}</span> })}
                 {combo.situation.map(|x| view! { <span class="combo__situation">{situation_label(x)}</span> })}
                 <span>{resource_label(combo.resource)}</span>
-                {combo.damage.map(|d| view! { <span>{format!("{d} de dano")}</span> })}
+                {move || {
+                    combo.damage_for(s.control_mode()).map(|d| view! { <span>{format!("{d} de dano")}</span> })
+                }}
                 {(combo.position.as_deref() == Some("canto")).then(|| view! { <span>"Só no canto"</span> })}
                 {combo.review.unwrap_or(false).then(|| view! { <span class="review">"Revisar no Training Mode"</span> })}
             </p>

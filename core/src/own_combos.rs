@@ -190,6 +190,7 @@ impl OwnCombo {
                 difficulty: self.difficulty,
                 resource: self.resource(),
                 damage: None,
+                modern_damage: None,
                 position: None,
                 tip: self.tip.clone(),
                 review: None,

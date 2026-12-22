@@ -126,3 +126,14 @@ test('imprimir leva só o conteúdo, em papel branco', async ({ page }) => {
   await expect(page.locator('.combo').first().getByRole('button')).toHaveCount(0);
   expect(await page.evaluate(() => getComputedStyle(document.body).color)).toBe('rgb(0, 0, 0)');
 });
+
+test('o dano do combo segue o controle escolhido', async ({ page }) => {
+  await nav(page, 'Combos');
+  await page.getByLabel('Personagem').selectOption('ryu');
+  const combo = page.locator('[data-anchor="ryu-poke-com-hadoken"]');
+  await expect(combo).toContainText('980 de dano');
+  await page.getByRole('button', { name: 'Moderno', exact: true }).click();
+  // só o Hadoken no SP perde 20%
+  await expect(combo).toContainText('880 de dano');
+  await expect(combo).not.toContainText('980 de dano');
+});

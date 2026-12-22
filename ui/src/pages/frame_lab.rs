@@ -371,7 +371,7 @@ fn Punish(me: RwSignal<String>, rival: RwSignal<String>) -> impl IntoView {
             let minus = u32::try_from(-on_block).unwrap_or(0);
             let modern = is_modern();
             let groups = punish_groups(&who.id, minus, modern);
-            let combos: Vec<_> = punish_combos(who, minus).into_iter().take(6).collect();
+            let combos: Vec<_> = punish_combos(who, minus, s.control_mode()).into_iter().take(6).collect();
             view! {
                 <p class=format!("lab__verdict lab__verdict--{}", tone(verdict)) role="status">
                     <strong>{format!("{on_block:+}").replace("+0", "0")}" · "{verdict.label()}</strong>
@@ -415,7 +415,7 @@ fn Punish(me: RwSignal<String>, rival: RwSignal<String>) -> impl IntoView {
                                     <li>
                                         <div class="lab__combo">
                                             <strong>{c.name.clone()}</strong>
-                                            {c.damage.map(|d| view! { <span class="lab__start">{format!("{d} de dano")}</span> })}
+                                            {c.damage_for(mode).map(|d| view! { <span class="lab__start">{format!("{d} de dano")}</span> })}
                                             <button
                                                 type="button"
                                                 class="btn btn--go btn--small"

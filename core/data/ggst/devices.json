@@ -107,7 +107,7 @@
         "Roman Cancel simplificado com L+M ou atalho"
       ],
       "cons": [
-        "Dano reduzido em relação ao controle Clássico",
+        "Todo golpe causa 80% do dano do Clássico",
         "Menos botões dedicados (nem todo normal do Clássico fica solto)",
         "Reversais invencíveis gastam 25% da barra de Burst e atrasam a recuperação das barras"
       ]

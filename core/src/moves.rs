@@ -7,6 +7,7 @@ use serde::Deserialize;
 
 use crate::data::{Character, Combo, all_combos, get_character};
 use crate::input::combo::parse_combo_for;
+use crate::progress::ControlMode;
 
 /// Uma coluna da tabela, na ordem do arquivo.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
@@ -235,7 +236,7 @@ pub fn punishers(id: &str, minus: u32) -> Vec<&'static FrameMove> {
 }
 
 /// Os combos do app que começam por um golpe que cabe na punição, do que mais dói ao que menos dói.
-pub fn punish_combos(fighter: &'static Character, minus: u32) -> Vec<&'static Combo> {
+pub fn punish_combos(fighter: &'static Character, minus: u32, mode: ControlMode) -> Vec<&'static Combo> {
     let fast = punishers(&fighter.id, minus);
     let mut out: Vec<&Combo> = fighter
         .combos
@@ -247,7 +248,7 @@ pub fn punish_combos(fighter: &'static Character, minus: u32) -> Vec<&'static Co
                 .is_some_and(|s| s.verifiable && fast.iter().any(|m| m.input == s.label))
         })
         .collect();
-    out.sort_by_key(|c| std::cmp::Reverse(c.damage));
+    out.sort_by_key(|c| std::cmp::Reverse(c.damage_for(mode)));
     out
 }
 

@@ -17,6 +17,7 @@ fn c(id: &str, character: &str, difficulty: u8, resource: Resource) -> ComboWith
             difficulty,
             resource,
             damage: None,
+            modern_damage: None,
             position: None,
             tip: "x".into(),
             review: None,

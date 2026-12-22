@@ -100,6 +100,9 @@ pub struct Combo {
     pub difficulty: u8,
     pub resource: Resource,
     pub damage: Option<u32>,
+    /// Dano nos botões do controle simplificado (ver docs/superpowers/specs/2026-12-22-dano-moderno-nexus-design.md).
+    #[serde(default)]
+    pub modern_damage: Option<u32>,
     pub position: Option<String>,
     pub tip: String,
     pub review: Option<bool>,
@@ -121,6 +124,11 @@ impl Combo {
     /// Está escrito nos botões do controle simplificado? Sem versão nele, o combo aparece no Clássico.
     pub fn is_modern_in(&self, mode: crate::progress::ControlMode) -> bool {
         mode == crate::progress::ControlMode::Modern && self.modern_input.is_some()
+    }
+
+    /// Dano da versão mostrada. Sem número para o controle simplificado, não mostra o do Clássico no lugar.
+    pub fn damage_for(&self, mode: crate::progress::ControlMode) -> Option<u32> {
+        if self.is_modern_in(mode) { self.modern_damage } else { self.damage }
     }
 
     /// Por que o combo não tem versão no controle simplificado (`label`: "Moderno", "NEXUS").

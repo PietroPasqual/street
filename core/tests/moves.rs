@@ -75,15 +75,18 @@ fn pune_quem_comeca_a_tempo() {
 
 #[test]
 fn combos_que_punem_comecam_por_um_golpe_que_cabe() {
+    use sf6_core::progress::ControlMode::{Classic, Modern};
     let ryu = get_character("ryu").unwrap();
-    assert!(punish_combos(ryu, 3).is_empty());
-    let six = punish_combos(ryu, 6);
+    assert!(punish_combos(ryu, 3, Classic).is_empty());
+    let six = punish_combos(ryu, 6, Classic);
     assert!(six.iter().any(|c| c.id == "ryu-punicao-media"));
     for c in &six {
         assert!(!c.input.starts_with("DR") && !c.input.starts_with("j."), "{}", c.input);
     }
     assert!(six.windows(2).all(|w| w[0].damage >= w[1].damage));
-    assert!(punish_combos(ryu, 30).len() > six.len());
+    assert!(punish_combos(ryu, 30, Classic).len() > six.len());
+    let moderno = punish_combos(ryu, 30, Modern);
+    assert!(moderno.windows(2).all(|w| w[0].damage_for(Modern) >= w[1].damage_for(Modern)));
 }
 
 /// A conta refeita quadro a quadro: o golpe tem de estar ativo no primeiro frame em que o rival levanta.

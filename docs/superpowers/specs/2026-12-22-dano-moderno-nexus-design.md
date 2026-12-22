@@ -22,4 +22,4 @@ Combo mostrado no Clássico por falta de versão mostra o dano do Clássico. Com
 
 ## Fora
 
-Corrigir o dano do Clássico que ficou de um patch antigo; medir no Training Mode.
+Medir no Training Mode. O dano do Clássico foi atualizado depois: `2026-12-22-dano-classico-sf6-design.md`.

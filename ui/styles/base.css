@@ -159,6 +159,8 @@ kbd {
 .segmented { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; background: var(--bg-canvas); border: 1px solid var(--line); border-radius: 8px; padding: 3px; }
 .segmented button { position: relative; isolation: isolate; background: none; border: 0; padding: 0.35rem 0.5rem 0.35rem 1.1rem; font-size: 0.9rem; font-weight: 600; color: var(--muted); white-space: nowrap; }
 .segmented button::before { content: ''; position: absolute; inset: 0 4px; z-index: -1; transform: skewX(var(--skew)); border-radius: var(--r-plate); }
+/* três opções de tamanhos diferentes: cada uma ocupa o que o nome dela pede */
+.segmented--three { grid-template-columns: repeat(3, auto); }
 .segmented button:hover { color: var(--text); }
 .segmented button:hover::before { background: var(--bg-elevated); }
 .segmented button[aria-pressed='true'] { color: var(--text); }

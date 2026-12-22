@@ -2,6 +2,7 @@ use super::timing::{Charge, cancel_limit, charge_of};
 use super::types::Button;
 use crate::data::{Character, Move};
 use crate::notation::{TokenKind, tokenize};
+use crate::rhythm::over;
 
 /// Como o passo se liga ao anterior.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -59,6 +60,8 @@ pub struct Step {
     pub loosely: Option<Loosely>,
     /// Num cancelamento de normal: até quantos frames depois dele este aperto ainda vale.
     pub late_after: Option<u32>,
+    /// Quando o golpe anterior acaba no jogo, em frames desde o aperto dele: antes disso este não sai.
+    pub after: Option<u32>,
     /// Num golpe de carga: (versão comum, versão OD).
     pub charge: Option<(Charge, Charge)>,
 }
@@ -87,7 +90,7 @@ impl Step {
     }
 
     /// Especial, versão de dois botões ou Drive: o que cancela um normal.
-    fn cancels(&self) -> bool {
+    pub(crate) fn cancels(&self) -> bool {
         match &self.loosely {
             Some(kind) => !matches!(kind, Loosely::Air { .. }),
             None => self.is_special() || (self.buttons.len() > 1 && self.normal().is_none()),
@@ -219,6 +222,12 @@ fn time_steps(steps: &mut [Step], fighter: Option<&str>) {
             && let Some(button) = previous.normal()
         {
             step.late_after = Some(cancel_limit(fighter, &previous.motion, button));
+        }
+    }
+    let Some(fighter) = fighter else { return };
+    for i in 1..steps.len() {
+        if !matches!(steps[i].link, Link::Cancel | Link::Chain) {
+            steps[i].after = steps[..i].iter().rposition(|s| s.verifiable).and_then(|at| over(fighter, steps, at));
         }
     }
 }

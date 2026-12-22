@@ -61,6 +61,8 @@ pub enum Control {
     Next,
     Reset,
     Confirm,
+    /// Toca o ritmo do combo antes de tentar.
+    Rhythm,
 }
 
 impl Control {
@@ -85,6 +87,7 @@ impl Control {
             Control::Next => "next",
             Control::Reset => "reset",
             Control::Confirm => "confirm",
+            Control::Rhythm => "rhythm",
         }
     }
 

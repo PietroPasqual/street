@@ -1,4 +1,4 @@
-use super::combo::{Loosely, Step};
+use super::combo::{Link, Loosely, Step};
 use super::log::{FRAME_MS, frames};
 use super::recorder::SIMULTANEOUS_MS;
 use super::types::{Button, Entry};
@@ -28,14 +28,16 @@ pub struct StepVerdict {
     pub reason: Option<String>,
     /// Num passo certo, os ms desde o golpe verificado anterior.
     pub gap: Option<f64>,
+    /// Num passo certo, algo que talvez o jogo não aceite.
+    pub hint: Option<&'static str>,
 }
 
 impl StepVerdict {
     fn of(status: StepStatus) -> Self {
-        StepVerdict { status, reason: None, gap: None }
+        StepVerdict { status, reason: None, gap: None, hint: None }
     }
     fn fail(reason: String) -> Self {
-        StepVerdict { status: StepStatus::Fail, reason: Some(reason), gap: None }
+        StepVerdict { reason: Some(reason), ..StepVerdict::of(StepStatus::Fail) }
     }
 }
 
@@ -89,6 +91,8 @@ pub struct Verdict {
 pub const NEXT_HIT_MS: f64 = 900.0;
 /// Depois de um especial, que tem animação mais longa.
 const AFTER_SPECIAL_MS: f64 = 1500.0;
+/// Folga depois que um golpe lento acaba.
+const AFTER_SLOW_MS: f64 = 400.0;
 /// Depois de um pulo ou golpe aéreo: o lutador ainda precisa cair.
 const AFTER_AIR_MS: f64 = 1600.0;
 /// Depois do Drive Impact: o rival bate na parede e desaba.
@@ -382,6 +386,10 @@ fn time_limit(steps: &[Step], i: usize) -> f64 {
             break;
         }
     }
+    // golpe lento: o jogo só aceita o seguinte quando ele acaba
+    if let Some(over) = steps[i].after {
+        limit = limit.max(f64::from(over) * FRAME_MS + AFTER_SLOW_MS);
+    }
     // pular leva tempo antes de o golpe sair
     if matches!(steps[i].loosely, Some(Loosely::Air { .. })) {
         limit = limit.max(AFTER_AIR_MS);
@@ -462,11 +470,26 @@ fn pressed_pair(presses: &[&Entry], pair: [Button; 2]) -> Option<usize> {
     split.then_some(2)
 }
 
+/// Cortar um golpe em Drive Rush pede neutro ou frente: com trás segurado, o jogo não aceita.
+fn rushes_back(step: &Step, line: &[Point], t: f64) -> bool {
+    cuts_into_rush(step) && matches!(dir_at(line, t), 1 | 4 | 7)
+}
+
+/// Drive Rush que corta um golpe, e não o que sai do Parry.
+fn cuts_into_rush(step: &Step) -> bool {
+    step.loosely == Some(Loosely::DriveRush) && (step.link == Link::Cancel || step.label == "DRC")
+}
+
+const RUSH_BACK: &str = "Trás segurado: o Drive Rush não sai.";
+const RUSH_DOWN: &str = "Baixo segurado: no jogo pode não sair";
+
 /// O passo procurado com folga sai neste aperto? Devolve quantos apertos ele usou.
 fn loosely_met(kind: &Loosely, step: &Step, presses: &[&Entry], line: &[Point], from: f64) -> Option<usize> {
     let press = presses.first()?;
     match kind {
-        Loosely::DriveRush => pressed_pair(presses, [Button::MP, Button::MK]),
+        Loosely::DriveRush => {
+            pressed_pair(presses, [Button::MP, Button::MK]).filter(|_| !rushes_back(step, line, press.t))
+        }
         Loosely::DriveImpact => pressed_pair(presses, [Button::HP, Button::HK]),
         Loosely::Air { airborne } => {
             let jumped = || dirs_between(line, press.t - JUMP_MS, press.t).iter().any(|d| (7..=9).contains(d));
@@ -611,6 +634,7 @@ pub fn judge(steps: &[Step], entries: &[Entry], now: Option<f64>) -> Verdict {
         // Motivo do último aperto engolido depois de um passo não verificado.
         let mut swallowed_why: Option<String> = None;
         let mut drive_seen = false;
+        let mut hint = None;
         let mut prev_press: Option<(usize, f64)> = opening.loosely.is_none().then_some((first, started_at));
         const DOUBLE_TAP_MS: f64 = 120.0;
         while i < steps.len() {
@@ -636,13 +660,23 @@ pub fn judge(steps: &[Step], entries: &[Entry], now: Option<f64>) -> Verdict {
                     && found.is_none_or(|(pressed, _)| at < pressed)
                 {
                     found = Some((at, k + presses[k..].iter().take_while(|p| p.t <= at).count()));
+                } else if let Some((at, _)) = found {
+                    hint = (cuts_into_rush(step) && matches!(dir_at(&line, at), 2 | 3)).then_some(RUSH_DOWN);
                 }
                 let Some((at, next)) = found else {
                     if k + near == presses.len() && !expired(deadline) {
                         k = presses.len();
                         break;
                     }
-                    let why = kind.missing(&step.label);
+                    let back = |n: usize| {
+                        rushes_back(step, &line, presses[n].t)
+                            && pressed_pair(&presses[n..], [Button::MP, Button::MK]).is_some()
+                    };
+                    let (why, broke) = if (k..k + near).any(back) {
+                        (RUSH_BACK.to_owned(), Break::Motion)
+                    } else {
+                        (kind.missing(&step.label), Break::Missing)
+                    };
                     // quem desistiu e recomeçou já abriu outra tentativa nesse meio-tempo
                     let restart = |&n: &usize| {
                         !tried_super(kind, presses[n], &line, last_t)
@@ -655,7 +689,7 @@ pub fn judge(steps: &[Step], entries: &[Entry], now: Option<f64>) -> Verdict {
                         }
                         None => k += near,
                     }
-                    failure = Some(Failure { why, broke: Break::Missing, at: deadline, closeness: 0 });
+                    failure = Some(Failure { why, broke, at: deadline, closeness: 0 });
                     break;
                 };
                 k = next;
@@ -739,7 +773,7 @@ pub fn judge(steps: &[Step], entries: &[Entry], now: Option<f64>) -> Verdict {
                 prev_press = Some((i, press.t));
                 t = press.t;
             }
-            result[i] = StepVerdict { gap: Some(t - last_ok), ..StepVerdict::of(StepStatus::Ok) };
+            result[i] = StepVerdict { gap: Some(t - last_ok), hint: hint.take(), ..StepVerdict::of(StepStatus::Ok) };
             last_t = t;
             last_ok = t;
             hits += hits_of(step);

@@ -5,6 +5,7 @@ pub mod backup;
 pub mod keyboard;
 pub mod legacy;
 pub mod pads;
+pub mod releases;
 pub mod window;
 
 use std::sync::Mutex;
@@ -122,6 +123,12 @@ fn save_backup(app: AppHandle, date: String, contents: String) -> Result<String,
     backup::save(&dir, &date, &contents).map(|path| path.display().to_string())
 }
 
+/// Abre a página de downloads no navegador da pessoa.
+#[tauri::command(async)]
+fn open_releases() -> Result<(), String> {
+    releases::open()
+}
+
 /// O que a versão em Electron deixou salvo; a interface pede uma vez, na primeira abertura.
 #[tauri::command(async)]
 fn legacy_storage(app: AppHandle) -> sf6_core::legacy::LegacyStorage {
@@ -190,7 +197,8 @@ pub fn run() {
             drag_compact,
             set_click_through,
             pads_start,
-            pads_stop
+            pads_stop,
+            open_releases
         ])
         .run(tauri::generate_context!())
         .expect("falha ao abrir o Hit Confirm");

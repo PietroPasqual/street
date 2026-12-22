@@ -5,6 +5,7 @@ use sf6_core::games::{GAME_KEY, GAMES, load_game};
 use sf6_core::history::{HISTORY_KEY, load_history, save_history};
 use sf6_core::hud::{HUD_KEY, load_hud, save_hud};
 use sf6_core::progress::{load_progress, save_progress};
+use sf6_core::version::{UPDATE_KEY, Updates};
 use wasm_bindgen::JsCast;
 
 use crate::components::command_palette::{CommandPalette, opens_palette};
@@ -17,6 +18,7 @@ use crate::pages::{
 };
 use crate::state::{AppState, CombosView, NAV_ITEMS, PageId, ViewMemory};
 use crate::storage;
+use crate::update;
 
 /// Num campo de texto, o número é texto, não atalho.
 fn typing(target: Option<web_sys::EventTarget>) -> bool {
@@ -62,8 +64,10 @@ pub fn App() -> impl IntoView {
         toasts: Toasts::default(),
         hud,
         history: RwSignal::new(load_history(storage::get(HISTORY_KEY).as_deref())),
+        updates: RwSignal::new(Updates::load(storage::get(UPDATE_KEY).as_deref())),
     };
     provide_context(state);
+    update::check(state);
 
     Effect::new(move |_| progress.with(|p| storage::set(progress_key(), &save_progress(p))));
     Effect::new(move |_| {

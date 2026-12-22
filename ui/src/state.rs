@@ -11,6 +11,7 @@ use sf6_core::progress::{
     with_last_character, with_last_combo, with_level,
 };
 use sf6_core::quiz::Level;
+use sf6_core::version::Updates;
 use wasm_bindgen::JsCast;
 use web_sys::{Element, HtmlElement};
 
@@ -164,6 +165,8 @@ pub struct AppState {
     pub hud: RwSignal<HudPrefs>,
     /// Os acertos de cada combo, por dia.
     pub history: RwSignal<History>,
+    /// A última versão publicada que o app viu.
+    pub updates: RwSignal<Updates>,
 }
 
 impl AppState {

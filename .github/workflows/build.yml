@@ -2,6 +2,8 @@ name: Testes e build Windows
 
 on:
   push:
+    # as etiquetas de versão são do publicar.yml
+    branches: ['**']
   pull_request:
   workflow_dispatch:
 

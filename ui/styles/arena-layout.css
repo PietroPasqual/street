@@ -92,6 +92,8 @@ nav { display: flex; flex-direction: column; gap: 2px; }
 .sidebar__game { margin-top: auto; padding: 0 0.5rem; display: flex; flex-direction: column; gap: 0.35rem; font-size: 0.85rem; }
 .sidebar__level { font-weight: 600; }
 .sidebar__links { display: flex; flex-wrap: wrap; gap: 0.3rem 0.9rem; }
+/* saiu uma versão nova: fica no menu até a pessoa atualizar */
+.update { display: flex; flex-wrap: wrap; gap: 0.1rem 0.5rem; margin: 0.9rem 0 0; padding: 0.5rem; border-left: 3px solid var(--accent); font-size: 0.875rem; line-height: 1.45; }
 .sidebar__foot { margin-top: 0.9rem; padding: 0 0.5rem; font-size: 0.8rem; line-height: 1.45; color: var(--muted); }
 
 /* luz ambiente no topo, na cor do lutador em foco, e a segunda cor do jogo subindo do canto de baixo */
@@ -650,7 +652,7 @@ button.game:hover .game__art { filter: brightness(1.14); }
   .nav__key { display: none; }
   .notation { flex-direction: row; align-items: center; gap: 0.35rem; padding: 0; }
   .sidebar__game { margin: 0; flex-direction: row; flex-wrap: wrap; align-items: baseline; gap: 0.1rem 0.9rem; }
-  .notation__label, .sidebar__foot, .sidebar__level { display: none; }
+  .notation__label, .update, .sidebar__foot, .sidebar__level { display: none; }
   .page { padding: 1.25rem 1rem 1.25rem; }
   .compare, .split { grid-template-columns: 1fr; }
   .hero { padding: 1.5rem; }

@@ -11,6 +11,7 @@ fn main() {
         "set_click_through",
         "pads_start",
         "pads_stop",
+        "open_releases",
     ]);
     tauri_build::try_build(tauri_build::Attributes::new().app_manifest(manifest)).expect("falha no tauri-build");
 }

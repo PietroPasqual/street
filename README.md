@@ -4,7 +4,7 @@
 configurações de teclado, controle e hitbox, guia dos personagens (especiais, supers, plano de jogo) e
 combos para treinar, com marcação de progresso, e uma tela de **Treino** que lê o seu teclado, controle
 ou hitbox enquanto você joga e mostra onde o combo quebrou (por enquanto, só no Street Fighter 6).
-Funciona offline.
+Funciona offline; a internet só serve para o aviso de versão nova, que dá para desligar.
 
 > Projeto de fã, gratuito e sem vínculo com a Capcom, a Bandai Namco ou a Arc System Works. Os retratos e rostos dos
 > lutadores do Street Fighter 6 (em `ui/art/sf6`) são arte oficial, © CAPCOM, obtida na wiki SuperCombo e
@@ -160,6 +160,7 @@ onde você o deixou. A transparência e o **Desempenho máximo** ficam em Calibr
 | Tecla | O que faz |
 |---|---|
 | F2 | Troca o lado da tela (só no Treino) |
+| F3 | Ouvir o ritmo do combo |
 | F4 | Pausa a leitura |
 | F6 | Treino / Luta |
 | F7 | Esconde a janela compacta, sem parar a leitura |
@@ -185,6 +186,27 @@ O **Resumo da sessão** compara o acerto dos dois lados da tela e mostra, passo 
 tentativas num passo ele já aponta o **gargalo**, com o lado: "Passo 2: 33% de acerto no lado P2". "Zerar" ou trocar
 de combo começa outra conta.
 
+### Ouvir e ver o ritmo
+
+A linha **Ritmo**, embaixo dos passos, mostra em que momento cada golpe cai, e a linha **Você**, os seus. Antes de tentar,
+cada passo diz quantos frames esperar: "ritmo 31f". **Ouvir o ritmo** (F3) toca um clique por golpe e acende o passo;
+**Mais devagar** toca na metade da velocidade. O som do ritmo não depende do botão **Som**.
+
+Os tempos vêm de um acerto que você confirmou com F10 ou, sem ele, dos dados de frames da
+[SuperCombo](https://wiki.supercombo.gg/w/Street_Fighter_6) (dezembro de 2026, em `core/data/sf6/frames.json`). Marca
+tracejada é aproximada: a wiki não tem o número ou a rota depende de um pulo, de uma corrida ou de um atraso.
+
+### Um trecho, combos misturados e confirmação
+
+- **Trecho** repete só dois golpes do combo (ou um pouco mais, quando eles dependem do anterior). O passo apontado como
+  gargalo ganha o botão **Treinar só este trecho**. Não conta no histórico do combo.
+- **Misturar os que já sei** sorteia entre os combos do lutador marcados como aprendidos ou com 10 seguidos em algum dia. Troca
+  a cada acerto ou a cada dois erros seguidos; F8 sorteia outro. Misturar costuma ajudar a fixar em estudos de laboratório; o
+  efeito em jogo de luta é incerto.
+- **Confirmação** treina a decisão, sem o jogo: comece o combo e, quando o primeiro golpe encostaria, aparece **Acertou**
+  (termine) ou **Defendeu** (segure), ao acaso. O app mede a sua reação em frames. Ele sorteia porque não vê a tela: com o
+  jogo, use o boneco com defesa aleatória, como explica o guia de cada combo.
+
 ### Cedo, tarde e histórico
 
 Um golpe apertado cedo demais não sai no jogo, mas o app não vê a tela. Então ele compara com o seu próprio ritmo e avisa
@@ -208,6 +230,10 @@ Como o juiz lê:
 - Se você erra e já recomeça do primeiro golpe, a tentativa quebrada conta e a nova é lida desde o começo.
 - Depois de especial, pulo, Drive Impact ou Super, dá mais tempo para o próximo golpe, por causa da animação.
 - Cancelar um golpe tem limite, do aperto ao aperto: 24 frames no fraco, 30 no médio e 36 no forte. Na dúvida, aprova.
+- Cancelar um golpe em Drive Rush pede neutro ou frente: com trás segurado, o passo falha
+  ([anúncio de julho de 2023](https://www.shacknews.com/article/136299/street-fighter-6-sf6-rashid-update-drive-rush-cancel)).
+  Com baixo segurado o passo vale e recebe um aviso, porque não achamos fonte oficial sobre isso.
+- Um golpe lento, como o 6HK do Zangief, dá mais tempo para o seguinte: o limite só corre depois que ele acaba.
 - Drive Rush (depois do Parry ou cancelando um golpe), Drive Impact, Super e golpe no ar contam em qualquer ponto do
   combo. Sem um deles, a tentativa falha: "Faltou o Drive Rush".
 - Golpe de carga diz quanto você segurou: "Carga curta em ←: 20 de 45 frames."
@@ -244,6 +270,17 @@ O executável não é assinado, então o Windows SmartScreen pode avisar na prim
 o instalador baixa.
 
 Cada push no GitHub também roda os testes e gera o `.exe` em **Actions → Testes e build Windows → Artifacts**.
+
+### Publicar uma versão
+
+1. Mude a versão em `Cargo.toml` e em `src-tauri/tauri.conf.json`: as duas têm de ser iguais.
+2. Com tudo na `main`, envie a etiqueta: `git tag v0.3.0 && git push origin v0.3.0`.
+
+O workflow **Publicar versão** confere a etiqueta, roda os testes, gera o instalador e cria a versão em **Releases**.
+
+O app instalado consulta essa página no GitHub uma vez por dia, sem enviar nada sobre você além do que toda conexão mostra (o
+endereço de IP). Havendo versão mais nova, um link aparece no menu. Ele não baixa nem instala nada sozinho. Para desligar,
+procure "aviso de versão nova" na busca (Ctrl+K).
 
 ## Testes
 

@@ -16,6 +16,8 @@ pub enum IconName {
     Next,
     Reset,
     Sound,
+    /// O metrônomo.
+    Rhythm,
     /// O cursor: os cliques passam para o jogo.
     Through,
     Expand,
@@ -51,6 +53,7 @@ impl IconName {
             IconName::Sound => {
                 r#"<path d="M4 9.5h3.5L12.5 5v14l-5-4.5H4zM16 9.2a4 4 0 0 1 0 5.6M18.6 6.6a7.6 7.6 0 0 1 0 10.8"/>"#
             }
+            IconName::Rhythm => r#"<path d="M9 3.5h6l3.5 17h-13zM7 15.5h10M12 15.5l6-9.5"/>"#,
             IconName::Through => r#"<path d="m6 3.5 12.5 8-5.6 1.3-2.6 5.4z"/><path d="m14.5 15.5 3.5 5"/>"#,
             IconName::Expand => r#"<path d="M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5"/>"#,
             IconName::Target => concat!(

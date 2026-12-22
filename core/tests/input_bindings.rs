@@ -21,7 +21,7 @@ fn set(c: &[Control]) -> BTreeSet<Control> {
 #[test]
 fn chave_do_app() {
     assert_eq!(BINDINGS_KEY, "sf6guia:bindings");
-    assert_eq!(CONTROLS.len(), 19);
+    assert_eq!(CONTROLS.len(), 20);
 }
 
 #[test]
@@ -264,6 +264,7 @@ fn calibracao_antiga_ganha_os_controles_novos_sem_perder_teclas() {
     assert_eq!(b.get(Control::Next), [key("F8")]);
     assert_eq!(b.get(Control::Reset), [key("F9")]);
     assert_eq!(b.get(Control::Confirm), [key("F10")]);
+    assert_eq!(b.get(Control::Rhythm), [key("F3")]);
     // quem apagou um atalho novo de propósito não o recebe de volta
     let cleared = load_bindings(Some(&save_bindings(&set_binding(&b, Control::HP, key("F7")))));
     assert!(cleared.get(Control::Hide).is_empty());
@@ -272,7 +273,7 @@ fn calibracao_antiga_ganha_os_controles_novos_sem_perder_teclas() {
 #[test]
 fn atalhos_do_app_nao_tem_botao_de_controle_por_padrao() {
     let b = default_bindings();
-    for c in [Control::Mode, Control::Hide, Control::Next, Control::Reset, Control::Confirm] {
+    for c in [Control::Mode, Control::Hide, Control::Next, Control::Reset, Control::Confirm, Control::Rhythm] {
         assert!(b.get(c).iter().all(|x| matches!(x, Binding::Key { .. })), "{c:?}");
     }
 }

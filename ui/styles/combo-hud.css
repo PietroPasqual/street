@@ -263,6 +263,49 @@
 .step__time { font-size: 0.875rem; font-variant-numeric: tabular-nums; }
 .step__ref { color: var(--muted); }
 
+/* o passo que o ritmo está tocando */
+.step--lit { border-color: var(--accent-2); background: rgb(var(--accent-2-rgb) / 0.2); }
+.step__time--wait { color: var(--muted); }
+
+/* ritmo: os golpes numa linha do tempo e, embaixo, os da pessoa na mesma escala */
+.rhythm { display: flex; flex-direction: column; gap: 0.6rem; container-type: inline-size; }
+.rhythm__lanes { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 0.35rem 0.9rem; }
+.rhythm__who { font-size: 0.875rem; color: var(--muted); }
+.rhythm__lane {
+  position: relative; list-style: none; height: 2rem; margin: 0 0.85rem; padding: 0;
+  background: linear-gradient(var(--line-strong), var(--line-strong)) center / 100% 2px no-repeat;
+}
+.rhythm__lane--mine { height: 1.25rem; }
+.rhythm__mark {
+  position: absolute; left: var(--at); top: 50%; display: grid; place-items: center; width: 1.5rem; height: 1.5rem; margin: -0.75rem 0 0 -0.75rem;
+  border: 2px solid var(--accent); border-radius: 50%; background: var(--bg-canvas);
+  font-size: 0.8rem; font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums;
+}
+.rhythm__mark--rough { border-style: dashed; border-color: var(--muted); }
+.rhythm__mark--lit { z-index: 1; border-style: solid; border-color: var(--accent-2); background: var(--accent-2); color: var(--key-ink); }
+.rhythm__mark--mine { width: 4px; height: 1.1rem; margin: -0.55rem 0 0 -2px; border: 0; border-radius: 2px; background: var(--text); }
+.rhythm__foot { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.75rem; }
+.rhythm__foot .icon { width: 1.15rem; height: 1.15rem; }
+.rhythm__note { margin: 0; font-size: 0.875rem; color: var(--muted); }
+/* sem largura para os números: ficam só os pontos, e o passo aceso mostra qual é */
+@container (max-width: 30rem) {
+  .rhythm__lane .rhythm__mark:not(.rhythm__mark--mine) { width: 0.7rem; height: 0.7rem; margin: -0.35rem 0 0 -0.35rem; }
+  .rhythm__mark > span:first-child:not(.sr) { display: none; }
+}
+
+/* confirmação: a placa cheia manda terminar, a vazada manda segurar */
+.confirm { display: flex; flex-direction: column; gap: 0.9rem; }
+.call {
+  display: flex; align-items: baseline; justify-content: center; flex-wrap: wrap; gap: 0 0.9rem; min-height: 5.5rem; padding: 1rem;
+  align-content: center; border: 3px solid var(--line-strong); border-radius: 8px; background: var(--bg-canvas); color: var(--muted); text-align: center;
+}
+.call strong { font-family: var(--display); font-weight: 900; font-size: 3rem; line-height: 1; }
+.call--hit { border-color: var(--accent-fill); background: var(--accent-fill); color: var(--on-accent); }
+.call--block { border: 6px double var(--warn); color: var(--text); }
+.confirm__score { display: flex; flex-wrap: wrap; gap: 0.5rem 2rem; margin: 0; }
+.confirm__score dt { font-size: 0.875rem; color: var(--muted); }
+.confirm__score dd { margin: 0; font-weight: 700; font-size: 1.15rem; font-variant-numeric: tabular-nums; }
+
 /* leitura: o painel de fliperama ao vivo ao lado do histórico */
 .reading { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: start; gap: 1.5rem 2rem; margin-top: 1.5rem; max-width: 58rem; }
 .panel {

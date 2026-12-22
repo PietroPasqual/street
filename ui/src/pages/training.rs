@@ -2,7 +2,9 @@ use std::collections::BTreeSet;
 use std::rc::Rc;
 use std::time::Duration;
 
+use leptos::html;
 use leptos::prelude::*;
+use sf6_core::confirm::{Outcome, Round, Score, decision, review, signal_after, time_to_decide};
 use sf6_core::data::{Character, Combo, Situation, characters, situation_label};
 use sf6_core::filters::{by_difficulty, ladder, ladder_neighbors};
 use sf6_core::history::{Pace, Tempo, pace, timed};
@@ -15,15 +17,19 @@ use sf6_core::input::combo::{parse_combo, parse_combo_for};
 use sf6_core::input::direction::{SOCD_KEY, SocdMode};
 use sf6_core::input::fight::judge_fight;
 use sf6_core::input::judge::{Break, StepStatus, judge, short_reason};
-use sf6_core::input::log::frames;
+use sf6_core::input::log::{FRAME_MS, frames};
 use sf6_core::input::recorder::{Recorder, SIMULTANEOUS_MS};
 use sf6_core::input::types::{Control, Entry, InputEvent};
-use sf6_core::session::{Session, Side};
+use sf6_core::mix::{MIN_COMBOS, Mix, draw, known};
+use sf6_core::piece::{self, Piece, around, cut, pieces};
+use sf6_core::rhythm::{Source, rhythm};
+use sf6_core::session::{Session, Side, Tally};
 use sf6_core::tones::Tone;
 
 use crate::arcade_audio;
 use crate::components::character_options::CharacterOptions;
 use crate::components::compact_button::{Compact, CompactButton, CompactHud, CompactLook, HudButton};
+use crate::components::confirm_panel::ConfirmPanel;
 use crate::components::icon::{Icon, IconName, Tick};
 use crate::components::input_log::InputLog;
 use crate::components::input_string::InputString;
@@ -31,9 +37,10 @@ use crate::components::ladder_nav::LadderNav;
 use crate::components::live_input::LiveInput;
 use crate::components::notes::NotesButton;
 use crate::components::practice_history::PracticeHistory;
+use crate::components::rhythm_strip::RhythmStrip;
 use crate::components::rolling_number::RollingNumber;
 use crate::components::setup_guide::SetupGuide;
-use crate::components::step_accuracy_chart::StepAccuracyChart;
+use crate::components::step_accuracy_chart::{Drill, StepAccuracyChart};
 use crate::components::training_hud::HudSteps;
 use crate::components::versus_bar::{GOAL, SIDE_GOAL, VersusBar};
 use crate::idle::Idle;
@@ -62,6 +69,21 @@ const NOTICE_MS: u64 = 10_000;
 const FLASH_MS: u64 = 2_000;
 /// Até quantas letras o motivo do erro cabe inteiro na janela compacta de Treino.
 const LINE_CHARS: usize = 62;
+/// Respiro entre pedir o ritmo e o primeiro clique.
+const LEAD_MS: f64 = 300.0;
+/// Quanto cada passo fica aceso com o clique dele.
+const LIT_MS: f64 = 160.0;
+/// Nos combos misturados, o tempo para ver o resultado antes de o combo trocar.
+const SWAP_MS: u64 = 900;
+
+/// O que se treina.
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Kind {
+    Combos,
+    Drills,
+    /// Terminar no acerto e segurar na defesa.
+    Confirm,
+}
 
 /// O que acabou de acontecer na luta.
 #[derive(Clone, PartialEq)]
@@ -121,6 +143,7 @@ fn control_label(c: Control) -> &'static str {
         Control::Next => "Próximo combo",
         Control::Reset => "Zerar",
         Control::Confirm => "Pegou no jogo",
+        Control::Rhythm => "Ouvir o ritmo",
         other => other.id(),
     }
 }
@@ -165,7 +188,8 @@ pub fn Training(initial_combo: Option<String>) -> impl IntoView {
     // cada modo tem o próprio som: quem treina com clique não quer ouvi-lo na luta
     let sounds = RwSignal::new((false, false));
     let both_sides = RwSignal::new(false);
-    let drill_mode = RwSignal::new(false);
+    let kind = RwSignal::new(Kind::Combos);
+    let drill_mode = Memo::new(move |_| kind.get() == Kind::Drills);
     let drill_idx = RwSignal::new(0usize);
     let socd = RwSignal::new(SocdMode::load(storage::get(SOCD_KEY).as_deref()));
     let recorder = StoredValue::new(Recorder::new(true));
@@ -190,14 +214,38 @@ pub fn Training(initial_combo: Option<String>) -> impl IntoView {
 
     let current = move || combo_of(character(&character_id.get()), &combo_id.get());
     let current_id = Memo::new(move |_| current().id.clone());
-    let rungs = move || ladder(&character(&character_id.get()).combos, situation.get());
-    let steps = Memo::new(move |_| {
+    // no treino de confirmação só entram os combos que têm um cancelamento para decidir
+    let rungs_of = move |fighter: &'static Character, situation: Option<Situation>| {
+        let mut list = ladder(&fighter.combos, situation);
+        if kind.get() == Kind::Confirm {
+            list.retain(|c| decision(&parse_combo_for(fighter, &c.input)).is_some());
+        }
+        list
+    };
+    let rungs = move || rungs_of(character(&character_id.get()), situation.get());
+    let full_steps = Memo::new(move |_| {
         if drill_mode.get() {
             parse_combo(DRILLS[drill_idx.get()].2)
         } else {
             parse_combo_for(character(&character_id.get()), &current().input)
         }
     });
+    let confirming = Memo::new(move |_| kind.get() == Kind::Confirm && !fighting.get());
+    let mixing = RwSignal::new(false);
+    // o trecho guarda de que combo é: trocar de combo nunca corta os passos do outro
+    let chosen_piece = RwSignal::new(None::<(String, Piece)>);
+    let piece = Memo::new(move |_| {
+        let (id, piece) = chosen_piece.get()?;
+        (kind.get() == Kind::Combos && !mixing.get() && id == current_id.get()).then_some(piece)
+    });
+    // a parte do combo que o Treino pede; a luta lê sempre o combo inteiro
+    let part = Memo::new(move |_| match kind.get() {
+        Kind::Confirm => full_steps.with(|st| decision(st)).map(|at| (0, at)),
+        _ => piece.get(),
+    });
+    let train_steps = Memo::new(move |_| full_steps.with(|st| part.get().map_or_else(|| st.clone(), |p| cut(st, p))));
+    let steps = Memo::new(move |_| if fighting.get() { full_steps.get() } else { train_steps.get() });
+    let offset = Memo::new(move |_| if fighting.get() { 0 } else { part.get().map_or(0, |p| p.0) });
     // na luta os passos ficam neutros: quem fala é o `fight`
     let verdict = Memo::new(move |_| {
         steps.with(|st| {
@@ -210,9 +258,9 @@ pub fn Training(initial_combo: Option<String>) -> impl IntoView {
     let flash = RwSignal::new(None::<Flash>);
     let flash_seq = StoredValue::new(0u32);
     // o que já aconteceu com este combo, por lado da tela e por passo; zera junto com a série
-    let session = RwSignal::new(Session::new(&steps.get_untracked()));
+    let session = RwSignal::new(Session::new(&train_steps.get_untracked()));
     // a luta tem a própria conta
-    let fight_session = RwSignal::new(Session::new(&steps.get_untracked()));
+    let fight_session = RwSignal::new(Session::new(&full_steps.get_untracked()));
     let shown = Memo::new(move |_| if fighting.get() { fight_session.get() } else { session.get() });
     let fight_total = Memo::new(move |_| fight_session.with(Session::total));
     let total = Memo::new(move |_| session.with(Session::total));
@@ -223,12 +271,22 @@ pub fn Training(initial_combo: Option<String>) -> impl IntoView {
         s.history.with(|h| h.practice(&current_id.get()).cloned()).filter(|_| !drill_mode.get()).unwrap_or_default()
     });
     let refresh_tempo = move || {
-        let next = untrack(|| practice.with(|p| p.tempo(steps.with(Vec::len))));
+        let next = untrack(|| {
+            let mut tempo = practice.with(|p| p.tempo(full_steps.with(Vec::len)))?;
+            if let Some((start, end)) = part.get().filter(|_| !fighting.get()) {
+                tempo.gaps = tempo.gaps[start..=end].to_vec();
+                // o golpe que abre o trecho não vem depois de nenhum
+                tempo.gaps[0] = None;
+            }
+            Some(tempo)
+        });
         if tempo.with_untracked(|t| *t != next) {
             tempo.set(next);
         }
     };
-    let has_timed = Memo::new(move |_| !drill_mode.get() && steps.with(|st| (0..st.len()).any(|i| timed(st, i))));
+    let has_timed = Memo::new(move |_| {
+        kind.get() == Kind::Combos && piece.get().is_none() && steps.with(|st| (0..st.len()).any(|i| timed(st, i)))
+    });
     // quem saiu cedo ou tarde nesta tentativa, por passo
     let paces = Memo::new(move |_| {
         let one = |st: &[_], t: &Tempo, i: usize, gap: Option<f64>| {
@@ -243,11 +301,137 @@ pub fn Training(initial_combo: Option<String>) -> impl IntoView {
     // o primeiro golpe fora do ritmo: é dele que os seguintes costumam vir atrás
     let off_beat = Memo::new(move |_| {
         let first = paces.with(|p: &Vec<Option<Pace>>| p.iter().enumerate().find_map(|(i, p)| Some((i, (*p)?))));
-        first.map(|(i, p)| p.text_at(i, confirmed()))
+        first.map(|(i, p)| p.text_at(i + offset.get(), confirmed()))
     });
     // o golpe seguinte não veio: um golpe cedo ou tarde antes dele explica melhor que "demorou demais"
     let never_came = move || verdict.with(|v| v.finished.last().and_then(|a| a.broke) == Some(Break::Missing));
 
+    // com o combo certo: o golpe fora do ritmo ou o que talvez o jogo não aceite
+    let remark = Memo::new(move |_| {
+        off_beat.get().or_else(|| {
+            let (i, hint) = verdict.with(|v| v.steps.iter().enumerate().find_map(|(i, s)| Some((i, s.hint?))))?;
+            Some(format!(
+                "Passo {}: {}",
+                i + 1 + offset.get(),
+                hint.replacen("Baixo", "baixo", 1).replacen(':', ",", 1)
+            ))
+        })
+    });
+
+    // ritmo: os tempos do combo inteiro, dos quais o trecho mostra a parte dele
+    let beats = Memo::new(move |_| {
+        if kind.get() != Kind::Combos || fighting.get() {
+            return Vec::new();
+        }
+        let all = full_steps.with(|st| rhythm(&character_id.get(), st, practice.with(|p| p.tempo(st.len())).as_ref()));
+        let (start, end) = piece.get().unwrap_or((0, usize::MAX));
+        let mut own: Vec<_> = all.unwrap_or_default().into_iter().filter(|b| (start..=end).contains(&b.step)).collect();
+        own.iter_mut().for_each(|b| b.step -= start);
+        if let Some(first) = own.first_mut() {
+            first.frames = 0;
+        }
+        own
+    });
+    let slow = RwSignal::new(false);
+    let lit = RwSignal::new(None::<usize>);
+    let rhythm_seq = StoredValue::new(0u32);
+    let stop_rhythm = move || {
+        rhythm_seq.update_value(|n| *n += 1);
+        lit.set(None);
+        arcade_audio::hush();
+    };
+    let play_rhythm = move || {
+        let beats = beats.get_untracked();
+        if beats.is_empty() {
+            return s.toasts.failed("Este treino não tem um ritmo para ouvir.");
+        }
+        stop_rhythm();
+        let id = rhythm_seq.get_value();
+        let speed = if slow.get_untracked() { 2.0 } else { 1.0 };
+        let mut at = LEAD_MS;
+        let mut clicks = Vec::new();
+        for beat in beats {
+            at += f64::from(beat.frames) * FRAME_MS * speed;
+            clicks.push(at / 1000.0);
+            let light = move |on: Option<usize>, from: Option<usize>, after: f64| {
+                set_timeout(
+                    move || {
+                        let playing = rhythm_seq.try_get_value() == Some(id);
+                        if playing && from.is_none_or(|step| lit.get_untracked() == Some(step)) {
+                            lit.set(on);
+                        }
+                    },
+                    Duration::from_millis(after as u64),
+                );
+            };
+            light(Some(beat.step), None, at);
+            light(None, Some(beat.step), at + LIT_MS);
+        }
+        arcade_audio::play_rhythm(&clicks);
+    };
+    on_cleanup(arcade_audio::hush);
+    // os golpes certos da tentativa, para comparar com o ritmo
+    let played = Memo::new(move |_| {
+        verdict.with(|v| {
+            let right = v.steps.iter().enumerate().filter(|(_, x)| x.status == StepStatus::Ok);
+            right.map(|(i, x)| (i, x.gap.map_or(0, |ms| u32::try_from(frames(ms)).unwrap_or(0)))).collect::<Vec<_>>()
+        })
+    });
+
+    // confirmação: a rodada em andamento, como ela acabou e a conta
+    let round = RwSignal::new(None::<Round>);
+    let score = RwSignal::new(Score::default());
+    // a rodada que está na tela: a anterior some assim que outra tentativa começa
+    let shown_round = Memo::new(move |_| {
+        let started_at = verdict.with(|v| v.started_at);
+        round.get().filter(|r| confirming.get() && started_at == Some(r.started_at))
+    });
+    // o resultado de uma rodada não muda mais: um aperto atrasado, ou o que abre a seguinte, é outra história
+    let settled = RwSignal::new(None::<(f64, Outcome)>);
+    let outcome = Memo::new(move |_| {
+        let round = shown_round.get()?;
+        if let Some((_, end)) = settled.get().filter(|(at, _)| *at == round.started_at) {
+            return Some(end);
+        }
+        verdict.with(|v| review(&round, v))
+    });
+    Effect::new(move |_| {
+        let live = verdict.with(|v| v.started_at.filter(|_| !v.done)).filter(|_| confirming.get());
+        let Some(started_at) = live else { return };
+        if round.with_untracked(|r| r.is_some_and(|r| r.started_at == started_at)) {
+            return;
+        }
+        round.set(Some(Round { started_at, hit: js_sys::Math::random() < 0.5, signal_at: None }));
+        let contact =
+            f64::from(full_steps.with_untracked(|st| signal_after(&character_id.get_untracked(), st))) * FRAME_MS;
+        set_timeout(
+            move || {
+                let live = verdict.try_with_untracked(|v| v.started_at == Some(started_at) && !v.done);
+                if live == Some(true) {
+                    round.update(|r| {
+                        if let Some(r) = r.as_mut().filter(|r| r.started_at == started_at) {
+                            r.signal_at = Some(now());
+                        }
+                    });
+                }
+            },
+            Duration::from_millis((contact - (now() - started_at)).max(0.0) as u64),
+        );
+    });
+
+    // mistura: a conta que atravessa os combos e o aviso do que acabou de entrar
+    let mix = RwSignal::new(Mix::default());
+    let swapped = RwSignal::new(None::<String>);
+    let pool = move || untrack(|| s.history.with(|h| known(&rungs(), |id| s.is_learned(id), h)));
+
+    // quem sai do combo e volta encontra ele inteiro
+    Effect::new(move |before: Option<String>| {
+        let id = current_id.get();
+        if before.is_some_and(|b| b != id) {
+            chosen_piece.set(None);
+        }
+        id
+    });
     // da próxima vez, o Treino abre neste combo (só no modo de combos)
     Effect::new(move |_| {
         if !drill_mode.get() {
@@ -273,37 +457,83 @@ pub fn Training(initial_combo: Option<String>) -> impl IntoView {
         reference.set(Vec::new());
         last_hit.set_value(None);
         flash.set(None);
+        round.set(None);
+        swapped.set(None);
         refresh_tempo();
     };
     // zera a conta do modo que está à vista
     let reset = move || {
         idle.wake();
         clear_reading();
-        let empty = Session::new(&steps.get_untracked());
         if fighting.get_untracked() {
-            fight_session.set(empty);
+            fight_session.set(Session::new(&full_steps.get_untracked()));
         } else {
             streak.set(0);
-            session.set(empty);
+            session.set(Session::new(&train_steps.get_untracked()));
+            score.set(Score::default());
+            mix.set(Mix::default());
         }
     };
     // outro combo: as duas contas eram do anterior
     let restart = move || {
         idle.wake();
         clear_reading();
+        stop_rhythm();
         streak.set(0);
-        session.set(Session::new(&steps.get_untracked()));
-        fight_session.set(Session::new(&steps.get_untracked()));
+        score.set(Score::default());
+        session.set(Session::new(&train_steps.get_untracked()));
+        fight_session.set(Session::new(&full_steps.get_untracked()));
     };
     let go_to = move |id: String| {
         combo_id.set(id);
         restart();
     };
+    // outro dos combos que a pessoa já sabe; a sequência continua
+    let swap = move |note: &str| {
+        let next = draw(&pool(), &current_id.get_untracked(), js_sys::Math::random());
+        if let Some(next) = next {
+            let kept = streak.get_untracked();
+            go_to(next.id.clone());
+            streak.set(kept);
+            swapped.set(Some(format!("{note}Agora: {}", next.name)));
+        }
+    };
+    let toggle_mix = move || {
+        if mixing.get_untracked() {
+            mixing.set(false);
+            return restart();
+        }
+        let pool = pool();
+        if pool.len() < MIN_COMBOS {
+            let why = format!(
+                "Marque pelo menos {MIN_COMBOS} combos deste lutador como aprendidos, ou acerte {GOAL} seguidos neles."
+            );
+            return s.toasts.failed(why);
+        }
+        mixing.set(true);
+        mix.set(Mix::default());
+        restart();
+        if !pool.iter().any(|c| c.id == current_id.get_untracked()) {
+            swap("");
+        }
+    };
+    // outro lutador ou outra situação: pode não haver mais o que misturar
+    Effect::new(move |_| {
+        character_id.track();
+        situation.track();
+        if mixing.get_untracked() && pool().len() < MIN_COMBOS {
+            mixing.set(false);
+            s.toasts.done("Mistura desligada", Some("Aqui há menos de dois combos que você já sabe.".to_owned()));
+        }
+    });
     // o degrau seguinte da escada do lutador; no fim dela, volta ao começo
     let next_combo = move || {
         if drill_mode.get_untracked() {
             drill_idx.update(|i| *i = (*i + 1) % DRILLS.len());
             return restart();
+        }
+        if mixing.get_untracked() {
+            return swap("");
         }
         let rungs = untrack(rungs);
         let next = ladder_neighbors(&rungs, &current_id.get_untracked()).1.or(rungs.first().copied());
@@ -319,10 +549,43 @@ pub fn Training(initial_combo: Option<String>) -> impl IntoView {
             go_to(first.id.clone());
         }
     };
+    let pick_kind = move |to: Kind| {
+        mixing.set(false);
+        kind.set(to);
+        if to == Kind::Confirm {
+            // a luta é o jogo de verdade; aqui quem sorteia é o app
+            s.hud.update(|h| h.mode = Mode::Train);
+            let none = untrack(rungs).is_empty();
+            pick_situation(situation.get_untracked().filter(|_| !none));
+        }
+        restart();
+    };
+    let board = NodeRef::<html::Section>::new();
+    let pick_piece = move |to: Option<Piece>| {
+        chosen_piece.set(to.map(|p| (current_id.get_untracked(), p)));
+        restart();
+    };
+    // só do combo inteiro se tira um trecho
+    let drill = Signal::derive(move || {
+        let whole = kind.get() == Kind::Combos && !mixing.get() && (fighting.get() || piece.get().is_none());
+        whole.then(|| Drill {
+            allowed: Callback::new(move |i| full_steps.with(|st| around(st, i)).is_some()),
+            start: Callback::new(move |i| {
+                s.hud.update(|h| h.mode = Mode::Train);
+                pick_piece(full_steps.with_untracked(|st| around(st, i)));
+                if let Some(board) = board.get_untracked() {
+                    board.scroll_into_view();
+                }
+            }),
+        })
+    });
     // a pessoa viu o combo pegar: o tempo do último acerto vira a referência
     let confirm_hit = move || {
-        if fighting.get_untracked() || drill_mode.get_untracked() {
+        if fighting.get_untracked() || kind.get_untracked() != Kind::Combos {
             return;
+        }
+        if piece.get_untracked().is_some() {
+            return s.toasts.failed("Volte ao combo inteiro para guardar o tempo.");
         }
         if !has_timed.get_untracked() {
             return s.toasts.failed("Neste combo, apertar cedo não derruba: não há tempo para guardar.");
@@ -401,6 +664,7 @@ pub fn Training(initial_combo: Option<String>) -> impl IntoView {
             Control::Next => Some(&next_combo),
             Control::Reset => Some(&reset),
             Control::Confirm => Some(&confirm_hit),
+            Control::Rhythm => Some(&play_rhythm),
             _ => None,
         };
         if let Some(action) = action {
@@ -538,17 +802,29 @@ pub fn Training(initial_combo: Option<String>) -> impl IntoView {
     Effect::new(move |_| {
         verdict.with(|v| {
             let mut cue = None;
+            let mut turn = None;
             // inclui a tentativa que quebrou num aperto que já abriu a seguinte
             let fresh = v.finished.iter().filter(|a| counted.get_value().is_none_or(|last| a.started_at > last));
             for a in fresh.copied().collect::<Vec<_>>() {
                 counted.set_value(Some(a.started_at));
+                if confirming.get_untracked() {
+                    // quem conta é o resultado da rodada: segurar na defesa também é acertar
+                    continue;
+                }
                 let ok = a.success;
                 session.update(|x| x.record(Side::facing(facing_right.get_untracked()), &a));
                 streak.update(|s| *s = if ok { *s + 1 } else { 0 });
-                if !drill_mode.get_untracked() {
+                let mixed = mixing.get_untracked();
+                if mixed && mix.try_update(|m| m.count(ok)) == Some(true) {
+                    turn = Some((a.started_at, ok));
+                }
+                // um trecho não é o combo: não entra no histórico dele
+                if kind.get_untracked() == Kind::Combos && piece.get_untracked().is_none() {
                     let id = current_id.get_untracked();
+                    // misturando, a sequência é de vários combos
+                    let run = if mixed { u32::from(ok) } else { streak.get_untracked() };
                     s.history.update(|h| {
-                        h.record(&id, today(), Mode::Train, ok, streak.get_untracked());
+                        h.record(&id, today(), Mode::Train, ok, run);
                         // os tempos na tela são os da tentativa mais nova
                         if ok && v.started_at == Some(a.started_at) {
                             h.hit(&id, &v.steps.iter().map(|s| s.gap).collect::<Vec<_>>());
@@ -559,7 +835,8 @@ pub fn Training(initial_combo: Option<String>) -> impl IntoView {
             }
             let right = v.steps.iter().filter(|x| x.status == StepStatus::Ok).count();
             let (attempt, before) = sounded.get_value();
-            if cue.is_none() && right > if attempt == v.started_at { before } else { 0 } {
+            let deciding = confirming.get_untracked();
+            if cue.is_none() && !(deciding && v.done) && right > if attempt == v.started_at { before } else { 0 } {
                 cue = Some(Tone::Step);
             }
             sounded.set_value((v.started_at, right));
@@ -579,7 +856,36 @@ pub fn Training(initial_combo: Option<String>) -> impl IntoView {
             } else {
                 last_hit.set_value(Some(v.steps.iter().map(|s| s.gap).collect()));
             }
+            if let Some((started_at, ok)) = turn {
+                let id = current_id.get_untracked();
+                set_timeout(
+                    move || {
+                        // quem já começou outra tentativa termina ela neste combo
+                        let idle = verdict.try_with_untracked(|v| v.started_at.is_none_or(|t| t == started_at));
+                        if idle == Some(true) && mixing.get_untracked() && current_id.get_untracked() == id {
+                            swap(if ok { "Acertou! " } else { "" });
+                        }
+                    },
+                    Duration::from_millis(SWAP_MS),
+                );
+            }
         });
+    });
+
+    // cada rodada de confirmação conta uma vez
+    Effect::new(move |_| {
+        let (Some(end), Some(r)) = (outcome.get(), round.get_untracked()) else { return };
+        if settled.with_untracked(|s| s.as_ref().is_some_and(|(at, _)| *at == r.started_at)) {
+            return;
+        }
+        score.update(|x| x.count(&r, &end));
+        if !matches!(end, Outcome::Broken(_)) {
+            streak.update(|n| *n = if end.right() { *n + 1 } else { 0 });
+        }
+        if sound_on.get_untracked() {
+            arcade_audio::play(if end.right() { Tone::Combo } else { Tone::Miss });
+        }
+        settled.set(Some((r.started_at, end)));
     });
 
     let restore_defaults = move |_| {
@@ -591,6 +897,25 @@ pub fn Training(initial_combo: Option<String>) -> impl IntoView {
             notify("Teclas e botões voltaram ao padrão.".to_owned(), prev);
         }
     };
+
+    // o que os passos mostram: na confirmação, segurar na defesa é o certo e terminar nela é o erro
+    let shown_verdict = Memo::new(move |_| {
+        let mut v = verdict.get();
+        if let Some(last) = v.steps.last_mut() {
+            match outcome.get() {
+                Some(Outcome::Held) => {
+                    last.status = StepStatus::Ok;
+                    last.reason = None;
+                }
+                Some(Outcome::Unsafe) => {
+                    last.status = StepStatus::Fail;
+                    last.reason = Some("Estava defendido: era para segurar".to_owned());
+                }
+                _ => {}
+            }
+        }
+        v
+    });
 
     // o golpe que o jogador deve fazer agora: o primeiro passo ainda em aberto de uma tentativa viva
     let current_step = Memo::new(move |_| {
@@ -608,7 +933,7 @@ pub fn Training(initial_combo: Option<String>) -> impl IntoView {
     });
     // o passo que a janela compacta amplia; depois de um erro, é o que quebrou, para dar tempo de ler o motivo
     let focus = Memo::new(move |_| {
-        verdict.with(|v| {
+        shown_verdict.with(|v| {
             let at = |status| v.steps.iter().position(|x| x.status == status);
             if v.done { at(StepStatus::Fail) } else { at(StepStatus::Pending) }.unwrap_or(0)
         })
@@ -616,13 +941,38 @@ pub fn Training(initial_combo: Option<String>) -> impl IntoView {
     // do primeiro ao último golpe lido da tentativa
     let attempt_ms =
         Memo::new(move |_| verdict.with(|v| v.steps.iter().filter_map(|x| x.gap).sum::<f64>().round() as u32));
+    let by_side = Memo::new(move |_| both_sides.get() && !mixing.get() && !confirming.get());
     let won = Memo::new(move |_| {
+        if mixing.get() || confirming.get() {
+            return false;
+        }
         if both_sides.get() { p1_hits.get() >= SIDE_GOAL && p2_hits.get() >= SIDE_GOAL } else { streak.get() >= GOAL }
+    });
+
+    let figures = Memo::new(move |_| {
+        if confirming.get() {
+            let Score { hit, blocked, .. } = score.get();
+            return Tally { attempts: hit.attempts + blocked.attempts, hits: hit.hits + blocked.hits };
+        }
+        if mixing.get() { mix.get().tally } else { total.get() }
+    });
+    // na confirmação, o texto do quadro é o sinal: quem não vê a tela também precisa ouvi-lo
+    let confirm_text = Memo::new(move |_| {
+        if let Some(end) = outcome.get() {
+            return end.text();
+        }
+        match shown_round.get().and_then(|r| r.signal_at.map(|_| r.hit)) {
+            Some(true) => "Acertou: termine!".to_owned(),
+            Some(false) => "Defendeu: segure!".to_owned(),
+            None if shown_round.get().is_some() => "Espere o sinal…".to_owned(),
+            None => "Comece o combo e espere o sinal.".to_owned(),
+        }
     });
 
     let status_key = Memo::new(move |_| {
         let flashed = flash.with(|f| f.as_ref().map(|f| f.id));
-        verdict.with(|v| (v.started_at.map(f64::to_bits), v.done, paused.get(), flashed))
+        let called = shown_round.with(|r| r.and_then(|r| r.signal_at).is_some());
+        verdict.with(|v| (v.started_at.map(f64::to_bits), v.done, paused.get(), flashed, called))
     });
     let status = Memo::new(move |_| {
         if fighting.get() && !paused.get() {
@@ -631,10 +981,15 @@ pub fn Training(initial_combo: Option<String>) -> impl IntoView {
         verdict.with(|v| {
             if paused.get() {
                 "Leitura pausada.".to_owned()
+            } else if confirming.get() {
+                confirm_text.get()
             } else if v.started_at.is_none() {
-                "Faça o combo.".to_owned()
+                match piece.get() {
+                    Some(p) => format!("Faça só os {}.", piece::label(p).to_lowercase()),
+                    None => swapped.get().unwrap_or_else(|| "Faça o combo.".to_owned()),
+                }
             } else if v.done && v.success {
-                off_beat.get().map_or_else(|| "Acertou!".to_owned(), |text| format!("Acertou! {text}."))
+                remark.get().map_or_else(|| "Acertou!".to_owned(), |text| format!("Acertou! {text}."))
             } else if v.done {
                 let reason = v.steps.iter().find(|s| s.status == StepStatus::Fail).and_then(|s| s.reason.clone());
                 let reason = reason.unwrap_or_else(|| "tente de novo.".to_owned());
@@ -658,6 +1013,8 @@ pub fn Training(initial_combo: Option<String>) -> impl IntoView {
         verdict.with(|v| {
             if paused.get() {
                 "paused"
+            } else if confirming.get() {
+                outcome.with(|o| o.as_ref().map_or("idle", |o| if o.right() { "ok" } else { "fail" }))
             } else if !v.done {
                 "idle"
             } else if v.success {
@@ -670,12 +1027,13 @@ pub fn Training(initial_combo: Option<String>) -> impl IntoView {
     let key_of = move |c: Control| bindings.with(|b| shortcut(b, c));
     let side_key = move || key_of(Control::Side);
     let pause_key = move || key_of(Control::Pause);
-    let combo_name =
-        Memo::new(
-            move |_| {
-                if drill_mode.get() { DRILLS[drill_idx.get()].1.to_owned() } else { current().name.clone() }
-            },
-        );
+    let combo_name = Memo::new(move |_| {
+        if drill_mode.get() {
+            return DRILLS[drill_idx.get()].1.to_owned();
+        }
+        let name = current().name.clone();
+        piece.get().map_or_else(|| name.clone(), |p| format!("{name}: {}", piece::label(p).to_lowercase()))
+    });
     // a linha de baixo da janela compacta: sempre no mesmo lugar, com o nome do combo quando não há o que dizer
     let hud_line = Memo::new(move |_| {
         let fits = |why: &str| {
@@ -687,8 +1045,21 @@ pub fn Training(initial_combo: Option<String>) -> impl IntoView {
                 ("paused", "Leitura pausada".to_owned())
             } else if saved.get() {
                 ("ok", "Tempo guardado".to_owned())
+            } else if confirming.get() {
+                let tone = match (outcome.get(), shown_round.with(|r| r.and_then(|r| r.signal_at))) {
+                    (Some(end), _) => {
+                        if end.right() {
+                            "ok"
+                        } else {
+                            "fail"
+                        }
+                    }
+                    (None, Some(_)) => "warn",
+                    (None, None) => return ("name", combo_name.get()),
+                };
+                (tone, confirm_text.get())
             } else if v.done && v.success {
-                match off_beat.get().filter(|_| !won.get()) {
+                match remark.get().filter(|_| !won.get()) {
                     Some(text) => ("warn", format!("Acertou! {text}")),
                     None => ("ok", if won.get() { "Acertou! Combo dominado" } else { "Acertou!" }.to_owned()),
                 }
@@ -704,8 +1075,8 @@ pub fn Training(initial_combo: Option<String>) -> impl IntoView {
             }
         })
     });
-    let hud_status = Memo::new(move |_| verdict.with(|v| v.steps.iter().map(|x| x.status).collect::<Vec<_>>()));
-    let hud_focus = Memo::new(move |_| (!fighting.get()).then(|| focus.get()));
+    let hud_status = Memo::new(move |_| shown_verdict.with(|v| v.steps.iter().map(|x| x.status).collect::<Vec<_>>()));
+    let hud_focus = Memo::new(move |_| (!fighting.get()).then(|| lit.get().unwrap_or_else(|| focus.get())));
     let tally = Memo::new(move |_| {
         let t = fight_total.get();
         if t.attempts == 0 { "0".to_owned() } else { format!("{} de {}", t.hits, t.attempts) }
@@ -741,26 +1112,28 @@ pub fn Training(initial_combo: Option<String>) -> impl IntoView {
             </header>
 
             <form class="filters training__pick" on:submit=|e| e.prevent_default()>
-                <div class="segmented" role="group" aria-label="Modo de treino">
+                <div class="segmented segmented--three" role="group" aria-label="Modo de treino">
                     <button
                         type="button"
-                        aria-pressed=move || (!drill_mode.get()).to_string()
-                        on:click=move |_| {
-                            drill_mode.set(false);
-                            restart();
-                        }
+                        aria-pressed=move || (kind.get() == Kind::Combos).to_string()
+                        on:click=move |_| pick_kind(Kind::Combos)
                     >
                         "Combos"
                     </button>
                     <button
                         type="button"
                         aria-pressed=move || drill_mode.get().to_string()
-                        on:click=move |_| {
-                            drill_mode.set(true);
-                            restart();
-                        }
+                        on:click=move |_| pick_kind(Kind::Drills)
                     >
                         "Movimentos"
+                    </button>
+                    <button
+                        type="button"
+                        aria-pressed=move || (kind.get() == Kind::Confirm).to_string()
+                        title="Terminar o combo no acerto e segurar na defesa"
+                        on:click=move |_| pick_kind(Kind::Confirm)
+                    >
+                        "Confirmação"
                     </button>
                 </div>
                 {move || {
@@ -813,11 +1186,11 @@ pub fn Training(initial_combo: Option<String>) -> impl IntoView {
                                 <select on:change=move |e| pick_situation(Situation::from_id(&event_target_value(&e)))>
                                     <option value="" prop:selected=move || situation.get().is_none()>"Todas"</option>
                                     {move || {
-                                        let combos = &character(&character_id.get()).combos;
+                                        let fighter = character(&character_id.get());
                                         s.current_game()
                                             .situations
                                             .iter()
-                                            .filter(|&&x| !ladder(combos, Some(x)).is_empty())
+                                            .filter(|&&x| !rungs_of(fighter, Some(x)).is_empty())
                                             .map(|&x| view! {
                                                 <option value=x.id() prop:selected=move || situation.get() == Some(x)>
                                                     {situation_label(x)}
@@ -853,13 +1226,50 @@ pub fn Training(initial_combo: Option<String>) -> impl IntoView {
                                 combo_id=current_id
                                 on_pick=move |id| go_to(id)
                             />
+                            {move || {
+                                let whole = kind.get() == Kind::Combos && !mixing.get();
+                                let parts = full_steps.with(|st| pieces(st));
+                                (whole && !parts.is_empty()).then(|| view! {
+                                    <label>
+                                        <span>"Trecho"</span>
+                                        <select on:change=move |e| {
+                                            let picked = event_target_value(&e).parse::<usize>().ok();
+                                            let parts = full_steps.with_untracked(|st| pieces(st));
+                                            pick_piece(picked.and_then(|i| parts.get(i).copied()));
+                                        }>
+                                            <option value="" prop:selected=move || piece.get().is_none()>"Combo inteiro"</option>
+                                            {parts
+                                                .into_iter()
+                                                .enumerate()
+                                                .map(|(i, p)| view! {
+                                                    <option value=i.to_string() prop:selected=move || piece.get() == Some(p)>
+                                                        {piece::label(p)}
+                                                    </option>
+                                                })
+                                                .collect_view()}
+                                        </select>
+                                    </label>
+                                })
+                            }}
+                            <Show when=move || kind.get() == Kind::Combos>
+                                <button
+                                    type="button"
+                                    class="btn btn--secondary"
+                                    aria-pressed=move || mixing.get().to_string()
+                                    title="Sorteia entre os combos que você já sabe e troca a cada acerto ou a cada dois erros seguidos"
+                                    on:click=move |_| toggle_mix()
+                                >
+                                    <Icon name=IconName::Swap />
+                                    "Misturar os que já sei"
+                                </button>
+                            </Show>
                         }
                             .into_any()
                     }
                 }}
             </form>
 
-            <section class=move || format!("board board--{}", tone()) aria-label="Combo em treino">
+            <section class=move || format!("board board--{}", tone()) aria-label="Combo em treino" node_ref=board>
                 <div class="board__top">
                     <div class="board__now">
                         <Show when=move || !fighting.get()>
@@ -896,7 +1306,7 @@ pub fn Training(initial_combo: Option<String>) -> impl IntoView {
                         </p>
                         <div class="board__figures">
                             {move || {
-                                let t = total.get();
+                                let t = figures.get();
                                 t.rate().map(|rate| view! {
                                     <p class="board__stats">{format!("{}/{} ({rate}%)", t.hits, t.attempts)}</p>
                                 })
@@ -922,7 +1332,15 @@ pub fn Training(initial_combo: Option<String>) -> impl IntoView {
                         </p>
                     }
                 >
-                    <VersusBar streak=streak p1=p1_hits p2=p2_hits both_sides=both_sides won=won />
+                    <VersusBar streak=streak p1=p1_hits p2=p2_hits both_sides=by_side won=won />
+                </Show>
+
+                <Show when=move || confirming.get()>
+                    <ConfirmPanel
+                        round=shown_round
+                        score=score
+                        window=Signal::derive(move || full_steps.with(|st| time_to_decide(&character_id.get(), st)))
+                    />
                 </Show>
 
                 {move || {
@@ -951,8 +1369,10 @@ pub fn Training(initial_combo: Option<String>) -> impl IntoView {
                             .into_iter()
                             .enumerate()
                             .map(|(i, step)| {
-                                let st = move || verdict.with(|v| v.steps.get(i).map(|x| x.status).unwrap_or(StepStatus::Pending));
-                                let reason = move || verdict.with(|v| v.steps.get(i).and_then(|x| x.reason.clone()));
+                                let st = move || shown_verdict.with(|v| v.steps.get(i).map(|x| x.status).unwrap_or(StepStatus::Pending));
+                                let reason = move || shown_verdict.with(|v| v.steps.get(i).and_then(|x| x.reason.clone()));
+                                let hint = move || verdict.with(|v| v.steps.get(i).and_then(|x| x.hint));
+                                let wait = move || beats.with(|b| b.iter().skip(1).find(|b| b.step == i).copied());
                                 let unread = step.unread_reason();
                                 let class = move || {
                                     let mut class = format!("step step--{}", st().id());
@@ -965,6 +1385,7 @@ pub fn Training(initial_combo: Option<String>) -> impl IntoView {
                                     mark(unread.is_some(), " step--unread");
                                     mark(current_step.get() == Some(i), " step--current");
                                     mark(beam.get() == Some(i), " step--beam");
+                                    mark(lit.get() == Some(i), " step--lit");
                                     mark(after_focus == Some(0), " step--focus");
                                     mark(matches!(after_focus, Some(1 | 2)), " step--soon");
                                     class
@@ -1001,7 +1422,17 @@ pub fn Training(initial_combo: Option<String>) -> impl IntoView {
                                                 })
                                             }}
                                             {move || {
-                                                let gap = verdict.with(|v| v.steps.get(i).and_then(|x| x.gap))?;
+                                                let Some(gap) = verdict.with(|v| v.steps.get(i).and_then(|x| x.gap)) else {
+                                                    // antes de tentar: quanto esperar depois do golpe anterior
+                                                    let beat = wait().filter(|_| st() == StepStatus::Pending)?;
+                                                    let about = if beat.source == Source::Rough { "~" } else { "" };
+                                                    return Some(view! {
+                                                        <span class="step__time step__time--wait" title="Frames para esperar depois do golpe anterior">
+                                                            {format!("ritmo {about}{}f", beat.frames)}
+                                                        </span>
+                                                    }
+                                                        .into_any());
+                                                };
                                                 let usual = tempo.with(|t| t.as_ref().and_then(|t| t.gaps.get(i).copied().flatten()));
                                                 let before = usual
                                                     .map(|ms| format!(" · seu tempo {}f", frames(ms)))
@@ -1014,7 +1445,8 @@ pub fn Training(initial_combo: Option<String>) -> impl IntoView {
                                                         {format!("{}f", frames(gap))}
                                                         {before.map(|b| view! { <span class="step__ref">{b}</span> })}
                                                     </span>
-                                                })
+                                                }
+                                                    .into_any())
                                             }}
                                         </div>
                                         {move || reason().map(|r| view! { <span class="step__reason">{r}</span> })}
@@ -1022,12 +1454,26 @@ pub fn Training(initial_combo: Option<String>) -> impl IntoView {
                                             let off = paces.with(|p| p.get(i).copied().flatten())?;
                                             Some(view! { <span class="step__pace">{off.text(confirmed())}</span> })
                                         }}
+                                        {move || hint().map(|h| view! { <span class="step__pace">{h}</span> })}
                                     </li>
                                 }
                             })
                             .collect_view()
                     }}
                 </ol>
+
+                <Show when=move || { beats.with(|b| !b.is_empty()) }>
+                    <RhythmStrip
+                        steps=steps
+                        beats=beats
+                        played=played
+                        offset=offset
+                        lit=lit
+                        slow=slow
+                        key=Signal::derive(move || key_of(Control::Rhythm))
+                        on_play=move |()| play_rhythm()
+                    />
+                </Show>
 
                 <Show when=move || won.get() && !fighting.get()>
                     <p class="board__goal">
@@ -1052,6 +1498,15 @@ pub fn Training(initial_combo: Option<String>) -> impl IntoView {
                                         }
                                     >
                                         "Próximo movimento"
+                                    </button>
+                                }
+                                    .into_any();
+                            }
+                            if piece.get().is_some() {
+                                return view! {
+                                    {format!("{goal_text}! Trecho dominado. ")}
+                                    <button type="button" class="btn btn--primary" on:click=move |_| pick_piece(None)>
+                                        "Voltar ao combo inteiro"
                                     </button>
                                 }
                                     .into_any();
@@ -1122,7 +1577,7 @@ pub fn Training(initial_combo: Option<String>) -> impl IntoView {
                         {move || pause_key().map(|k| view! { <kbd class="btn__key">{k}</kbd> })}
                         "Pausar leitura"
                     </button>
-                    <Show when=move || !fighting.get()>
+                    <Show when=move || !fighting.get() && !mixing.get() && !confirming.get()>
                         <button
                             type="button"
                             class="btn btn--secondary"
@@ -1169,8 +1624,8 @@ pub fn Training(initial_combo: Option<String>) -> impl IntoView {
             </section>
 
             // os passos do guia são do menu do Street Fighter 6
-            <Show when=move || s.current_game().id == "sf6" && !drill_mode.get() && !fighting.get()>
-                <SetupGuide combo=Signal::derive(current) steps=steps />
+            <Show when=move || s.current_game().id == "sf6" && kind.get() == Kind::Combos && !fighting.get()>
+                <SetupGuide combo=Signal::derive(current) steps=full_steps />
             </Show>
 
             <div class="reading">
@@ -1178,11 +1633,14 @@ pub fn Training(initial_combo: Option<String>) -> impl IntoView {
                 <InputLog entries=entries />
             </div>
 
-            <StepAccuracyChart session=shown steps=steps mode=mode />
-            <Show when=move || !drill_mode.get()>
+            // a confirmação tem a própria conta, no quadro
+            <Show when=move || !confirming.get()>
+                <StepAccuracyChart session=shown steps=steps mode=mode offset=offset drill=drill />
+            </Show>
+            <Show when=move || !drill_mode.get() && !confirming.get()>
                 <PracticeHistory
                     practice=practice
-                    steps=steps
+                    steps=full_steps
                     key=Signal::derive(move || key_of(Control::Confirm))
                     on_forget=forget_confirmed
                 />
@@ -1315,6 +1773,13 @@ pub fn Training(initial_combo: Option<String>) -> impl IntoView {
                             on_click=move |()| confirm_hit()
                         />
                     </Show>
+                    <Show when=move || { beats.with(|b| !b.is_empty()) }>
+                        <HudButton
+                            label=Signal::derive(move || with_key("Ouvir o ritmo", key_of(Control::Rhythm)))
+                            icon=IconName::Rhythm
+                            on_click=move |()| play_rhythm()
+                        />
+                    </Show>
                     <HudButton label="Som" icon=IconName::Sound pressed=sound_on on_click=move |()| toggle_sound() />
                 }
             >
@@ -1350,7 +1815,7 @@ pub fn Training(initial_combo: Option<String>) -> impl IntoView {
                             </p>
                             <p class="hud__count" class:hud__count--ok=move || hud_line.with(|l| l.0 == "ok")>
                                 {move || {
-                                    if both_sides.get() {
+                                    if by_side.get() {
                                         view! {
                                             <strong>{move || format!("{}·{}", p1_hits.get(), p2_hits.get())}</strong>
                                             <span>"P1 · P2"</span>

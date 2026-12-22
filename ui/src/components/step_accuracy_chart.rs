@@ -92,7 +92,7 @@ fn best_streak(session: &Session, side: Side) -> (u32, String, String) {
 
 /// Um passo do mapa: o comando e, embaixo, quanto ele sai de cada lado em que já foi tentado.
 #[component]
-fn StepColumn(session: Signal<Session>, index: usize, step: Step) -> impl IntoView {
+fn StepColumn(session: Signal<Session>, index: usize, step: Step, offset: Signal<usize>) -> impl IntoView {
     let worst = Memo::new(move |_| session.with(Session::bottleneck).filter(|b| b.step == index).map(|b| b.side));
     let gauge = move |side: Option<Side>| {
         let name = side.map_or("–", Side::label);
@@ -134,7 +134,7 @@ fn StepColumn(session: Signal<Session>, index: usize, step: Step) -> impl IntoVi
             class:stepmap__item--worst=move || worst.get().is_some()
         >
             <p class="stepmap__head">
-                <span class="stepmap__n">{index + 1}</span>
+                <span class="stepmap__n">{move || index + 1 + offset.get()}</span>
                 <InputString input=step.label />
             </p>
             {gauges}
@@ -145,8 +145,21 @@ fn StepColumn(session: Signal<Session>, index: usize, step: Step) -> impl IntoVi
     }
 }
 
+/// Como treinar só o trecho de um passo.
+#[derive(Clone, Copy)]
+pub struct Drill {
+    pub allowed: Callback<usize, bool>,
+    pub start: Callback<usize>,
+}
+
 /// O que a sessão já permite dizer, numa frase.
-fn verdict(session: &Session, steps: &[Step]) -> AnyView {
+fn verdict(session: &Session, steps: &[Step], offset: usize, drill: Option<Drill>) -> AnyView {
+    let drill =
+        move |step: usize| {
+            drill.filter(|d| d.allowed.run(step)).map(|d| view! {
+            <button type="button" class="link" on:click=move |_| d.start.run(step)>"Treinar só este trecho"</button>
+        })
+        };
     if session.total().attempts == 0 {
         return "Faça a primeira tentativa para ver onde o combo quebra.".into_any();
     }
@@ -154,7 +167,7 @@ fn verdict(session: &Session, steps: &[Step]) -> AnyView {
         && let Some(step) = steps.get(b.step)
     {
         return view! {
-            <strong>{format!("Passo {}", b.step + 1)}</strong>
+            <strong>{format!("Passo {}", b.step + 1 + offset)}</strong>
             <InputString input=step.label.clone() />
             <span>
                 {match b.side {
@@ -162,6 +175,7 @@ fn verdict(session: &Session, steps: &[Step]) -> AnyView {
                     None => format!("{}% de acerto. É onde o combo mais quebra.", b.rate),
                 }}
             </span>
+            {drill(b.step)}
         }
         .into_any();
     }
@@ -174,7 +188,7 @@ fn verdict(session: &Session, steps: &[Step]) -> AnyView {
 
 /// Os mesmos números do gráfico, em tabela.
 #[component]
-fn Numbers(session: Signal<Session>, steps: Signal<Vec<Step>>) -> impl IntoView {
+fn Numbers(session: Signal<Session>, steps: Signal<Vec<Step>>, offset: Signal<usize>) -> impl IntoView {
     let unsided = Memo::new(move |_| session.with(|s| s.unsided().attempts > 0));
     // sem passo, a linha é a do combo inteiro
     let cells = move |step: Option<usize>| {
@@ -199,7 +213,7 @@ fn Numbers(session: Signal<Session>, steps: Signal<Vec<Step>>) -> impl IntoView 
             .map(|(i, step)| {
                 view! {
                     <tr>
-                        <th scope="row">{format!("{}. ", i + 1)} <InputString input=step.label /></th>
+                        <th scope="row">{format!("{}. ", i + 1 + offset.get())} <InputString input=step.label /></th>
                         {cells(Some(i))}
                     </tr>
                 }
@@ -236,6 +250,10 @@ pub fn StepAccuracyChart(
     /// De qual das duas contas são os números.
     #[prop(into)]
     mode: Signal<Mode>,
+    /// Quantos passos do combo ficaram antes do primeiro daqui.
+    #[prop(into)]
+    offset: Signal<usize>,
+    #[prop(into)] drill: Signal<Option<Drill>>,
 ) -> impl IntoView {
     let started = Memo::new(move |_| session.with(|s| s.total().attempts > 0));
     let unsided = Memo::new(move |_| session.with(Session::unsided));
@@ -246,7 +264,7 @@ pub fn StepAccuracyChart(
             <h2 id="resumo-titulo">
                 {move || if mode.get() == Mode::Fight { "Resumo da luta" } else { "Resumo da sessão" }}
             </h2>
-            <p class="session__verdict">{move || session.with(|s| steps.with(|st| verdict(s, st)))}</p>
+            <p class="session__verdict">{move || session.with(|s| steps.with(|st| verdict(s, st, offset.get(), drill.get())))}</p>
             <Show when=move || started.get()>
                 <Show when=move || sided.get()>
                 <div class="mirror">
@@ -269,13 +287,13 @@ pub fn StepAccuracyChart(
                             .get()
                             .into_iter()
                             .enumerate()
-                            .map(|(index, step)| view! { <StepColumn session=session index=index step=step /> })
+                            .map(|(index, step)| view! { <StepColumn session=session index=index step=step offset=offset /> })
                             .collect_view()
                     }}
                 </ol>
                 <details class="session__numbers">
                     <summary>"Ver números"</summary>
-                    <Numbers session=session steps=steps />
+                    <Numbers session=session steps=steps offset=offset />
                 </details>
             </Show>
         </section>

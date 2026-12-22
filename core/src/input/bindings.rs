@@ -30,7 +30,7 @@ impl Binding {
 
 pub const BINDINGS_KEY: &str = "sf6guia:bindings";
 /// Quantos controles a calibração tem.
-const COUNT: usize = 19;
+const COUNT: usize = 20;
 pub const CONTROLS: [Control; COUNT] = [
     Control::Up,
     Control::Down,
@@ -51,10 +51,19 @@ pub const CONTROLS: [Control; COUNT] = [
     Control::Next,
     Control::Reset,
     Control::Confirm,
+    Control::Rhythm,
 ];
 /// Os que chegaram depois: quem já tem calibração salva ganha o padrão deles, menos o que já usa em outra coisa.
-const ADDED: [Control; 7] =
-    [Control::Parry, Control::Impact, Control::Mode, Control::Hide, Control::Next, Control::Reset, Control::Confirm];
+const ADDED: [Control; 8] = [
+    Control::Parry,
+    Control::Impact,
+    Control::Mode,
+    Control::Hide,
+    Control::Next,
+    Control::Reset,
+    Control::Confirm,
+    Control::Rhythm,
+];
 const AXIS_DEADZONE: f64 = 0.5;
 /// Quanto da inclinação cabe a cada eixo para ele contar (seno de 22,5°): divide o círculo em oito
 /// fatias iguais. Olhando cada eixo sozinho, a diagonal ficava com metade do espaço das retas.
@@ -126,6 +135,7 @@ pub fn default_bindings() -> Bindings {
     b.set(Control::Next, vec![key("F8")]);
     b.set(Control::Reset, vec![key("F9")]);
     b.set(Control::Confirm, vec![key("F10")]);
+    b.set(Control::Rhythm, vec![key("F3")]);
     b
 }
 

@@ -295,7 +295,10 @@ button.game:hover .game__art { filter: brightness(1.14); }
 /* ---------- quiz de nível ---------- */
 
 .quiz { max-width: 38rem; margin: 0 auto; padding-top: clamp(2rem, 10vh, 6rem); }
-.quiz__step { font-weight: 600; color: var(--muted); }
+.quiz__top { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; font-weight: 600; color: var(--muted); }
+.quiz__top > p { margin: 0; }
+.quiz__score { display: inline-flex; align-items: baseline; gap: 0.35rem; }
+.quiz__score .roll { font-family: var(--display); font-weight: 900; font-size: 1.6rem; color: var(--accent); }
 .quiz__pips { display: flex; gap: 0.4rem; margin: 0.6rem 0 1.25rem; }
 .quiz__pip { width: 2.5rem; height: 0.35rem; transform: skewX(var(--skew)); background: var(--bg-control); }
 .quiz__pip--on { background: var(--accent); }

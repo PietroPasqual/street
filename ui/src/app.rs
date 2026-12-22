@@ -2,6 +2,7 @@ use leptos::ev;
 use leptos::html::Main;
 use leptos::prelude::*;
 use sf6_core::games::{GAME_KEY, GAMES, load_game};
+use sf6_core::hud::{HUD_KEY, load_hud, save_hud};
 use sf6_core::progress::{load_progress, save_progress};
 use wasm_bindgen::JsCast;
 
@@ -32,7 +33,8 @@ pub fn App() -> impl IntoView {
     let views = StoredValue::new(ViewMemory::default());
     let learned_set =
         Memo::new(move |_| progress.with(|p| p.learned.iter().cloned().collect::<std::collections::HashSet<String>>()));
-    let state = AppState { progress, learned_set, route, game, main_ref, views };
+    let hud = RwSignal::new(load_hud(storage::get(HUD_KEY).as_deref()));
+    let state = AppState { progress, learned_set, route, game, main_ref, views, hud };
     provide_context(state);
 
     Effect::new(move |_| progress.with(|p| storage::set(progress_key(), &save_progress(p))));
@@ -40,6 +42,16 @@ pub fn App() -> impl IntoView {
     Effect::new(move |_| {
         if let Some(root) = document().document_element() {
             let _ = root.set_attribute("data-game", state.current_game().id);
+        }
+    });
+
+    Effect::new(move |first: Option<()>| {
+        let prefs = hud.get();
+        if first.is_some() {
+            storage::set(HUD_KEY, &save_hud(&prefs));
+        }
+        if let Some(root) = document().document_element() {
+            let _ = if prefs.calm { root.set_attribute("data-fx", "off") } else { root.remove_attribute("data-fx") };
         }
     });
 

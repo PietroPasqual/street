@@ -492,3 +492,25 @@ fn o_movimento_da_tentativa_anterior_nao_vale_para_a_seguinte() {
     assert_eq!(v.finished.iter().map(|a| a.success).collect::<Vec<_>>(), [true, false]);
     assert!(v.steps[1].reason.as_deref().unwrap().contains('↘'));
 }
+
+#[test]
+fn passo_que_o_leitor_nao_confere_diz_por_que() {
+    let why =
+        |input: &str| -> Vec<Option<&'static str>> { parse_combo(input).iter().map(|s| s.unread_reason()).collect() };
+    assert_eq!(why("2MK > 236P"), [None, None]);
+    let mixed = why("DI, 8 j.HK, 236236P, 5MP");
+    assert!(mixed[0].unwrap().contains("mecânica ou condição"));
+    assert!(mixed[1].unwrap().contains("direção solta"));
+    assert!(mixed[2].unwrap().contains("golpe no ar"));
+    assert!(mixed[3].unwrap().contains("Super por comando"));
+    assert_eq!(mixed[4], None);
+}
+
+#[test]
+fn todo_passo_dos_combos_ou_e_conferido_ou_diz_por_que_nao() {
+    for c in all_combos() {
+        for s in parse_combo(&c.combo.input) {
+            assert_eq!(s.verifiable, s.unread_reason().is_none(), "{}: {}", c.combo.id, s.label);
+        }
+    }
+}

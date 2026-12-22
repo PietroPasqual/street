@@ -1,4 +1,4 @@
-//! Preferências da janela compacta: o formato (cartão ou faixa) e quanto o fundo cobre o jogo.
+//! Preferências da janela compacta: o formato (cartão ou faixa), quanto o fundo cobre o jogo e se os efeitos ficam.
 use serde::{Deserialize, Serialize};
 
 /// Chave do localStorage onde ficam as preferências.
@@ -7,7 +7,9 @@ pub const HUD_KEY: &str = "hitconfirm:hud";
 pub const RELEASE_SHORTCUT: &str = "Ctrl+Shift+H";
 pub const MIN_OPACITY: u8 = 75;
 pub const MAX_OPACITY: u8 = 100;
-pub const OPACITY_STEP: u8 = 5;
+/// Quase sólido: dá para ler por cima do jogo e ainda perceber o que se mexe atrás.
+pub const DEFAULT_OPACITY: u8 = 92;
+pub const OPACITY_STEP: u8 = 1;
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]
@@ -35,11 +37,14 @@ pub struct HudPrefs {
     pub shape: HudShape,
     /// Opacidade do fundo, em %, de `MIN_OPACITY` a `MAX_OPACITY`.
     pub opacity: u8,
+    /// "Desempenho máximo": sem feixe, sem brilho e sem nada que se mova sozinho.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub calm: bool,
 }
 
 impl Default for HudPrefs {
     fn default() -> Self {
-        HudPrefs { shape: HudShape::Card, opacity: MAX_OPACITY }
+        HudPrefs { shape: HudShape::Card, opacity: DEFAULT_OPACITY, calm: false }
     }
 }
 
@@ -50,7 +55,7 @@ impl HudPrefs {
     }
 }
 
-/// Lê o que foi salvo; valor estragado ou ausente vira o padrão (cartão, fundo opaco).
+/// Lê o que foi salvo; valor estragado ou ausente vira o padrão (cartão, fundo quase sólido, com efeitos).
 pub fn load_hud(raw: Option<&str>) -> HudPrefs {
     raw.and_then(|r| serde_json::from_str::<HudPrefs>(r).ok()).unwrap_or_default().clamped()
 }

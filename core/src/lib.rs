@@ -11,3 +11,4 @@ pub mod legacy;
 pub mod notation;
 pub mod progress;
 pub mod quiz;
+pub mod tones;

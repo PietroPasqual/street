@@ -12,6 +12,25 @@ pub struct Step {
     pub verifiable: bool,
 }
 
+impl Step {
+    /// Por que o leitor não confere este passo; `None` nos que ele confere.
+    pub fn unread_reason(&self) -> Option<&'static str> {
+        if self.verifiable {
+            return None;
+        }
+        Some(match (self.buttons.is_empty(), self.motion.len()) {
+            (false, 6..) => {
+                "O app não confere Super por comando: o jogo aceita atalhos demais para julgar com segurança."
+            }
+            (false, _) => "O app não confere golpe no ar: ele não vê quando o lutador sai do chão.",
+            (true, 1..) => "O app não confere direção solta, como um pulo: só o golpe que vem depois.",
+            (true, 0) => {
+                "O app não confere esta parte, que é uma mecânica ou condição da luta. Faça no jogo e siga em frente."
+            }
+        })
+    }
+}
+
 fn loose(label: &str, motion: &str) -> Step {
     Step { label: label.into(), motion: motion.into(), buttons: String::new(), verifiable: false }
 }

@@ -236,6 +236,9 @@
   --control-press: color-mix(in srgb, var(--bg-canvas) 48%, var(--bg-control));
   --control-on: color-mix(in srgb, var(--accent) 22%, var(--bg-surface));
   --control-on-hover: color-mix(in srgb, var(--accent) 30%, var(--bg-surface));
+  /* placa de "Dominado": o metal na segunda cor do jogo, com a letra escura das teclas por cima */
+  --medal-light: color-mix(in srgb, var(--accent-2) 55%, var(--white));
+  --medal-dark: color-mix(in srgb, var(--accent-2) 82%, black);
   --hero-glow:
     radial-gradient(62% 74% at 64% 38%, rgb(var(--accent-rgb) / 0.42), transparent 72%),
     radial-gradient(56% 58% at 96% 96%, rgb(var(--accent-2-rgb) / 0.34), transparent 72%);

@@ -15,19 +15,23 @@ use sf6_core::input::judge::{StepStatus, judge};
 use sf6_core::input::log::frames;
 use sf6_core::input::recorder::{Recorder, SIMULTANEOUS_MS};
 use sf6_core::input::types::{Control, Entry, InputEvent};
+use sf6_core::tones::Tone;
 
+use crate::arcade_audio;
 use crate::components::character_options::CharacterOptions;
 use crate::components::compact_button::CompactButton;
+use crate::components::icon::{Icon, IconName, Tick};
 use crate::components::input_log::InputLog;
 use crate::components::input_string::InputString;
 use crate::components::ladder_nav::LadderNav;
 use crate::components::live_input::LiveInput;
+use crate::components::rolling_number::RollingNumber;
+use crate::components::versus_bar::{GOAL, SIDE_GOAL, VersusBar};
+use crate::idle::Idle;
 use crate::input::{now, use_inputs};
 use crate::state::use_app;
 use crate::storage;
 
-const GOAL: u32 = 10;
-const SIDE_GOAL: u32 = 5;
 const TICK_MS: u64 = 150;
 /// Quando o último aperto já pode ser julgado: passada a espera por um segundo botão.
 const SETTLE_MS: u64 = SIMULTANEOUS_MS as u64 + 4;
@@ -42,75 +46,6 @@ const DRILLS: [(&str, &str, &str); 7] = [
     ("spd", "Giro 360° (360P)", "360P"),
 ];
 
-/// Bip curto via Web Audio API reutilizando um único AudioContext (evita vazamento no WebView2).
-fn play_beep(ok: bool) {
-    thread_local! {
-        static AUDIO_CTX: std::cell::RefCell<Option<wasm_bindgen::JsValue>> = const { std::cell::RefCell::new(None) };
-    }
-    let ctx = AUDIO_CTX.with(|cell| {
-        let mut slot = cell.borrow_mut();
-        if slot.is_none() {
-            let win = web_sys::window()?;
-            let ctor = js_sys::Reflect::get(&win, &"AudioContext".into())
-                .or_else(|_| js_sys::Reflect::get(&win, &"webkitAudioContext".into()))
-                .ok()?;
-            let ctor = wasm_bindgen::JsCast::dyn_into::<js_sys::Function>(ctor).ok()?;
-            let created = js_sys::Reflect::construct(&ctor, &js_sys::Array::new()).ok()?;
-            *slot = Some(created);
-        }
-        slot.clone()
-    });
-    let Some(ctx) = ctx else { return };
-    if js_sys::Reflect::get(&ctx, &"state".into()).ok().and_then(|v| v.as_string()).as_deref() == Some("suspended")
-        && let Ok(resume) = js_sys::Reflect::get(&ctx, &"resume".into())
-        && let Ok(resume) = wasm_bindgen::JsCast::dyn_into::<js_sys::Function>(resume)
-    {
-        let _ = resume.call0(&ctx);
-    }
-    let Ok(create_osc) = js_sys::Reflect::get(&ctx, &"createOscillator".into()) else { return };
-    let Ok(create_osc) = wasm_bindgen::JsCast::dyn_into::<js_sys::Function>(create_osc) else { return };
-    let Ok(osc) = create_osc.call0(&ctx) else { return };
-    let Ok(create_gain) = js_sys::Reflect::get(&ctx, &"createGain".into()) else { return };
-    let Ok(create_gain) = wasm_bindgen::JsCast::dyn_into::<js_sys::Function>(create_gain) else { return };
-    let Ok(gain) = create_gain.call0(&ctx) else { return };
-    if let Ok(freq) = js_sys::Reflect::get(&osc, &"frequency".into()) {
-        let _ = js_sys::Reflect::set(&freq, &"value".into(), &(if ok { 660.0 } else { 220.0 }).into());
-    }
-    if let Ok(g) = js_sys::Reflect::get(&gain, &"gain".into()) {
-        let _ = js_sys::Reflect::set(&g, &"value".into(), &0.08_f64.into());
-    }
-    let Ok(dest) = js_sys::Reflect::get(&ctx, &"destination".into()) else { return };
-    let _ = js_sys::Reflect::get(&osc, &"connect".into())
-        .ok()
-        .and_then(|f| wasm_bindgen::JsCast::dyn_into::<js_sys::Function>(f).ok())
-        .and_then(|f| f.call1(&osc, &gain).ok());
-    let _ = js_sys::Reflect::get(&gain, &"connect".into())
-        .ok()
-        .and_then(|f| wasm_bindgen::JsCast::dyn_into::<js_sys::Function>(f).ok())
-        .and_then(|f| f.call1(&gain, &dest).ok());
-    let now_t = js_sys::Reflect::get(&ctx, &"currentTime".into()).ok().and_then(|v| v.as_f64()).unwrap_or(0.0);
-    let _ = js_sys::Reflect::get(&osc, &"start".into())
-        .ok()
-        .and_then(|f| wasm_bindgen::JsCast::dyn_into::<js_sys::Function>(f).ok())
-        .and_then(|f| f.call1(&osc, &now_t.into()).ok());
-    let dur = if ok { 0.09 } else { 0.12 };
-    let _ = js_sys::Reflect::get(&osc, &"stop".into())
-        .ok()
-        .and_then(|f| wasm_bindgen::JsCast::dyn_into::<js_sys::Function>(f).ok())
-        .and_then(|f| f.call1(&osc, &(now_t + dur).into()).ok());
-}
-
-/// No modo faixa, mantém o passo atual visível na rolagem horizontal.
-fn scroll_current_step() {
-    let Some(doc) = web_sys::window().and_then(|w| w.document()) else { return };
-    let Ok(Some(el)) = doc.query_selector(".compact--strip .step--current") else { return };
-    let Ok(f) = js_sys::Reflect::get(&el, &"scrollIntoView".into()) else { return };
-    let Ok(f) = wasm_bindgen::JsCast::dyn_into::<js_sys::Function>(f) else { return };
-    let opts = js_sys::Object::new();
-    let _ = js_sys::Reflect::set(&opts, &"inline".into(), &"center".into());
-    let _ = js_sys::Reflect::set(&opts, &"block".into(), &"nearest".into());
-    let _ = f.call1(&el, &opts);
-}
 /// Quanto tempo o aviso da calibração (com o "Desfazer") fica na tela.
 const NOTICE_MS: u64 = 10_000;
 
@@ -208,6 +143,9 @@ pub fn Training(initial_combo: Option<String>) -> impl IntoView {
     let reference = RwSignal::new(Vec::<Option<f64>>::new());
     let last_hit = StoredValue::new(None::<Vec<Option<f64>>>);
     let counted = StoredValue::new(None::<f64>);
+    // passos certos que já soaram nesta tentativa
+    let sounded = StoredValue::new((None::<f64>, 0usize));
+    let idle = Idle::watch();
 
     let current = move || combo_of(character(&character_id.get()), &combo_id.get());
     let current_id = Memo::new(move |_| current().id.clone());
@@ -224,6 +162,7 @@ pub fn Training(initial_combo: Option<String>) -> impl IntoView {
     });
 
     let restart = move || {
+        idle.wake();
         // quem zera segurando uma direção continua com ela (e com a carga)
         recorder.update_value(|r| {
             r.reset();
@@ -266,6 +205,7 @@ pub fn Training(initial_combo: Option<String>) -> impl IntoView {
     };
 
     let on_event = Rc::new(move |e: InputEvent| {
+        idle.wake();
         held.update(|h| {
             if e.down {
                 h.insert(e.control);
@@ -378,6 +318,7 @@ pub fn Training(initial_combo: Option<String>) -> impl IntoView {
     // cada tentativa terminada conta uma vez
     Effect::new(move |_| {
         verdict.with(|v| {
+            let mut cue = None;
             // inclui a tentativa que quebrou num aperto que já abriu a seguinte
             let fresh = v.finished.iter().filter(|a| counted.get_value().is_none_or(|last| a.started_at > last));
             for a in fresh.copied().collect::<Vec<_>>() {
@@ -393,9 +334,18 @@ pub fn Training(initial_combo: Option<String>) -> impl IntoView {
                     }
                 }
                 streak.update(|s| *s = if ok { *s + 1 } else { 0 });
-                if sound_on.get_untracked() {
-                    play_beep(ok);
-                }
+                cue = Some(if ok { Tone::Combo } else { Tone::Miss });
+            }
+            let right = v.steps.iter().filter(|x| x.status == StepStatus::Ok).count();
+            let (attempt, before) = sounded.get_value();
+            if cue.is_none() && right > if attempt == v.started_at { before } else { 0 } {
+                cue = Some(Tone::Step);
+            }
+            sounded.set_value((v.started_at, right));
+            if let Some(tone) = cue
+                && sound_on.get_untracked()
+            {
+                arcade_audio::play(tone);
             }
             // só ao começar outra tentativa o acerto anterior vira a referência
             if !v.success {
@@ -428,9 +378,26 @@ pub fn Training(initial_combo: Option<String>) -> impl IntoView {
             Some(v.steps.iter().position(|x| x.status == StepStatus::Pending).unwrap_or(0))
         })
     });
-    Effect::new(move |_| {
-        if current_step.get().is_some() {
-            scroll_current_step();
+    // onde o feixe corre: no passo da vez ou, com a tentativa encerrada, no passo que abre a próxima
+    let beam = Memo::new(move |_| {
+        let opening = verdict.with(|v| v.steps.iter().position(|x| x.status != StepStatus::Skip).unwrap_or(0));
+        current_step.get().or((!paused.get()).then_some(opening))
+    });
+    // o passo que a janela compacta amplia; depois de um erro, é o que quebrou, para dar tempo de ler o motivo
+    let focus = Memo::new(move |_| {
+        verdict.with(|v| {
+            let at = |status| v.steps.iter().position(|x| x.status == status);
+            if v.done { at(StepStatus::Fail) } else { at(StepStatus::Pending) }.unwrap_or(0)
+        })
+    });
+    // do primeiro ao último golpe lido da tentativa
+    let attempt_ms =
+        Memo::new(move |_| verdict.with(|v| v.steps.iter().filter_map(|x| x.gap).sum::<f64>().round() as u32));
+    let won = Memo::new(move |_| {
+        if both_sides.get() {
+            hits_right.get() >= SIDE_GOAL && hits_left.get() >= SIDE_GOAL
+        } else {
+            streak.get() >= GOAL
         }
     });
 
@@ -578,53 +545,49 @@ pub fn Training(initial_combo: Option<String>) -> impl IntoView {
 
             <section class=move || format!("board board--{}", tone()) aria-label="Combo em treino">
                 <div class="board__top">
-                    // o texto troca dentro da mesma região viva; recriar o span reinicia só a animação de entrada
-                    <p role="status" class="board__status">
-                        {move || {
-                            status_key.track();
-                            view! { <span class="board__status-text">{move || status.get()}</span> }
-                        }}
-                    </p>
+                    <div class="board__now">
+                        <p
+                            class="board__side"
+                            class:board__side--p2=move || !facing_right.get()
+                            title=move || if facing_right.get() { "Você está do lado esquerdo da tela" } else { "Você está do lado direito da tela" }
+                        >
+                            <span class="sr">"Lado "</span>
+                            {move || if facing_right.get() { "P1" } else { "P2" }}
+                        </p>
+                        // o texto troca dentro da mesma região viva; recriar o span reinicia só a animação de entrada
+                        <p role="status" class="board__status">
+                            {move || {
+                                status_key.track();
+                                view! { <span class="board__status-text">{move || status.get()}</span> }
+                            }}
+                        </p>
+                    </div>
                     <div class="board__streak">
                         <p class="board__streak-count">
-                            <span class="board__streak-num" data-testid="streak">{move || streak.get()}</span>
+                            <span class="board__streak-num" data-testid="streak"><RollingNumber value=streak /></span>
                             <span class="board__streak-label">"seguidos"</span>
                         </p>
-                        <div
-                            class="streakbar"
-                            role="progressbar"
-                            aria-label=format!("Rumo aos {GOAL} seguidos")
-                            aria-valuemin="0"
-                            aria-valuemax=GOAL.to_string()
-                            aria-valuenow=move || streak.get().min(GOAL).to_string()
-                        >
-                            {(0..GOAL)
-                                .map(|i| {
-                                    view! {
-                                        <span class=move || {
-                                            if i < streak.get() { "streakbar__seg streakbar__seg--on" } else { "streakbar__seg" }
-                                        }></span>
-                                    }
+                        <div class="board__figures">
+                            {move || {
+                                let a = attempts.get();
+                                (a > 0).then(|| {
+                                    let h = hits.get();
+                                    view! { <p class="board__stats">{format!("{h}/{a} ({}%)", h * 100 / a)}</p> }
                                 })
-                                .collect_view()}
+                            }}
+                            <p
+                                class="board__time"
+                                class:board__time--idle=move || attempt_ms.get() == 0
+                                title="Do primeiro ao último golpe da tentativa"
+                            >
+                                <RollingNumber value=attempt_ms />
+                                " ms"
+                            </p>
                         </div>
-                        {move || {
-                            let a = attempts.get();
-                            let h = hits.get();
-                            let bs = both_sides.get();
-                            (a > 0 || bs).then(|| {
-                                let pct = (h * 100).checked_div(a).unwrap_or(0);
-                                view! {
-                                    <p class="board__stats">
-                                        {bs.then(|| format!("P1: {}/{SIDE_GOAL} · P2: {}/{SIDE_GOAL}", hits_right.get().min(SIDE_GOAL), hits_left.get().min(SIDE_GOAL)))}
-                                        {(bs && a > 0).then_some(" · ")}
-                                        {(a > 0).then(|| format!("{h}/{a} ({pct}%)"))}
-                                    </p>
-                                }
-                            })
-                        }}
                     </div>
                 </div>
+
+                <VersusBar streak=streak p1=hits_right p2=hits_left both_sides=both_sides won=won />
 
                 {move || {
                     let is_modern = !drill_mode.get() && s.control_mode() == sf6_core::progress::ControlMode::Modern;
@@ -654,18 +617,41 @@ pub fn Training(initial_combo: Option<String>) -> impl IntoView {
                             .map(|(i, step)| {
                                 let st = move || verdict.with(|v| v.steps.get(i).map(|x| x.status).unwrap_or(StepStatus::Pending));
                                 let reason = move || verdict.with(|v| v.steps.get(i).and_then(|x| x.reason.clone()));
+                                let unread = step.unread_reason();
+                                let class = move || {
+                                    let mut class = format!("step step--{}", st().id());
+                                    let mut mark = |on: bool, name: &str| {
+                                        if on {
+                                            class.push_str(name);
+                                        }
+                                    };
+                                    let after_focus = i.checked_sub(focus.get());
+                                    mark(unread.is_some(), " step--unread");
+                                    mark(current_step.get() == Some(i), " step--current");
+                                    mark(beam.get() == Some(i), " step--beam");
+                                    mark(after_focus == Some(0), " step--focus");
+                                    mark(matches!(after_focus, Some(1 | 2)), " step--soon");
+                                    class
+                                };
                                 view! {
                                     <li
-                                        class=move || format!("step step--{}", st().id())
-                                        class:step--current=move || current_step.get() == Some(i)
+                                        class=class
                                         aria-current=move || (current_step.get() == Some(i)).then_some("step")
                                         data-status=move || st().id()
                                     >
                                         <InputString input=step.label.clone() />
+                                        {unread.map(|why| view! {
+                                            <span class="step__unread" role="img" aria-label="Não conferido" title=why>
+                                                <Icon name=IconName::Warning />
+                                            </span>
+                                        })}
                                         <div class="step__meta">
                                             {move || {
-                                                let t = status_text(st());
-                                                (!t.is_empty()).then(|| view! { <span class="step__status">{t}</span> })
+                                                let status = st();
+                                                let t = status_text(status);
+                                                (!t.is_empty()).then(|| view! {
+                                                    <span class="step__status">{(status == StepStatus::Ok).then(|| view! { <Tick /> })} {t}</span>
+                                                })
                                             }}
                                             {move || {
                                                 let gap = verdict.with(|v| v.steps.get(i).and_then(|x| x.gap))?;
@@ -686,13 +672,7 @@ pub fn Training(initial_combo: Option<String>) -> impl IntoView {
                     }}
                 </ol>
 
-                <Show when=move || {
-                    if both_sides.get() {
-                        hits_right.get() >= SIDE_GOAL && hits_left.get() >= SIDE_GOAL
-                    } else {
-                        streak.get() >= GOAL
-                    }
-                }>
+                <Show when=move || won.get()>
                     <p class="board__goal">
                         {move || {
                             let id = current_id.get();
@@ -794,12 +774,29 @@ pub fn Training(initial_combo: Option<String>) -> impl IntoView {
                         type="button"
                         class="btn btn--secondary"
                         aria-pressed=move || sound_on.get().to_string()
-                        on:click=move |_| sound_on.update(|on| *on = !*on)
+                        on:click=move |_| {
+                            sound_on.update(|on| *on = !*on);
+                            // ligar já toca o clique: a pessoa ouve o que escolheu e o navegador libera o som
+                            if sound_on.get_untracked() {
+                                arcade_audio::play(Tone::Step);
+                            }
+                        }
                     >
                         "Som"
                     </button>
                     <CompactButton />
-                    <button type="button" class="link" on:click=move |_| restart()>"Zerar"</button>
+                    <button
+                        type="button"
+                        class="link"
+                        on:click=move |_| {
+                            restart();
+                            if sound_on.get_untracked() {
+                                arcade_audio::play(Tone::Miss);
+                            }
+                        }
+                    >
+                        "Zerar"
+                    </button>
                 </div>
             </section>
 

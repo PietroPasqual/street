@@ -1,5 +1,6 @@
 @property --fade-l { syntax: '<length>'; inherits: false; initial-value: 0px; }
 @property --fade-r { syntax: '<length>'; inherits: false; initial-value: 0px; }
+@property --beam-angle { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
 
 /* ---------- fita que continua fora da tela ---------- */
 
@@ -33,7 +34,38 @@
     var(--bg-control);
 }
 
+/* ---------- feixe no passo da vez ---------- */
+
+/* um anel recortado por máscara, com a cabeça clara do feixe correndo por ele */
+.step--beam::before {
+  content: '';
+  position: absolute;
+  inset: -2px;
+  padding: 2px;
+  border-radius: 9px;
+  background: rgb(var(--accent-rgb) / 0.9);
+  mask: linear-gradient(black 0 0) content-box exclude, linear-gradient(black 0 0);
+  pointer-events: none;
+}
+@keyframes beam { to { --beam-angle: 360deg; } }
+
 /* ---------- acerto e erro ---------- */
+
+.tick { width: 1.05em; height: 1.05em; flex-shrink: 0; fill: none; stroke: currentColor; stroke-width: 3.4; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; }
+@keyframes tick { from { stroke-dashoffset: 1; } }
+@keyframes lit { from { background-color: rgb(var(--good-rgb) / 0.5); box-shadow: 0 0 26px -2px rgb(var(--good-rgb) / 0.9); } }
+
+/* série fechada: o botão vira uma placa de metal, com um lampejo que a atravessa e um anel que se abre */
+.versus--won .versus__emblem::before {
+  border-radius: var(--r-plate);
+  transform: skewX(var(--skew));
+  background:
+    linear-gradient(105deg, transparent 38%, rgb(255 255 255 / 0.85) 50%, transparent 62%) 130% 0 / 260% 100% no-repeat,
+    linear-gradient(180deg, var(--medal-light), var(--accent-2) 45%, var(--medal-dark));
+}
+.versus--won .versus__emblem::after { content: ''; position: absolute; inset: 0; transform: skewX(var(--skew)); border: 2px solid var(--accent-2); opacity: 0; pointer-events: none; }
+@keyframes gleam { from { background-position: -60% 0, 0 0; } }
+@keyframes burst { from { opacity: 0.9; } to { opacity: 0; transform: skewX(var(--skew)) scale(1.9, 2.6); } }
 
 /* a sequência é apertada tecla por tecla, segura acesa e apaga junta, em laço lento (só transform/opacity: leve para a CPU) */
 @keyframes light {
@@ -44,8 +76,8 @@
   78%, 100% { opacity: 0.35; }
 }
 
-/* acerto: um respingo de tinta atrás do "Combo completo!", como os respingos de spray do SF6 */
-.board--ok .board__status::before {
+/* acerto: um respingo de tinta atrás do "Acertou!", como os respingos de spray do SF6; na faixa não cabe */
+html:not(.compact--strip) .board--ok .board__status::before {
   content: '';
   position: absolute;
   z-index: -1;
@@ -78,6 +110,14 @@
   .board--ok .board__status::before { animation: splat 280ms var(--ease-out); }
   .board--ok .board__status-text { animation: hit 220ms var(--ease-out); }
   .board--fail .board__status-text { animation: miss 240ms var(--ease-out); }
+  .step--beam::before {
+    background: conic-gradient(from var(--beam-angle), rgb(var(--accent-rgb) / 0.3) 0 58%, rgb(var(--accent-rgb) / 0.75) 80%, var(--accent) 92%, var(--white) 98%, rgb(var(--accent-rgb) / 0.3));
+    animation: beam 2.2s linear infinite;
+  }
+  .step--ok { animation: lit 380ms var(--ease-out); }
+  .tick path { animation: tick 260ms var(--ease-out) backwards; }
+  .versus--won .versus__emblem::before { animation: gleam 900ms var(--ease-out) 120ms backwards; }
+  .versus--won .versus__emblem::after { animation: burst 620ms var(--ease-out); }
   /* o aperto mais novo afunda uma vez, como se a tecla tivesse acabado de ser apertada */
   .log__row--new .cap { animation: press 140ms var(--ease-out); }
 }
@@ -96,6 +136,18 @@
   .roster__item:has(:is(.tile:hover, .tile:focus-visible)) + .roster__item .tile { transform: translateY(-1px) scale(1.01); }
   .roster__item .tile:is(:hover, :focus-visible) { transform: translateY(-4px) scale(1.03); }
 }
+
+/* ---------- repouso e desempenho ---------- */
+
+/* 3 s sem comando: o feixe para onde está e a placa de vídeo volta inteira para o jogo */
+[data-idle] .step--beam::before { animation-play-state: paused; }
+
+/* "Desempenho máximo": nada se move e nada brilha; cor, forma e texto continuam dizendo tudo */
+[data-fx='off'] *, [data-fx='off'] *::before, [data-fx='off'] *::after { animation: none !important; transition: none !important; }
+[data-fx='off'] .ribbon__scroll { animation: ribbon-edges linear both !important; animation-timeline: scroll(self inline) !important; }
+[data-fx='off'] :is(.board, .step, .streakbar__seg, .panel__btn) { box-shadow: none; }
+[data-fx='off'] .step--beam::before { background: var(--accent); }
+[data-fx='off'] .board__status::before { display: none; }
 
 /* ---------- acessibilidade ---------- */
 
@@ -131,8 +183,9 @@
   .hero__monogram, .hero__portrait, .detail__portrait, .feature__portrait, .game__portrait, .tile__frame, .stage__plane, .stage__mark, .stage__glass { display: none; }
   .hero::before, .hero::after, .feature__art::after, .game__art::after, .detail__banner::after, .board__status::before { display: none; }
   /* barras: o trilho fica com borda e o que já encheu fica na cor de destaque do sistema */
-  .meter, .tile__meter, .rung__meter, .streakbar__seg, .mastery__seg { border: 1px solid CanvasText; }
-  .meter__fill, .tile__meter > span, .rung__meter > span, .streakbar__seg--on, .mastery__seg--on { forced-color-adjust: none; background: Highlight; box-shadow: none; }
+  .meter, .tile__meter, .rung__meter, .streakbar__seg, .mastery__seg, .versus--won .versus__emblem, .board__side { border: 1px solid CanvasText; }
+  .versus__emblem::before, .versus__emblem::after, .board__side::before, .step--beam::before { display: none; }
+  .meter__fill, .tile__meter > span, .rung__meter > span, .streakbar__seg--on:nth-child(n), .mastery__seg--on { forced-color-adjust: none; background: Highlight; box-shadow: none; }
   .step--current { border: 3px solid Highlight; }
   select { appearance: auto; background-image: none; }
   .panel { border: 1px solid CanvasText; }

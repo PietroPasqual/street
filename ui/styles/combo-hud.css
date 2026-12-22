@@ -174,44 +174,85 @@
 .board--fail { border-color: var(--bad); }
 .board--paused { border-color: var(--line-strong); }
 .board__top { display: flex; justify-content: space-between; align-items: flex-start; gap: 1.5rem; }
+.board__now { display: flex; align-items: flex-start; gap: 0.9rem; min-width: 0; }
+/* de que lado da tela você está: a placa troca de cor junto com a metade da barra */
+.board__side {
+  position: relative; isolation: isolate; flex-shrink: 0; margin: 0; padding: 0 0.55rem;
+  font-family: var(--display); font-weight: 900; font-size: 1.25rem; line-height: 1.75rem; color: var(--key-ink);
+}
+.board__side::before { content: ''; position: absolute; inset: 0; z-index: -1; transform: skewX(var(--skew)); border-radius: var(--r-plate); background: var(--side-1); }
+.board__side--p2::before { background: var(--side-2); }
 .board__status { position: relative; isolation: isolate; margin: 0; font-size: 1.5rem; font-weight: 700; line-height: 1.15; }
 .board--ok .board__status { color: var(--good); }
 .board--fail .board__status { color: var(--bad); }
 .board--paused .board__status { color: var(--muted); }
 .board__status-text { display: inline-block; }
-.board__streak { display: flex; flex-direction: column; align-items: flex-end; gap: 0.45rem; flex-shrink: 0; }
+.board__streak { display: flex; flex-direction: column; align-items: flex-end; gap: 0.35rem; flex-shrink: 0; }
 .board__streak-count { margin: 0; display: flex; align-items: baseline; gap: 0.4rem; line-height: 1; }
 .board__streak-num { font-family: var(--display); font-weight: 900; font-size: 2.6rem; color: var(--accent); font-variant-numeric: tabular-nums; }
 .board__streak-label { font-size: 0.875rem; color: var(--muted); }
+.board__figures { display: flex; align-items: baseline; gap: 0.9rem; font-size: 0.875rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.board__figures > p { margin: 0; }
+.board__time { display: inline-flex; align-items: baseline; gap: 0.25rem; color: var(--soft); }
+.board__time--idle { color: var(--muted); }
 
-/* barra de 10 gomos, como a barra de super de um jogo de luta */
-.streakbar { display: grid; grid-template-columns: repeat(10, 1fr); gap: 3px; width: 11rem; }
-/* gomos inclinados, como a barra de super */
-.streakbar__seg { height: 7px; background: rgb(255 255 255 / 0.14); transform: skewX(-20deg); }
+/* contador mecânico: cada dígito é um rolo de 0 a 9 que gira até o número */
+.roll { position: relative; display: inline-flex; line-height: 1; font-variant-numeric: tabular-nums; }
+.roll__reel { width: 1ch; height: 1em; overflow: hidden; text-align: center; }
+.roll__reel::before {
+  content: '0\A 1\A 2\A 3\A 4\A 5\A 6\A 7\A 8\A 9';
+  display: block;
+  white-space: pre;
+  transform: translateY(calc(var(--d) * -1em));
+  transition: transform var(--t-roll) var(--ease-out);
+}
+
+/* duas barras que enchem das pontas para o meio, como as de vida, e se encontram no botão da marca */
+.versus { display: flex; align-items: center; gap: 1rem; }
+.versus__side { margin: 0; display: flex; align-items: baseline; gap: 0.45rem; font-family: var(--display); font-weight: 900; font-size: 1.6rem; line-height: 1; }
+.versus__side > span:first-child { font-size: 1.05rem; color: var(--muted); }
+.versus__side .roll { color: var(--side-1); }
+.versus__side--p2 { flex-direction: row-reverse; }
+.versus__side--p2 .roll { color: var(--side-2); }
+.streakbar { flex: 1; min-width: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)) auto repeat(5, minmax(0, 1fr)); align-items: center; gap: 4px; }
+.streakbar__seg { height: 12px; background: rgb(255 255 255 / 0.14); transform: skewX(20deg); }
+.streakbar__seg:nth-child(-n + 5) { transform: skewX(-20deg); }
 .streakbar__seg--on { background: var(--side-2); box-shadow: 0 0 8px rgb(var(--side-2-rgb) / 0.7); }
 .streakbar__seg--on:nth-child(-n + 5) { background: var(--side-1); box-shadow: 0 0 8px rgb(var(--side-1-rgb) / 0.7); }
+.versus__emblem {
+  position: relative; isolation: isolate; display: inline-flex; align-items: center; justify-content: center; gap: 0.35rem;
+  min-width: 2rem; height: 2rem; margin: 0 0.4rem; font-family: var(--display); font-weight: 900; font-size: 1.25rem; line-height: 1; color: var(--key-ink);
+}
+.versus__emblem::before {
+  content: ''; position: absolute; inset: 0; z-index: -1; border-radius: 50%;
+  background: linear-gradient(135deg, rgb(var(--side-1-rgb) / 0.5) 46%, var(--bg-surface) 46% 54%, rgb(var(--side-2-rgb) / 0.5) 54%);
+}
+.versus--won .versus__emblem { padding: 0 1rem; }
 
 .board__goal { margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.75rem; font-weight: 600; color: var(--good); }
 .board__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.75rem; }
 
 .steps { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.6rem; }
 .step {
-  display: flex; flex-direction: column; gap: 0.35rem; padding: 0.6rem 0.75rem; min-width: 6rem; max-width: 18rem;
+  position: relative; display: flex; flex-direction: column; gap: 0.35rem; padding: 0.6rem 0.75rem; min-width: 6rem; max-width: 18rem;
   border: 1px solid var(--line-strong); border-radius: 8px; background: var(--bg-canvas);
 }
-.step--ok { border-color: var(--good); }
+.step--ok { border-color: var(--good); background: color-mix(in srgb, var(--good) 10%, var(--bg-canvas)); }
 .step--fail { border-color: var(--bad); background: color-mix(in srgb, var(--bad) 12%, var(--bg-canvas)); }
-.step--skip { border-style: dashed; opacity: 0.75; }
+/* o leitor não confere este passo: contorno tracejado e um aviso discreto que diz por quê */
+.step--unread { border-style: dashed; padding-right: 2.1rem; }
+.step__unread { position: absolute; top: 0.45rem; right: 0.45rem; display: grid; color: var(--warn); }
+.step__unread .icon { width: 1.05rem; height: 1.05rem; }
 /* o golpe da vez: borda na cor do jogo, levemente acima dos outros e com um filete embaixo, para a visão periférica */
 .step--current {
-  position: relative; border-color: var(--accent); transform: translateY(-2px);
-  box-shadow: 0 0 0 1px var(--accent), 0 6px 18px -8px var(--accent);
+  border-color: rgb(var(--accent-rgb) / 0.55); transform: translateY(-2px);
+  box-shadow: 0 6px 18px -8px var(--accent);
 }
 .step--current::after { content: ''; position: absolute; left: 0.75rem; right: 0.75rem; bottom: -6px; height: 3px; border-radius: 2px; background: var(--accent); }
 @media (prefers-reduced-motion: no-preference) {
   .step { transition: transform var(--t-fast) var(--ease-out), border-color var(--t-fast), box-shadow var(--t-fast); }
 }
-.step__status { font-size: 0.85rem; font-weight: 600; color: var(--muted); }
+.step__status { display: inline-flex; align-items: center; gap: 0.25rem; font-size: 0.85rem; font-weight: 600; color: var(--muted); }
 .step--ok .step__status { color: var(--good); }
 .step--fail .step__status { color: var(--bad); }
 .step__reason { font-size: 0.875rem; line-height: 1.35; }
@@ -276,13 +317,6 @@
 .calibrate__table th { width: 10rem; }
 .calibrate__socd { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.75rem; margin-bottom: 1rem; }
 
-.board__stats {
-  margin: 0.25rem 0 0;
-  font-size: 0.8rem;
-  color: var(--muted);
-  font-variant-numeric: tabular-nums;
-}
-
 /* ---------- cartões ---------- */
 
 /* superfície padrão dos painéis; :where() deixa variantes como .board--ok trocarem a borda */
@@ -300,7 +334,11 @@
 .compact .board { padding: 0.75rem 1rem; gap: 0.6rem; }
 .compact .board__status { font-size: 1.15rem; }
 .compact .board__streak-num { font-size: 1.5rem; }
-.compact .streakbar { width: 8rem; }
+.compact .board__side { font-size: 1rem; line-height: 1.4rem; }
+.compact .board__streak { flex-direction: row; align-items: baseline; gap: 0.9rem; }
+.compact .versus__emblem { height: 1.5rem; min-width: 1.5rem; font-size: 1rem; }
+.compact .versus__side { font-size: 1.25rem; }
+.compact .streakbar__seg { height: 9px; }
 .compact .step__ref { display: none; }
 .compact .reading { margin-top: 0.75rem; gap: 1rem; }
 .compact .panel { padding: 0.6rem 1.25rem 0.6rem 0.75rem; gap: 0.9rem; }
@@ -309,26 +347,30 @@
 /* translucidez: a janela fica transparente e o app pinta o próprio fundo com a opacidade escolhida */
 html.compact { --hud-alpha: 1; background: transparent; }
 html.compact body { background: transparent; }
-.compact .main { background: rgb(var(--hud-rgb) / var(--hud-alpha)); }
+/* contorno reto e nítido na cor do jogo: sem desfoque atrás, que tomaria placa de vídeo do jogo */
+.compact .main { background: rgb(var(--hud-rgb) / var(--hud-alpha)); border: 1.5px solid var(--accent); }
 .compact :where(.board) { background: rgb(255 255 255 / 0.04); }
-.compact .step:not(.step--fail) { background: rgb(0 0 0 / 0.22); }
+.compact .step:not(.step--fail, .step--ok) { background: rgb(0 0 0 / 0.22); }
 /* a barra de opções fica no alto; o conteúdo desce para não ficar por baixo dela */
 .compact .page { padding-top: 2.6rem; }
 
 .hud {
-  position: fixed; inset: 0 0 auto 0; z-index: 10;
+  position: fixed; inset: 1.5px 1.5px auto; z-index: 10;
   display: flex; align-items: center; gap: 0.75rem;
   height: 2.1rem; padding: 0 0.75rem; white-space: nowrap; overflow: hidden;
   background: rgb(var(--hud-rgb) / max(var(--hud-alpha), 0.92));
   border-bottom: 1px solid var(--line);
   font-size: 0.8rem;
 }
-.hud__group { display: flex; border: 1px solid var(--line-strong); border-radius: 6px; overflow: hidden; }
+.hud__group { display: flex; border: 1px solid var(--line-strong); border-radius: 6px; }
 .hud__seg, .hud__exit {
   font: inherit; color: var(--text); background: transparent; border: 0; cursor: pointer;
   padding: 0.2rem 0.6rem; min-height: 1.6rem;
 }
+.hud__group .hud__seg:first-child { border-radius: 5px 0 0 5px; }
+.hud__group .hud__seg:last-child { border-radius: 0 5px 5px 0; }
 .hud__group .hud__seg + .hud__seg { border-left: 1px solid var(--line-strong); }
+.hud__seg:focus-visible { position: relative; z-index: 1; }
 .hud > .hud__seg { border: 1px solid var(--line-strong); border-radius: 6px; }
 .hud__seg:hover, .hud__exit:hover { background: var(--bg-elevated); }
 .hud__seg[aria-pressed='true'] { background: var(--accent-fill); color: var(--on-accent); font-weight: 600; }
@@ -337,30 +379,45 @@ html.compact body { background: transparent; }
 .hud__value { min-width: 2.6rem; color: var(--text); font-variant-numeric: tabular-nums; }
 .hud__hint { color: var(--muted); }
 .hud__hint kbd { font: inherit; font-weight: 600; color: var(--text); }
+.hud__calm { display: inline-flex; align-items: center; gap: 0.35rem; }
+.hud__calm .icon { width: 1rem; height: 1rem; }
 .hud__exit { margin-left: auto; border: 1px solid var(--line-strong); border-radius: 6px; }
 .hud__error { position: fixed; top: 2.1rem; left: 0; right: 0; margin: 0; padding: 0.3rem 0.75rem; white-space: normal; background: var(--bg-canvas); color: var(--bad); border-bottom: 1px solid var(--bad); }
 /* com os cliques passando, a dica do atalho toma o lugar do controle de fundo */
 .hud--through .hud__range { display: none; }
-/* janela estreita: o controle de fundo sai e volta quando a janela alarga */
+/* janela estreita: o raio fica sem a palavra, e o controle de fundo sai e volta quando a janela alarga */
+@media (max-width: 760px) { .hud__word { display: none; } }
 @media (max-width: 540px) { .hud__range { display: none; } }
 
-/* faixa: uma linha só com o estado, o contador e os passos, para caber junto da barra de vida */
-.compact--strip .page { padding: 2.4rem 0.5rem 0.5rem; max-width: none; }
+/* faixa: uma linha só com o lado, o estado, o contador, o golpe da vez ampliado e os dois seguintes */
+.compact--strip .page { padding: 2.2rem 0.5rem 0.5rem; max-width: none; }
 .compact--strip .hud { gap: 0.5rem; height: 1.9rem; padding: 0 0.5rem; }
 .compact--strip .board {
   flex-direction: row; align-items: center; gap: 0.75rem;
   max-width: none; padding: 0.4rem 0.75rem;
 }
 .compact--strip .board__top { flex-shrink: 0; align-items: center; gap: 0.75rem; }
+.compact--strip .board__now { align-items: center; gap: 0.6rem; }
 .compact--strip .board__status { font-size: 1rem; max-width: 11rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .compact--strip .board__streak { flex-direction: row; align-items: center; }
-.compact--strip .board__streak-num { font-size: 1.35rem; }
-.compact--strip .board__streak-label { display: none; }
-.compact--strip .streakbar { width: 5rem; }
-.compact--strip .steps { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; gap: 0.4rem; min-width: 0; padding: 3px 3px 8px; }
-.compact--strip .steps::-webkit-scrollbar { display: none; }
+.compact--strip .board__streak-num { font-size: 1.9rem; }
+.compact--strip .versus { gap: 1.1rem; flex-shrink: 0; }
+/* em "5 de cada lado" quem conta é o placar dos lados */
+.compact--strip .board:has(.versus__side) .board__streak { display: none; }
+.compact--strip .versus__side { font-size: 1.9rem; }
+.compact--strip .steps { flex-wrap: nowrap; align-items: center; gap: 0.5rem; min-width: 0; margin-left: auto; padding: 3px 3px 8px; }
 .compact--strip .step { flex-shrink: 0; min-width: 0; padding: 0.25rem 0.5rem; }
-.compact--strip :is(.reading, .board__goal, .board__stats, .step__status, .step__time, .step__reason, .preview__tip, .training__modern) { display: none; }
+.compact--strip .step--unread { padding-right: 1.7rem; }
+.compact--strip .step__unread { top: 0.2rem; right: 0.25rem; }
+/* de relance: o golpe da vez grande, os dois seguintes menores, e mais nada da sequência */
+.compact--strip .step:not(.step--focus, .step--soon) { display: none; }
+.compact--strip .step--focus .cap { min-width: 3rem; height: 3rem; font-size: 1.55rem; }
+.compact--strip .step--focus .arrow { width: 1.8rem; height: 1.8rem; }
+.compact--strip .step--focus .arrow--motion { width: 2.5rem; height: 2.5rem; }
+.compact--strip .step--soon .cap { min-width: 1.9rem; height: 1.9rem; font-size: 1rem; }
+.compact--strip .step--soon .arrow { width: 1.1rem; height: 1.1rem; }
+.compact--strip .step--soon .arrow--motion { width: 1.5rem; height: 1.5rem; }
+.compact--strip :is(.reading, .streakbar, .board__goal, .board__streak-label, .board__figures, .step__meta, .step__reason, .preview__tip, .training__modern) { display: none; }
 .compact--strip .board--ok .board__streak-num { color: var(--good); }
 .compact--strip .preview__name { font-size: 1rem; flex-shrink: 0; }
 .compact--strip .board__actions { display: contents; }
@@ -378,4 +435,9 @@ html.compact body { background: transparent; }
   .panel { position: static; justify-self: start; max-width: 100%; }
   .compact .reading { grid-template-columns: auto minmax(0, 1fr); }
   .input--large .cap { min-width: 4rem; height: 4rem; font-size: 2.2rem; }
+}
+@media (max-width: 30rem) {
+  .board__top { flex-wrap: wrap; gap: 0.6rem 1.5rem; }
+  .board__now { flex: 1 1 100%; }
+  .board__streak { flex-direction: row; align-items: baseline; gap: 0.9rem; }
 }

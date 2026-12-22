@@ -123,6 +123,29 @@ fn texto_dos_botoes_tem_aa() {
     }
 }
 
+/// Quanto da cor do jogo entra numa mistura do bloco derivado: `color-mix(in srgb, var(--accent-2) 82%, black)`.
+fn share(name: &str) -> f64 {
+    let v = declared(block(":root,\n[data-game]"), name).unwrap_or_else(|| panic!("--{name}"));
+    let before = v.split('%').next().unwrap();
+    before.rsplit(' ').next().unwrap().parse::<f64>().unwrap_or_else(|_| panic!("--{name}: {v}")) / 100.0
+}
+
+#[test]
+fn placas_de_lado_e_de_dominado_tem_letra_aa() {
+    for game in GAMES {
+        for side in ["side-1", "side-2"] {
+            assert_aa(game, "key-ink", side, 4.5);
+            assert_aa(game, side, "bg-surface", 4.5);
+        }
+        let (ink, metal) = (hex(game, "key-ink"), hex(game, "accent-2"));
+        let light = mix(&metal, "#ffffff", share("medal-light"));
+        let dark = mix(&metal, "#000000", share("medal-dark"));
+        for tone in [light, metal, dark] {
+            assert!(contrast(&ink, &tone) >= 4.5, "Dominado em {game} sobre {tone}: {:.2}", contrast(&ink, &tone));
+        }
+    }
+}
+
 #[test]
 fn todo_botao_de_ataque_tem_texto_aa_e_se_destaca_do_cartao() {
     for game in GAMES {
@@ -286,7 +309,7 @@ fn todo_token_usado_existe() {
         TOKENS.contains(&needle)
             || SHEETS.iter().any(|(_, css)| css.contains(&needle) || css.contains(&format!("@property --{name} ")))
     };
-    let from_markup = ["fighter", "ambient", "i", "len"];
+    let from_markup = ["fighter", "ambient", "i", "len", "d"];
     for (file, css) in SHEETS.iter().chain([&("tokens.css", TOKENS)]) {
         for (at, _) in css.match_indices("var(--") {
             let name: String = css[at + 6..].chars().take_while(|c| c.is_ascii_alphanumeric() || *c == '-').collect();

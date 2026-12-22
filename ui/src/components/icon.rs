@@ -9,6 +9,7 @@ pub enum IconName {
     Combos,
     Target,
     Star,
+    Warning,
 }
 
 impl IconName {
@@ -27,6 +28,10 @@ impl IconName {
             IconName::Star => {
                 r#"<path d="m12 3.2 2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 17l-5.4 2.9 1.1-6.1-4.5-4.2 6.1-.8z"/>"#
             }
+            IconName::Warning => concat!(
+                r#"<path d="M12 4 2.8 20h18.4z"/><path d="M12 10v4.6"/>"#,
+                r#"<circle cx="12" cy="17.3" r=".9" fill="currentColor" stroke="none"/>"#,
+            ),
             IconName::Target => concat!(
                 r#"<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/>"#,
                 r#"<circle cx="12" cy="12" r="1" fill="currentColor" stroke="none"/>"#,
@@ -49,6 +54,16 @@ pub fn Icon(name: IconName) -> impl IntoView {
             aria-hidden="true"
             inner_html=name.shape()
         ></svg>
+    }
+}
+
+/// Visto que se desenha sozinho ao aparecer, como um risco de caneta (`pathLength` deixa o traço medindo 1).
+#[component]
+pub fn Tick() -> impl IntoView {
+    view! {
+        <svg class="tick" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4.5 12.8 9.6 18 19.5 6.6" pathLength="1" />
+        </svg>
     }
 }
 

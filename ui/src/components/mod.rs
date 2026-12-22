@@ -9,6 +9,8 @@ pub mod input_string;
 pub mod ladder_nav;
 pub mod live_input;
 pub mod main_button;
+pub mod rolling_number;
 pub mod sidebar;
 pub mod stage;
 pub mod switches;
+pub mod versus_bar;

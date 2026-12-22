@@ -3,6 +3,7 @@ use leptos::prelude::*;
 use sf6_core::data::{Character, Content, content_for};
 use sf6_core::filters::by_difficulty;
 use sf6_core::games::{GAME_KEY, GAMES, Game};
+use sf6_core::hud::HudPrefs;
 use sf6_core::notation::Notation;
 use sf6_core::progress::{
     ControlMode, MAX_FAVORITES, NotationMode, Progress, start_for, toggle_favorite, toggle_learned,
@@ -129,6 +130,8 @@ pub struct AppState {
     pub game: RwSignal<Option<&'static Game>>,
     pub main_ref: NodeRef<Main>,
     pub views: StoredValue<ViewMemory>,
+    /// Janela compacta e "Desempenho máximo", que vale no app todo.
+    pub hud: RwSignal<HudPrefs>,
 }
 
 impl AppState {

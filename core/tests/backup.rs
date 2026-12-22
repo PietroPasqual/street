@@ -64,3 +64,12 @@ fn recusa_arquivos_que_nao_sao_backup_ou_estao_estragados() {
     let extra = r#"{"app":"hit-confirm","version":1,"data":{"hitconfirm:jogo":"sf6","outra":"x"}}"#;
     assert_eq!(read_backup(extra).unwrap().entries, [(GAME_KEY, "sf6".to_owned())]);
 }
+
+#[test]
+fn a_regra_de_cima_e_baixo_vai_e_volta_no_backup() {
+    let text = make_backup(&[("hitconfirm:socd", Some("up".into()))], "2026-12-22");
+    let back = read_backup(&text).expect("o app gravou esse arquivo");
+    assert_eq!(back.entries, vec![("hitconfirm:socd", "up".to_owned())]);
+    assert!(back.summary().iter().any(|line| line.contains("Cima e baixo")), "{:?}", back.summary());
+    assert!(read_backup(&text.replace("\"up\"", "\"qualquer\"")).is_err());
+}

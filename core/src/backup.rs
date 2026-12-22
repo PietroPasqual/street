@@ -5,7 +5,7 @@ use serde_json::{Map, Value, json};
 use crate::games::{GAME_KEY, GAMES, load_game};
 use crate::history::{HISTORY_KEY, load_history};
 use crate::input::bindings::BINDINGS_KEY;
-use crate::input::direction::SOCD_KEY;
+use crate::input::direction::{SOCD_KEY, SocdMode};
 use crate::progress::load_progress;
 
 pub const BACKUP_APP: &str = "hit-confirm";
@@ -72,6 +72,8 @@ impl Backup {
                 out.push("Calibração de teclas e botões".to_owned());
             } else if *key == HUD_KEY {
                 out.push("Preferências da janela compacta".to_owned());
+            } else if *key == SOCD_KEY {
+                out.push("Regra de Cima e baixo juntos".to_owned());
             }
         }
         out
@@ -100,6 +102,9 @@ pub fn read_backup(text: &str) -> Result<Backup, String> {
         };
         let ok = if key == GAME_KEY {
             load_game(Some(&raw)).is_some()
+        } else if key == SOCD_KEY {
+            // gravada como texto, sem JSON
+            SocdMode::load(Some(&raw)).id() == raw
         } else {
             serde_json::from_str::<Value>(&raw).is_ok_and(|x| x.is_object())
         };

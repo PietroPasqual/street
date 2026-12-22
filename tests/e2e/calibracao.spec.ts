@@ -68,3 +68,24 @@ test('restaurar o padrão pode ser desfeito', async ({ page }) => {
   await page.locator('.calibrate__notice').getByRole('button', { name: 'Desfazer' }).click();
   await expect(page.getByTestId('binding-HP')).toContainText('Z');
 });
+
+test('sair do Treino antes de o aviso vencer não derruba o app', async ({ page }) => {
+  const erros: string[] = [];
+  page.on('pageerror', (e) => erros.push(e.message));
+  page.on('console', (m) => m.type() === 'error' && erros.push(m.text()));
+  // os 10 s do aviso passam em meio segundo
+  await page.addInitScript(() => {
+    const espera = window.setTimeout.bind(window);
+    window.setTimeout = ((f: TimerHandler, ms?: number) => espera(f, ms === 10_000 ? 500 : ms)) as typeof window.setTimeout;
+  });
+  await open(page);
+  await page.getByRole('button', { name: 'Trocar HP' }).click();
+  await page.keyboard.press('s');
+  await expect(page.locator('.calibrate__notice')).toBeVisible();
+  await page.getByRole('navigation').getByRole('button', { name: 'Início', exact: true }).click();
+  await expect(page.locator('.calibrate__notice')).toHaveCount(0);
+  await page.waitForTimeout(700);
+  await page.getByRole('navigation').getByRole('button', { name: 'Combos', exact: true }).click();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Combos');
+  expect(erros).toEqual([]);
+});

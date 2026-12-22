@@ -12,6 +12,7 @@ use std::rc::Rc;
 use js_sys::{Array, Function, Reflect};
 use leptos::prelude::*;
 use send_wrapper::SendWrapper;
+use sf6_core::clock::ClockSync;
 use sf6_core::input::bindings::{
     Binding, Bindings, PadSnapshot, binding_label, controls_for_key, describe_pad_change, diff_controls, key_codes,
     key_controls, merge_pads, pad_capture, pad_controls,
@@ -30,21 +31,6 @@ const PAD_PROBE_MS: i32 = 1000;
 /// Relógio da página (mesma base de `KeyboardEvent.timeStamp`).
 pub fn now() -> f64 {
     web_sys::window().and_then(|w| w.performance()).map(|p| p.now()).unwrap_or(0.0)
-}
-
-fn time_origin() -> f64 {
-    web_sys::window().and_then(|w| w.performance()).map(|p| p.time_origin()).unwrap_or(0.0)
-}
-
-/// Converte `at` (relógio de parede da casca) para o relógio monotônico do WebView;
-/// se houver deriva > 500 ms (ex.: após suspensão/NTP), usa `now()` diretamente.
-fn bridge_time(payload: &JsValue) -> f64 {
-    let arrival = now();
-    let Some(t) = num(payload, "at").filter(|a| a.is_finite()).map(|a| a - time_origin()) else {
-        return arrival;
-    };
-    // os dois relógios nunca batem exatos: um evento "do futuro" atrasaria o julgamento do golpe
-    if (arrival - t).abs() > 500.0 { arrival } else { t.min(arrival) }
 }
 
 fn has_focus() -> bool {
@@ -130,9 +116,21 @@ struct Inner {
     pads: RefCell<PadState>,
     read_fn: RefCell<Option<Function>>,
     probe_fn: RefCell<Option<Function>>,
+    /// A diferença entre o relógio da casca e o da página.
+    clock: Cell<ClockSync>,
 }
 
 impl Inner {
+    /// A hora de um aviso da casca (`at`) no relógio da página.
+    fn bridge_time(&self, payload: &JsValue) -> f64 {
+        let arrival = now();
+        let Some(at) = num(payload, "at") else { return arrival };
+        let mut clock = self.clock.get();
+        let t = clock.convert(at, arrival);
+        self.clock.set(clock);
+        t
+    }
+
     fn capturing(&self) -> bool {
         self.calibrating.with_untracked(Option::is_some)
     }
@@ -223,7 +221,7 @@ impl Inner {
         }
         let Some(code) = Reflect::get(payload, &"code".into()).ok().and_then(|v| v.as_string()) else { return };
         let down = Reflect::get(payload, &"down".into()).ok().and_then(|v| v.as_bool()).unwrap_or(false);
-        let t = bridge_time(payload);
+        let t = self.bridge_time(payload);
         if down {
             self.raw.set(Some(format!(
                 "Teclado, com o jogo em foco — {}",
@@ -256,7 +254,7 @@ impl Inner {
                 (name, PadSnapshot { buttons, axes })
             })
             .collect();
-        let t = bridge_time(payload);
+        let t = self.bridge_time(payload);
         self.pads.borrow_mut().bridge = pads;
         self.read_at(t);
     }
@@ -394,6 +392,7 @@ pub fn use_inputs(
         pads: RefCell::default(),
         read_fn: RefCell::default(),
         probe_fn: RefCell::default(),
+        clock: Cell::default(),
     });
 
     // intervalos do controle
@@ -480,7 +479,9 @@ pub fn use_inputs(
             if c.get() {
                 return;
             }
-            let ok = r.ok().and_then(|v| Reflect::get(&v, &"ok".into()).ok()).and_then(|v| v.as_bool());
+            let r = r.unwrap_or(JsValue::UNDEFINED);
+            i.bridge_time(&r);
+            let ok = Reflect::get(&r, &"ok".into()).ok().and_then(|v| v.as_bool());
             if ok != Some(true) {
                 // sem permissão ou leitor indisponível: segue com o teclado da janela
                 global.set(false);

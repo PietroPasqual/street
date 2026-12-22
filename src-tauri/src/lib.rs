@@ -106,7 +106,7 @@ fn pads_start(app: AppHandle, shell: State<'_, Shell>) {
         pads: &'a [pads::Pad],
     }
     lock(&shell.pads).start(move |pads| {
-        let _ = app.emit("pads", PadsEvent { at: keyboard::epoch_ms(), pads });
+        let _ = app.emit("pads", PadsEvent { at: keyboard::clock_ms(), pads });
     });
 }
 

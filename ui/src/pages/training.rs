@@ -727,8 +727,9 @@ pub fn Training(initial_combo: Option<String>) -> impl IntoView {
         notice.set(Some(Notice { id, text, undo }));
         set_timeout(
             move || {
-                if notice.with_untracked(|n| n.as_ref().map(|n| n.id)) == Some(id) {
-                    notice.set(None);
+                // a pessoa pode ter saído do Treino antes de o aviso vencer
+                if notice.try_with_untracked(|n| n.as_ref().map(|n| n.id)).flatten() == Some(id) {
+                    let _ = notice.try_set(None);
                 }
             },
             Duration::from_millis(NOTICE_MS),

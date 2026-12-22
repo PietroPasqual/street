@@ -44,6 +44,20 @@ pub const CONTROLS: [Control; 12] = [
     Control::Pause,
 ];
 const AXIS_DEADZONE: f64 = 0.5;
+/// Quanto da inclinação cabe a cada eixo para ele contar (seno de 22,5°): divide o círculo em oito
+/// fatias iguais. Olhando cada eixo sozinho, a diagonal ficava com metade do espaço das retas.
+const DIAGONAL_SHARE: f64 = 0.3827;
+
+/// O valor de um eixo se a alavanca está inclinada nessa direção. Os eixos 0 a 3 formam duas alavancas.
+fn axis_on(axes: &[f64], axis: usize, sign: i8) -> bool {
+    let at = |i: usize| axes.get(i).copied().unwrap_or(0.0);
+    let v = at(axis) * f64::from(sign);
+    if axis > 3 {
+        return v > AXIS_DEADZONE;
+    }
+    let tilt = v.hypot(at(axis ^ 1));
+    tilt > AXIS_DEADZONE && v > tilt * DIAGONAL_SHARE
+}
 
 fn index_of(c: Control) -> usize {
     CONTROLS.iter().position(|x| *x == c).unwrap_or(0)
@@ -161,6 +175,12 @@ pub fn controls_for_key(code: &str, b: &Bindings) -> Vec<Control> {
         .collect()
 }
 
+/// Controles acionados pelas teclas seguradas. Duas teclas podem comandar o mesmo controle (W e Espaço):
+/// ele só solta quando as duas soltam.
+pub fn key_controls<'a>(held: impl IntoIterator<Item = &'a String>, b: &Bindings) -> BTreeSet<Control> {
+    held.into_iter().flat_map(|code| controls_for_key(code, b)).collect()
+}
+
 pub fn key_codes(b: &Bindings) -> Vec<String> {
     let mut codes: Vec<String> = Vec::new();
     for c in CONTROLS {
@@ -207,9 +227,7 @@ pub fn pad_controls(pad: Option<&PadSnapshot>, b: &Bindings) -> BTreeSet<Control
         for x in b.get(c) {
             let on = match x {
                 Binding::Pad { index } => pad.buttons.get(*index as usize).copied().unwrap_or(false),
-                Binding::Axis { axis, sign } => {
-                    pad.axes.get(*axis as usize).copied().unwrap_or(0.0) * f64::from(*sign) > AXIS_DEADZONE
-                }
+                Binding::Axis { axis, sign } => axis_on(&pad.axes, *axis as usize, *sign),
                 Binding::Key { .. } => false,
             };
             if on {

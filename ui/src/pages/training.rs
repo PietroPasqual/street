@@ -1,3 +1,4 @@
+use std::collections::BTreeSet;
 use std::rc::Rc;
 use std::time::Duration;
 
@@ -9,8 +10,10 @@ use sf6_core::input::bindings::{
     save_bindings, set_binding,
 };
 use sf6_core::input::combo::parse_combo;
+use sf6_core::input::direction::{SOCD_KEY, SocdMode};
 use sf6_core::input::judge::{StepStatus, judge};
-use sf6_core::input::recorder::Recorder;
+use sf6_core::input::log::frames;
+use sf6_core::input::recorder::{Recorder, SIMULTANEOUS_MS};
 use sf6_core::input::types::{Control, Entry, InputEvent};
 
 use crate::components::character_options::CharacterOptions;
@@ -18,6 +21,7 @@ use crate::components::compact_button::CompactButton;
 use crate::components::input_log::InputLog;
 use crate::components::input_string::InputString;
 use crate::components::ladder_nav::LadderNav;
+use crate::components::live_input::LiveInput;
 use crate::input::{now, use_inputs};
 use crate::state::use_app;
 use crate::storage;
@@ -25,6 +29,8 @@ use crate::storage;
 const GOAL: u32 = 10;
 const SIDE_GOAL: u32 = 5;
 const TICK_MS: u64 = 150;
+/// Quando o último aperto já pode ser julgado: passada a espera por um segundo botão.
+const SETTLE_MS: u64 = SIMULTANEOUS_MS as u64 + 4;
 
 const DRILLS: [(&str, &str, &str); 7] = [
     ("qcf", "Meia-lua para frente (236P)", "236P"),
@@ -193,7 +199,14 @@ pub fn Training(initial_combo: Option<String>) -> impl IntoView {
     let both_sides = RwSignal::new(false);
     let drill_mode = RwSignal::new(false);
     let drill_idx = RwSignal::new(0usize);
+    let socd = RwSignal::new(SocdMode::load(storage::get(SOCD_KEY).as_deref()));
     let recorder = StoredValue::new(Recorder::new(true));
+    recorder.update_value(|r| r.set_socd(socd.get_untracked()));
+    // o que está apertado agora, para o painel ao vivo (vale também na pausa)
+    let held = RwSignal::new(BTreeSet::<Control>::new());
+    // tempos do último acerto, para comparar o ritmo da tentativa seguinte
+    let reference = RwSignal::new(Vec::<Option<f64>>::new());
+    let last_hit = StoredValue::new(None::<Vec<Option<f64>>>);
     let counted = StoredValue::new(None::<f64>);
 
     let current = move || combo_of(character(&character_id.get()), &combo_id.get());
@@ -211,9 +224,15 @@ pub fn Training(initial_combo: Option<String>) -> impl IntoView {
     });
 
     let restart = move || {
-        recorder.update_value(Recorder::reset);
+        // quem zera segurando uma direção continua com ela (e com a carga)
+        recorder.update_value(|r| {
+            r.reset();
+            r.sync();
+        });
         counted.set_value(None);
-        entries.set(Vec::new());
+        entries.set(recorder.with_value(|r| r.entries().to_vec()));
+        reference.set(Vec::new());
+        last_hit.set_value(None);
         streak.set(0);
         hits.set(0);
         attempts.set(0);
@@ -227,14 +246,37 @@ pub fn Training(initial_combo: Option<String>) -> impl IntoView {
     let flip_side = move || {
         let f = !facing_right.get_untracked();
         facing_right.set(f);
-        recorder.update_value(|r| r.set_facing(f));
+        recorder.update_value(|r| r.set_facing(f, now()));
+        if !paused.get_untracked() {
+            recorder.update_value(Recorder::sync);
+            entries.set(recorder.with_value(|r| r.entries().to_vec()));
+        }
+    };
+    let toggle_pause = move || {
+        paused.update(|p| *p = !*p);
+        if !paused.get_untracked() {
+            recorder.update_value(Recorder::sync);
+            entries.set(recorder.with_value(|r| r.entries().to_vec()));
+        }
+    };
+    let pick_socd = move |mode: SocdMode| {
+        socd.set(mode);
+        storage::set(SOCD_KEY, mode.id());
+        recorder.update_value(|r| r.set_socd(mode));
     };
 
     let on_event = Rc::new(move |e: InputEvent| {
+        held.update(|h| {
+            if e.down {
+                h.insert(e.control);
+            } else {
+                h.remove(&e.control);
+            }
+        });
         match e.control {
             Control::Pause => {
                 if e.down {
-                    paused.update(|p| *p = !*p);
+                    toggle_pause();
                 }
                 return;
             }
@@ -255,8 +297,17 @@ pub fn Training(initial_combo: Option<String>) -> impl IntoView {
             return;
         }
         recorder.update_value(|r| r.feed(&e));
-        entries.set(recorder.with_value(|r| r.entries().to_vec()));
         clock.set(now());
+        entries.set(recorder.with_value(|r| r.entries().to_vec()));
+        if e.down && e.control.button().is_some() {
+            set_timeout(
+                move || {
+                    // a pessoa pode ter saído do Treino nesse meio-tempo
+                    let _ = clock.try_set(now());
+                },
+                Duration::from_millis(SETTLE_MS),
+            );
+        }
     });
     let notice = RwSignal::new(None::<Notice>);
     let notice_seq = StoredValue::new(0u32);
@@ -327,24 +378,33 @@ pub fn Training(initial_combo: Option<String>) -> impl IntoView {
     // cada tentativa terminada conta uma vez
     Effect::new(move |_| {
         verdict.with(|v| {
-            let Some(started) = v.started_at else { return };
-            if !v.done || counted.get_value() == Some(started) {
-                return;
-            }
-            counted.set_value(Some(started));
-            let ok = v.success;
-            attempts.update(|a| *a += 1);
-            if ok {
-                hits.update(|h| *h += 1);
-                if facing_right.get_untracked() {
-                    hits_right.update(|n| *n += 1);
-                } else {
-                    hits_left.update(|n| *n += 1);
+            // inclui a tentativa que quebrou num aperto que já abriu a seguinte
+            let fresh = v.finished.iter().filter(|a| counted.get_value().is_none_or(|last| a.started_at > last));
+            for a in fresh.copied().collect::<Vec<_>>() {
+                counted.set_value(Some(a.started_at));
+                let ok = a.success;
+                attempts.update(|n| *n += 1);
+                if ok {
+                    hits.update(|h| *h += 1);
+                    if facing_right.get_untracked() {
+                        hits_right.update(|n| *n += 1);
+                    } else {
+                        hits_left.update(|n| *n += 1);
+                    }
+                }
+                streak.update(|s| *s = if ok { *s + 1 } else { 0 });
+                if sound_on.get_untracked() {
+                    play_beep(ok);
                 }
             }
-            streak.update(|s| *s = if ok { *s + 1 } else { 0 });
-            if sound_on.get_untracked() {
-                play_beep(ok);
+            // só ao começar outra tentativa o acerto anterior vira a referência
+            if !v.success {
+                if let Some(gaps) = last_hit.get_value() {
+                    reference.set(gaps);
+                    last_hit.set_value(None);
+                }
+            } else {
+                last_hit.set_value(Some(v.steps.iter().map(|s| s.gap).collect()));
             }
         });
     });
@@ -387,7 +447,10 @@ pub fn Training(initial_combo: Option<String>) -> impl IntoView {
                 let reason = v.steps.iter().find(|s| s.status == StepStatus::Fail).and_then(|s| s.reason.clone());
                 format!("Errou: {}", reason.unwrap_or_else(|| "tente de novo.".to_owned()))
             } else {
-                "Continue…".to_owned()
+                match &v.restarted_after {
+                    Some(why) => format!("Recomeçou. Antes: {why}"),
+                    None => "Continue…".to_owned(),
+                }
             }
         })
     });
@@ -599,10 +662,22 @@ pub fn Training(initial_combo: Option<String>) -> impl IntoView {
                                         data-status=move || st().id()
                                     >
                                         <InputString input=step.label.clone() />
-                                        {move || {
-                                            let t = status_text(st());
-                                            (!t.is_empty()).then(|| view! { <span class="step__status">{t}</span> })
-                                        }}
+                                        <div class="step__meta">
+                                            {move || {
+                                                let t = status_text(st());
+                                                (!t.is_empty()).then(|| view! { <span class="step__status">{t}</span> })
+                                            }}
+                                            {move || {
+                                                let gap = verdict.with(|v| v.steps.get(i).and_then(|x| x.gap))?;
+                                                let before = reference.with(|r| r.get(i).copied().flatten());
+                                                Some(view! {
+                                                    <span class="step__time" title="Frames desde o golpe anterior">
+                                                        {format!("{}f", frames(gap))}
+                                                        {before.map(|b| view! { <span class="step__ref">{format!(" · no acerto {}f", frames(b))}</span> })}
+                                                    </span>
+                                                })
+                                            }}
+                                        </div>
                                         {move || reason().map(|r| view! { <span class="step__reason">{r}</span> })}
                                     </li>
                                 }
@@ -702,7 +777,7 @@ pub fn Training(initial_combo: Option<String>) -> impl IntoView {
                         type="button"
                         class="btn btn--secondary"
                         aria-pressed=move || paused.get().to_string()
-                        on:click=move |_| paused.update(|p| *p = !*p)
+                        on:click=move |_| toggle_pause()
                     >
                         {move || pause_key().map(|k| view! { <kbd class="btn__key">{k}</kbd> })}
                         "Pausar leitura"
@@ -728,7 +803,10 @@ pub fn Training(initial_combo: Option<String>) -> impl IntoView {
                 </div>
             </section>
 
-            <InputLog entries=entries />
+            <div class="reading">
+                <LiveInput held=held socd=socd />
+                <InputLog entries=entries />
+            </div>
 
             <p class="sources">
                 {move || {
@@ -817,6 +895,17 @@ pub fn Training(initial_combo: Option<String>) -> impl IntoView {
                             .collect_view()}
                     </tbody>
                 </table>
+                <label class="calibrate__socd">
+                    <span>"Cima e baixo apertados juntos"</span>
+                    <select on:change=move |e| pick_socd(SocdMode::load(Some(&event_target_value(&e))))>
+                        {[(SocdMode::Neutral, "Neutro (como no SF6)"), (SocdMode::UpPriority, "Cima vence")]
+                            .into_iter()
+                            .map(|(m, label)| {
+                                view! { <option value=m.id() prop:selected=move || socd.get() == m>{label}</option> }
+                            })
+                            .collect_view()}
+                    </select>
+                </label>
                 <button type="button" class="link" on:click=restore_defaults>"Restaurar o padrão"</button>
             </details>
         </div>

@@ -2,6 +2,9 @@ use std::collections::HashSet;
 
 use super::types::Dir;
 
+/// Chave do localStorage onde fica a regra escolhida.
+pub const SOCD_KEY: &str = "hitconfirm:socd";
+
 /// Regra para resolver direções verticais opostas (cima + baixo).
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum SocdMode {
@@ -10,6 +13,20 @@ pub enum SocdMode {
     Neutral,
     /// Hitbox clássico: cima + baixo = cima.
     UpPriority,
+}
+
+impl SocdMode {
+    pub fn id(self) -> &'static str {
+        match self {
+            SocdMode::Neutral => "neutral",
+            SocdMode::UpPriority => "up",
+        }
+    }
+
+    /// Lê o que foi salvo; valor ausente ou desconhecido vira o padrão do SF6.
+    pub fn load(raw: Option<&str>) -> SocdMode {
+        if raw == Some(SocdMode::UpPriority.id()) { SocdMode::UpPriority } else { SocdMode::default() }
+    }
 }
 
 /// Direção em notação numpad (1–9) a partir das direções seguradas com a regra SOCD escolhida.

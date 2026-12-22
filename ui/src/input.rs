@@ -14,7 +14,7 @@ use leptos::prelude::*;
 use send_wrapper::SendWrapper;
 use sf6_core::input::bindings::{
     Binding, Bindings, PadSnapshot, binding_label, controls_for_key, describe_pad_change, diff_controls, key_codes,
-    merge_pads, pad_capture, pad_controls,
+    key_controls, merge_pads, pad_capture, pad_controls,
 };
 use sf6_core::input::types::{Control, InputEvent};
 use wasm_bindgen::JsCast;
@@ -42,7 +42,8 @@ fn bridge_time(payload: &JsValue) -> f64 {
     let Some(t) = num(payload, "at").filter(|a| a.is_finite()).map(|a| a - time_origin()) else {
         return arrival;
     };
-    if (arrival - t).abs() > 500.0 { arrival } else { t }
+    // os dois relógios nunca batem exatos: um evento "do futuro" atrasaria o julgamento do golpe
+    if (arrival - t).abs() > 500.0 { arrival } else { t.min(arrival) }
 }
 
 fn has_focus() -> bool {
@@ -128,32 +129,30 @@ impl Inner {
         self.calibrating.with_untracked(Option::is_some)
     }
 
-    fn emit_key(&self, code: &str, down: bool, t: f64) {
-        let controls = self.bindings.with_untracked(|b| controls_for_key(code, b));
-        for control in controls {
-            (self.on_event)(InputEvent { t, control, down });
+    /// Muda as teclas seguradas e avisa só os controles que mudaram de estado com isso.
+    fn change_held(&self, t: f64, change: impl FnOnce(&mut HashSet<String>)) {
+        let controls = || self.bindings.with_untracked(|b| key_controls(self.held.borrow().iter(), b));
+        let before = controls();
+        change(&mut self.held.borrow_mut());
+        for e in diff_controls(&before, &controls(), t) {
+            (self.on_event)(e);
         }
     }
 
     fn key_down(&self, code: &str, t: f64) {
-        if self.held.borrow_mut().insert(code.to_owned()) {
-            self.emit_key(code, true, t);
-        }
+        self.change_held(t, |held| {
+            held.insert(code.to_owned());
+        });
     }
 
     fn key_up(&self, code: &str, t: f64) {
-        let was = self.held.borrow_mut().remove(code);
-        if was {
-            self.emit_key(code, false, t);
-        }
+        self.change_held(t, |held| {
+            held.remove(code);
+        });
     }
 
     fn release_all(&self) {
-        let t = now();
-        let codes: Vec<String> = self.held.borrow_mut().drain().collect();
-        for code in codes {
-            self.emit_key(&code, false, t);
-        }
+        self.change_held(now(), HashSet::clear);
     }
 
     fn on_key_down(&self, e: &web_sys::KeyboardEvent) {

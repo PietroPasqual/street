@@ -14,11 +14,23 @@ pub struct Recorder {
     last_dir: u8,
     facing_right: bool,
     socd: SocdMode,
+    /// Desde quando a direção de agora vale.
+    dir_since: f64,
+    /// Primeira mudança de direção ainda fora do histórico (feita na pausa).
+    unrecorded: Option<f64>,
 }
 
 impl Recorder {
     pub fn new(facing_right: bool) -> Self {
-        Recorder { held: HashSet::new(), list: Vec::new(), last_dir: 5, facing_right, socd: SocdMode::UpPriority }
+        Recorder {
+            held: HashSet::new(),
+            list: Vec::new(),
+            last_dir: 5,
+            facing_right,
+            socd: SocdMode::default(),
+            dir_since: 0.0,
+            unrecorded: None,
+        }
     }
 
     pub fn set_socd(&mut self, socd: SocdMode) {
@@ -26,14 +38,20 @@ impl Recorder {
         self.last_dir = numpad_with_socd(&self.held, self.facing_right, self.socd);
     }
 
-    pub fn set_facing(&mut self, facing_right: bool) {
+    /// Trocou de lado em `t`: quem segura trás passa a segurar frente.
+    pub fn set_facing(&mut self, facing_right: bool, t: f64) {
         self.facing_right = facing_right;
-        self.last_dir = numpad_with_socd(&self.held, self.facing_right, self.socd);
+        let now = numpad_with_socd(&self.held, self.facing_right, self.socd);
+        if now != self.last_dir {
+            self.last_dir = now;
+            self.dir_since = t;
+        }
     }
 
     pub fn feed(&mut self, e: &InputEvent) {
         if e.control.dir().is_some() {
             if self.track(e) {
+                self.unrecorded = None;
                 self.push(Entry { t: e.t, dir: self.last_dir, press: vec![] });
             }
             return;
@@ -55,7 +73,25 @@ impl Recorder {
         let now = numpad_with_socd(&self.held, self.facing_right, self.socd);
         let changed = now != self.last_dir;
         self.last_dir = now;
+        if changed {
+            self.dir_since = e.t;
+            self.unrecorded.get_or_insert(e.t);
+        }
         changed
+    }
+
+    /// Acerta o histórico com a direção segurada agora, se ela mudou sem ser gravada (na pausa ou ao zerar),
+    /// com a hora em que mudou de verdade: sem isso, uma carga já solta continuaria valendo.
+    pub fn sync(&mut self) {
+        if let Some(t) = self.unrecorded.take()
+            && !self.list.is_empty()
+            && t < self.dir_since
+        {
+            self.push(Entry { t, dir: 5, press: vec![] });
+        }
+        if self.list.last().map_or(5, |e| e.dir) != self.last_dir {
+            self.push(Entry { t: self.dir_since, dir: self.last_dir, press: vec![] });
+        }
     }
 
     pub fn entries(&self) -> &[Entry] {

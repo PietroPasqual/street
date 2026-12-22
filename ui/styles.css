@@ -316,6 +316,7 @@ nav { display: flex; flex-direction: column; gap: 2px; }
 }
 .cap--dir {
   display: inline-flex;
+  justify-content: center;
   gap: 0.15rem;
   padding: 0 0.55rem;
   /* tecla clara e chapada sobre uma base alta, como uma tecla de verdade */
@@ -703,7 +704,18 @@ input[type='search'], select {
   border: 1px solid var(--stroke-2);
   border-bottom-color: #6b737a;
   border-radius: 6px;
+  /* campo e lista na mesma altura: os rótulos dos filtros ficam na mesma linha */
+  height: 2.65rem;
   padding: 0.5rem 0.75rem;
+}
+/* seta própria, em vez da do sistema */
+select {
+  appearance: none;
+  padding-right: 2.1rem;
+  background-image: linear-gradient(45deg, transparent 50%, var(--signal) 50%), linear-gradient(-45deg, transparent 50%, var(--signal) 50%);
+  background-position: right 1.18rem center, right 0.85rem center;
+  background-size: 0.36rem 0.36rem;
+  background-repeat: no-repeat;
 }
 input[type='search']:focus-visible, select:focus-visible { outline: none; border-bottom: 2px solid var(--signal); padding-bottom: calc(0.5rem - 1px); }
 
@@ -962,14 +974,42 @@ input[type='search']:focus-visible, select:focus-visible { outline: none; border
 .step--ok .step__status { color: var(--good); }
 .step--fail .step__status { color: var(--bad); }
 .step__reason { font-size: 0.875rem; line-height: 1.35; }
+.step__meta { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 0.6rem; }
+.step__meta:empty { display: none; }
+.step__time { font-size: 0.875rem; font-variant-numeric: tabular-nums; }
+.step__ref { color: var(--muted); }
 
-.log { margin-top: 1.5rem; max-width: 58rem; }
+/* leitura: o painel de fliperama ao vivo ao lado do histórico */
+.reading { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: start; gap: 1.5rem 2rem; margin-top: 1.5rem; max-width: 58rem; }
+.panel {
+  position: sticky; top: 1rem; display: flex; align-items: center; gap: 1.5rem; padding: 1.1rem 1.75rem 1.1rem 1.25rem;
+  background: var(--halftone), var(--surface);
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, 0 100%);
+}
+.panel__gate { display: grid; grid-template-columns: repeat(3, 2rem); gap: 0.2rem; padding: 0.4rem; border-radius: 1rem; background: var(--bg); }
+.panel__dir { display: grid; place-items: center; height: 2rem; border-radius: 50%; color: var(--stroke-2); }
+.panel__dir .cap { min-width: 0; height: auto; padding: 0; border: 0; margin: 0; background: none; box-shadow: none; color: inherit; }
+.panel__dir .arrow { width: 1.15rem; height: 1.15rem; }
+.panel__dir:nth-child(5)::before { content: ''; width: 0.6rem; height: 0.6rem; border-radius: 50%; background: currentColor; }
+.panel__dir--on { background: var(--text); color: var(--bg); }
+/* o arco dos seis botões: socos em cima, chutes embaixo */
+.panel__buttons { display: grid; grid-template-columns: repeat(3, 2.9rem); gap: 0.45rem; padding-top: 0.5rem; }
+.panel__btn {
+  --c: var(--punch);
+  display: grid; place-items: center; height: 2.9rem; border-radius: 50%; border: 2px solid color-mix(in srgb, var(--c) 55%, var(--bg));
+  background: var(--bg); color: var(--muted); font-family: var(--display); font-size: 1.1rem; font-weight: 800;
+}
+.panel__btn--kick { --c: var(--kick); }
+.panel__btn:nth-child(3n + 2) { transform: translateY(-0.5rem); }
+.panel__btn--on { background: var(--c); border-color: var(--c); color: var(--bg); box-shadow: 0 0 18px -2px var(--c); }
+
+.log { min-width: 0; }
 .log__title { font-size: 1.05rem; margin-bottom: 0.5rem; }
 .log__empty { color: var(--muted); font-size: 0.875rem; margin: 0; }
 .log__list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.3rem; }
 .log__row { display: flex; align-items: center; gap: 1rem; }
 .log__row:first-child { font-weight: 700; }
-.log__input { display: inline-flex; align-items: center; gap: 0.3rem; min-width: 9rem; }
+.log__input { display: inline-flex; align-items: center; gap: 0.3rem; min-width: 11rem; }
 /* direções feitas antes do aperto: menores e apagadas, lidas da esquerda para a direita até o botão */
 .log__trail { display: inline-flex; align-items: center; gap: 0.15rem; margin-right: 0.15rem; padding-right: 0.45rem; border-right: 1px solid var(--stroke-2); opacity: 0.6; font-weight: 400; }
 .log__trail .cap { min-width: 1.6rem; height: 1.6rem; padding: 0 0.2rem; font-size: 0.85rem; }
@@ -993,6 +1033,7 @@ input[type='search']:focus-visible, select:focus-visible { outline: none; border
 .calibrate__live-label { color: var(--muted); }
 .calibrate__notice { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.25rem 0.75rem; margin: 0 0 0.75rem; padding: 0.5rem 0.75rem; border-left: 3px solid var(--warn); background: var(--surface); font-size: 0.9rem; }
 .calibrate__table th { width: 10rem; }
+.calibrate__socd { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.75rem; margin-bottom: 1rem; }
 
 /* janela compacta: só o essencial, por cima do jogo */
 .compact .sidebar, .compact .training__header, .compact .training__pick, .compact .sources, .compact .calibrate { display: none; }
@@ -1002,7 +1043,9 @@ input[type='search']:focus-visible, select:focus-visible { outline: none; border
 .compact .board__status { font-size: 1.15rem; }
 .compact .board__streak-num { font-size: 1.5rem; }
 .compact .streakbar { width: 8rem; }
-.compact .log { margin-top: 0.75rem; }
+.compact .step__ref { display: none; }
+.compact .reading { margin-top: 0.75rem; gap: 1rem; }
+.compact .panel { padding: 0.6rem 1.25rem 0.6rem 0.75rem; gap: 0.9rem; }
 .compact .log__row:nth-child(n + 5) { display: none; }
 
 /* translucidez: a janela fica transparente e o app pinta o próprio fundo com a opacidade escolhida */
@@ -1062,7 +1105,7 @@ html.compact body { background: transparent; }
 .compact--strip .steps { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; gap: 0.4rem; min-width: 0; padding: 3px 3px 8px; }
 .compact--strip .steps::-webkit-scrollbar { display: none; }
 .compact--strip .step { flex-shrink: 0; min-width: 0; padding: 0.25rem 0.5rem; }
-.compact--strip :is(.log, .board__goal, .board__stats, .step__status, .step__reason, .preview__tip, .training__modern) { display: none; }
+.compact--strip :is(.reading, .board__goal, .board__stats, .step__status, .step__time, .step__reason, .preview__tip, .training__modern) { display: none; }
 .compact--strip .board--ok .board__streak-num { color: var(--good); }
 .compact--strip .preview__name { font-size: 1rem; flex-shrink: 0; }
 .compact--strip .board__actions { display: contents; }
@@ -1113,6 +1156,9 @@ html.compact body { background: transparent; }
   .page { padding: 1.25rem 1rem 1.25rem; }
   .compare, .split { grid-template-columns: 1fr; }
   .hero { padding: 1.5rem; }
+  .reading { grid-template-columns: minmax(0, 1fr); }
+  .panel { position: static; justify-self: start; max-width: 100%; }
+  .compact .reading { grid-template-columns: auto minmax(0, 1fr); }
   .hero__title { font-size: 3rem; }
   h1 { font-size: 2.5rem; }
   .detail__name { font-size: 3.5rem; }
@@ -1148,6 +1194,9 @@ html.compact body { background: transparent; }
   .meter, .tile__meter, .rung__meter, .streakbar__seg { border: 1px solid CanvasText; }
   .meter__fill, .tile__meter > span, .rung__meter > span, .streakbar__seg--on { forced-color-adjust: none; background: Highlight; box-shadow: none; }
   .step--current { border: 3px solid Highlight; }
+  select { appearance: auto; background-image: none; }
+  .panel { border: 1px solid CanvasText; }
+  .panel__dir--on, .panel__btn--on { forced-color-adjust: none; background: Highlight; color: HighlightText; }
   .star { border: 1px solid ButtonText; }
   .star[aria-pressed='true'] { border: 2px solid Highlight; }
   .step--current::after { forced-color-adjust: none; background: Highlight; }

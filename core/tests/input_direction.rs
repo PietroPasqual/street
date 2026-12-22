@@ -115,3 +115,12 @@ fn socd_neutro_sf6_cpt_resolve_cima_e_baixo_para_neutro() {
     r.feed(&ev(10.0, Control::Up, true));
     assert_eq!(r.entries().last().map(|x| x.dir), Some(5));
 }
+
+#[test]
+fn a_regra_de_direcoes_opostas_salva_e_volta() {
+    for m in [SocdMode::Neutral, SocdMode::UpPriority] {
+        assert_eq!(SocdMode::load(Some(m.id())), m);
+    }
+    assert_eq!(SocdMode::load(None), SocdMode::Neutral);
+    assert_eq!(SocdMode::load(Some("lixo")), SocdMode::Neutral);
+}

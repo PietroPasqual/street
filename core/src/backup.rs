@@ -4,6 +4,7 @@ use serde_json::{Map, Value, json};
 
 use crate::games::{GAME_KEY, GAMES, load_game};
 use crate::input::bindings::BINDINGS_KEY;
+use crate::input::direction::SOCD_KEY;
 use crate::progress::load_progress;
 
 pub const BACKUP_APP: &str = "hit-confirm";
@@ -18,7 +19,7 @@ pub fn backup_keys() -> Vec<&'static str> {
             keys.push(g.progress_key);
         }
     }
-    keys.extend([BINDINGS_KEY, HUD_KEY]);
+    keys.extend([BINDINGS_KEY, HUD_KEY, SOCD_KEY]);
     keys
 }
 

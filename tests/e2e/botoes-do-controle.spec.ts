@@ -83,7 +83,7 @@ test('a tela Controles traz o Moderno e o NEXUS inteiros e as ações de mais de
     page.locator('.keymap li').filter({ has: page.locator('kbd', { hasText: new RegExp(`^${tecla}$`) }) }).filter({ hasText: acao });
   await expect(page.getByRole('heading', { name: 'Teclas padrão no controle Moderno' })).toBeVisible();
   await expect(linha('O', 'Drive Parry')).toBeVisible();
-  await expect(linha('D \\+ Y', 'Drive Reversal')).toBeVisible();
+  await expect(linha('D \\+ Y', 'durante um Drive Parry que deu certo')).toBeVisible();
   await page.getByRole('tab', { name: 'Controle e Arcade Stick' }).click();
   await expect(linha('LB / L1', 'Drive Impact (HP+HK)')).toBeVisible();
   await expect(linha('LT / L2', 'Drive Parry')).toBeVisible();

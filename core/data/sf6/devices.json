@@ -118,7 +118,7 @@
       },
       {
        "key": "D + Y",
-       "action": "Drive Reversal: defendendo, gasta 2 barras Drive"
+       "action": "Drive Reversal: defendendo ou durante um Drive Parry que deu certo; gasta 2 barras Drive"
       },
       {
        "key": "Dois socos ou dois chutes",
@@ -261,7 +261,7 @@
       },
       {
        "key": "→ + LB / L1",
-       "action": "Drive Reversal: defendendo, gasta 2 barras Drive"
+       "action": "Drive Reversal: defendendo ou durante um Drive Parry que deu certo; gasta 2 barras Drive"
       },
       {
        "key": "Dois socos ou dois chutes",

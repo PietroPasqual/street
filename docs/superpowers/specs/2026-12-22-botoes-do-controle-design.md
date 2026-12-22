@@ -39,6 +39,8 @@ tabelas do app.
   Drive Impact e LT/L2 é Drive Parry no Clássico; o app trazia os dois trocados. Calibração salva com a troca antiga é
   corrigida uma vez ao carregar (`checked` marca o que já foi salvo depois).
 - **SF6, teclado:** o manual não lista as teclas. Dexerto, Outsider Gaming (só o Moderno) e ShortcutPosters concordam.
+- **SF6, Drive Reversal:** Sportskeeda e GameSkinny (comando), GameSkinny e GamingBolt (2 barras). Que ele também sai de um
+  Drive Parry que deu certo, só a GameSkinny diz, num guia de 2023.
 - **Strive, teclado:** MagicGameWorld e ShortcutPosters. **Controle, CLASSIC e NEXUS:** as imagens "ControlHelp" da nota da
   versão 2.04 (guiltygear.com/ggst/en/news/post-5378). As ações do sistema são da Dustloop.
 - **Tekken:** ShortcutPosters.

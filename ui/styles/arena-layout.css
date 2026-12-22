@@ -86,8 +86,11 @@ nav { display: flex; flex-direction: column; gap: 2px; }
 }
 .nav__item[aria-current='page'] .nav__key { color: var(--text); }
 
-.notation { display: flex; flex-direction: column; gap: 0.5rem; padding: 0 0.5rem; }
-.notation__label { font-size: 0.85rem; color: var(--muted); }
+.notation { display: flex; flex-direction: column; gap: 0.5rem; }
+.notation__label { padding: 0 0.5rem; font-size: 0.85rem; color: var(--muted); }
+.notation__note { margin: 0; padding: 0 0.5rem; font-size: 0.85rem; color: var(--muted); }
+/* três opções na largura do menu */
+.notation .segmented--three button { padding: 0.35rem 0.1rem 0.35rem 1rem; font-size: 0.82rem; }
 
 .sidebar__game { margin-top: auto; padding: 0 0.5rem; display: flex; flex-direction: column; gap: 0.35rem; font-size: 0.85rem; }
 .sidebar__level { font-weight: 600; }
@@ -592,6 +595,7 @@ button.game:hover .game__art { filter: brightness(1.14); }
 .mastery__seg { height: 0.75rem; transform: skewX(var(--skew)); background: rgb(255 255 255 / 0.16); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.1); }
 .mastery__seg--on { background: var(--accent-2); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.5), 0 0 9px rgb(var(--accent-2-rgb) / 0.55); }
 .stage__controls { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem; margin-top: 1.1rem; }
+.stage__controls > div { display: grid; gap: 0.35rem; }
 .stage__controls .segmented { background: rgb(var(--canvas-rgb) / 0.72); border-color: var(--line-strong); }
 .stage__controls .segmented button { padding: 0.28rem 0.5rem 0.28rem 0.95rem; font-size: 0.85rem; }
 .stage__controls .btn { padding-inline: calc(0.85rem + 6px); }
@@ -663,7 +667,9 @@ button.game:hover .game__art { filter: brightness(1.14); }
   nav { flex-direction: row; flex-wrap: wrap; gap: 0; }
   .nav__item { gap: 0.45rem; padding: 0.5rem 0.8rem; }
   .nav__key { display: none; }
-  .notation { flex-direction: row; align-items: center; gap: 0.35rem; padding: 0; }
+  .notation { flex-flow: row wrap; align-items: center; gap: 0.35rem; }
+  .notation__note { flex-basis: 100%; }
+  .notation .segmented--three button { padding-right: 0.5rem; }
   .sidebar__game { margin: 0; flex-direction: row; flex-wrap: wrap; align-items: baseline; gap: 0.1rem 0.9rem; }
   .notation__label, .update, .sidebar__foot, .sidebar__level { display: none; }
   .page { padding: 1.25rem 1rem 1.25rem; }

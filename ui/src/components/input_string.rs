@@ -1,5 +1,8 @@
 use leptos::prelude::*;
 use sf6_core::data::Content;
+use sf6_core::input::bindings::Bindings;
+use sf6_core::input::device::{Device, any_of, presses};
+use sf6_core::input::layout::Layout;
 use sf6_core::notation::{
     Motion, MotionPart, Notation, Token, TokenKind, WordTone, arrow_for, motion_name, motions, tokenize_with,
     word_motion,
@@ -220,11 +223,76 @@ fn arrow_cap(arrows: &str, held: bool) -> AnyView {
     .into_any()
 }
 
+/// O que o modo Botões precisa saber para trocar a sigla pelo botão.
+#[derive(Clone, Copy)]
+struct Pad<'a> {
+    layout: Layout,
+    simplified: bool,
+    device: Device,
+    bindings: &'a Bindings,
+}
+
 /// O que `render` precisa saber além do pedaço: o modo escolhido e as regras do jogo.
-struct Drawing {
+struct Drawing<'a> {
     numpad: bool,
+    /// `Some` só no modo Botões.
+    pad: Option<Pad<'a>>,
     notation: &'static Notation,
     content: &'static Content,
+}
+
+/// Os quatro símbolos do PlayStation, desenhados: (traço, nome para o leitor de tela).
+fn symbol(name: &str) -> Option<(&'static str, &'static str)> {
+    Some(match name {
+        "✕" => ("M5 5l14 14M19 5L5 19", "xis"),
+        "○" => ("M12 4a8 8 0 1 0 0 16a8 8 0 1 0 0-16z", "círculo"),
+        "□" => ("M5 5h14v14H5z", "quadrado"),
+        "△" => ("M12 4l9 15.5H3z", "triângulo"),
+        _ => return None,
+    })
+}
+
+/// A sigla `value` como os botões do aparelho; `None` quando ela fica como está.
+fn device_buttons(value: &str, pad: Pad, held: bool) -> Option<AnyView> {
+    let list = presses(pad.layout, pad.simplified, pad.device, pad.bindings, value)?;
+    let any = any_of(pad.layout, value);
+    let title = any.map_or_else(|| value.to_owned(), |what| format!("{value}: {what}"));
+    let caps = list
+        .into_iter()
+        .enumerate()
+        .map(|(i, press)| {
+            let color = match value {
+                "DI" => "cap cap--btn cap--drive".to_owned(),
+                "Auto" => "cap cap--btn".to_owned(),
+                // um soco qualquer não tem a cor de uma força
+                _ if any.is_some() => button_class(value),
+                _ => button_class(&press.button),
+            };
+            let drawn = symbol(&press.name);
+            // os de face são redondos; ombro, gatilho e tecla têm canto reto
+            let round = pad.device != Device::Keyboard && press.name.chars().count() == 1;
+            let shape = if round { "cap--face" } else { "cap--flat" };
+            let face = match drawn {
+                Some((d, spoken)) => view! {
+                    <span class="sr">{spoken}</span>
+                    <svg class="cap__symbol" viewBox="0 0 24 24" aria-hidden="true">
+                        <path d=d fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" />
+                    </svg>
+                }
+                .into_any(),
+                None => press.name.into_any(),
+            };
+            view! {
+                {(i > 0).then(|| view! { <span class="chord__plus">"+"</span> })}
+                <span class=format!("{color} {shape}") class:cap--hold=held>{face}</span>
+            }
+        })
+        .collect_view();
+    let title = if held { format!("Segure {title}") } else { title };
+    Some(
+        view! { <span class="chord" title=title.clone()><span class="sr">{format!("{title}, ")}</span>{caps}</span> }
+            .into_any(),
+    )
 }
 
 fn word(value: &str, d: &Drawing) -> AnyView {
@@ -251,6 +319,12 @@ fn joint(sep: &str, d: &Drawing) -> AnyView {
 }
 
 fn render(t: &Token, d: &Drawing) -> AnyView {
+    if let Some(pad) = d.pad
+        && matches!(t.kind, TokenKind::Button | TokenKind::Text)
+        && let Some(drawn) = device_buttons(&t.value, pad, false)
+    {
+        return drawn;
+    }
     match t.kind {
         TokenKind::Dir if t.arrow.is_empty() => ().into_any(),
         TokenKind::Dir if d.numpad => view! { <span class="cap cap--dir">{t.value.clone()}</span> }.into_any(),
@@ -275,7 +349,8 @@ fn render_all(tokens: &[Token], d: &Drawing) -> Vec<AnyView> {
             && !d.numpad
             && (open.value.as_str(), button.kind, close.value.as_str()) == ("[", TokenKind::Button, "]")
         {
-            out.push(held_button(&button.value));
+            let drawn = d.pad.and_then(|pad| device_buttons(&button.value, pad, true));
+            out.push(drawn.unwrap_or_else(|| held_button(&button.value)));
             rest = after;
             continue;
         }
@@ -296,7 +371,8 @@ fn held_button(value: &str) -> AnyView {
 }
 
 /// Mostra um comando como teclas de fliperama: cada força (SF6), membro (Tekken) ou botão (Strive) tem a sua cor,
-/// socos são redondos, chutes têm canto reto e as direções ficam em grafite.
+/// socos são redondos, chutes têm canto reto e as direções ficam em grafite. No modo Botões, a sigla dá lugar ao botão
+/// do aparelho escolhido, na mesma cor.
 #[component]
 pub fn InputString(
     #[prop(into)] input: String,
@@ -307,10 +383,21 @@ pub fn InputString(
     let notation = if modern { s.current_game().modern_notation } else { s.notation() };
     let content = s.content();
     let tokens = tokenize_with(&input, notation);
-    let numpad = move || s.progress.with(|p| p.notation == NotationMode::Numpad);
+    let layout = s.layout();
+    let draw = move || {
+        let (mode, device) = s.progress.with(|p| (p.notation, p.device.unwrap_or_default()));
+        let with = |pad: Option<Pad>| {
+            render_all(&tokens, &Drawing { numpad: mode == NotationMode::Numpad, pad, notation, content })
+        };
+        if mode == NotationMode::Buttons {
+            s.keys.with(|bindings| with(Some(Pad { layout, simplified: modern, device, bindings })))
+        } else {
+            with(None)
+        }
+    };
     view! {
         <span class=if large { "input input--large" } else { "input" }>
-            {move || render_all(&tokens, &Drawing { numpad: numpad(), notation, content })}
+            {draw}
         </span>
     }
 }

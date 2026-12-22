@@ -5,6 +5,7 @@ use sf6_core::diary::{DIARY_KEY, load_diary, save_diary};
 use sf6_core::games::{GAME_KEY, GAMES, load_game};
 use sf6_core::history::{HISTORY_KEY, load_history, save_history};
 use sf6_core::hud::{HUD_KEY, load_hud, save_hud};
+use sf6_core::input::layout::Layout;
 use sf6_core::own_combos::{OWN_KEY, OwnCombos};
 use sf6_core::progress::{load_progress, save_progress};
 use sf6_core::version::{UPDATE_KEY, Updates};
@@ -18,7 +19,7 @@ use crate::pages::{
     character_detail::CharacterDetail, characters::Characters, combos::Combos, controls::Controls, frame_lab::FrameLab,
     games::Games, home::Home, matchup::Matchup, quiz::Quiz, training::Training,
 };
-use crate::state::{AppState, CombosView, PageId, ViewMemory};
+use crate::state::{AppState, CombosView, PageId, ViewMemory, saved_keys};
 use crate::storage;
 use crate::update;
 
@@ -54,6 +55,7 @@ pub fn App() -> impl IntoView {
     let hud = RwSignal::new(load_hud(storage::get(HUD_KEY).as_deref()));
     let state = AppState {
         progress,
+        keys: RwSignal::new(saved_keys(Layout::of(game.get_untracked().unwrap_or(&GAMES[0]).id))),
         learned_set,
         route,
         game,

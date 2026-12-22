@@ -71,6 +71,14 @@ fn entry(label: impl Into<String>, aliases: impl Into<String>, detail: impl Into
     Entry { label: label.into(), aliases: aliases.into(), detail: detail.into(), action }
 }
 
+fn notation_name(mode: NotationMode) -> &'static str {
+    match mode {
+        NotationMode::Arrows => "setas",
+        NotationMode::Numpad => "números",
+        NotationMode::Buttons => "botões",
+    }
+}
+
 /// Tudo o que a paleta alcança no jogo em uso, com quem a pessoa usa mais em primeiro lugar.
 fn groups(s: AppState) -> Vec<Group> {
     let (game, content) = (s.current_game(), s.content());
@@ -92,14 +100,17 @@ fn groups(s: AppState) -> Vec<Group> {
         entry(m.label, m.aliases, format!("{count} combos"), Action::Mechanic(m))
     });
 
-    let mut settings = vec![match notation {
-        NotationMode::Arrows => {
-            entry("Mostrar comandos em números", "setas numpad notação", "", Action::Notation(NotationMode::Numpad))
-        }
-        NotationMode::Numpad => {
-            entry("Mostrar comandos em setas", "números numpad notação", "", Action::Notation(NotationMode::Arrows))
-        }
-    }];
+    let mut settings: Vec<Entry> = [
+        (NotationMode::Arrows, "setas numpad notação"),
+        (NotationMode::Numpad, "números numpad notação"),
+        (NotationMode::Buttons, "botões notação siglas xbox playstation teclado"),
+    ]
+    .into_iter()
+    .filter(|(mode, _)| *mode != notation)
+    .map(|(mode, aliases)| {
+        entry(format!("Mostrar comandos em {}", notation_name(mode)), aliases, "", Action::Notation(mode))
+    })
+    .collect();
     if game.has_modern {
         let (mode, name) = match s.control_mode() {
             ControlMode::Classic => (ControlMode::Modern, game.modern_label),
@@ -241,8 +252,7 @@ fn perform(s: AppState, action: Action, typed: String) {
         Action::Game(game) => s.choose_game(game),
         Action::Notation(mode) => {
             s.set_notation(mode);
-            let how = if mode == NotationMode::Arrows { "setas" } else { "números" };
-            s.toasts.done(format!("Comandos em {how}"), None);
+            s.toasts.done(format!("Comandos em {}", notation_name(mode)), None);
         }
         Action::Control(mode) => {
             s.set_control_mode(mode);

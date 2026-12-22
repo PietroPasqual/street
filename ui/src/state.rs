@@ -6,6 +6,8 @@ use sf6_core::filters::by_difficulty;
 use sf6_core::games::{GAME_KEY, GAMES, Game};
 use sf6_core::history::History;
 use sf6_core::hud::HudPrefs;
+use sf6_core::input::bindings::{Bindings, load_bindings_for};
+use sf6_core::input::device::Device;
 use sf6_core::input::layout::Layout;
 use sf6_core::moves::has_frames;
 use sf6_core::notation::Notation;
@@ -170,9 +172,16 @@ pub fn today() -> i32 {
     ((now.get_time() - now.get_timezone_offset() * 60_000.0) / 86_400_000.0).floor() as i32
 }
 
+/// A calibração salva de um jogo.
+pub fn saved_keys(layout: Layout) -> Bindings {
+    load_bindings_for(layout, storage::get(layout.bindings_key()).as_deref())
+}
+
 #[derive(Clone, Copy)]
 pub struct AppState {
     pub progress: RwSignal<Progress>,
+    /// A calibração do jogo em uso; o modo Botões mostra os botões dela.
+    pub keys: RwSignal<Bindings>,
     pub learned_set: Memo<std::collections::HashSet<String>>,
     pub route: RwSignal<Route>,
     /// Jogo escolhido; `None` até a pessoa passar pela tela de escolha.
@@ -384,6 +393,10 @@ impl AppState {
         self.mains().into_iter().find(|c| !c.combos.is_empty()).map(|c| by_difficulty(&c.combos)[0].id.clone())
     }
 
+    pub fn set_device(&self, device: Device) {
+        self.progress.update(|p| p.device = Some(device));
+    }
+
     pub fn set_notation(&self, notation: NotationMode) {
         self.progress.update(|p| p.notation = notation);
     }
@@ -460,9 +473,10 @@ impl AppState {
             self.combos.set(CombosView::default());
         }
         if self.game.get_untracked().unwrap_or(&GAMES[0]).progress_key != game.progress_key {
-            let notation = self.progress.with_untracked(|p| p.notation);
-            self.progress.set(start_for(storage::get(game.progress_key).as_deref(), notation));
+            let next = self.progress.with_untracked(|p| start_for(storage::get(game.progress_key).as_deref(), p));
+            self.progress.set(next);
         }
+        self.keys.set(saved_keys(Layout::of(game.id)));
         self.game.set(Some(game));
         let next = if self.progress.with_untracked(|p| p.level.is_none() && !p.quiz_skipped) {
             PageId::Quiz

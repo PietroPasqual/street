@@ -3,8 +3,7 @@ use std::time::Duration;
 
 use leptos::prelude::*;
 use sf6_core::input::bindings::{
-    Binding, Bindings, binding_label, binding_owners, default_bindings_for, load_bindings_for, save_bindings,
-    set_binding,
+    Binding, Bindings, binding_label, binding_owners, default_bindings_for, save_bindings, set_binding,
 };
 use sf6_core::input::deadzone::{
     DEADZONE_KEY, DEADZONE_MAX, DEADZONE_MIN, DEADZONE_STEP, DRIFT_MS, Drift, DriftTest, clamp_deadzone, load_deadzone,
@@ -17,6 +16,7 @@ use sf6_core::input::types::Control;
 use super::state::control_label;
 use crate::components::compact_button::CompactLook;
 use crate::input::Sticks;
+use crate::state::saved_keys;
 use crate::storage;
 
 /// Quanto tempo o aviso da calibração (com o "Desfazer") fica na tela.
@@ -38,6 +38,8 @@ pub struct Calibration {
     /// Cada jogo tem a sua calibração.
     layout: Layout,
     pub bindings: RwSignal<Bindings>,
+    /// A cópia que o resto do app lê.
+    keys: RwSignal<Bindings>,
     /// O controle que espera uma tecla ou um botão.
     pub waiting: RwSignal<Option<Control>>,
     pub sticks: Sticks,
@@ -46,11 +48,11 @@ pub struct Calibration {
 }
 
 impl Calibration {
-    pub fn load(layout: Layout) -> Self {
-        let saved = storage::get(layout.bindings_key());
+    pub fn load(layout: Layout, keys: RwSignal<Bindings>) -> Self {
         Calibration {
             layout,
-            bindings: RwSignal::new(load_bindings_for(layout, saved.as_deref())),
+            keys,
+            bindings: RwSignal::new(saved_keys(layout)),
             waiting: RwSignal::new(None),
             sticks: Sticks {
                 zone: RwSignal::new(load_deadzone(storage::get(DEADZONE_KEY).as_deref())),
@@ -69,6 +71,7 @@ impl Calibration {
 
     fn save(self, b: &Bindings) {
         storage::set(self.layout.bindings_key(), &save_bindings(b));
+        self.keys.set(b.clone());
     }
 
     fn notify(self, text: String, undo: Bindings) {

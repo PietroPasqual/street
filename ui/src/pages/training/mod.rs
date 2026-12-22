@@ -78,7 +78,7 @@ pub fn Training(initial_combo: Option<String>) -> impl IntoView {
     let combo_id = RwSignal::new(first_combo);
     // só os combos de uma situação; sem ela, a escada inteira
     let situation = RwSignal::new(None::<Situation>);
-    let calibration = Calibration::load(layout);
+    let calibration = Calibration::load(layout, s.keys);
     let bindings = calibration.bindings;
     let facing_right = RwSignal::new(true);
     let paused = RwSignal::new(false);

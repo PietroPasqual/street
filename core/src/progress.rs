@@ -2,6 +2,7 @@
 use serde::Serialize;
 use serde_json::Value;
 
+use crate::input::device::Device;
 use crate::quiz::Level;
 
 pub const PROGRESS_KEY: &str = "sf6guia:progress";
@@ -12,6 +13,8 @@ pub enum NotationMode {
     #[default]
     Arrows,
     Numpad,
+    /// Os botões do controle ou do teclado no lugar das siglas; as direções seguem em setas.
+    Buttons,
 }
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize)]
@@ -33,6 +36,9 @@ impl ControlMode {
 pub struct Progress {
     pub learned: Vec<String>,
     pub notation: NotationMode,
+    /// O aparelho do modo Botões; `None` até a pessoa escolher.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub device: Option<Device>,
     #[serde(default, skip_serializing_if = "ControlMode::is_classic")]
     pub control_mode: ControlMode,
     /// Último personagem aberto, para o "Continuar com…" do Início.
@@ -78,6 +84,7 @@ pub fn load_progress(raw: Option<&str>) -> Progress {
     let notation = match data.get("notation").and_then(Value::as_str) {
         Some("arrows") => NotationMode::Arrows,
         Some("numpad") => NotationMode::Numpad,
+        Some("buttons") => NotationMode::Buttons,
         _ => NotationMode::default(),
     };
     let control_mode = match data.get("controlMode").and_then(Value::as_str) {
@@ -96,6 +103,7 @@ pub fn load_progress(raw: Option<&str>) -> Progress {
     Progress {
         learned,
         notation,
+        device: data.get("device").and_then(|v| serde_json::from_value(v.clone()).ok()),
         control_mode,
         last_character: non_empty(data.get("lastCharacter")),
         last_combo: non_empty(data.get("lastCombo")),
@@ -156,10 +164,12 @@ pub fn with_level(p: &Progress, level: Level) -> Progress {
     Progress { level: Some(level), ..p.clone() }
 }
 
-/// Progresso de um jogo ao abri-lo: o salvo, ou um novo que já usa a notação escolhida em outro jogo.
-pub fn start_for(raw: Option<&str>, notation: NotationMode) -> Progress {
-    match raw {
-        None => Progress { notation, ..Progress::default() },
+/// Progresso de um jogo ao abri-lo: o salvo, ou um novo que já usa a escrita escolhida no jogo de antes. O aparelho é
+/// o mesmo em qualquer jogo, então também vale para um salvo que ainda não tinha.
+pub fn start_for(raw: Option<&str>, before: &Progress) -> Progress {
+    let p = match raw {
+        None => Progress { notation: before.notation, ..Progress::default() },
         Some(r) => load_progress(Some(r)),
-    }
+    };
+    Progress { device: p.device.or(before.device), ..p }
 }

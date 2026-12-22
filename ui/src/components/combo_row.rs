@@ -53,7 +53,8 @@ pub fn ComboRow(
         let notation = if modern { game.modern_notation } else { game.notation };
         let raw = combo.input_for(mode);
         let text = match s.progress.with_untracked(|p| p.notation) {
-            NotationMode::Arrows => to_arrows_with(raw, notation),
+            // o texto copiado vai para outras pessoas: as siglas todo mundo lê, os botões mudam de um para outro
+            NotationMode::Arrows | NotationMode::Buttons => to_arrows_with(raw, notation),
             NotationMode::Numpad => raw.to_string(),
         };
         copy(s, text, "Combo copiado");

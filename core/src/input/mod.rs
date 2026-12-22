@@ -2,6 +2,7 @@
 pub mod bindings;
 pub mod combo;
 pub mod deadzone;
+pub mod device;
 pub mod direction;
 pub mod fight;
 pub mod judge;

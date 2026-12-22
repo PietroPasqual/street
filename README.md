@@ -286,9 +286,10 @@ Cada push no GitHub também roda os testes e gera o `.exe` em **Actions → Test
 ### Publicar uma versão
 
 1. Mude a versão em `Cargo.toml` e em `src-tauri/tauri.conf.json`: as duas têm de ser iguais.
-2. Com tudo na `main`, envie a etiqueta: `git tag v0.3.0 && git push origin v0.3.0`.
+2. Com tudo na `main`, abra no GitHub **Actions → Publicar versão → Run workflow**, deixe a `main` escolhida e confirme.
+   Pelo terminal dá no mesmo enviar a etiqueta: `git tag v0.3.0 && git push origin v0.3.0`.
 
-O workflow **Publicar versão** confere a etiqueta, roda os testes, gera o instalador e cria a versão em **Releases**.
+O workflow **Publicar versão** confere o número da versão, roda os testes, gera o instalador e cria a versão em **Releases**.
 
 O app instalado consulta essa página no GitHub uma vez por dia, sem enviar nada sobre você além do que toda conexão mostra (o
 endereço de IP). Havendo versão mais nova, um link aparece no menu. Ele não baixa nem instala nada sozinho. Para desligar,

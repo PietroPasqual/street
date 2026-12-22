@@ -1,9 +1,16 @@
 name: Publicar versão
 
-# Roda só quando alguém envia uma etiqueta de versão: git tag v0.3.0 && git push origin v0.3.0
+# Dois jeitos de publicar a versão que está no app:
+# - em Actions, "Publicar versão" > "Run workflow", na main: a etiqueta é criada no fim, junto com a versão
+# - enviando a etiqueta: git tag v0.3.0 && git push origin v0.3.0
 on:
+  workflow_dispatch:
   push:
     tags: ['v*']
+
+# dois toques seguidos no botão não publicam ao mesmo tempo
+concurrency:
+  group: publicar
 
 permissions:
   contents: read
@@ -11,17 +18,33 @@ permissions:
 jobs:
   instalador:
     runs-on: windows-latest
+    outputs:
+      etiqueta: ${{ steps.versao.outputs.etiqueta }}
     steps:
       - uses: actions/checkout@v4
-      - name: A etiqueta é a versão do app?
+      - name: Dá para publicar esta versão?
+        id: versao
         shell: bash
         run: |
           app=$(node -p "require('./src-tauri/tauri.conf.json').version")
           crate=$(sed -n 's/^version = "\(.*\)"$/\1/p' Cargo.toml | tr -d '\r' | head -1)
-          if [ "v$app" != "$GITHUB_REF_NAME" ] || [ "$app" != "$crate" ]; then
-            echo "::error::Etiqueta $GITHUB_REF_NAME, tauri.conf.json $app e Cargo.toml $crate precisam ser iguais."
+          if [ "$app" != "$crate" ]; then
+            echo "::error::tauri.conf.json ($app) e Cargo.toml ($crate) precisam ter a mesma versão."
             exit 1
           fi
+          if [ "$GITHUB_EVENT_NAME" = push ]; then
+            if [ "v$app" != "$GITHUB_REF_NAME" ]; then
+              echo "::error::A etiqueta $GITHUB_REF_NAME não é a versão do app ($app)."
+              exit 1
+            fi
+          elif [ "$GITHUB_REF" != refs/heads/main ]; then
+            echo "::error::Escolha a main para publicar, e não $GITHUB_REF_NAME."
+            exit 1
+          elif [ -n "$(git ls-remote --tags origin "refs/tags/v$app")" ]; then
+            echo "::error::A etiqueta v$app já existe. Suba a versão do app antes de publicar outra."
+            exit 1
+          fi
+          echo "etiqueta=v$app" >> "$GITHUB_OUTPUT"
       - uses: dtolnay/rust-toolchain@stable
         with:
           targets: wasm32-unknown-unknown
@@ -53,4 +76,6 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
-        run: gh release create "$GITHUB_REF_NAME" instalador/*.exe --verify-tag --generate-notes --title "Hit Confirm ${GITHUB_REF_NAME#v}"
+          ETIQUETA: ${{ needs.instalador.outputs.etiqueta }}
+        # pelo botão, a etiqueta nasce aqui, no commit testado; enviada antes, --target não muda nada
+        run: gh release create "$ETIQUETA" instalador/*.exe --target "$GITHUB_SHA" --generate-notes --title "Hit Confirm ${ETIQUETA#v}"

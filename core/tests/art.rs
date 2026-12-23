@@ -4,7 +4,7 @@ use std::path::PathBuf;
 
 use sf6_core::data::{content_for, monogram};
 
-const GAMES: [&str; 4] = ["sf6", "ggst", "tekken8", "gbvsr"];
+const GAMES: [&str; 5] = ["sf6", "ggst", "tekken8", "gbvsr", "2xko"];
 
 fn art(kind: &str) -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../ui/art").join(kind)

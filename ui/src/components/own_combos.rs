@@ -331,6 +331,7 @@ fn Editor(
         "tekken8" => "df+2, 1 > dash",
         "ggst" => "c.S > 5H > 236K",
         "gbvsr" => "c.HHH > 236H",
+        "2xko" => "5M > 2H > 9jc > j.H > j.S1",
         _ => "2MK > 236HP",
     };
     let commands = if game.has_modern { "Golpes no Clássico" } else { "Golpes" };

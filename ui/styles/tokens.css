@@ -1,7 +1,8 @@
 /* Hit Confirm — identidade "Arena 2.0".
    Cada jogo tem a própria atmosfera: Street Fighter 6 é transmissão de torneio à noite (ciano e âmbar),
    Tekken 8 é a eletricidade dos Mishima (violeta e ouro), Guilty Gear -Strive- é aço e brasa (carmesim e laranja),
-   Granblue Fantasy Versus: Rising é o céu alto dos navios (ouro claro e azul).
+   Granblue Fantasy Versus: Rising é o céu alto dos navios (ouro claro e azul),
+   2XKO é quadrinho e grafite de rua (limão e roxo).
    O jogo entra como data-game no <html> (theme.js, antes do primeiro desenho), e um pedaço da tela pode levar o
    data-game de outro jogo, como os cartões da escolha de jogo. Toda cor em hex do app mora neste arquivo. */
 :root {
@@ -309,6 +310,61 @@
   --r-surface: 14px;
   /* o filigrana dos navios: arcos finos, como escamas */
   --texture: radial-gradient(circle at 50% 100%, transparent 0 7px, rgb(0 0 0 / 0.3) 7px 8px, transparent 8px) 0 0 / 16px 9px;
+}
+
+[data-game='2xko'] {
+  --bg-canvas: #0a0c08;
+  --canvas-rgb: 10 12 8;
+  --bg-surface: #14170f;
+  --bg-elevated: #1f2418;
+  --bg-control: #2f3625;
+  --line: #333b28;
+  --line-strong: #505c3d;
+  --line-field: #7c8b63;
+  --text: #f6f8ef;
+  --soft: #d7dccb;
+  --muted: #b2baa1;
+
+  --accent: #c6f135;
+  --accent-rgb: 198 241 53;
+  --accent-2: #b794ff;
+  --accent-2-rgb: 183 148 255;
+  --accent-3: #ff86c0;
+  --accent-3-rgb: 255 134 192;
+  --accent-fill: #c6f135;
+  --accent-fill-hover: #d9ff57;
+  --accent-fill-press: #a6cf1f;
+  --on-accent: #12170a;
+  --link: #cbb2ff;
+  --sheen-rgb: 255 255 255;
+  --sheen-a: 0.5;
+
+  --side-1: #c6f135;
+  --side-1-rgb: 198 241 53;
+  --side-2: #b794ff;
+  --side-2-rgb: 183 148 255;
+  --chart-1: #8fb31c;
+  --chart-2: #9a70ee;
+
+  --key-lp: #e6d3ff;
+  --key-mp: #c48dff;
+  --key-hp: #a95cf5;
+  --key-lk: #e6d3ff;
+  --key-mk: #c48dff;
+  --key-hk: #fb6a6a;
+  --key-p: #c6f135;
+  --key-k: #7dd3fc;
+  --key-drive: #c6f135;
+  --key-heavy: #a95cf5;
+
+  --skew: -11deg;
+  --r-plate: 3px;
+  --r-control: 4px;
+  --r-surface: 9px;
+  /* retícula de quadrinho: pontos em xadrez */
+  --texture:
+    radial-gradient(circle, rgb(0 0 0 / 0.36) 0 1.5px, transparent 1.6px) 0 0 / 8px 8px,
+    radial-gradient(circle, rgb(0 0 0 / 0.36) 0 1.5px, transparent 1.6px) 4px 4px / 8px 8px;
 }
 
 :root,

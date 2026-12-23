@@ -54,12 +54,24 @@ const GRANBLUE_DRILLS: [Move; 8] = [
     ("rs", "Raging Strike e Raging Chain (RS~RC)", "RS~RC"),
 ];
 
+const XKO_DRILLS: [Move; 8] = [
+    ("special", "Especial com direção (6S1)", "6S1"),
+    ("down", "Especial para baixo (2S2)", "2S2"),
+    ("super", "Super 1 (S1 + golpe)", "Super1"),
+    ("ultimate", "Ultimate (S1 + S2)", "Ultimate"),
+    ("hold", "Golpe segurado (5[H])", "5[H]"),
+    ("throw", "Agarrão (M + H)", "Throw"),
+    ("launch", "Lançar e pular (2H > 9jc > j.H)", "2H > 9jc > j.H"),
+    ("sj", "Super pulo (2H > 9sj > j.H)", "2H > 9sj > j.H"),
+];
+
 pub fn drills(layout: Layout) -> &'static [Move] {
     match layout {
         Layout::Sf6 => &SF6_DRILLS,
         Layout::Tekken => &TEKKEN_DRILLS,
         Layout::Strive => &STRIVE_DRILLS,
         Layout::Granblue => &GRANBLUE_DRILLS,
+        Layout::Xko => &XKO_DRILLS,
     }
 }
 

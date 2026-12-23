@@ -13,6 +13,8 @@ fn sequence(game: &str) -> [&'static str; 4] {
     match game {
         "tekken8" => ["d", "df", "f", "2"],
         "gbvsr" => ["2", "3", "6", "H"],
+        // sem meia-lua no 2XKO: correr e um especial com direção
+        "2xko" => ["6", "6", "2", "S1"],
         _ => ["2", "3", "6", "P"],
     }
 }

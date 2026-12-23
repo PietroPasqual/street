@@ -45,7 +45,7 @@
 .arrow--motion { width: 1.9rem; height: 1.9rem; margin-block: -0.25rem; }
 .motion__times { margin-left: 0.1rem; font-size: 0.8em; }
 
-/* a cor é a da força (SF6) ou a do próprio botão (Strive, Tekken e Granblue); soco é redondo e chute tem canto reto */
+/* a cor é a da força (SF6) ou a do próprio botão (nos outros jogos); soco é redondo e chute tem canto reto */
 .cap--kick { border-radius: var(--r-key); }
 .cap--l.cap--punch { --c: var(--key-lp); }
 .cap--m.cap--punch { --c: var(--key-mp); }
@@ -343,7 +343,7 @@
 .panel__btn:nth-child(5) { --c: var(--key-mk); }
 .panel__btn:nth-child(6) { --c: var(--key-hk); }
 .panel__btn:nth-child(3n + 2) { transform: translateY(-0.5rem); }
-/* Tekken: dois socos em cima e dois chutes embaixo; no Strive e no Granblue, cada botão tem a própria cor */
+/* Tekken: dois socos em cima e dois chutes embaixo; nos outros jogos, cada botão tem a própria cor */
 .panel__buttons--four { grid-template-columns: repeat(2, 2.9rem); }
 .panel__buttons--four .panel__btn:nth-child(n) { transform: none; }
 .panel__btn[data-button='3'] { --c: var(--key-lk); }
@@ -354,6 +354,8 @@
 .panel__btn[data-button='H'] { --c: var(--key-heavy); }
 .panel__btn:is([data-button='D'], [data-button='U']) { --c: var(--key-dust); }
 .panel__btn[data-button='T'] { --c: var(--key-p); }
+.panel__btn[data-button='S1'] { --c: var(--key-k); }
+.panel__btn[data-button='S2'] { --c: var(--key-hk); }
 .panel__btn--on { background: var(--c); border-color: var(--c); color: var(--key-ink); box-shadow: 0 0 18px -2px var(--c); }
 
 .log { min-width: 0; }

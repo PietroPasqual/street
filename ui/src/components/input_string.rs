@@ -33,6 +33,9 @@ fn button_class(value: &str) -> String {
         "SP" => Some("special"),
         "L" => Some("kick cap--l"),
         "M" => Some("punch cap--m"),
+        // 2XKO: os dois especiais e o parceiro
+        "S1" => Some("kick cap--any"),
+        "S2" => Some("kick cap--h"),
         _ => None,
     };
     if let Some(kind) = own {

@@ -267,9 +267,9 @@ fn Table(me: RwSignal<String>) -> impl IntoView {
         </form>
         <p class="lab__patch" role="status">
             {move || match changes.get() {
-                0 => format!("A wiki ainda não registrou mudança deste lutador no patch {patch}."),
-                1 => format!("1 golpe mudou na wiki desde o patch {patch}. Pode ser o patch ou uma correção da wiki."),
-                n => format!("{n} golpes mudaram na wiki desde o patch {patch}. Pode ser o patch ou uma correção da wiki."),
+                0 => format!("A nota oficial e a wiki ainda não registram mudança de frames deste lutador no patch {patch}."),
+                1 => format!("1 golpe mudou desde o patch {patch}, pela nota oficial ou pela wiki. Pode ser também uma correção da wiki."),
+                n => format!("{n} golpes mudaram desde o patch {patch}, pela nota oficial ou pela wiki. Pode ser também uma correção da wiki."),
             }}
         </p>
         {move || {

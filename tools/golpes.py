@@ -6,6 +6,8 @@ Rode quando sair um patch, depois que a wiki atualizar as páginas:
     python3 tools/golpes.py --patch 2.0510 --data 17/12/2026 --antes 2026-12-16
 
 `--antes` é o último dia do patch velho: o comparativo é entre a página da wiki naquele dia e a de agora.
+Valores que a nota oficial traz e a wiki ainda não trocou ficam em tools/golpes-oficial.json, como [velho, novo]: o
+novo só entra enquanto a wiki mostra o velho. Troque o arquivo a cada patch.
 `--cache PASTA` guarda as páginas baixadas, para rodar de novo sem baixar.
 Só usa a biblioteca padrão. O texto da wiki é tratado como dado: nada dele é executado.
 """
@@ -26,6 +28,7 @@ PAGES = {
     "aki": "A.K.I.", "c-viper": "C.Viper", "dee-jay": "Dee Jay", "e-honda": "E.Honda",
     "m-bison": "M.Bison", "chun-li": "Chun-Li", "jp": "JP",
 }
+OFFICIAL = json.loads((pathlib.Path(__file__).resolve().parent / "golpes-oficial.json").read_text())
 # campo da wiki -> posição na linha do arquivo
 FIELDS = ("startup", "active", "recovery", "total", "guard", "hitAdv", "blockAdv", "cancel")
 # o que não interessa: provocações, Drive Parry e Drive Rush
@@ -124,6 +127,17 @@ def modern(move):
     return found[0][1] if found else ""
 
 
+def apply_official(name, move_input, field, value, past):
+    """O valor da nota oficial enquanto a wiki mostra o velho: (valor, o que era antes)."""
+    old, new = OFFICIAL["golpes"].get(name, {}).get(move_input, {}).get(field, (None, None))
+    if old is None or value == new:
+        return value, past
+    if value != old:
+        print(f"{name} {move_input} {field}: a wiki mostra {value!r}, nem {old!r} nem {new!r}; ficou o da wiki")
+        return value, past
+    return new, past or old
+
+
 def fighter(entry):
     (name, before, cache) = entry
     page = PAGES.get(name, name.capitalize())
@@ -131,9 +145,13 @@ def fighter(entry):
     old = {key(m): m for m in read_moves(page_text(page, before, cache))}
     rows = []
     for move in read_moves(page_text(page, None, cache)):
-        values = [move.get(field, "") for field in FIELDS]
-        row = [move["input"], move.get("name", ""), modern(move), *values]
-        past = old.get(key(move), {})
+        past = dict(old.get(key(move), {}))
+        values = []
+        for field in FIELDS:
+            value, past[field] = apply_official(name, move["input"], field, move.get(field, ""), past.get(field))
+            values.append(value)
+        command, _ = apply_official(name, move["input"], "modern", modern(move), None)
+        row = [move["input"], move.get("name", ""), command, *values]
         # campo que estava vazio é a wiki se completando, não o golpe mudando
         changed = {str(i): past[f] for i, f in enumerate(FIELDS) if past.get(f) and past[f] != values[i]}
         rows.append([*row, changed] if changed else row)
@@ -148,6 +166,8 @@ def main():
     args.add_argument("--antes", required=True, help="último dia do patch anterior, aaaa-mm-dd")
     args.add_argument("--cache", type=pathlib.Path)
     args = args.parse_args()
+    if args.patch != OFFICIAL["patch"]:
+        args.error(f"tools/golpes-oficial.json é do patch {OFFICIAL['patch']}: atualize para o {args.patch}")
     if args.cache:
         args.cache.mkdir(parents=True, exist_ok=True)
     roster = [c["id"] for c in json.loads((DATA / "characters.json").read_text())]

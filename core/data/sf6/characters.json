@@ -237,7 +237,7 @@
     "input": "PC 214PP, 4HP > 214KK, PC DR 2MP > DRC, 2HP > 236HK, 623HP > 236236K",
     "difficulty": 3,
     "resource": "super",
-    "damage": 6704,
+    "damage": 5567,
     "situation": "canto",
     "when": "Rival no canto, ao punir com Drive e Super cheios: a rota de mais dano.",
     "tip": "Rota longa: treine em partes antes de usar em partida.",
@@ -342,7 +342,7 @@
     "when": "De longe: se a rasteira acertar, o Hadoken sai junto e afasta o rival.",
     "tip": "Mesmo princípio do Ryu: cancele a rasteira no projétil.",
     "review": true,
-    "modern_input": "2M > SP"
+    "modern_input": "2M > 3SP"
    },
    {
     "id": "ken-juggle-com-2hp",
@@ -365,11 +365,10 @@
     "difficulty": 2,
     "resource": "nenhum",
     "damage": 1560,
-    "modern_damage": 1560,
     "situation": "confirmacao",
     "when": "De média distância: o 5MK alcança longe e dá tempo de ver se acertou.",
     "tip": "Só aperte MK e HK se o primeiro chute acertar.",
-    "modern_input": "5M ~ M ~ M"
+    "modern_missing": ["5MK"]
    },
    {
     "id": "ken-2hp-com-od-dragonlash",
@@ -409,7 +408,7 @@
     "situation": "punicao",
     "when": "Quando o seu Drive Impact pega o rival no meio de um golpe (Punish Counter).",
     "tip": "Pule reto, acerte o j.HK e atrase o 6HK do Jinrai em 3 frames.",
-    "modern_input": "PC DI, 8 j.H, Auto+2SP ~ dl.SP, M+H ~ 6SP"
+    "modern_input": "PC DI, 8 j.H, Auto+SP ~ dl.SP, M+H ~ 6SP"
    },
    {
     "id": "ken-leves-com-shoryuken",
@@ -435,7 +434,7 @@
     "situation": "confirmacao",
     "when": "Quando o 5MP acerta, de preferência perto do canto.",
     "tip": "Dá mais dano que a corrida com Shoryuken e não gasta Drive.",
-    "modern_input": "Auto+M > 214L, 6SP"
+    "modern_input": "5M > 214L, 6SP"
    },
    {
     "id": "ken-5mp-com-corrida-od",
@@ -448,7 +447,7 @@
     "situation": "confirmacao",
     "when": "Quando o 5MP acerta: corra com a corrida OD e termine no Shoryuken.",
     "tip": "Mais difícil de confirmar que o 5MP~HP, mas dá mais dano.",
-    "modern_input": "Auto+M > M+H~6SP"
+    "modern_input": "5M > M+H~6SP"
    },
    {
     "id": "ken-jinrai-medio-perto-do-canto",
@@ -461,7 +460,7 @@
     "situation": "canto",
     "when": "Perto do canto, quando o 5MP~HP acerta.",
     "tip": "Funciona mais longe do canto que a versão leve, com execução mais apertada.",
-    "modern_input": "Auto+M~M > 2SP~SP, 623H"
+    "modern_input": "5M~M > SP~SP, 623H"
    },
    {
     "id": "ken-jinrai-od-com-corrida",
@@ -474,7 +473,7 @@
     "situation": "confirmacao",
     "when": "Quando o 5MP~HP acerta e há Drive: muito dano no meio da tela.",
     "tip": "A janela do 6HK atrasado é de 3 frames; se errar, o Shoryuken final erra.",
-    "modern_input": "Auto+M~M > Auto+2SP~dl.SP, M+H~6SP"
+    "modern_input": "5M~M > Auto+SP~dl.SP, M+H~6SP"
    },
    {
     "id": "ken-drive-impact-no-canto-com-super",
@@ -487,7 +486,7 @@
     "situation": "canto",
     "when": "Rival grudado na parede depois do Drive Impact, com Drive e Super de nível 1.",
     "tip": "Os atrasos são tranquilos, mas são muitos: é fácil se perder.",
-    "modern_input": "DI, 2H > Auto+2SP~dl.SP, Auto+2SP~dl.SP, M+H~6SP > 2SP+H"
+    "modern_input": "DI, 2H > Auto+SP~dl.SP, Auto+SP~dl.SP, M+H~6SP > 2SP+H"
    }
   ],
   "patch": "Temporada 4 (17/12/2026)"
@@ -3646,7 +3645,7 @@
     "input": "2MP > 214PP > 236236K",
     "difficulty": 2,
     "resource": "super",
-    "damage": 4400,
+    "damage": 3600,
     "situation": "confirmacao",
     "when": "Quando o 2MP acerta de longe e o Super 2 está cheio.",
     "tip": "Ótimo retorno para um golpe de alcance.",

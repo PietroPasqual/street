@@ -585,7 +585,7 @@ fn sem_versao_no_controle_o_combo_diz_por_que_e_fica_no_classico() {
     assert_eq!((com.input_for(Modern), com.is_modern_in(Modern), com.is_modern_in(Classic)), ("6H > SP", true, false));
     assert_eq!(com.modern_gap("Moderno"), None);
     let sem = characters().iter().flat_map(|c| &c.combos).filter(|c| !c.modern_missing.is_empty()).collect::<Vec<_>>();
-    assert_eq!(sem.len(), 53);
+    assert_eq!(sem.len(), 54);
     for c in &sem {
         assert_eq!(c.input_for(Modern), c.input);
         assert!(!c.is_modern_in(Modern));

@@ -137,7 +137,9 @@ fn okizeme_acerta_exatamente_na_levantada() {
 fn mudancas_do_patch_dizem_como_era() {
     let m = mv("lily", "2MP");
     assert_eq!((m.get(Field::Startup), m.changed[&Field::Startup].as_str()), ("7", "8"));
-    assert_eq!(changed_moves("ryu").count(), 0);
+    // da nota oficial, antes da wiki
+    let ryu: Vec<_> = changed_moves("ryu").map(|m| m.input.as_str()).collect();
+    assert_eq!(ryu, ["5HP", "5HK", "5HP~HK"]);
     for c in characters() {
         for m in changed_moves(&c.id) {
             assert!(m.changed.iter().all(|(f, old)| m.get(*f) != old), "{} {}", c.id, m.input);

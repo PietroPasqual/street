@@ -19,7 +19,9 @@ test('a tabela mostra os golpes do lutador e o que mudou no patch', async ({ pag
   await page.getByLabel('Buscar golpe').fill('2mk');
   await expect(linhas.first()).toContainText('Crouching Medium Kick');
   await page.getByLabel('Lutador').selectOption('ryu');
-  await expect(page.getByRole('status')).toContainText('ainda não registrou mudança');
+  await expect(page.getByRole('status')).toContainText('3 golpes mudaram');
+  await page.getByLabel('Lutador').selectOption('cammy');
+  await expect(page.getByRole('status')).toContainText('ainda não registram mudança');
 });
 
 test('o que pune: escolhe o golpe do rival ou digita o número', async ({ page }) => {

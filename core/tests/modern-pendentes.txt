@@ -5,7 +5,6 @@ ggst:may-golfinho-no-meio-do-combo
 ggst:may-anti-aereo-com-5p
 ggst:may-dois-golfinhos
 ggst:may-6p-no-canto-com-roman-cancel
-ggst:zato-dust-carregado-com-microdash
 ggst:nagoriyuki-overdrive-cancelado-no-counter-hit
 ggst:nagoriyuki-socos-no-overdrive-cancelado
 ggst:giovanna-counter-hit-no-5h-de-longe
@@ -29,13 +28,11 @@ ggst:baiken-c-s-colado
 ggst:baiken-corrente-com-41236s
 ggst:baiken-dois-overdrives
 ggst:baiken-counter-hit-no-6h
-ggst:bridget-ping-pong-no-canto
 ggst:sin-socos-no-beak-driver
 ggst:sin-chute-e-rasteira
 ggst:sin-counter-hit-no-elk-hunt
 ggst:sin-heavy-no-canto
 ggst:sin-2d-no-canto
-ggst:sin-c-s-no-canto-sem-tensao
 ggst:elphelt-pirulito-no-anti-aereo
 ggst:unika-slash-com-knockdown
 ggst:unika-counter-hit-na-rasteira

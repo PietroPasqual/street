@@ -4,6 +4,7 @@
 //! física (como o navegador). Linux e macOS: rdev. Os dois mandam `(código, desceu, hora)` por um
 //! canal; uma thread filtra e emite `keyboard:key` para a interface.
 
+use std::borrow::Cow;
 use std::collections::HashSet;
 use std::sync::mpsc::{Receiver, Sender, channel};
 use std::sync::{Arc, Mutex, OnceLock};
@@ -50,11 +51,12 @@ impl Filter {
     }
 }
 
-pub type Raw = (String, bool, f64);
+/// O código da tecla vem pronto da tabela no Windows: o gancho não pode perder tempo pedindo memória.
+pub type Raw = (Cow<'static, str>, bool, f64);
 
 #[derive(Serialize, Clone)]
 struct KeyEvent {
-    code: String,
+    code: Cow<'static, str>,
     down: bool,
     at: f64,
 }
@@ -162,7 +164,7 @@ mod backend {
                     _ => return,
                 };
                 if let Some(code) = sf6_core::keymap::dom_code(&format!("{key:?}")) {
-                    let _ = tx.send((code, down, super::clock_ms()));
+                    let _ = tx.send((code.into(), down, super::clock_ms()));
                 }
             });
             if let Err(e) = r {
@@ -179,31 +181,39 @@ mod backend {
 
 #[cfg(windows)]
 mod backend {
-    use std::sync::Mutex;
+    use std::cell::RefCell;
     use std::sync::mpsc::{Sender, channel};
+    use std::thread::JoinHandle;
 
     use windows_sys::Win32::Foundation::{LPARAM, LRESULT, WPARAM};
     use windows_sys::Win32::System::LibraryLoader::GetModuleHandleW;
     use windows_sys::Win32::System::Threading::GetCurrentThreadId;
     use windows_sys::Win32::UI::WindowsAndMessaging::{
-        CallNextHookEx, GetMessageW, HC_ACTION, KBDLLHOOKSTRUCT, LLKHF_EXTENDED, MSG, PostThreadMessageW,
-        SetWindowsHookExW, UnhookWindowsHookEx, WH_KEYBOARD_LL, WM_KEYDOWN, WM_KEYUP, WM_QUIT, WM_SYSKEYDOWN,
-        WM_SYSKEYUP,
+        CallNextHookEx, GetMessageW, HC_ACTION, KBDLLHOOKSTRUCT, LLKHF_EXTENDED, MSG, PM_NOREMOVE, PeekMessageW,
+        PostThreadMessageW, SetWindowsHookExW, UnhookWindowsHookEx, WH_KEYBOARD_LL, WM_KEYDOWN, WM_KEYUP, WM_QUIT,
+        WM_SYSKEYDOWN, WM_SYSKEYUP,
     };
 
     use super::Raw;
 
-    /// Para onde o gancho manda as teclas (o gancho é uma função solta, sem contexto).
-    static SINK: Mutex<Option<Sender<Raw>>> = Mutex::new(None);
+    thread_local! {
+        /// Para onde o gancho manda as teclas (ele é uma função solta, sem contexto). O Windows o chama na mesma thread
+        /// que o instalou: não há trava para esperar, e um gancho demorado é desligado sem aviso.
+        static SINK: RefCell<Option<Sender<Raw>>> = const { RefCell::new(None) };
+    }
 
     pub struct Handle {
         thread_id: u32,
+        thread: JoinHandle<()>,
     }
 
     impl Handle {
         pub fn stop(self) -> Option<Handle> {
-            unsafe {
-                PostThreadMessageW(self.thread_id, WM_QUIT, 0, 0);
+            // SAFETY: a thread é nossa e já tem fila de mensagens
+            let told = unsafe { PostThreadMessageW(self.thread_id, WM_QUIT, 0, 0) } != 0;
+            // espera o gancho sair: ligar de novo logo em seguida deixaria dois ao mesmo tempo
+            if told {
+                let _ = self.thread.join();
             }
             None
         }
@@ -211,6 +221,7 @@ mod backend {
 
     unsafe extern "system" fn hook(code: i32, wparam: WPARAM, lparam: LPARAM) -> LRESULT {
         if code == HC_ACTION as i32 {
+            let at = super::clock_ms();
             let msg = wparam as u32;
             let down = msg == WM_KEYDOWN || msg == WM_SYSKEYDOWN;
             let up = msg == WM_KEYUP || msg == WM_SYSKEYUP;
@@ -218,11 +229,12 @@ mod backend {
                 // SAFETY: com HC_ACTION, lparam aponta para um KBDLLHOOKSTRUCT válido durante a chamada
                 let k = unsafe { &*(lparam as *const KBDLLHOOKSTRUCT) };
                 let extended = k.flags & LLKHF_EXTENDED != 0;
-                if let Some(dom) = sf6_core::keymap::dom_code_from_scancode(k.scanCode, extended)
-                    && let Ok(sink) = SINK.lock()
-                    && let Some(tx) = sink.as_ref()
-                {
-                    let _ = tx.send((dom.to_owned(), down, super::clock_ms()));
+                if let Some(dom) = sf6_core::keymap::dom_code_from_scancode(k.scanCode, extended) {
+                    SINK.with_borrow(|sink| {
+                        if let Some(tx) = sink {
+                            let _ = tx.send((dom.into(), down, at));
+                        }
+                    });
                 }
             }
         }
@@ -231,10 +243,13 @@ mod backend {
     }
 
     pub fn start(tx: Sender<Raw>) -> Result<Handle, String> {
-        *SINK.lock().unwrap_or_else(|e| e.into_inner()) = Some(tx);
         let (ready_tx, ready_rx) = channel::<Result<u32, String>>();
-        std::thread::spawn(move || unsafe {
+        let thread = std::thread::spawn(move || unsafe {
+            SINK.set(Some(tx));
             let id = GetCurrentThreadId();
+            // olhar a fila já a cria: sem ela, um pedido de parada que chegasse cedo se perderia
+            let mut msg: MSG = std::mem::zeroed();
+            PeekMessageW(&mut msg, std::ptr::null_mut(), 0, 0, PM_NOREMOVE);
             let h = SetWindowsHookExW(WH_KEYBOARD_LL, Some(hook), GetModuleHandleW(std::ptr::null()), 0);
             if h.is_null() {
                 let _ = ready_tx.send(Err("não foi possível ligar o leitor de teclado".into()));
@@ -242,12 +257,11 @@ mod backend {
             }
             let _ = ready_tx.send(Ok(id));
             // o gancho só é chamado enquanto esta thread processa mensagens
-            let mut msg: MSG = std::mem::zeroed();
             while GetMessageW(&mut msg, std::ptr::null_mut(), 0, 0) > 0 {}
             UnhookWindowsHookEx(h);
         });
         match ready_rx.recv() {
-            Ok(Ok(thread_id)) => Ok(Handle { thread_id }),
+            Ok(Ok(thread_id)) => Ok(Handle { thread_id, thread }),
             Ok(Err(e)) => Err(e),
             Err(_) => Err("leitor de teclado parou".into()),
         }

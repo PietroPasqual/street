@@ -21,7 +21,7 @@ const BUTTONS: usize = 17;
 pub const XINPUT_NAME: &str = "Xbox 360 Controller (XInput STANDARD GAMEPAD)";
 
 /// Gatilho conta como apertado acima disso (o mesmo limite do XInput e do Chromium).
-const TRIGGER_THRESHOLD: u8 = 30;
+pub const TRIGGER_THRESHOLD: u8 = 30;
 
 #[derive(Serialize, Clone, Debug, PartialEq)]
 pub struct Pad {

@@ -611,3 +611,21 @@ fn backup_grava_o_arquivo() {
     assert_eq!(std::fs::read_to_string(&b).unwrap(), "{\"b\":1}");
     let _ = std::fs::remove_dir_all(&dir);
 }
+
+#[test]
+fn gatilhos_da_sony_ligam_no_mesmo_ponto_do_xinput() {
+    let cases = [
+        ("DualSense no cabo", 0x0ce6, 0x01, 64, 1, 8, 5),
+        ("DualSense por Bluetooth", 0x0ce6, 0x31, 78, 2, 9, 6),
+        ("DualSense por Bluetooth, modo simples", 0x0ce6, 0x01, 10, 1, 5, 8),
+        ("DualShock 4 no cabo", 0x09cc, 0x01, 64, 1, 5, 8),
+        ("DualShock 4 por Bluetooth", 0x09cc, 0x11, 78, 3, 7, 10),
+    ];
+    for (what, id, first, len, sticks, keys, triggers) in cases {
+        // o bit dos dois ligado, L2 mal encostado e R2 apertado
+        let mut r = report(first, len, sticks, keys, [8, 0x04 | 0x08, 0]);
+        r[triggers] = 30;
+        r[triggers + 1] = 31;
+        assert_eq!(on(&sony_pad("x", id, &r).unwrap()), [7], "{what}");
+    }
+}

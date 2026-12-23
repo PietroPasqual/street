@@ -8,7 +8,7 @@ use serde_json::{Value, json};
 use crate::backup::BACKUP_APP;
 use crate::data::{Combo, Resource, content_for, slug};
 use crate::games::{GAMES, Game};
-use crate::input::combo::parse_combo;
+use crate::input::layout::Layout;
 use crate::notation::{Notation, TokenKind, tokenize_with};
 use crate::text::clean_line;
 
@@ -138,9 +138,6 @@ impl OwnCombo {
         let input = check_command(game.id, &self.input, false, MAX_INPUT)?;
         if !has_button(&input, game.notation) {
             return Err("O combo precisa de pelo menos um botão.".to_owned());
-        }
-        if game.id == "sf6" && parse_combo(&input).len() > MAX_STEPS {
-            return Err(format!("O combo passa de {MAX_STEPS} golpes."));
         }
         let modern = match self.modern.as_deref().map(str::trim) {
             None | Some("") => None,
@@ -285,6 +282,10 @@ impl OwnCombos {
     /// Guarda um combo novo (sem id) ou o que mudou num já guardado. Devolve o id.
     pub fn put(&mut self, combo: OwnCombo) -> Result<String, String> {
         let mut combo = combo.checked()?;
+        // só ao guardar: um combo já salvo não some por causa do teto
+        if Layout::of(&combo.game).parse_plain(&combo.input).len() > MAX_STEPS {
+            return Err(format!("O combo passa de {MAX_STEPS} golpes."));
+        }
         if let Some(same) = self.list.iter().find(|c| c.id != combo.id && c.same_route(&combo)) {
             return Err(format!("Você já tem essa rota: “{}”.", same.name));
         }

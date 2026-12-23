@@ -211,3 +211,9 @@ fn o_aparelho_acompanha_a_troca_de_jogo() {
     let dele = start_for(Some(r#"{"learned":[],"device":"xbox"}"#), &antes);
     assert_eq!(dele.device, Some(Device::Xbox));
 }
+
+#[test]
+fn um_combo_aprendido_estragado_nao_leva_os_outros() {
+    let got = load_progress(Some(r#"{"learned":["ryu-a",1,null,"ryu-b"],"notation":"numpad"}"#));
+    assert_eq!(got, p(&["ryu-a", "ryu-b"], NotationMode::Numpad, None, None));
+}

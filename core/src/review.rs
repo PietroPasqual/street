@@ -116,6 +116,11 @@ fn success(steps: &[Step], edge: Option<(usize, &'static str)>, side: Option<Sid
     }
 }
 
+/// Parou no passo em que se decide terminar ou segurar: pode ter sido uma escolha, e não um erro de execução.
+fn stopped_to_confirm(steps: &[Step], i: usize, broke: Break) -> bool {
+    broke == Break::Missing && decision(steps) == Some(i)
+}
+
 /// O nome do erro, o que a pessoa fez e o que melhorar.
 fn failure(
     steps: &[Step],
@@ -191,16 +196,18 @@ fn failure(
             format!("No {label}, veio outro botão."),
             format!("Repita só a passagem de {previous} para {label}, devagar, até o dedo trocar sozinho."),
         ),
+        // o app não vê a tela: parar aqui é o certo quando o rival defendeu
+        (Break::Missing, _) if stopped_to_confirm(steps, i, broke) => (
+            "Parou antes de terminar",
+            format!("Depois de {previous}, o {label} não veio. Se o rival defendeu, foi a decisão certa."),
+            "Se o golpe acertou e você parou na dúvida, use a Confirmação no Treino: ela treina a decisão de terminar \
+             ou segurar."
+                .to_owned(),
+        ),
         (Break::Missing, _) => (
             "Não veio",
             format!("Depois de {previous}, o comando do {label} não veio a tempo."),
-            if decision(steps).is_some() {
-                "Se você parou na dúvida se o golpe acertou, use a Confirmação no Treino: ela treina a decisão de \
-                 terminar ou segurar."
-                    .to_owned()
-            } else {
-                format!("Repita só a passagem de {previous} para {label} até ela sair sem pensar.")
-            },
+            format!("Repita só a passagem de {previous} para {label} até ela sair sem pensar."),
         ),
         (Break::Motion, cause) => {
             let (did, improve) = motion(&step, label, button, previous, cause, side, &on);
@@ -267,6 +274,14 @@ fn motion(
         Some(Cause::Standing { held }) => (
             format!("Você apertou {button} com {} segurado, e saiu outro golpe: o {label} é em pé.", arrow(*held)),
             format!("Solte o {} antes de apertar {button}.", arrow(*held)),
+        ),
+        Some(Cause::HalfSuper { motion, .. }) => (
+            format!("O {button} saiu com só uma parte do movimento do {label}{on}: no jogo sai um especial."),
+            if motion == "720" {
+                format!("Dê os dois giros inteiros antes de apertar {button}.")
+            } else {
+                format!("Faça {} inteiro antes de apertar {button}.", arrows(motion))
+            },
         ),
         Some(Cause::Missing(what)) => {
             (format!("O {button} saiu, mas sem a preparação do {label}{on}."), format!("{what}."))
@@ -349,7 +364,7 @@ pub fn summarize_fight<'a>(steps: &[Step], moments: impl Iterator<Item = &'a Fig
     for m in moments {
         attempts += 1;
         hits += usize::from(m.success);
-        if let Some((step, broke)) = m.failed_step.zip(m.broke) {
+        if let Some((step, broke)) = m.failed_step.zip(m.broke).filter(|&(i, b)| !stopped_to_confirm(steps, i, b)) {
             errors.entry((step, broke as u8)).or_insert((broke, 0)).1 += 1;
         }
     }

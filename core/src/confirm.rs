@@ -99,6 +99,8 @@ pub fn review(round: &Round, verdict: &Verdict) -> Option<Outcome> {
         (true, false, Some(Break::Missing)) => Outcome::Held,
         // tentou o cancelamento e errou o comando: a decisão já foi a de terminar
         (true, false, Some(Break::Motion | Break::Early | Break::Late)) => Outcome::Unsafe,
+        // o mesmo com outro botão: o movimento mostra que era o cancelamento, e não um golpe qualquer
+        (true, false, _) if last.closeness >= 2 => Outcome::Unsafe,
         (true, false, _) => Outcome::Broken(why),
         (true, true, _) => Outcome::Dropped,
     })

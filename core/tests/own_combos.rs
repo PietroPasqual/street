@@ -140,3 +140,13 @@ fn tem_teto_e_descarta_registro_estragado() {
         {"id":"meu-\"]","game":"sf6","fighter":"ryu","name":"c","input":"5MP","difficulty":1}]}"#;
     assert_eq!(OwnCombos::load(Some(raw)).len(), 1);
 }
+
+#[test]
+fn o_teto_de_golpes_vale_nos_tres_jogos() {
+    // sem sinal entre eles, o comando passava pela conta de separadores
+    for (game, fighter, one) in [("sf6", "ryu", "5MP"), ("ggst", "sol", "5K"), ("tekken8", "asuka", "df+2")] {
+        let long = OwnCombo { game: game.into(), fighter: fighter.into(), ..combo("Longo", &[one; 31].join(" ")) };
+        let e = OwnCombos::default().put(long).unwrap_err();
+        assert!(e.contains("30 golpes"), "{game}: {e}");
+    }
+}

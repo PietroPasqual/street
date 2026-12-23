@@ -1093,7 +1093,7 @@ pub fn judge(steps: &[Step], entries: &[Entry], now: Option<f64>) -> Verdict {
                     } else {
                         k += 1;
                     }
-                    let closeness = if right_button { closeness(step, &line, press.t, since) } else { 0 };
+                    let closeness = closeness(step, &line, press.t, since);
                     failure = Some(Failure { closeness, off, ..Failure::new(why, broke, press.t) });
                     break;
                 }

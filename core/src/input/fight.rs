@@ -70,9 +70,10 @@ fn counts(a: &Attempt) -> bool {
     a.success || a.hits >= 2 || (a.hits == 1 && matches!(a.broke, Some(Break::Motion | Break::Early | Break::Late)))
 }
 
-/// O quanto a tentativa andou: a leitura do lado certo é a que vai mais longe.
-fn progress(a: &Attempt) -> (bool, usize, usize) {
-    (a.success, a.hits, a.closeness)
+/// O quanto a tentativa andou: a leitura do lado certo é a que vai mais longe. A que conta vem antes da que não conta,
+/// para um golpe solto lido de um lado não apagar a tentativa do outro.
+fn progress(a: &Attempt) -> (bool, bool, usize, usize) {
+    (a.success, counts(a), a.hits, a.closeness)
 }
 
 fn overlap(a: &Attempt, b: &Attempt) -> bool {

@@ -153,3 +153,27 @@ fn a_data_sai_no_formato_daqui() {
     // 29/02/2028
     assert_eq!(date_label(21_243), "29/02");
 }
+
+#[test]
+fn dia_repetido_soma_e_dia_estragado_sai_sozinho() {
+    let raw = r#"{"combos":{"a":{"days":[
+        {"day":5,"train":{"attempts":2,"hits":1},"best":1},{"day":"ontem"},7,
+        {"day":5,"train":{"attempts":3,"hits":3},"fight":{"attempts":1,"hits":0},"best":3}]}}}"#;
+    let h = load_history(Some(raw));
+    let days = h.practice("a").expect("o combo fica").days();
+    assert_eq!(days.len(), 1);
+    assert_eq!((days[0].train, days[0].fight, days[0].best), (tally(4, 5), tally(0, 1), 3));
+}
+
+#[test]
+fn tempo_impossivel_nao_vira_ritmo() {
+    let mut h = History::default();
+    h.hit("a", &[None, Some(f64::NAN), Some(-20.0), Some(300.0)]);
+    h.confirm("a");
+    let tempo = h.practice("a").unwrap().tempo(4).expect("confirmado");
+    assert_eq!(tempo.gaps, [None, None, None, Some(300.0)]);
+    for gap in [f64::NAN, f64::INFINITY, -1.0] {
+        h.teach("b", 2, 1, gap);
+    }
+    assert!(h.practice("b").is_none_or(|p| p.taught(2) == 0));
+}

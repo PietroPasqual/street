@@ -74,13 +74,8 @@ pub fn load_progress(raw: Option<&str>) -> Progress {
     let Some(Value::Object(data)) = raw.and_then(|r| serde_json::from_str::<Value>(r).ok()) else {
         return Progress::default();
     };
-    let Some(learned) = data
-        .get("learned")
-        .and_then(Value::as_array)
-        .and_then(|a| a.iter().map(|x| x.as_str().map(str::to_string)).collect::<Option<Vec<_>>>())
-    else {
-        return Progress::default();
-    };
+    let Some(learned) = data.get("learned").and_then(Value::as_array) else { return Progress::default() };
+    let learned = learned.iter().filter_map(Value::as_str).map(str::to_string).collect();
     let notation = match data.get("notation").and_then(Value::as_str) {
         Some("arrows") => NotationMode::Arrows,
         Some("numpad") => NotationMode::Numpad,

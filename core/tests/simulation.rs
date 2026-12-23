@@ -140,8 +140,14 @@ fn na_luta_e_num_trecho_do_meio_ninguem_sabe_como_o_primeiro_golpe_pegou() {
     let e = [p(0.0, 5, MP), p(36.0, 2, MP)];
     let fight = judge_fight(&steps, &e, Some(200.0 * FRAME_MS));
     assert!(fight.attempts.iter().all(|a| a.attempt.success), "{:?}", fight.attempts);
-    let longer = combo("ryu", "2HP, 5MP, 2MP");
-    assert!(read(&cut(&longer, (1, 2)), &e, 200.0).success);
+    // no trecho, só quando o que ficou de fora muda como ele pega: Drive Rush, Punish Counter, rival no ar
+    for (input, piece) in
+        [("DR 5MP, 2MP", (1, 2)), ("PC 5MP, 2MP, 2LP", (1, 2)), ("CH 5MP, 2MP, 2LP", (1, 2)), ("2HK, 5MP, 2MP", (1, 2))]
+    {
+        assert!(read(&cut(&combo("ryu", input), piece), &e, 200.0).success, "{input}");
+    }
+    let v = read(&cut(&combo("ryu", "2HP, 5MP, 2MP"), (1, 2)), &e, 200.0);
+    assert_eq!(end(&v).0, Some(Break::Late), "depois de um golpe comum, o tempo é o do combo inteiro");
     // cedo demais não depende disso
     assert!(!judge_fight(&steps, &[p(0.0, 5, MP), p(15.0, 2, MP)], Some(200.0 * FRAME_MS)).attempts[0].attempt.success);
 }

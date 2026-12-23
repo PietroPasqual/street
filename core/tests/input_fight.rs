@@ -1,6 +1,7 @@
 //! O modo Luta: o que conta como tentativa e de que lado ela saiu.
 use sf6_core::input::combo::parse_combo;
 use sf6_core::input::fight::{Fight, MAX_EXECUTED, judge_fight};
+use sf6_core::input::judge::Break;
 use sf6_core::input::log::FRAME_MS;
 use sf6_core::input::types::{Button, Entry};
 use sf6_core::session::Side;
@@ -128,4 +129,13 @@ fn a_trilha_de_uma_tentativa_tem_teto_e_guarda_o_fim() {
     let trail = &f.attempts[0].executed;
     assert_eq!(trail.len(), MAX_EXECUTED);
     assert_eq!(trail.last().map(|e| e.press.clone()), Some(vec![HP]));
+}
+
+#[test]
+fn golpe_solto_de_um_lado_nao_apaga_a_tentativa_do_outro() {
+    // o rival cruzou: 6HP de um lado e, logo depois, 6HP do outro com o especial errado
+    let e = [d(0.0, 6), p(1.0, 6, &[HP]), d(20.0, 4), p(22.0, 4, &[HP]), d(26.0, 5), p(36.0, 5, &[LP])];
+    let f = fight("6HP > 236LP", &e, 300.0);
+    assert_eq!(results(&f), [(false, Some(Side::P2))]);
+    assert_eq!(f.attempts[0].attempt.broke, Some(Break::Motion));
 }

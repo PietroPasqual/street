@@ -29,6 +29,12 @@ pub fn pieces(steps: &[Step]) -> Vec<Piece> {
     (0..steps.len()).filter_map(|i| around(steps, i)).collect()
 }
 
+/// O golpe seguinte pega como pegaria sozinho? Não depois de Drive Rush, Punish Counter, Super, pulo, nem com o rival no ar
+/// ou caído: a vantagem muda, e quem treina o trecho pode começar de qualquer um dos dois jeitos.
+fn leaves_as_is(step: &Step) -> bool {
+    step.loosely.is_none() && step.game.is_some_and(|game| game.free.is_some() && !game.knocks)
+}
+
 /// Os passos do trecho, prontos para o juiz: o primeiro passa a abrir o combo.
 pub fn cut(steps: &[Step], (start, end): Piece) -> Vec<Step> {
     let mut out: Vec<Step> = steps.get(start..=end).unwrap_or_default().to_vec();
@@ -36,7 +42,7 @@ pub fn cut(steps: &[Step], (start, end): Piece) -> Vec<Step> {
         first.link = Link::Loose;
         first.late_after = None;
     }
-    if start > 0 {
+    if !steps.iter().take(start).all(leaves_as_is) {
         unsure(&mut out);
     }
     out

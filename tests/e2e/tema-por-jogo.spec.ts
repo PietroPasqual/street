@@ -8,7 +8,7 @@ const guardado = (page: Page, game: string | null) =>
 const cor = (page: Page, name: string) =>
   page.locator('html').evaluate((el, name) => getComputedStyle(el).getPropertyValue(name).trim().toUpperCase(), name);
 
-for (const [game, canvas] of [['sf6', '#080A0F'], ['tekken8', '#090810'], ['ggst', '#0B0809']] as const) {
+for (const [game, canvas] of [['sf6', '#080A0F'], ['tekken8', '#090810'], ['ggst', '#0B0809'], ['gbvsr', '#060E1A']] as const) {
   test(`o tema de ${game} já vale antes de o app carregar`, async ({ page }) => {
     await guardado(page, game);
     // sem o app: o que aparece é só o que o HTML e o script do tema fazem sozinhos
@@ -75,5 +75,5 @@ test('na escolha de jogo cada cartão usa as cores do próprio jogo', async ({ p
   const acentos = await page
     .locator('main [data-game]')
     .evaluateAll((els) => els.map((el) => getComputedStyle(el).getPropertyValue('--accent').trim().toUpperCase()));
-  expect(acentos).toEqual(['#00E5FF', '#9D7BFF', '#FF2A3C']);
+  expect(acentos).toEqual(['#00E5FF', '#9D7BFF', '#FF2A3C', '#F2CF7C']);
 });

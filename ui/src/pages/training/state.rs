@@ -43,11 +43,23 @@ const STRIVE_DRILLS: [Move; 8] = [
     ("rc", "Roman Cancel (5H > RC)", "5H > RC"),
 ];
 
+const GRANBLUE_DRILLS: [Move; 8] = [
+    ("qcf", "Meia-lua para frente (236H)", "236H"),
+    ("qcb", "Meia-lua para trás (214M)", "214M"),
+    ("dp", "Shoryuken / DP (623H)", "623H"),
+    ("dd", "Baixo, baixo (22L)", "22L"),
+    ("super", "Skybound Art (236236H)", "236236H"),
+    ("charge-bf", "Carga trás → frente ([4]6H)", "[4]6H"),
+    ("triple", "Triple Attack (c.HHH)", "c.HHH"),
+    ("rs", "Raging Strike e Raging Chain (RS~RC)", "RS~RC"),
+];
+
 pub fn drills(layout: Layout) -> &'static [Move] {
     match layout {
         Layout::Sf6 => &SF6_DRILLS,
         Layout::Tekken => &TEKKEN_DRILLS,
         Layout::Strive => &STRIVE_DRILLS,
+        Layout::Granblue => &GRANBLUE_DRILLS,
     }
 }
 

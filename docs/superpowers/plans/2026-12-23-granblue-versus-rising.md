@@ -37,10 +37,10 @@
 `Simple { dirs: &'static [u8], buttons: Vec<Button> }`; `Press::AnyOf(Vec<Button>)`.
 Posições: LP=L, MP=M, HP=H, LK=U, MK=Skill, HK=Agarrão, Parry=atalho do Raging Strike.
 
-- [ ] Testes que falham: `c.HHH > 236H` pelo comando técnico e por S+H; `214H` do Gran com 2S+H e com 4S+H, e o do
+- [x] Testes que falham: `c.HHH > 236H` pelo comando técnico e por S+H; `214H` do Gran com 2S+H e com 4S+H, e o do
   Lancelot só com 4S+H; `c.HLM`; `RS~RC`; `236236H` com S+Agarrão; `360H` da Ladiva; direção errada no comando simples.
-- [ ] Implementar e rodar `cargo test -p sf6-core --test input_routes --test notation --test device`.
-- [ ] Commit.
+- [x] Implementar e rodar `cargo test -p sf6-core --test input_routes --test notation --test device`.
+- [x] Commit.
 
 ## Tarefa 2: conteúdo
 
@@ -48,26 +48,26 @@ Posições: LP=L, MP=M, HP=H, LK=U, MK=Skill, HK=Agarrão, Parry=atalho do Ragin
 
 **Produz:** `GAMES[3]` (`gbvsr`, `GBVSR`, capa `gran`, chave `hitconfirm:progress:gbvsr`, sem controle simplificado).
 
-- [ ] Testes que falham: elenco de 43 ids, escada com exceções, recurso certo por combo, glossário, ids únicos.
-- [ ] Escrever os 43 lutadores e o guia; `cargo test -p sf6-core` passa.
-- [ ] Commit.
+- [x] Testes que falham: elenco de 43 ids, escada com exceções, recurso certo por combo, glossário, ids únicos.
+- [x] Escrever os 43 lutadores e o guia; `cargo test -p sf6-core` passa.
+- [x] Commit.
 
 ## Tarefa 3: arte
 
 **Arquivos:** `ui/art/gbvsr/{portraits,icons}/<id>.webp`, `core/tests/art.rs`. Retrato até 520 px de largura, q70, até
 160 KB; rosto 160 px, q82, até 16 KB.
 
-- [ ] Incluir o jogo em `art.rs`, baixar, converter, conferir a folha de contato, commit.
+- [x] Incluir o jogo em `art.rs`, baixar, converter, conferir a folha de contato, commit.
 
 ## Tarefa 4: interface
 
 **Arquivos:** `ui/theme.js`, `ui/styles/tokens.css`, os componentes que listam jogos ou `Layout`, `core/tests/theme.rs`.
 
-- [ ] Tema `[data-game='gbvsr']` com contraste AA; `cargo clippy` limpo nos dois alvos; build do Trunk; commit.
+- [x] Tema `[data-game='gbvsr']` com contraste AA; `cargo clippy` limpo nos dois alvos; build do Trunk; commit.
 
 ## Tarefa 5: e2e e README
 
 **Arquivos:** `tests/e2e/{fixtures-gbvsr,granblue.spec}.ts`, os e2e que contam jogos, `README.md`.
 
-- [ ] Escolher o jogo, abrir um lutador, filtrar por Bravura, treinar um combo pelo teclado e recarregar.
-- [ ] Suíte inteira verde, telas conferidas, commit e push.
+- [x] Escolher o jogo, abrir um lutador, filtrar por Bravura, treinar um combo pelo teclado e recarregar.
+- [x] Suíte inteira verde, telas conferidas, commit e push.

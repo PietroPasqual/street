@@ -70,7 +70,7 @@ test('alto contraste mostra quanto as barras encheram', async ({ page }) => {
   expect(await bg('.streakbar__seg--on')).not.toBe(await page.locator('.streakbar__seg').nth(1).evaluate((el) => getComputedStyle(el).backgroundColor));
 });
 
-for (const jogo of ['sf6', 'tekken8', 'ggst']) {
+for (const jogo of ['sf6', 'tekken8', 'ggst', 'gbvsr']) {
   test(`a sequência do início é de quatro teclas desenhadas (${jogo})`, async ({ page }) => {
     await page.addInitScript((g) => localStorage.setItem('hitconfirm:jogo', g), jogo);
     await page.goto('/');
@@ -79,11 +79,11 @@ for (const jogo of ['sf6', 'tekken8', 'ggst']) {
   });
 }
 
-for (const jogo of ['sf6', 'tekken8', 'ggst']) {
+for (const jogo of ['sf6', 'tekken8', 'ggst', 'gbvsr']) {
   test(`o direcional e os inputs do Treino mostram setas (${jogo})`, async ({ page }) => {
     await page.addInitScript((g) => {
       localStorage.setItem('hitconfirm:jogo', g);
-      for (const k of ['sf6guia:progress', 'hitconfirm:progress:tekken8', 'hitconfirm:progress:ggst'])
+      for (const k of ['sf6guia:progress', 'hitconfirm:progress:tekken8', 'hitconfirm:progress:ggst', 'hitconfirm:progress:gbvsr'])
         localStorage.setItem(k, '{"learned":[],"notation":"arrows","level":"iniciante"}');
     }, jogo);
     await page.goto('/');

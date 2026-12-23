@@ -11,7 +11,7 @@ const SHEETS: [(&str, &str); 7] = [
     ("panels.css", include_str!("../../ui/styles/panels.css")),
     ("signature.css", include_str!("../../ui/styles/signature.css")),
 ];
-const GAMES: [&str; 3] = ["sf6", "tekken8", "ggst"];
+const GAMES: [&str; 4] = ["sf6", "tekken8", "ggst", "gbvsr"];
 const SURFACES: [&str; 3] = ["bg-canvas", "bg-surface", "bg-elevated"];
 const KEYS: [&str; 14] =
     ["lp", "mp", "hp", "lk", "mk", "hk", "p", "k", "drive", "steel", "sp", "slash", "heavy", "dust"];
@@ -78,7 +78,7 @@ fn assert_aa(game: &str, fg: &str, bg: &str, min: f64) {
 }
 
 #[test]
-fn texto_tem_contraste_aa_sobre_os_fundos_dos_tres_temas() {
+fn texto_tem_contraste_aa_sobre_os_fundos_de_todo_tema() {
     for game in GAMES {
         for bg in SURFACES {
             for fg in ["text", "soft", "muted", "accent", "accent-2", "accent-3", "link", "good", "bad", "warn"] {
@@ -196,6 +196,7 @@ fn cada_forca_e_cada_botao_tem_a_propria_cor() {
     distinct("sf6", &["lp", "mp", "hp", "drive", "sp"]);
     distinct("tekken8", &["lp", "hp", "lk", "hk"]);
     distinct("ggst", &["p", "k", "slash", "heavy", "dust"]);
+    distinct("gbvsr", &["lk", "mp", "heavy", "dust", "slash", "drive"]);
 }
 
 #[test]
@@ -320,7 +321,7 @@ fn canais_rgb_batem_com_a_cor() {
 }
 
 #[test]
-fn os_tres_temas_definem_os_mesmos_tokens() {
+fn todo_tema_define_os_mesmos_tokens() {
     let names = |game: &str| {
         let mut list: Vec<String> = block(&format!("[data-game='{game}']"))
             .lines()

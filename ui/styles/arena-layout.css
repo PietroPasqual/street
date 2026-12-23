@@ -151,6 +151,8 @@ nav { display: flex; flex-direction: column; gap: 3px; }
   mask-image: radial-gradient(ellipse 55% 75% at 100% 0%, black, transparent 70%);
   pointer-events: none;
 }
+/* no Granblue o destaque é ouro, que por cima do azul do cartão vira cinza: ali vale o azul */
+[data-game='gbvsr'] .hero { --hero-ink: var(--accent-2); }
 /* barra "versus" no pé do cartão */
 .hero::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 4px; background: var(--versus); }
 .hero__art { display: flex; justify-content: flex-end; }

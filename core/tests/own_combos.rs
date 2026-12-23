@@ -144,9 +144,13 @@ fn tem_teto_e_descarta_registro_estragado() {
 #[test]
 fn o_teto_de_golpes_vale_em_todo_jogo() {
     // sem sinal entre eles, o comando passava pela conta de separadores
-    for (game, fighter, one) in
-        [("sf6", "ryu", "5MP"), ("ggst", "sol", "5K"), ("tekken8", "asuka", "df+2"), ("gbvsr", "gran", "2M")]
-    {
+    for (game, fighter, one) in [
+        ("sf6", "ryu", "5MP"),
+        ("ggst", "sol", "5K"),
+        ("tekken8", "asuka", "df+2"),
+        ("gbvsr", "gran", "2M"),
+        ("2xko", "ahri", "2M"),
+    ] {
         let long = OwnCombo { game: game.into(), fighter: fighter.into(), ..combo("Longo", &[one; 31].join(" ")) };
         let e = OwnCombos::default().put(long).unwrap_err();
         assert!(e.contains("30 golpes"), "{game}: {e}");

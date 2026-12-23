@@ -12,6 +12,7 @@ fn chaves_cobrem_jogo_progresso_de_cada_jogo_calibracao_e_janela() {
         "sf6guia:progress",
         "hitconfirm:progress:ggst",
         "hitconfirm:progress:gbvsr",
+        "hitconfirm:progress:2xko",
         BINDINGS_KEY,
         HUD_KEY,
         HISTORY_KEY,

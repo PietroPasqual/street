@@ -103,14 +103,24 @@ fn perform(step: &Step, play: Play) -> Play {
         }
         play = play.dir(d).wait(if i + 1 == motion.len() { 0.0 } else { 2.0 });
     }
-    play.press(&press)
+    let mut play = play.press(&press);
+    if need.hold {
+        // segurado de verdade: solta depois do tempo de um toque
+        play = play.wait(20.0);
+        let up = play.t;
+        play.entries.last_mut().unwrap().up = press.iter().map(|&b| (b, up)).collect();
+    }
+    play
 }
 
 #[test]
-fn todo_combo_do_tekken_do_strive_e_do_granblue_e_lido_e_da_para_acertar() {
-    for (game, layout, total) in
-        [("tekken8", Layout::Tekken, 483), ("ggst", Layout::Strive, 369), ("gbvsr", Layout::Granblue, 463)]
-    {
+fn todo_combo_dos_outros_jogos_e_lido_e_da_para_acertar() {
+    for (game, layout, total) in [
+        ("tekken8", Layout::Tekken, 483),
+        ("ggst", Layout::Strive, 369),
+        ("gbvsr", Layout::Granblue, 463),
+        ("2xko", Layout::Xko, 197),
+    ] {
         let mut seen = 0;
         for c in content_for(game).characters() {
             for combo in &c.combos {

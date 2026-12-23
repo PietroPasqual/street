@@ -76,12 +76,24 @@ const GBVSR: &[Mechanic] = &[
     CORNER,
 ];
 
+const XKO: &[Mechanic] = &[
+    written("super-1", "Super 1", "S1 barra", &["Super1"]),
+    written("super-2", "Super 2", "S2 barra", &["Super2"]),
+    written("ultimate", "Ultimate", "S1+S2 três barras", &["Ultimate"]),
+    // o colchete vem logo antes do botão: `2[S1]`, `j.[H]`
+    written("golpe-segurado", "Golpe segurado", "carregado critical strike", &["[M]", "[H]", "[S1]", "[S2]"]),
+    written("super-pulo", "Super pulo", "sj super jump", &["9sj", "8sj", "7sj", "sj"]),
+    written("agarrao", "Agarrão", "throw M+H", &["Throw", "4Throw"]),
+    CORNER,
+];
+
 /// As mecânicas de um jogo, na ordem do filtro.
 pub fn mechanics_for(game_id: &str) -> &'static [Mechanic] {
     match game_id {
         "tekken8" => TEKKEN8,
         "ggst" => GGST,
         "gbvsr" => GBVSR,
+        "2xko" => XKO,
         _ => SF6,
     }
 }

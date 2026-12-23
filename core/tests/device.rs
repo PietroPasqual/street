@@ -223,7 +223,7 @@ fn siglas_que_pedem_mais_de_um_botao_dizem_o_que_pedem() {
 #[test]
 fn a_tela_controles_mostra_as_teclas_e_os_botoes_do_app() {
     type Linhas = &'static [(&'static str, &'static str)];
-    let tabela: [(&str, bool, Option<&str>, Linhas); 6] = [
+    let tabela: [(&str, bool, Option<&str>, Linhas); 7] = [
         (
             "sf6",
             false,
@@ -279,6 +279,12 @@ fn a_tela_controles_mostra_as_teclas_e_os_botoes_do_app() {
             false,
             None,
             &[("L", "L"), ("M", "M"), ("H", "H"), ("U", "U"), ("S", "Skill"), ("T", "Agarrão"), ("dash", "Dash")],
+        ),
+        (
+            "2xko",
+            false,
+            None,
+            &[("L", "L"), ("M", "M"), ("H", "H"), ("S1", "S1"), ("S2", "S2"), ("T", "T"), ("dash", "Dash")],
         ),
     ];
     for (jogo, simples, lista, acoes) in tabela {

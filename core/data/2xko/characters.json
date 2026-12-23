@@ -1,0 +1,4290 @@
+[
+ {
+  "id": "ahri",
+  "name": "Ahri",
+  "archetype": "Agressiva e veloz",
+  "difficulty": 2,
+  "color": "#e77fc0",
+  "patch": "2XKO Wiki, página de 28/06/2026",
+  "release": "Lançamento",
+  "summary": "A raposa de nove caudas é uma das campeãs mais rápidas do jogo. Dash no ar, Spirit Rush e projéteis deixam você entrar de qualquer ângulo ou jogar de longe.",
+  "strengths": [
+   "Movimento rápido no chão e no ar",
+   "Alterna golpe alto, golpe baixo e troca de lado na pressão",
+   "Joga de perto ou de longe",
+   "Os Supers abrem rotas criativas"
+  ],
+  "weaknesses": [
+   "Pouca vida (925)",
+   "Sem ferramenta de defesa própria",
+   "O agarrão para a frente quase não rende combo sozinha",
+   "O dano alto pede execução"
+  ],
+  "specials": [
+   {
+    "name": "Foxfire Blast",
+    "input": "5S1",
+    "note": "Projétil que atravessa boa parte da tela."
+   },
+   {
+    "name": "Foxfire Leap",
+    "input": "5S1~S1",
+    "note": "Salta e atira para baixo; cancela em especial no ar."
+   },
+   {
+    "name": "Stalking Dart",
+    "input": "2S1",
+    "note": "Projétil que sai depois de um atraso. Some se Ahri leva dano."
+   },
+   {
+    "name": "Foxfire Blast no ar",
+    "input": "j.S1/j.2S1",
+    "note": "Reto ou em diagonal para baixo; Ahri age depois dele."
+   },
+   {
+    "name": "Wild Flares",
+    "input": "5S2",
+    "note": "Vários acertos de longe; termina e estende combos no canto."
+   },
+   {
+    "name": "Spirit Rush",
+    "input": "4/6/7/8/9S2",
+    "note": "Investida em cinco direções. O 6S2 começa os melhores combos, mas é perigoso se o rival defende."
+   },
+   {
+    "name": "Bounce!",
+    "input": "2S2",
+    "note": "Precisa ser defendido em pé; cancela em dash no ar."
+   },
+   {
+    "name": "Trickster's Flight",
+    "input": "j.S2",
+    "note": "Mergulho que acerta dos dois lados."
+   },
+   {
+    "name": "Spirit Rush no ar",
+    "input": "j.1/2/3/4/6S2",
+    "note": "Até duas investidas por pulo."
+   }
+  ],
+  "supers": [
+   {
+    "name": "Orb of Deception",
+    "input": "Super1",
+    "note": "Segure o S1 para a esfera atravessar o rival e voltar."
+   },
+   {
+    "name": "Hyper Spirit Rush",
+    "input": "Super2",
+    "note": "Investida guiada que leva o rival ao canto."
+   },
+   {
+    "name": "Charm",
+    "input": "Ultimate",
+    "note": "Projétil de tela cheia."
+   }
+  ],
+  "keyMoves": [
+   {
+    "name": "Médio",
+    "input": "5M",
+    "note": "Alcance e velocidade: o golpe para checar o rival."
+   },
+   {
+    "name": "Cruzado",
+    "input": "j.2H",
+    "note": "Acerta na frente e atrás de Ahri."
+   },
+   {
+    "name": "Baixo extra",
+    "input": "3H",
+    "note": "Mais um golpe baixo no fim da sequência."
+   }
+  ],
+  "gamePlan": [
+   "Meio de tela: 5M e 5S1 para o rival parar de andar.",
+   "Confirme no 5H antes do 6S2: defendido, ele rende punição.",
+   "Na pressão, alterne 2L e 2S2: um é baixo e o outro precisa ser defendido em pé.",
+   "Encurralada, troque o 7S2 por 8S2 para inverter os lados."
+  ],
+  "combos": [
+   {
+    "id": "ahri-basico-com-2h",
+    "name": "Básico com 2H",
+    "input": "5M > 5H > 2H > 9jc > j.M > j.H > j.S2",
+    "difficulty": 1,
+    "resource": "nenhum",
+    "damage": 289,
+    "situation": "confirmacao",
+    "when": "Quando o 5M acerta bem de perto.",
+    "tip": "De longe o 2H passa no vazio. Contra campeões baixos, tire o 5H."
+   },
+   {
+    "id": "ahri-projetil-e-super-2",
+    "name": "Projétil e Super 2",
+    "input": "5M > 5H > 5S1 > 5S1 > j.S1 > Super2",
+    "difficulty": 1,
+    "resource": "bar1",
+    "damage": 392,
+    "situation": "confirmacao",
+    "when": "Quando o 5M acerta no limite do alcance e há 1 barra.",
+    "tip": "Segure para cima no Super 2, para ele não passar por baixo do rival."
+   },
+   {
+    "id": "ahri-primeira-rota-com-6s2",
+    "name": "Primeira rota com 6S2",
+    "input": "5M > 5H > 6S2 > 7S2 > j.H > j.S2 > j.2S1, j.66 > j.H > j.S2",
+    "difficulty": 1,
+    "resource": "nenhum",
+    "damage": 394,
+    "situation": "confirmacao",
+    "when": "Quando o 5H acerta e você já confirmou o golpe.",
+    "tip": "Espere o 6S2 atravessar o rival antes do 7S2."
+   },
+   {
+    "id": "ahri-duas-investidas-no-ar",
+    "name": "Duas investidas no ar",
+    "input": "5M > 5H > 2H > 9jc > j.M > j.H > j.6S2 > j.4S2 > j.S2",
+    "difficulty": 1,
+    "resource": "nenhum",
+    "damage": 341,
+    "situation": "confirmacao",
+    "when": "Quando o 5M acerta de perto e o 2H levantou.",
+    "tip": "Serve também depois de um j.H que acertou o rival no ar."
+   },
+   {
+    "id": "ahri-anti-aereo-com-2h",
+    "name": "Anti-aéreo com 2H",
+    "input": "2H > j.L > j.M > j.H > j.6S2~4S2 > j.S2 > j.2S1",
+    "difficulty": 1,
+    "resource": "nenhum",
+    "damage": 333,
+    "situation": "anti_aereo",
+    "when": "Quando o rival pula e o 2H acerta.",
+    "tip": "Com 1 barra, troque o fim (j.S2 > j.2S1) pelo Super 2."
+   },
+   {
+    "id": "ahri-rota-mais-usada",
+    "name": "Rota mais usada",
+    "input": "5M > 5H > 6S2 > 7S2 > dl.j.S1, j.66 > j.{H}, 5H > 9jc > j.M > j.H > j.3S2",
+    "difficulty": 2,
+    "resource": "nenhum",
+    "damage": 403,
+    "situation": "confirmacao",
+    "when": "Quando o 5H acerta: serve em qualquer lugar da tela.",
+    "tip": "Atrase o j.S1 até Ahri passar pelo rival; cedo demais ele corta o 7S2."
+   },
+   {
+    "id": "ahri-rota-base-completa",
+    "name": "Rota base completa",
+    "input": "5M > 5H > 6S2 > 7S2 > dl.j.S1 > j.66 > j.{H}, 66 > 5M > 5H > 9jc > j.M > j.H > j.66 > j.M > j.H > j.S2 > j.2S1 > j.3S2, 3H > 5S2",
+    "difficulty": 2,
+    "resource": "nenhum",
+    "damage": 461,
+    "situation": "confirmacao",
+    "when": "Quando o 5H acerta e você já domina o 5{H} no ar.",
+    "tip": "Solte o primeiro j.H antes de Ahri tocar o chão."
+   },
+   {
+    "id": "ahri-canto-com-tres-foxfire",
+    "name": "Canto com três Foxfire",
+    "input": "5M > 5H > S2 > S1 > S1 > S1 > dl.j.66 > j.H > 5M > 5H > 2H > j.M > j.H > j.S1 > j.S2 > Super1",
+    "difficulty": 2,
+    "resource": "bar1",
+    "damage": 537,
+    "position": "canto",
+    "situation": "canto",
+    "when": "Rival no canto e 1 barra para fechar.",
+    "tip": "Atrase um pouco o dash no ar depois do terceiro S1 para o 5M ligar."
+   },
+   {
+    "id": "ahri-canto-com-5s2",
+    "name": "Canto com 5S2",
+    "input": "5M > 5H > S2, j.2S1 > j.66 > j.H > 5H > 2H > j.M > j.H > j.6S2 > j.4S2 > j.S1 > j.S2 > Super1",
+    "difficulty": 2,
+    "resource": "bar1",
+    "damage": 543,
+    "position": "canto",
+    "situation": "canto",
+    "when": "Rival no canto e 1 barra: um pouco mais de dano.",
+    "tip": "O j.2S1 levanta o rival do chão; atrase o j.66 > j.H logo depois."
+   },
+   {
+    "id": "ahri-longo-ate-o-canto",
+    "name": "Longo até o canto",
+    "input": "5M > 5H > 6S2 > 7S2 > j.S1 > j.66 > j.{H} > 66 > 5H > 9jc > j.M > j.2H > j.H > 9jc > j.L > j.M > j.6S2 > j.S1 > j.2S2 > 7jc > j.2S1 > j.3S2 > S2",
+    "difficulty": 3,
+    "resource": "nenhum",
+    "damage": 477,
+    "situation": "confirmacao",
+    "when": "Quando o 5H acerta e o canto está ao alcance do combo.",
+    "tip": "Solte o j.H quando Ahri brilhar em vermelho."
+   },
+   {
+    "id": "ahri-rota-otimizada",
+    "name": "Rota otimizada",
+    "input": "5M > 5H > 6S2 > 7S2 > dl.j.S1 > j.66 > j.{H}, 66 > 5H > 9jc > dl.j.2H > j.H, 5H > 9jc > j.M > j.S1 > j.{H}, 9jc > j.M > j.H > j.6S2 > dl.j.S1 > j.3S2, 3H > 5S2",
+    "difficulty": 3,
+    "resource": "nenhum",
+    "damage": 497,
+    "situation": "confirmacao",
+    "when": "Quando o 5H acerta no meio da tela, sem gastar barra.",
+    "tip": "Cancele o 5H no pulo na hora e atrase o j.2H."
+   },
+   {
+    "id": "ahri-canto-com-super-1-segurado",
+    "name": "Canto com Super 1 segurado",
+    "input": "5M > 5H > 6S2 > 7S2 > j.S1 > j.66 > j.{H} > 5H > 9jc > j.M > j.2H > j.H > 9jc > j.L > j.M > j.3S2 > [Super1] > j.M > j.6S2 > j.M > 6 > dl.5S2 > 2S1",
+    "difficulty": 3,
+    "resource": "bar1",
+    "damage": 523,
+    "position": "canto",
+    "situation": "canto",
+    "when": "Rival no canto e 1 barra, para deixar o Stalking Dart pronto.",
+    "tip": "Segure o Super 1 para a esfera atravessar o rival. O 6 tira você do canto a tempo do 5S2."
+   }
+  ]
+ },
+ {
+  "id": "akali",
+  "name": "Akali",
+  "archetype": "Agressiva e veloz",
+  "difficulty": 3,
+  "color": "#6fae5c",
+  "patch": "2XKO Wiki, página de 31/05/2026",
+  "release": "Abril de 2026",
+  "summary": "Assassina que some na fumaça e reaparece onde quer. Tem pulo duplo e teleportes para confundir a defesa, em troca de pouca vida e combos difíceis.",
+  "strengths": [
+   "Uma das campeãs mais rápidas, com pulo duplo",
+   "Teleportes trocam altura e lado do ataque",
+   "Recompensa quem treina"
+  ],
+  "weaknesses": [
+   "Os combos caem fácil sem treino",
+   "Uma das menores vidas do jogo (900)",
+   "As assistências têm pouco alcance"
+  ],
+  "specials": [
+   {
+    "name": "Perfect Execution",
+    "input": "5S1",
+    "note": "Avanço com a kunai; aperte S1 de novo para continuar."
+   },
+   {
+    "name": "Perfect Execution, retorno",
+    "input": "5S1~5S1",
+    "note": "Segundo avanço."
+   },
+   {
+    "name": "Kunai Strike",
+    "input": "2S1",
+    "note": "Salta para trás e joga duas kunais. Também sai no ar."
+   },
+   {
+    "name": "Four-Point Kunai Strike",
+    "input": "2S1~5S1",
+    "note": "Mais duas kunais."
+   },
+   {
+    "name": "Five-Point Kunai Strike",
+    "input": "2S1~5S1~5S1",
+    "note": "A quinta kunai."
+   },
+   {
+    "name": "Twilight Reaper",
+    "input": "5S2",
+    "note": "Corte que, se acerta, solta a fumaça."
+   },
+   {
+    "name": "Twilight's Call",
+    "input": "5[S2]",
+    "note": "Solta a fumaça. Dentro dela vira o agarrão Midnight Breaker."
+   },
+   {
+    "name": "Dusk Step",
+    "input": "3S2",
+    "note": "Teleporte para a frente; no ar, desce reto."
+   },
+   {
+    "name": "Dusk Fall",
+    "input": "2S2",
+    "note": "Some e volta no mesmo lugar."
+   },
+   {
+    "name": "Crescent Moon Slash",
+    "input": "j.S2",
+    "note": "Teleporte com golpe giratório; segure para ir mais longe."
+   }
+  ],
+  "supers": [
+   {
+    "name": "Twilight Bringer Shuriken",
+    "input": "Super1",
+    "note": "Shuriken de tela cheia que solta a fumaça."
+   },
+   {
+    "name": "Final Repose",
+    "input": "Super2",
+    "note": "Agarrão."
+   },
+   {
+    "name": "Nightfall Ascension",
+    "input": "Ultimate",
+    "note": "Avanço com bomba de fumaça."
+   }
+  ],
+  "keyMoves": [
+   {
+    "name": "Moonset Kick",
+    "input": "3M",
+    "note": "Precisa ser defendido em pé; o segundo acerto cancela em especial."
+   },
+   {
+    "name": "Moonrise Cut",
+    "input": "3H",
+    "note": "Sobe girando e cancela em especial ou pulo duplo."
+   },
+   {
+    "name": "Pulo na parede",
+    "input": "j.9",
+    "note": "Com as costas perto do canto, cancela golpes no ar."
+   }
+  ],
+  "gamePlan": [
+   "Use o pulo duplo e a kunai no ar para mudar o tempo da entrada.",
+   "Perto, alterne 2L, 3M e o teleporte 3S2.",
+   "Com a fumaça na tela, 5[S2] vira agarrão.",
+   "Com pouca vida, evite trocar golpe: entre quando o rival errar."
+  ],
+  "combos": [
+   {
+    "id": "akali-primeiro-combo-com-super-2",
+    "name": "Primeiro combo com Super 2",
+    "input": "5L > 5M > 5H > S1 > S1 > Super2",
+    "difficulty": 1,
+    "resource": "bar1",
+    "damage": 277,
+    "situation": "confirmacao",
+    "when": "Quando o 5L acerta e há 1 barra.",
+    "tip": "O S1 sai duas vezes seguidas: espere cada avanço acertar."
+   },
+   {
+    "id": "akali-pulo-duplo-simples",
+    "name": "Pulo duplo simples",
+    "input": "5L > 5M > 5H > 2H > 9jc > j.M > j.H > 9jc > j.M > j.H > j.S2",
+    "difficulty": 1,
+    "resource": "nenhum",
+    "damage": 230,
+    "situation": "confirmacao",
+    "when": "Quando o 5L acerta de perto.",
+    "tip": "São dois pulos seguidos: o segundo sai no ar."
+   },
+   {
+    "id": "akali-repeticao-de-j-2hh",
+    "name": "Repetição de j.2HH",
+    "input": "5L > 5M > 5H > 2H > 9jc > dl.j.2HH > 2H > dl.j.2HH > 9jc > j.2HH > j.S2",
+    "difficulty": 1,
+    "resource": "nenhum",
+    "damage": 317,
+    "situation": "confirmacao",
+    "when": "Quando o 5L acerta e você quer treinar a volta ao chão.",
+    "tip": "Atrase o j.2HH: é ele que deixa você cair a tempo do 2H."
+   },
+   {
+    "id": "akali-carregando-barra",
+    "name": "Carregando barra",
+    "input": "5M > 5H > 2H > dl.j.2H > j.H > 9jc > j.2H > j.H > 2H~H > 2[S1] > 66 > 5M > 5H > 2H > j.M > j.H > 9jc > j.M > j.H > j.S2",
+    "difficulty": 1,
+    "resource": "nenhum",
+    "damage": 458,
+    "situation": "confirmacao",
+    "when": "Quando o 5M acerta, em qualquer lugar da tela.",
+    "tip": "Enche a barra sem dar muito Break ao rival."
+   },
+   {
+    "id": "akali-carregando-barra-com-super-1",
+    "name": "Carregando barra com Super 1",
+    "input": "5M > 5H > 2H > dl.j.2H > j.H > 9jc > j.2H > j.H > 2H~H > 2[S1] > 66 > 5M > 5H > 2H > j.M > j.H > 9jc > j.M > j.H > j.S2 > Super1",
+    "difficulty": 1,
+    "resource": "bar1",
+    "damage": 521,
+    "situation": "confirmacao",
+    "when": "A mesma rota, com 1 barra para fechar.",
+    "tip": "Cancele o último j.S2 no Super 1: a fumaça fica na tela."
+   },
+   {
+    "id": "akali-volta-no-canto",
+    "name": "Volta no canto",
+    "input": "5M > 5H > dl.2H > 9jc > j.M > dl.j.H > 8jc > j.M > dl.j.H > j.S2 > 5M > 5H > dl.2H > 9jc > j.M > dl.j.H > 8jc > j.M > dl.j.H > j.S2",
+    "difficulty": 1,
+    "resource": "nenhum",
+    "damage": 407,
+    "position": "canto",
+    "situation": "canto",
+    "when": "Rival no canto: a mesma subida duas vezes.",
+    "tip": "O 2H atrasado mantém o rival na altura certa para repetir."
+   },
+   {
+    "id": "akali-rota-para-todo-dia",
+    "name": "Rota para todo dia",
+    "input": "5M > 5H > dl.5H > S1 > dl.S1 > 5M > 5H > dl.2H > 9jc > j.M > dl.j.H > 8jc > j.M > j.H > j.S2",
+    "difficulty": 1,
+    "resource": "nenhum",
+    "situation": "confirmacao",
+    "when": "Quando o 5M acerta: a rota que se adapta a quase tudo.",
+    "tip": "Se começar com L, tire o atraso do segundo 5H."
+   },
+   {
+    "id": "akali-do-inicio-do-round",
+    "name": "Do início do round",
+    "input": "5M > 5H > 3H > j.[H] > 66 > 2H > dl.j.2HH > j.[S2] > 66 > j.2HH > 2H > j.LMH > j.S2 > 66 > j.S2",
+    "difficulty": 2,
+    "resource": "nenhum",
+    "damage": 449,
+    "situation": "confirmacao",
+    "when": "Quando o 5M acerta na distância do início do round.",
+    "tip": "O j.[S2] segurado leva Akali mais longe antes de acertar."
+   },
+   {
+    "id": "akali-sempre-ate-o-canto",
+    "name": "Sempre até o canto",
+    "input": "5M > 5H > 3H > j.[H] > 9jc > j.H > j.2H > 5M > j.LH > j.2H > 2M > 5M > 5H > 2H > j.MH > j.MH > j.S2",
+    "difficulty": 2,
+    "resource": "nenhum",
+    "damage": 415,
+    "situation": "confirmacao",
+    "when": "Quando o 5M acerta e você quer garantir o canto.",
+    "tip": "Dá menos dano que as outras, mas chega ao canto de qualquer lugar."
+   },
+   {
+    "id": "akali-canto-com-pulo-na-parede",
+    "name": "Canto com pulo na parede",
+    "input": "5M > 5H > 2H > dl.j.H > j.[S2] > j.9 > j.2HH > j.2HH > 2H > j.LMH > j.S2 > j.9 > j.H > j.S2",
+    "difficulty": 2,
+    "resource": "nenhum",
+    "damage": 487,
+    "position": "canto",
+    "situation": "canto",
+    "when": "Rival no canto e Akali perto da parede.",
+    "tip": "O j.9 é o pulo na parede: ele cancela o golpe do ar."
+   }
+  ]
+ },
+ {
+  "id": "blitzcrank",
+  "name": "Blitzcrank",
+  "archetype": "Agarrador",
+  "difficulty": 2,
+  "color": "#e2b25b",
+  "patch": "2XKO Wiki, página de 26/08/2026",
+  "release": "Lançamento",
+  "summary": "O golem a vapor puxa o rival com o braço e decide de perto, entre golpe e agarrão. O vapor (Steam) deixa os especiais mais fortes.",
+  "strengths": [
+   "Agarrões para quase toda situação",
+   "Plano simples: golpe ou agarrão, de novo e de novo",
+   "O Steam melhora os especiais",
+   "Uma das melhores assistências do jogo"
+  ],
+  "weaknesses": [
+   "Chegar perto é arriscado",
+   "O ataque depende de adivinhação",
+   "As melhores defesas gastam Steam ou barra"
+  ],
+  "specials": [
+   {
+    "name": "Rocket Grab",
+    "input": "5S1",
+    "note": "Puxa o rival de longe, acertando ou na defesa. Com Steam, dá choque."
+   },
+   {
+    "name": "Power Fist",
+    "input": "5S1~S1",
+    "note": "Gancho depois de puxar."
+   },
+   {
+    "name": "Steam Charge",
+    "input": "5[S1]",
+    "note": "Segure para carregar o Steam."
+   },
+   {
+    "name": "Air Purifier",
+    "input": "2S1",
+    "note": "Puxa só quem está no ar."
+   },
+   {
+    "name": "Waste Disposal",
+    "input": "2S1~S1",
+    "note": "Joga o rival no chão do outro lado, com quique."
+   },
+   {
+    "name": "Rocket Grab no ar",
+    "input": "j.S1",
+    "note": "Vários acertos; fecha os combos no ar."
+   },
+   {
+    "name": "Rocket Punch",
+    "input": "5S2",
+    "note": "Soco longo que destrói projéteis de especial."
+   },
+   {
+    "name": "Spinning Turbine",
+    "input": "6S2",
+    "note": "Giro que avança e carrega Steam."
+   },
+   {
+    "name": "Garbage Collection",
+    "input": "2S2",
+    "note": "Agarrão de perto; segure para correr antes. Sai também do 6S2 e no ar."
+   },
+   {
+    "name": "Wrecking Ball",
+    "input": "j.S2",
+    "note": "Balança até três vezes se você segurar."
+   }
+  ],
+  "supers": [
+   {
+    "name": "Helping Hand",
+    "input": "Super1",
+    "note": "Carrega Steam e quica o rival no chão."
+   },
+   {
+    "name": "Static Field",
+    "input": "Super2",
+    "note": "Campo elétrico; segure S2 com Steam para mais dano."
+   },
+   {
+    "name": "Trash Compactor",
+    "input": "Ultimate",
+    "note": "Agarrão invencível que só pega quem está no chão."
+   }
+  ],
+  "keyMoves": [
+   {
+    "name": "Prod",
+    "input": "3L",
+    "note": "Baixo com mais alcance que o 2L."
+   },
+   {
+    "name": "Rear Compression",
+    "input": "66H",
+    "note": "Golpe da corrida, bom em quem caiu."
+   },
+   {
+    "name": "Uplift",
+    "input": "4H",
+    "note": "Outro lançador, serve de anti-aéreo."
+   }
+  ],
+  "gamePlan": [
+   "Andar e 5S2 abrem caminho; o 5S1 pega quem recua.",
+   "Perto, varie 5L e 2S2: quem só defende é agarrado.",
+   "Quando o rival cair, segure S1 para carregar Steam.",
+   "Quem pula leva 2S1 ou 4H."
+  ],
+  "combos": [
+   {
+    "id": "blitzcrank-basico-no-ar",
+    "name": "Básico no ar",
+    "input": "5M > 5H > 2H > 9jc > j.M > j.H > j.S1",
+    "difficulty": 1,
+    "resource": "nenhum",
+    "damage": 372,
+    "situation": "confirmacao",
+    "when": "Quando o 5M acerta de perto.",
+    "tip": "Com 1 barra, terminar no Super 1 enche o Steam."
+   },
+   {
+    "id": "blitzcrank-agarrao-com-super-1",
+    "name": "Agarrão com Super 1",
+    "input": "Throw, 66 > 5H > Super1",
+    "difficulty": 1,
+    "resource": "bar1",
+    "damage": 352,
+    "situation": "confirmacao",
+    "when": "Depois do agarrão, em qualquer lugar da tela, com 1 barra.",
+    "tip": "Corra e aperte o 5H antes de o rival rolar."
+   },
+   {
+    "id": "blitzcrank-leve-com-troca-de-lado",
+    "name": "Leve com troca de lado",
+    "input": "5L > 5M > 2M > 5H > 2H > 9jc > j.L > j.M > j.H > j.S1",
+    "difficulty": 1,
+    "resource": "nenhum",
+    "damage": 318,
+    "situation": "confirmacao",
+    "when": "Quando o 5L acerta de perto.",
+    "tip": "A volta no ar troca os lados: útil quando você está encurralado."
+   },
+   {
+    "id": "blitzcrank-leve-que-enche-o-steam",
+    "name": "Leve que enche o Steam",
+    "input": "5L > 5M > 2M > 5H > 2H > 9jc > j.H > j.2H > j.[S2]",
+    "difficulty": 2,
+    "resource": "nenhum",
+    "damage": 346,
+    "situation": "confirmacao",
+    "when": "Quando o 5L acerta no meio da tela.",
+    "tip": "Segure o j.S2 até o fim: enche a barra de Steam e troca os lados."
+   },
+   {
+    "id": "blitzcrank-leve-com-waste-disposal",
+    "name": "Leve com Waste Disposal",
+    "input": "5L > 5M > 5H > 2H > 2S1~S1 > 5M > 5H > 2H > 9jc > j.M > j.H > j.S1",
+    "difficulty": 2,
+    "resource": "nenhum",
+    "damage": 414,
+    "situation": "confirmacao",
+    "when": "Quando o 5L acerta e o 2H levantou o rival.",
+    "tip": "O 2S1~S1 quica o rival no chão e troca os lados."
+   },
+   {
+    "id": "blitzcrank-rota-base-sem-steam",
+    "name": "Rota base sem Steam",
+    "input": "5M > 5H > 2H > 9jc > dl.j.2H > j.H > 2H > j.2{H} > dl.j.H > 5H > 2H > j.2H > j.H > j.S1",
+    "difficulty": 2,
+    "resource": "nenhum",
+    "damage": 543,
+    "situation": "confirmacao",
+    "when": "Quando o 5M acerta e não há Steam guardado.",
+    "tip": "Atrase o primeiro j.2H até passar do ponto mais alto do pulo."
+   },
+   {
+    "id": "blitzcrank-leve-em-qualquer-rival",
+    "name": "Leve em qualquer rival",
+    "input": "5L > 5M > 2M > 5H > 2H > 9jc > j.L > j.M > j.H > j.S1, dl.5M > 5H > 2H > 9jc > j.H > j.S1",
+    "difficulty": 2,
+    "resource": "nenhum",
+    "damage": 386,
+    "situation": "confirmacao",
+    "when": "Quando o 5L acerta: funciona em todo o elenco.",
+    "tip": "Dá para fechar com 2S2 e jogar o rival mais longe."
+   },
+   {
+    "id": "blitzcrank-anti-aereo-com-troca-de-lado",
+    "name": "Anti-aéreo com troca de lado",
+    "input": "2H > 2S1~S1, 5H > 2H > j.M > j.2H > dl.j.H, 2H > j.2H > j.H > j.S1",
+    "difficulty": 2,
+    "resource": "nenhum",
+    "damage": 569,
+    "situation": "anti_aereo",
+    "when": "Quando o 2H acerta quem pulou, sem Steam.",
+    "tip": "É o maior dano sem Steam; troca os lados."
+   },
+   {
+    "id": "blitzcrank-agarrao-no-canto",
+    "name": "Agarrão no canto",
+    "input": "Throw > 66 > 5H > 2S1~S1 > 5H > 2H > j.L > j.L > j.2S2",
+    "difficulty": 2,
+    "resource": "nenhum",
+    "damage": 348,
+    "position": "canto",
+    "situation": "canto",
+    "when": "Depois do agarrão com o rival no canto.",
+    "tip": "Trocar o 5H por 5M é mais fácil. Não funciona em Braum nem em Blitzcrank."
+   },
+   {
+    "id": "blitzcrank-anti-aereo-sem-trocar-de-lado",
+    "name": "Anti-aéreo sem trocar de lado",
+    "input": "2H > dl.j.2H > j.H, 2H > j.2{H} > dl.j.H, 5M > 5H > 2H > j.2H > j.H > j.S1",
+    "difficulty": 3,
+    "resource": "nenhum",
+    "damage": 556,
+    "situation": "anti_aereo",
+    "when": "Quando o 2H acerta e você quer manter o lado.",
+    "tip": "Atrasar também o primeiro j.H ajuda no tempo."
+   },
+   {
+    "id": "blitzcrank-punicao-com-steam",
+    "name": "Punição com Steam",
+    "input": "5H > S2 > S1, dl.2H > dl.j.2H > j.H, 2H > j.2{H}, 5H > 2H > j.2H > j.H > j.S1",
+    "difficulty": 3,
+    "resource": "nenhum",
+    "damage": 625,
+    "situation": "punicao",
+    "when": "Quando o rival erra um golpe grande e há Steam guardado.",
+    "tip": "Atrase o 2H e o j.2H até o rival ficar bem perto do chão."
+   },
+   {
+    "id": "blitzcrank-anti-aereo-dificil",
+    "name": "Anti-aéreo difícil",
+    "input": "2H > j.2{H}, dl.5H > dl.2H > j.M > j.2H > dl.j.H, 2H > j.2H > j.H > j.S1",
+    "difficulty": 3,
+    "resource": "nenhum",
+    "damage": 550,
+    "situation": "anti_aereo",
+    "when": "Quando o 2H acerta e você quer mais dano, sem Steam.",
+    "tip": "Os atrasos seguram o rival o mais baixo possível."
+   }
+  ]
+ },
+ {
+  "id": "braum",
+  "name": "Braum",
+  "archetype": "Bruto",
+  "difficulty": 1,
+  "color": "#8fc4ec",
+  "patch": "2XKO Wiki, página de 19/06/2026",
+  "release": "Lançamento",
+  "summary": "O coração de Freljord é o campeão de mais vida (1100). Com o Unbreakable ativo, os golpes de escudo absorvem um acerto e os especiais ficam bem mais fortes.",
+  "strengths": [
+   "A maior vida do elenco",
+   "Com Unbreakable, os golpes de escudo aguentam um acerto",
+   "O 4S2 segura qualquer ataque e protege quem entra"
+  ],
+  "weaknesses": [
+   "Corre devagar",
+   "Alcance curto",
+   "Sem o Unbreakable, perde boa parte da força"
+  ],
+  "specials": [
+   {
+    "name": "Winter's Bite",
+    "input": "5S1",
+    "note": "Golpe curto; joga na parede quem está no ar."
+   },
+   {
+    "name": "Battering Ram",
+    "input": "5S2",
+    "note": "Investida contra projéteis; segure para ir mais longe."
+   },
+   {
+    "name": "Glacier Breaker",
+    "input": "5S2~S2",
+    "note": "Fecha os combos e ativa o Unbreakable."
+   },
+   {
+    "name": "Leap, Little One",
+    "input": "6S1",
+    "note": "O poro salta no rival; levanta quem levou o 3H."
+   },
+   {
+    "name": "Fight, Mighty One",
+    "input": "2S1",
+    "note": "Agarrão que ativa o Unbreakable."
+   },
+   {
+    "name": "Iceborn Smash",
+    "input": "2S2",
+    "note": "Salta e bate o escudo no chão; ativa o Unbreakable. Já ativo, solta espinhos de gelo."
+   },
+   {
+    "name": "Stand Behind Me",
+    "input": "4S2",
+    "note": "Defesa que segura qualquer ataque."
+   },
+   {
+    "name": "The Braum Baumb",
+    "input": "j.S1",
+    "note": "Queda que levanta o rival do chão."
+   },
+   {
+    "name": "The Great Swing",
+    "input": "j.S2",
+    "note": "Giro do escudo que joga o rival longe."
+   }
+  ],
+  "supers": [
+   {
+    "name": "Glacial Fissure",
+    "input": "Super1",
+    "note": "Ondas de gelo pelo chão."
+   },
+   {
+    "name": "The Heart of the Freljord",
+    "input": "Super2",
+    "note": "Gancho com o escudo, aguenta um acerto."
+   },
+   {
+    "name": "Snax Time",
+    "input": "Ultimate",
+    "note": "Chama os poros."
+   }
+  ],
+  "keyMoves": [
+   {
+    "name": "Concussive Blow",
+    "input": "3M",
+    "note": "Precisa ser defendido em pé; o 2S2 liga depois."
+   },
+   {
+    "name": "Two-Step",
+    "input": "3H",
+    "note": "Dois chutes baixos."
+   },
+   {
+    "name": "Revolving Door",
+    "input": "6H",
+    "note": "Giro longo; segure para bater mais forte."
+   }
+  ],
+  "gamePlan": [
+   "Termine o primeiro combo em S2~S2 para ganhar o Unbreakable.",
+   "Com ele ativo, use o 2H e o 6H para atravessar o golpe do rival.",
+   "De perto, varie 2M (baixo), 3M (em pé) e o agarrão 2S1.",
+   "Contra projéteis, segure o 5S2."
+  ],
+  "combos": [
+   {
+    "id": "braum-ganhar-o-unbreakable",
+    "name": "Ganhar o Unbreakable",
+    "input": "5M > 5H > 5H > S2~S2",
+    "difficulty": 1,
+    "resource": "nenhum",
+    "damage": 297,
+    "situation": "confirmacao",
+    "when": "Quando o 5M acerta em qualquer lugar.",
+    "tip": "Se o Unbreakable já estiver ativo, o fim leva os dois até o canto."
+   },
+   {
+    "id": "braum-anti-aereo-simples",
+    "name": "Anti-aéreo simples",
+    "input": "2H > S1 > 66 > 5M > 6H > S2~S2",
+    "difficulty": 1,
+    "resource": "nenhum",
+    "damage": 396,
+    "situation": "anti_aereo",
+    "when": "Quando o 2H acerta quem pulou.",
+    "tip": "O S1 joga o rival na parede: corra para pegar a volta."
+   },
+   {
+    "id": "braum-meio-de-tela-de-perto",
+    "name": "Meio de tela de perto",
+    "input": "5M > 5H > 2H > 2H > [S2] > 5M > 5H > 5H > S2~S2",
+    "difficulty": 1,
+    "resource": "nenhum",
+    "damage": 439,
+    "situation": "confirmacao",
+    "when": "Quando o 5M acerta de perto.",
+    "tip": "De longe o 2H passa no vazio; aí use a rota com 6H > 3H."
+   },
+   {
+    "id": "braum-canto-simples",
+    "name": "Canto simples",
+    "input": "5M > 5H > S1 > 2M > 5M > 2H > 2H > dl.S2~S2",
+    "difficulty": 1,
+    "resource": "nenhum",
+    "damage": 449,
+    "position": "canto",
+    "situation": "canto",
+    "when": "Rival no canto e o 5M acertou.",
+    "tip": "Trocar o fim por um [S2] segurado dá mais dano, mas é mais difícil."
+   },
+   {
+    "id": "braum-quase-tela-inteira",
+    "name": "Quase tela inteira",
+    "input": "5M > 5H > 6H > 3H > 6S1 > 66 > 5M > 2H > 2H > [S2] > 5M > S2~S2",
+    "difficulty": 2,
+    "resource": "nenhum",
+    "damage": 397,
+    "situation": "confirmacao",
+    "when": "Quando o 5M acerta de longe.",
+    "tip": "O difícil é o tempo da corrida depois do 6S1."
+   },
+   {
+    "id": "braum-unbreakable-para-encher-barra",
+    "name": "Unbreakable para encher barra",
+    "input": "5M > 2M > 5H > 3H > 6S1 > 66 > 5M > 2H > 2H > [S2] > 66 > 5H > 2S2 > S2~S2",
+    "difficulty": 2,
+    "resource": "nenhum",
+    "damage": 460,
+    "situation": "confirmacao",
+    "when": "Com o Unbreakable ativo e o 5M acertando.",
+    "tip": "Usa e recupera o Unbreakable. Aperte o S2~S2 o mais cedo possível."
+   },
+   {
+    "id": "braum-unbreakable-de-canto-a-canto",
+    "name": "Unbreakable de canto a canto",
+    "input": "5M > 5H > 6H > 6H > [S2] > 6[H] > 6[S1] > 66 > 5H > 2S2 > S2~S2",
+    "difficulty": 2,
+    "resource": "nenhum",
+    "damage": 537,
+    "situation": "confirmacao",
+    "when": "Com o Unbreakable ativo, longe do canto.",
+    "tip": "Aperte o segundo 5H logo depois da corrida ou o combo cai."
+   },
+   {
+    "id": "braum-anti-aereo-com-mais-barra",
+    "name": "Anti-aéreo com mais barra",
+    "input": "2H > S1 > 66 > 2H > 2H > [S2] > 5M > S2~S2",
+    "difficulty": 2,
+    "resource": "nenhum",
+    "damage": 461,
+    "situation": "anti_aereo",
+    "when": "Quando o 2H acerta quem pulou, fora do canto.",
+    "tip": "O 2H precisa pegar o rival bem baixo para o [S2] ligar."
+   },
+   {
+    "id": "braum-anti-aereo-no-canto",
+    "name": "Anti-aéreo no canto",
+    "input": "2H~2H > 9jc > j.S2 > 5M > 5H > 2S2 > 5M > S2~S2",
+    "difficulty": 2,
+    "resource": "nenhum",
+    "damage": 483,
+    "position": "canto",
+    "situation": "canto",
+    "when": "Rival no canto, no ar, e o Unbreakable ativo.",
+    "tip": "Aperte o 5M cedo para o S2~S2 do fim ligar."
+   },
+   {
+    "id": "braum-unbreakable-otimizado",
+    "name": "Unbreakable otimizado",
+    "input": "5M > 5H > S1 > 6[H] > 44 > 6[H] > 6[S1] > S1 > 2M > 5M > S2~S2",
+    "difficulty": 3,
+    "resource": "nenhum",
+    "damage": 598,
+    "situation": "confirmacao",
+    "when": "Com o Unbreakable ativo, fora do canto.",
+    "tip": "Atrase um pouco o segundo 6[H] para o 6[S1] ligar."
+   },
+   {
+    "id": "braum-maior-dano-no-meio",
+    "name": "Maior dano no meio",
+    "input": "5M > 5H > S1 > 6[H] > 6[H] > 6[S1] > 6H > S1 > 2H~2H > j.H > j.S1",
+    "difficulty": 3,
+    "resource": "nenhum",
+    "damage": 603,
+    "situation": "confirmacao",
+    "when": "Com o Unbreakable ativo, fora do canto, para acabar com o round.",
+    "tip": "Esta rota não devolve o Unbreakable."
+   },
+   {
+    "id": "braum-maior-dano-no-canto",
+    "name": "Maior dano no canto",
+    "input": "5M > 5H > S1 > 6[H] > 6[H] > 6[S1] > [S2] > 2H > 2H > j.S2 > 6H > S2~S2",
+    "difficulty": 3,
+    "resource": "nenhum",
+    "damage": 618,
+    "position": "canto",
+    "situation": "canto",
+    "when": "Rival no canto e o Unbreakable ativo.",
+    "tip": "São três golpes segurados seguidos: comece a segurar antes de o anterior acabar."
+   }
+  ]
+ },
+ {
+  "id": "caitlyn",
+  "name": "Caitlyn",
+  "archetype": "Longa distância",
+  "difficulty": 2,
+  "color": "#6f86d6",
+  "patch": "2XKO Wiki, página de 15/04/2026",
+  "release": "Janeiro de 2026",
+  "summary": "A xerife de Piltover controla a tela com o rifle, as bolas e as armadilhas. Vence de longe e transforma um tiro em combo inteiro.",
+  "strengths": [
+   "Tiros e armadilhas para cada situação",
+   "O tiro segurado ganha das trocas de projétil",
+   "Converte um tiro ou golpe solto em combo"
+  ],
+  "weaknesses": [
+   "Tiro ou armadilha no vazio deixa você aberta",
+   "Pouca vida (925)",
+   "Os combos pedem tempo certo"
+  ],
+  "specials": [
+   {
+    "name": "Rifle Shot",
+    "input": "5S1",
+    "note": "Tiro reto; segure para carregar."
+   },
+   {
+    "name": "Reload Shot",
+    "input": "5S1~5S1",
+    "note": "Segundo tiro."
+   },
+   {
+    "name": "Closing Shot",
+    "input": "5S1~6S1",
+    "note": "Desliza para a frente e atira."
+   },
+   {
+    "name": "Advancing Roll",
+    "input": "6S1",
+    "note": "Rolamento que passa por baixo de projéteis."
+   },
+   {
+    "name": "Into the Fray",
+    "input": "6S1~L/M/H",
+    "note": "Rasteira na saída do rolamento."
+   },
+   {
+    "name": "Evasive Roll",
+    "input": "4S1",
+    "note": "Rolamento para trás."
+   },
+   {
+    "name": "Skyward Shot",
+    "input": "2S1",
+    "note": "Tiro para cima; segurando, você mira."
+   },
+   {
+    "name": "Bola",
+    "input": "5S2",
+    "note": "Bola que desce girando e segura o espaço."
+   },
+   {
+    "name": "Tactical Dive",
+    "input": "6S2",
+    "note": "Mergulho que precisa ser defendido em pé e quica no ar."
+   },
+   {
+    "name": "Enticing Trap",
+    "input": "2S2",
+    "note": "Armadilha que prende o rival em pé."
+   },
+   {
+    "name": "Bola Boost",
+    "input": "j.4S2",
+    "note": "Atira para trás e avança no ar."
+   }
+  ],
+  "supers": [
+   {
+    "name": "Piltover Peacemaker",
+    "input": "Super1",
+    "note": "Tiro mirado: na cabeça dá mais dano."
+   },
+   {
+    "name": "Enforcer Hexshield",
+    "input": "Super2",
+    "note": "Escudo que protege e reforça os tiros."
+   },
+   {
+    "name": "Ace in the Hole",
+    "input": "Ultimate",
+    "note": "Prende o rival para o tiro perfeito."
+   }
+  ],
+  "keyMoves": [
+   {
+    "name": "Bridge Kick",
+    "input": "4H",
+    "note": "Chute invencível contra golpes do ar; troca os lados."
+   },
+   {
+    "name": "Médio",
+    "input": "5M",
+    "note": "Começa quase todos os combos."
+   },
+   {
+    "name": "Mergulho",
+    "input": "6S2",
+    "note": "Fim de combo que quica o rival."
+   }
+  ],
+  "gamePlan": [
+   "De longe, alterne 5S1 e 2S1 e deixe uma armadilha no caminho.",
+   "Não erre tiro à toa: a volta é lenta.",
+   "Quem chega pulando leva 4H.",
+   "Quando o rival prender na armadilha, corra e comece o combo."
+  ],
+  "combos": [
+   {
+    "id": "caitlyn-primeiro-com-o-rifle",
+    "name": "Primeiro com o rifle",
+    "input": "5M > 5H > 2H > j.H > j.S1 > j.[S1] > 66 > 6S2",
+    "difficulty": 1,
+    "resource": "nenhum",
+    "damage": 331,
+    "situation": "confirmacao",
+    "when": "Quando o 5M acerta de perto.",
+    "tip": "Segure o segundo j.S1 só um pouco e corra logo em seguida."
+   },
+   {
+    "id": "caitlyn-quique-na-parede",
+    "name": "Quique na parede",
+    "input": "5L > 5M > 5H > 2H > 2S1 > 2[S1] > 66 > 5M > 5H > 2H > j.M > j.H > j.S1 > j.S2",
+    "difficulty": 1,
+    "resource": "nenhum",
+    "damage": 316,
+    "situation": "confirmacao",
+    "when": "Quando o 5L acerta no meio da tela.",
+    "tip": "O 2[S1] joga o rival na parede: corra e pegue a volta."
+   },
+   {
+    "id": "caitlyn-armadilha-e-super-1",
+    "name": "Armadilha e Super 1",
+    "input": "2M > 5M > 5H > 9jc > j.M > j.H > j.S1 > j.{S1} > 66 > 5M > 5H > 2H > 9jc > j.H > j.2H > j.2S2 > Super1",
+    "difficulty": 1,
+    "resource": "bar1",
+    "damage": 481,
+    "situation": "confirmacao",
+    "when": "Quando o 2M acerta e há 1 barra.",
+    "tip": "A armadilha segura o rival para o Super: mire na cabeça."
+   },
+   {
+    "id": "caitlyn-rival-em-pe-na-armadilha",
+    "name": "Rival em pé na armadilha",
+    "input": "5M > 5H > 6S1~L > 6S2 > j.2S2 > 66 > 5M > 5H > S1 > S1 > Super1",
+    "difficulty": 1,
+    "resource": "bar1",
+    "damage": 437,
+    "situation": "confirmacao",
+    "when": "Quando o 5H acerta e há 1 barra.",
+    "tip": "O j.2S2 deixa o rival em pé: corra e recomece do 5M."
+   },
+   {
+    "id": "caitlyn-canto-com-super-1",
+    "name": "Canto com Super 1",
+    "input": "5M > 2M > 5H > 2H > 8S2 > 5M > 5H > 2H > 9jc > j.M > j.H > j.S1 > j.S2 > 6S2 > j.2S2 > Super1",
+    "difficulty": 1,
+    "resource": "bar1",
+    "damage": 518,
+    "position": "canto",
+    "situation": "canto",
+    "when": "Rival no canto e 1 barra.",
+    "tip": "O 8S2 sobe e a bola segura o rival para o 5M."
+   },
+   {
+    "id": "caitlyn-canto-com-duas-trocas-de-lado",
+    "name": "Canto com duas trocas de lado",
+    "input": "5L > 5M > 5H > 2H > 9jc > j.H > j.2H > 2S2, 5[H] > 4H > 9jc > j.S1 > j.S2, 6S2 > j.S1 > j.S2, 6S2",
+    "difficulty": 1,
+    "resource": "nenhum",
+    "damage": 345,
+    "position": "canto",
+    "situation": "canto",
+    "when": "Rival no canto, sem gastar barra.",
+    "tip": "Troca os lados duas vezes e o rival continua no canto."
+   },
+   {
+    "id": "caitlyn-sair-do-canto",
+    "name": "Sair do canto",
+    "input": "5L > 5M > 5H > 4H > dl.2S1 > 5[S1] > 5M > 5H > 2H > 9jc > j.M > j.H > j.S1 > j.S2",
+    "difficulty": 2,
+    "resource": "nenhum",
+    "damage": 328,
+    "situation": "confirmacao",
+    "when": "Quando você está no canto e o 5L acerta.",
+    "tip": "O 4H troca os lados. Atrase o 2S1 para o tiro segurado ligar."
+   },
+   {
+    "id": "caitlyn-tiros-curtos-e-escudo",
+    "name": "Tiros curtos e escudo",
+    "input": "2M > 5M > 5H > 9jc > j.M > j.H > j.4S2 > j.H > 5M > 5H > 9jc > j.M > j.2H > j.2S2 > 44 > 6H > 5{S1} > 6{S1} > 5{H} > 6S2 > Super2",
+    "difficulty": 2,
+    "resource": "bar1",
+    "situation": "confirmacao",
+    "when": "Quando o 2M acerta e há 1 barra para o Super 2.",
+    "tip": "A wiki avisa: do lado do jogador 2 esta rota falha por um bug do jogo."
+   },
+   {
+    "id": "caitlyn-tiro-na-cabeca",
+    "name": "Tiro na cabeça",
+    "input": "5L > 5M > 5H > 6S1~L, 2S2, 5[H] > 2[S2] > 5[H] > 5[S1] > 5[S1], OTG 5[S1] > 6S1 > Super1",
+    "difficulty": 2,
+    "resource": "bar1",
+    "damage": 427,
+    "situation": "confirmacao",
+    "when": "Quando o 5L acerta no meio da tela e há 1 barra.",
+    "tip": "O tiro segurado precisa pegar o rival quando ele toca o chão. O dano conta com o Super na cabeça."
+   }
+  ]
+ },
+ {
+  "id": "darius",
+  "name": "Darius",
+  "archetype": "Lutador versátil",
+  "difficulty": 1,
+  "color": "#e05a5a",
+  "patch": "2XKO Wiki, página de 16/06/2026",
+  "release": "Lançamento",
+  "summary": "A mão de Noxus é o melhor começo: golpes enormes, dano alto e comandos simples. Em troca, anda devagar e paga caro por especial errado.",
+  "strengths": [
+   "Bom para quem está começando",
+   "Golpes e especiais de muito alcance",
+   "Dano alto em quase todo acerto",
+   "Defesa boa: anti-aéreo 2S1 e o 3S2 com armadura"
+  ],
+  "weaknesses": [
+   "Lento para alcançar quem foge",
+   "Especial defendido rende punição",
+   "Não mantém a pressão sozinho",
+   "Em nível alto, exige muito fundamento"
+  ],
+  "specials": [
+   {
+    "name": "Apprehend",
+    "input": "5S1",
+    "note": "Puxa o rival e trava as opções de defesa."
+   },
+   {
+    "name": "Skullcrack",
+    "input": "5S1~L",
+    "note": "Cabeçada; deixa o rival aberto para mais golpes."
+   },
+   {
+    "name": "Sunder",
+    "input": "5S1~M",
+    "note": "Corte que deixa o Wound (ferida)."
+   },
+   {
+    "name": "The Hand of Noxus",
+    "input": "5S1~H",
+    "note": "Joga o rival para o outro lado."
+   },
+   {
+    "name": "Coward's Bane",
+    "input": "2S1",
+    "note": "Pega quem está no ar e quica no chão."
+   },
+   {
+    "name": "Apprehend no ar",
+    "input": "j.S1",
+    "note": "Puxa no ar; estende os combos."
+   },
+   {
+    "name": "Decimate",
+    "input": "5S2",
+    "note": "Giro do machado, bom no meio da tela."
+   },
+   {
+    "name": "Lacerate",
+    "input": "5S2~5S2",
+    "note": "Continuação longa, melhor na ponta."
+   },
+   {
+    "name": "Thin Their Ranks",
+    "input": "5S2~6S2",
+    "note": "Continuação que avança e derruba."
+   },
+   {
+    "name": "Break the Line",
+    "input": "6S2",
+    "note": "Avanço com as mesmas continuações."
+   },
+   {
+    "name": "Salted Earth",
+    "input": "2S2",
+    "note": "Onda no chão, lenta."
+   },
+   {
+    "name": "Grievous Wheel",
+    "input": "3S2",
+    "note": "Tem armadura desde o começo."
+   },
+   {
+    "name": "Trifarian Tactics",
+    "input": "j.S2",
+    "note": "Fim dos combos no ar."
+   }
+  ],
+  "supers": [
+   {
+    "name": "Noxian Revolution",
+    "input": "Super1",
+    "note": "Finca o rival no machado e joga para trás."
+   },
+   {
+    "name": "Noxian Might",
+    "input": "Super2",
+    "note": "Corte de quase tela inteira."
+   },
+   {
+    "name": "Noxian Guillotine",
+    "input": "Ultimate",
+    "note": "A execução."
+   }
+  ],
+  "keyMoves": [
+   {
+    "name": "Cut Down",
+    "input": "3M",
+    "note": "Precisa ser defendido em pé; cancela em Super."
+   },
+   {
+    "name": "Cleave",
+    "input": "6H",
+    "note": "Levanta quem está no ar e liga em especial."
+   },
+   {
+    "name": "Hamstring",
+    "input": "3H",
+    "note": "Rasteira longa e segura."
+   }
+  ],
+  "gamePlan": [
+   "Fique na ponta do 5M e do 3H: o alcance é seu.",
+   "Quem pula leva 2H ou 2S1.",
+   "Confirme no 5H antes de usar 5S2 ou 6S2.",
+   "Apertado, o 3S2 atravessa o ataque do rival, mas erra feio se ele esperar."
+  ],
+  "combos": [
+   {
+    "id": "darius-coward-s-bane-e-skullcrack",
+    "name": "Coward's Bane e Skullcrack",
+    "input": "5M > 2H > 2S1 > 5S1~L",
+    "difficulty": 1,
+    "resource": "nenhum",
+    "damage": 370,
+    "situation": "confirmacao",
+    "when": "Quando o 5M acerta de perto.",
+    "tip": "O 2S1 pega o rival no ar e garante o 5S1."
+   },
+   {
+    "id": "darius-puxada-no-ar",
+    "name": "Puxada no ar",
+    "input": "5M > 2H > 9jc > j.H > j.S1 > dl.j.H > 2H > 9jc > j.H > j.S2",
+    "difficulty": 1,
+    "resource": "nenhum",
+    "damage": 431,
+    "situation": "confirmacao",
+    "when": "Quando o 5M acerta de perto e você quer mais dano.",
+    "tip": "Espere o j.S1 puxar antes de apertar o j.H."
+   },
+   {
+    "id": "darius-rota-base-com-ferida",
+    "name": "Rota base com ferida",
+    "input": "5M > 5H > 2H > 9jc > j.H > j.S1 > dl.j.H > 5H > 6H > 2S1 > S1~M",
+    "difficulty": 1,
+    "resource": "nenhum",
+    "damage": 488,
+    "situation": "confirmacao",
+    "when": "Quando o 5M acerta em qualquer lugar.",
+    "tip": "Termina em S1~M, que deixa o Wound no rival."
+   },
+   {
+    "id": "darius-agarrao-no-meio-da-tela",
+    "name": "Agarrão no meio da tela",
+    "input": "Throw > 66 > 2S2",
+    "difficulty": 1,
+    "resource": "nenhum",
+    "damage": 235,
+    "situation": "confirmacao",
+    "when": "Depois do agarrão.",
+    "tip": "Corra e use o 2S2, que pega o rival no chão."
+   },
+   {
+    "id": "darius-skullcrack-no-meio",
+    "name": "Skullcrack no meio",
+    "input": "5M > 5H > 6H > S1~L > 2H > 9jc > j.H > j.S1 > j.H > j.S2",
+    "difficulty": 1,
+    "resource": "nenhum",
+    "damage": 466,
+    "situation": "confirmacao",
+    "when": "Quando o 5M acerta de perto e o 6H ligou.",
+    "tip": "A cabeçada deixa tempo para o 2H."
+   },
+   {
+    "id": "darius-canto-com-break-the-line",
+    "name": "Canto com Break the Line",
+    "input": "5M > 5H > 6S2, 5M > 5H > 6S2~5S2, 5M > 5H > 6S2~6S2",
+    "difficulty": 1,
+    "resource": "nenhum",
+    "damage": 471,
+    "position": "canto",
+    "situation": "canto",
+    "when": "Rival no canto, de perto ou meia distância.",
+    "tip": "De muito longe o 5M não liga depois do 6S2."
+   },
+   {
+    "id": "darius-agarrao-no-canto",
+    "name": "Agarrão no canto",
+    "input": "Throw > 5M > 2M > 5H > 6H > S1~M",
+    "difficulty": 2,
+    "resource": "nenhum",
+    "damage": 324,
+    "position": "canto",
+    "situation": "canto",
+    "when": "Depois do agarrão com o rival no canto.",
+    "tip": "Termina em S1~M para deixar o Wound."
+   },
+   {
+    "id": "darius-anti-aereo-com-limit-strike",
+    "name": "Anti-aéreo com Limit Strike",
+    "input": "2H > 9jc > j.H > j.S1 > dl.j.H > 5H > 6H > 2S1 > 66 > 5H > 6H > 2S1",
+    "difficulty": 2,
+    "resource": "nenhum",
+    "damage": 511,
+    "situation": "anti_aereo",
+    "when": "Quando o 2H acerta quem pulou, em qualquer altura.",
+    "tip": "O segundo 2S1 fecha com o Limit Strike; dá para trocar por um Super."
+   },
+   {
+    "id": "darius-rota-longa-no-meio",
+    "name": "Rota longa no meio",
+    "input": "5M > 5H > 6S2 > 5M > 5H > 6S2~S2 > 66 > 5M > 5H > 6H > 9jc > j.2H > dl.j.H > 5M > 5H > 6H > 2H > 9jc > j.H > j.S2",
+    "difficulty": 2,
+    "resource": "nenhum",
+    "damage": 564,
+    "situation": "confirmacao",
+    "when": "Quando o 5M acerta no meio da tela.",
+    "tip": "Chegue o mais perto possível depois da parede e atrase o j.H."
+   },
+   {
+    "id": "darius-dois-pulos-seguidos",
+    "name": "Dois pulos seguidos",
+    "input": "5M > 5H > 2H > 2S1 > 66 > 5H > 9jc > j.M > j.2H > j.H > 9sj > j.M > j.2H > j.H > 6H > 9jc > j.H > j.S2",
+    "difficulty": 3,
+    "resource": "nenhum",
+    "damage": 547,
+    "situation": "confirmacao",
+    "when": "Quando o 5M acerta e você já domina o super pulo.",
+    "tip": "O segundo pulo é um super pulo: baixo e cima."
+   },
+   {
+    "id": "darius-skullcrack-de-inicio",
+    "name": "Skullcrack de início",
+    "input": "5S1~L > 66 > 5M > 2H > 2S1 > 66 > 5H > 6H > j.L > dl.j.M > dl.j.H > 6H > 9jc > j.L > j.M > j.H > j.S2",
+    "difficulty": 3,
+    "resource": "nenhum",
+    "damage": 531,
+    "situation": "punicao",
+    "when": "Quando o 5S1 pega o rival no meio da tela.",
+    "tip": "Atrase cada golpe da segunda subida para o rival não subir demais."
+   },
+   {
+    "id": "darius-canto-completo",
+    "name": "Canto completo",
+    "input": "5M > 5H > 6S2 > 5M > 5H > 3H > 6S2 > 66 > 5L > 5M > 5H > 6H > 2S2 > 66 > 5M > 5H > 6H > 2S1 > 6S2~6S2 > 2S2",
+    "difficulty": 3,
+    "resource": "nenhum",
+    "damage": 554,
+    "position": "canto",
+    "situation": "canto",
+    "when": "Rival no canto, para o maior dano sem gastar barra.",
+    "tip": "As duas corridas são bem curtas, só um passo."
+   }
+  ]
+ },
+ {
+  "id": "ekko",
+  "name": "Ekko",
+  "archetype": "Troca de lado e tempo",
+  "difficulty": 2,
+  "color": "#4fd6b0",
+  "patch": "2XKO Wiki, página de 25/11/2026",
+  "release": "Lançamento",
+  "summary": "O garoto que quebrou o tempo deixa uma imagem para trás e volta a ela quando quer. Isso troca o lado do ataque e estica combos com muita criatividade.",
+  "strengths": [
+   "Rápido no chão e no ar",
+   "Voltar à imagem troca os lados e reinicia a pressão",
+   "Combina bem com quase todo parceiro",
+   "Muita liberdade para criar combos"
+  ],
+  "weaknesses": [
+   "Vida abaixo da média (925)",
+   "Dano menor: os combos têm muitos acertos",
+   "Exige entender bem o jogo"
+  ],
+  "specials": [
+   {
+    "name": "Timewinder",
+    "input": "5S1",
+    "note": "Projétil que freia no fim do alcance e prende o rival no tempo."
+   },
+   {
+    "name": "Temporal Slip",
+    "input": "6S1",
+    "note": "Três golpes que atravessam o rival; perigoso na defesa."
+   },
+   {
+    "name": "Timewinder Toss",
+    "input": "2S1",
+    "note": "Projétil em arco."
+   },
+   {
+    "name": "Timewinder no ar",
+    "input": "j.S1",
+    "note": "Versão do ar."
+   },
+   {
+    "name": "Chronostrike",
+    "input": "5S2/6S2",
+    "note": "Avanço que deixa a imagem. Segure para a frente para não voltar sem querer."
+   },
+   {
+    "name": "Replay",
+    "input": "5S2~5S2",
+    "note": "Volta à imagem com um golpe que avança."
+   },
+   {
+    "name": "Time's Up",
+    "input": "5S2~2S2",
+    "note": "Volta à imagem com um chute que levanta."
+   },
+   {
+    "name": "Chronoswitch",
+    "input": "5[S2]~5S2",
+    "note": "Só volta à imagem; a próxima ação é sua."
+   },
+   {
+    "name": "Chronobreak",
+    "input": "5[S2]~2S2",
+    "note": "Volta à imagem com uma explosão."
+   },
+   {
+    "name": "Phase Dive",
+    "input": "2S2",
+    "note": "Rolamento que atravessa o rival e deixa a imagem."
+   },
+   {
+    "name": "Chronostrike no ar",
+    "input": "j.S2/j.6S2",
+    "note": "Desce batendo; quica o rival no chão."
+   }
+  ],
+  "supers": [
+   {
+    "name": "Mega Timewinder",
+    "input": "Super1",
+    "note": "Projétil grande que vai e volta."
+   },
+   {
+    "name": "Tangled Timeline",
+    "input": "Super2",
+    "note": "Imagem que dura vários segundos."
+   },
+   {
+    "name": "Attempt #37",
+    "input": "Ultimate",
+    "note": "Avanço; se levar golpe no começo, volta no tempo e pune."
+   }
+  ],
+  "keyMoves": [
+   {
+    "name": "Médio",
+    "input": "5M",
+    "note": "Alcance excelente; muitos acertos ficam longe demais para o 2H."
+   },
+   {
+    "name": "Heel Tap",
+    "input": "3L",
+    "note": "Baixo rápido e longo."
+   },
+   {
+    "name": "Flip It",
+    "input": "3M",
+    "note": "Precisa ser defendido em pé."
+   }
+  ],
+  "gamePlan": [
+   "Use o 5M na ponta do alcance e confirme em 6S2.",
+   "Segure para a frente em todo S2 que não deve voltar.",
+   "Deixe a imagem atrás do rival antes de pressionar.",
+   "Perto, varie 3L, 3M e a volta à imagem."
+  ],
+  "combos": [
+   {
+    "id": "ekko-de-longe-com-super-1",
+    "name": "De longe com Super 1",
+    "input": "5M > 5H > 6S2 > 5S2 > Super1",
+    "difficulty": 1,
+    "resource": "bar1",
+    "damage": 351,
+    "situation": "confirmacao",
+    "when": "Quando o 5M acerta no limite do alcance e há 1 barra.",
+    "tip": "Durante a cinemática, segure para a frente e prepare o dash."
+   },
+   {
+    "id": "ekko-volta-de-perto",
+    "name": "Volta de perto",
+    "input": "5M > 5H > 2H > 9jc > j.M > j.H > j.6S2 > 5M > 5H > 2H > 9jc > j.M > j.H > j.6S2",
+    "difficulty": 1,
+    "resource": "nenhum",
+    "damage": 373,
+    "situation": "confirmacao",
+    "when": "Quando o 5M acerta de perto; serve também depois do 2H anti-aéreo.",
+    "tip": "Segure para a frente no j.S2, para Ekko não voltar à imagem."
+   },
+   {
+    "id": "ekko-chegando-ao-canto",
+    "name": "Chegando ao canto",
+    "input": "5M > 5H > 6S2~5S2, 5L > 5M > 5H > 2H > 9jc > j.M > j.H > j.6S2",
+    "difficulty": 1,
+    "resource": "nenhum",
+    "damage": 370,
+    "position": "canto",
+    "situation": "canto",
+    "when": "Perto do canto, quando o 5M acerta de qualquer distância.",
+    "tip": "O 5L sai assim que Ekko termina o segundo S2."
+   },
+   {
+    "id": "ekko-super-1-no-meio-do-combo",
+    "name": "Super 1 no meio do combo",
+    "input": "5M > 5H > 6S2~5S2 > Super1, 66 > 9jc > j.H > j.6S2, 5M > 5H > 2H > 9jc > j.M > j.H > j.6S2",
+    "difficulty": 1,
+    "resource": "bar1",
+    "damage": 443,
+    "situation": "confirmacao",
+    "when": "Quando o 5M acerta de longe e há 1 barra.",
+    "tip": "Corra durante o Super e pule para pegar o rival na volta."
+   },
+   {
+    "id": "ekko-basico-com-volta-no-tempo",
+    "name": "Básico com volta no tempo",
+    "input": "5M > 5H > 2H > 9jc > j.M > j.H > j.6S2~2S2 > 9jc > j.H > j.6S2",
+    "difficulty": 1,
+    "resource": "nenhum",
+    "damage": 345,
+    "situation": "confirmacao",
+    "when": "Quando o 5M acerta de perto no meio da tela.",
+    "tip": "O ~2S2 volta à imagem e levanta o rival de novo."
+   },
+   {
+    "id": "ekko-volta-no-tempo-no-canto",
+    "name": "Volta no tempo no canto",
+    "input": "5M > 5H > 2H > 9jc > j.M > j.H > j.6S2~2S2 > 9jc > j.6[S2]~j.2S2",
+    "difficulty": 1,
+    "resource": "nenhum",
+    "damage": 357,
+    "position": "canto",
+    "situation": "canto",
+    "when": "Perto do canto, quando o 5M acerta de perto.",
+    "tip": "Espere os quatro acertos do último j.6[S2] antes de voltar."
+   },
+   {
+    "id": "ekko-duas-imagens",
+    "name": "Duas imagens",
+    "input": "5M > 5H > 2H > 9jc > j.M > j.H > j.66 > j.H > j.6S2~dl.2S2 > 9jc > j.6[S2]~S2 > j.M, 5M > 5H > 2H > 9jc > j.H > j.6S2",
+    "difficulty": 2,
+    "resource": "nenhum",
+    "damage": 403,
+    "situation": "confirmacao",
+    "when": "Quando o 5M acerta de perto e você domina a volta à imagem.",
+    "tip": "Atrase o ~2S2 e segure o segundo j.6S2: ele deixa a imagem carregada."
+   },
+   {
+    "id": "ekko-canto-com-duas-voltas",
+    "name": "Canto com duas voltas",
+    "input": "5M > 5H > 6S2~S2, 2L > 2M > 5H > 6S2~2S2 > 6[S2]~2S2, 5H > 2H > 9jc > j.H > j.6S2",
+    "difficulty": 2,
+    "resource": "nenhum",
+    "damage": 423,
+    "position": "canto",
+    "situation": "canto",
+    "when": "Rival no canto e o 5M acertou.",
+    "tip": "Começar a volta com 2L > 2M mantém o rival baixo o bastante para o 6[S2]."
+   },
+   {
+    "id": "ekko-atravessando-a-tela",
+    "name": "Atravessando a tela",
+    "input": "5M > 5H > 2H > 9jc > j.H > j.66 > j.H > j.6S2~dl.1S2 > 5S1, 6[S2]~2S2",
+    "difficulty": 2,
+    "resource": "nenhum",
+    "damage": 384,
+    "situation": "confirmacao",
+    "when": "Quando o 5M acerta no meio da tela e você quer o canto.",
+    "tip": "Espere o rival tocar o chão antes do ~1S2; se estiver perto do canto, pule o 5S1."
+   },
+   {
+    "id": "ekko-agarrao-para-tras-com-imagem",
+    "name": "Agarrão para trás com imagem",
+    "input": "4Throw > 2S2 > 9jc > j.M > j.H > j.6S2~2S2 > 9jc > j.6S2",
+    "difficulty": 2,
+    "resource": "nenhum",
+    "damage": 315,
+    "situation": "confirmacao",
+    "when": "Depois do agarrão para trás, com uma imagem por perto.",
+    "tip": "O 2S2 aqui volta à imagem que já estava na tela."
+   },
+   {
+    "id": "ekko-2h-meio-segurado",
+    "name": "2H meio segurado",
+    "input": "5M > 5H > 2{H} > 5S1, 3S2, 5H > 8jc > j.{H} > j.S1 > S2, 6[S2]~2S2, 5S1, 9jc > j.6S2",
+    "difficulty": 3,
+    "resource": "nenhum",
+    "damage": 466,
+    "situation": "confirmacao",
+    "when": "Quando o 5M acerta no meio da tela, para o maior dano sem barra.",
+    "tip": "O 2{H} pede cerca de 24 quadros segurado e o j.{H}, 18."
+   },
+   {
+    "id": "ekko-2h-meio-segurado-no-canto",
+    "name": "2H meio segurado no canto",
+    "input": "5M > 5H > 2{H} > 3S2, 5H > 2{H} > 7jc > j.S1, 9jc > j.6[S2], 2L > 2M > 5H > 5S1 > 2S2, 6S1",
+    "difficulty": 3,
+    "resource": "nenhum",
+    "damage": 469,
+    "position": "canto",
+    "situation": "canto",
+    "when": "Rival no canto, para o maior dano sem barra.",
+    "tip": "Pule para trás no 7jc para o projétil acertar depois."
+   }
+  ]
+ },
+ {
+  "id": "illaoi",
+  "name": "Illaoi",
+  "archetype": "Bruta",
+  "difficulty": 2,
+  "color": "#e0b048",
+  "patch": "2XKO Wiki, página de 16/07/2026",
+  "release": "Lançamento",
+  "summary": "A sacerdotisa do Kraken planta tentáculos que batem junto com ela. De perto, no canto, com dois tentáculos na tela, é um pesadelo para quem defende.",
+  "strengths": [
+   "Dano alto e muito caminho até o canto",
+   "Pressão de canto entre as melhores do jogo",
+   "Assistências ótimas",
+   "Os tentáculos esticam combos"
+  ],
+  "weaknesses": [
+   "Lenta; sofre com rivais rápidos ou de longe",
+   "Só dois tentáculos por vez, e o rival pode destruí-los"
+  ],
+  "specials": [
+   {
+    "name": "Tentacle Smash",
+    "input": "5S1",
+    "note": "Golpe de quase tela inteira; o tentáculo mais perto bate em seguida."
+   },
+   {
+    "name": "Riptide",
+    "input": "6S1",
+    "note": "Avanço longo; o tentáculo bate em seguida."
+   },
+   {
+    "name": "Cross",
+    "input": "6S1~5S1",
+    "note": "Continuação do Riptide."
+   },
+   {
+    "name": "Prayer of Motion",
+    "input": "4S1",
+    "note": "Manda o tentáculo mais perto bater."
+   },
+   {
+    "name": "Tidal Swing",
+    "input": "2S1",
+    "note": "Golpe diagonal; com tentáculo, quica o rival no chão."
+   },
+   {
+    "name": "Prayer in Stagnation",
+    "input": "1S1",
+    "note": "O tentáculo tenta agarrar quem está em cima dele."
+   },
+   {
+    "name": "Serpent's Tongue",
+    "input": "j.S1",
+    "note": "Dois acertos no ar."
+   },
+   {
+    "name": "Guiding Hand",
+    "input": "5S2",
+    "note": "Avanço rápido que cria um tentáculo."
+   },
+   {
+    "name": "Harsh Lesson",
+    "input": "6S2",
+    "note": "Precisa ser defendido em pé; cria um tentáculo."
+   },
+   {
+    "name": "From the Depths",
+    "input": "2S2",
+    "note": "Baixo que cria um tentáculo."
+   },
+   {
+    "name": "Faith in Motion",
+    "input": "j.S2",
+    "note": "Mergulho que cria um tentáculo."
+   }
+  ],
+  "supers": [
+   {
+    "name": "Crashing Waves",
+    "input": "Super1",
+    "note": "Pega o rival e quica no chão."
+   },
+   {
+    "name": "Wrath of Nagakabouros",
+    "input": "Super2",
+    "note": "Dois tentáculos novos e seis segundos sem limite deles."
+   },
+   {
+    "name": "Test of Spirit",
+    "input": "Ultimate",
+    "note": "Invencível no começo."
+   }
+  ],
+  "keyMoves": [
+   {
+    "name": "Médio agachado",
+    "input": "2M",
+    "note": "Baixo que avança muito."
+   },
+   {
+    "name": "Forte segurado",
+    "input": "2[H]",
+    "note": "Quica o rival; dá para cancelar em pulo."
+   },
+   {
+    "name": "Agarrão",
+    "input": "Throw",
+    "note": "Com um tentáculo na tela, ele segura o rival para o combo."
+   }
+  ],
+  "gamePlan": [
+   "Comece terminando combos em S2: cada um deixa um tentáculo.",
+   "Com dois tentáculos, ande para a frente e use 5S1 ou 6S1.",
+   "No canto, varie 2S2 (baixo), 6S2 (em pé) e o agarrão.",
+   "Contra quem joga longe, avance com 2M e 5S2."
+  ],
+  "combos": [
+   {
+    "id": "illaoi-leve-com-um-tentaculo",
+    "name": "Leve com um tentáculo",
+    "input": "2L > 2M > 5M > 5H > 2H > 9jc > j.M > j.H > j.S2",
+    "difficulty": 1,
+    "resource": "nenhum",
+    "damage": 286,
+    "situation": "confirmacao",
+    "when": "Quando o 2L acerta de perto.",
+    "tip": "O fim em j.S2 deixa um tentáculo na tela."
+   },
+   {
+    "id": "illaoi-leve-no-chao",
+    "name": "Leve no chão",
+    "input": "2L > 2M > 5M > 5H > 6S1~5S1~5S1",
+    "difficulty": 1,
+    "resource": "nenhum",
+    "damage": 287,
+    "situation": "confirmacao",
+    "when": "Quando o 2L acerta e você não quer pular.",
+    "tip": "O Riptide sai em três toques de S1; qualquer Super entra no fim."
+   },
+   {
+    "id": "illaoi-dois-tentaculos-no-canto",
+    "name": "Dois tentáculos no canto",
+    "input": "2M > 5M > 5H > 2S2, 66 > 66 > 5M > 5H > 9jc > j.M > j.H > j.S2",
+    "difficulty": 1,
+    "resource": "nenhum",
+    "damage": 376,
+    "situation": "confirmacao",
+    "when": "Quando o 2M acerta e você quer levar o rival ao canto.",
+    "tip": "São duas corridas seguidas depois do 2S2."
+   },
+   {
+    "id": "illaoi-agarrao-com-tentaculo",
+    "name": "Agarrão com tentáculo",
+    "input": "Throw, 66 > 5M > 5H > 2H > 9jc > j.M > j.H > j.S2",
+    "difficulty": 1,
+    "resource": "nenhum",
+    "damage": 338,
+    "situation": "confirmacao",
+    "when": "Depois do agarrão, com um tentáculo na tela.",
+    "tip": "Espere o tentáculo segurar o rival antes de correr."
+   },
+   {
+    "id": "illaoi-canto-simples",
+    "name": "Canto simples",
+    "input": "5M > 5H > 5S2, 5S1 > dl.5M > 5H > 2H > 9jc > j.M > j.H > j.S2",
+    "difficulty": 1,
+    "resource": "nenhum",
+    "damage": 421,
+    "position": "canto",
+    "situation": "canto",
+    "when": "Rival no canto e o 5M acertou.",
+    "tip": "O 5S2 cria o tentáculo que bate depois do 5S1: espere ele antes do 5M."
+   },
+   {
+    "id": "illaoi-rota-base-facilitada",
+    "name": "Rota base facilitada",
+    "input": "5M > 5H > 2S2, 66 > 5M > 2S1, 5M > 5H > 2H > 9jc > j.M > j.H > j.S2",
+    "difficulty": 2,
+    "resource": "nenhum",
+    "damage": 424,
+    "situation": "confirmacao",
+    "when": "Quando o 5M acerta em qualquer lugar.",
+    "tip": "O tentáculo do 2S1 quica o rival: espere para apertar o 5M."
+   },
+   {
+    "id": "illaoi-de-longe-no-meio",
+    "name": "De longe no meio",
+    "input": "5M > 2M > 5H > 5S2, 5S1 > 4S1 > 66 > 5M > 5H > 2H > 9jc > j.M > j.H > j.S2",
+    "difficulty": 2,
+    "resource": "nenhum",
+    "damage": 426,
+    "situation": "confirmacao",
+    "when": "Quando o 5M acerta longe demais para o 2S2.",
+    "tip": "O 4S1 cancela o 5S1; o 5S1 espera o 5S2 acabar."
+   },
+   {
+    "id": "illaoi-com-2h-segurado",
+    "name": "Com 2H segurado",
+    "input": "2M > 5M > 5H > 2S2, 66 > 66 > 5M > 5H > 9jc > j.L > j.M > j.H > j.S1, 2[H], 2H > 7jc > j.M > j.H > j.S2",
+    "difficulty": 2,
+    "resource": "nenhum",
+    "damage": 461,
+    "situation": "confirmacao",
+    "when": "Quando o 2M acerta e você quer mais dano.",
+    "tip": "Fora do canto, talvez precise de uma corrida curta antes do 2[H]."
+   },
+   {
+    "id": "illaoi-de-canto-a-canto",
+    "name": "De canto a canto",
+    "input": "2M > 5M > 5H > 2S2, 66 > 66 > 5M > 5H > 9jc > j.M > j.H > j.S1, 66 > 5H > 2H > 9jc > j.M > j.H > j.S1, 9sj > j.M > j.H > j.S2",
+    "difficulty": 2,
+    "resource": "nenhum",
+    "damage": 502,
+    "situation": "confirmacao",
+    "when": "Quando o 2M acerta e já há um tentáculo na tela.",
+    "tip": "O último pulo é um super pulo: baixo e cima."
+   },
+   {
+    "id": "illaoi-canto-com-tentaculo",
+    "name": "Canto com tentáculo",
+    "input": "2M > 5M > 5H > 5S2, dl.2M > 5M > 5H > 9jc > j.M > j.H > j.S1, 5H > 2H > 9jc > j.M > j.H > j.S1, 9sj > j.M > j.H > j.S2",
+    "difficulty": 2,
+    "resource": "nenhum",
+    "damage": 502,
+    "position": "canto",
+    "situation": "canto",
+    "when": "Rival no canto e já há um tentáculo na tela.",
+    "tip": "É dano alto sem gastar barra e sem tempo muito apertado."
+   },
+   {
+    "id": "illaoi-super-2-e-tentaculos",
+    "name": "Super 2 e tentáculos",
+    "input": "5M > 5H > 5S2 > Super2, 2M > 5H > 9jc > dl.j.2[H], dl.5M > 5H, 5M > 5H > 7jc > j.M > j.H, 2H > 7jc > j.M > j.S2",
+    "difficulty": 3,
+    "resource": "bar1",
+    "damage": 551,
+    "situation": "confirmacao",
+    "when": "Quando o 5M acerta fora do canto e há 1 barra.",
+    "tip": "Espere ficar em cima do rival para começar a segurar o j.2[H]."
+   },
+   {
+    "id": "illaoi-canto-sem-barra",
+    "name": "Canto sem barra",
+    "input": "2M > 5M > 5H > 2S2, 66 > dl.5H > 2H > 9jc > j.LLLL > j.S2 > 5H > 9jc > j.M > j.S1, 5H > 2S1 > 2[H] > 9jc > j.H > j.S2",
+    "difficulty": 3,
+    "resource": "nenhum",
+    "damage": 533,
+    "position": "canto",
+    "situation": "canto",
+    "when": "Rival no canto, sem tentáculo e sem gastar barra.",
+    "tip": "O difícil é a altura: chegue bem perto antes do 5H atrasado."
+   }
+  ]
+ },
+ {
+  "id": "jinx",
+  "name": "Jinx",
+  "archetype": "Longa distância",
+  "difficulty": 1,
+  "color": "#f0499f",
+  "patch": "2XKO Wiki, página de 29/01/2026",
+  "release": "Lançamento",
+  "summary": "Tiros, foguetes e mordedores: Jinx enche a tela e prepara armadilha quando o rival cai. Com barra, o dano sobe muito.",
+  "strengths": [
+   "Leva o rival até o canto com facilidade",
+   "Armadilhas fortes quando o rival está caído",
+   "Muito dano com barra",
+   "Converte quase todo poke e agarrão"
+  ],
+  "weaknesses": [
+   "Corrida lenta",
+   "Depende da assistência para abrir a defesa",
+   "Sofre sem barra contra quem atravessa projétil"
+  ],
+  "specials": [
+   {
+    "name": "Pow Pow P-Pow!",
+    "input": "5S1",
+    "note": "Rajada reta; cancela em S2 ou sobe a mira."
+   },
+   {
+    "name": "Pow Pow Up-Up!",
+    "input": "4S1",
+    "note": "Rajada para cima."
+   },
+   {
+    "name": "Flame Chompers!",
+    "input": "6S1",
+    "note": "Armadilha que pula aos pés de Jinx."
+   },
+   {
+    "name": "Fly Clappy, Fly!",
+    "input": "2S1",
+    "note": "Projétil lento que muda conforme o golpe que o acerta."
+   },
+   {
+    "name": "Pow Pow P-Pow! no ar",
+    "input": "j.S1",
+    "note": "Segura Jinx no ar um instante."
+   },
+   {
+    "name": "Fishbones!",
+    "input": "5S2",
+    "note": "Foguete de tela cheia."
+   },
+   {
+    "name": "Fishbones, Hop!",
+    "input": "2S2",
+    "note": "Foguete no chão; Jinx sobe junto."
+   },
+   {
+    "name": "Zap!",
+    "input": "4S2/3S2",
+    "note": "Tiro elétrico; precisa da carga cheia."
+   },
+   {
+    "name": "Fishbones! no ar",
+    "input": "j.S2",
+    "note": "Foguete reto no ar."
+   },
+   {
+    "name": "Fishbones, Hop! no ar",
+    "input": "j.2S2",
+    "note": "Foguete em diagonal; estende combos."
+   }
+  ],
+  "supers": [
+   {
+    "name": "P'Choo Bang Pew Pew Boom Boom",
+    "input": "Super1",
+    "note": "Projétil que explode em vários."
+   },
+   {
+    "name": "Zaaaapp!",
+    "input": "Super2",
+    "note": "Raio reto que dá para mirar."
+   },
+   {
+    "name": "Super Mega Death Rocket Monkey Cannon!",
+    "input": "Ultimate",
+    "note": "O foguetão cai onde o rival está."
+   }
+  ],
+  "keyMoves": [
+   {
+    "name": "Médio",
+    "input": "5M",
+    "note": "Alcance sem expor o corpo de Jinx."
+   },
+   {
+    "name": "Watch Your Feet!",
+    "input": "66M",
+    "note": "Golpe de corrida que ganha a troca no meio da tela."
+   },
+   {
+    "name": "Watch This!",
+    "input": "4H",
+    "note": "Chute que serve de anti-aéreo."
+   }
+  ],
+  "gamePlan": [
+   "Segure o espaço com 5M, 5S1 e foguetes.",
+   "Quem pula leva 4H ou 2H.",
+   "Depois de derrubar, solte o 6S1 ou o 2S1 em cima do rival.",
+   "Guarde a carga do Zap! para estender um combo de longe."
+  ],
+  "combos": [
+   {
+    "id": "jinx-leve-no-chao",
+    "name": "Leve no chão",
+    "input": "5L > 5M > 5H > [S1] > S2",
+    "difficulty": 1,
+    "resource": "nenhum",
+    "damage": 248,
+    "situation": "confirmacao",
+    "when": "Quando o 5L acerta.",
+    "tip": "Segure o S1 até o fim: empurra o rival para longe."
+   },
+   {
+    "id": "jinx-leve-com-super-1",
+    "name": "Leve com Super 1",
+    "input": "5L > 5M > 5H > [S1]~8 > Super1",
+    "difficulty": 1,
+    "resource": "bar1",
+    "damage": 345,
+    "situation": "confirmacao",
+    "when": "Quando o 5L acerta e há 1 barra.",
+    "tip": "Durante a rajada, segure para cima para subir a mira."
+   },
+   {
+    "id": "jinx-leve-no-ar",
+    "name": "Leve no ar",
+    "input": "5L > 5M > 2H > 9jc > j.M > j.H > j.2H, j.2H",
+    "difficulty": 1,
+    "resource": "nenhum",
+    "damage": 268,
+    "situation": "confirmacao",
+    "when": "Quando o 5L acerta de perto.",
+    "tip": "Os dois j.2H seguidos fecham com o Limit Strike."
+   },
+   {
+    "id": "jinx-comeco-por-baixo",
+    "name": "Começo por baixo",
+    "input": "2L > 5M > 2H > 9jc > j.H > j.2H > dl.j.H > 5H > 2H > j.[H]",
+    "difficulty": 1,
+    "resource": "nenhum",
+    "damage": 309,
+    "situation": "confirmacao",
+    "when": "Quando o 2L pega o rival defendendo em pé.",
+    "tip": "O fim em j.[H] deixa tempo para preparar o 2S1."
+   },
+   {
+    "id": "jinx-zap-para-continuar",
+    "name": "Zap! para continuar",
+    "input": "5M > 5H > 5[S1] > 4S2, 66M > 2H > j.H > j.2H, j.[H]",
+    "difficulty": 1,
+    "resource": "nenhum",
+    "damage": 351,
+    "situation": "confirmacao",
+    "when": "Quando o 5M acerta longe do alcance do 2H e a carga está cheia.",
+    "tip": "O 4S2 segura o rival: corra e use o 66M."
+   },
+   {
+    "id": "jinx-dois-foguetes-no-ar",
+    "name": "Dois foguetes no ar",
+    "input": "5M > 5H > 2H > j.H > j.2H, j.2S2, j.S2, 3H",
+    "difficulty": 1,
+    "resource": "nenhum",
+    "damage": 391,
+    "situation": "confirmacao",
+    "when": "Quando o 5M acerta de perto.",
+    "tip": "Espere o foguete do j.2S2 acertar antes do j.S2."
+   },
+   {
+    "id": "jinx-zap-de-longe",
+    "name": "Zap! de longe",
+    "input": "5M > 5H > 5[S1] > 3S2 > j.H, 5M > 2H, j.H > j.2H, j.[H]",
+    "difficulty": 2,
+    "resource": "nenhum",
+    "damage": 365,
+    "situation": "confirmacao",
+    "when": "No meio da tela, com o 5M na ponta do alcance.",
+    "tip": "Só funciona se o primeiro 5M acertar quase no limite."
+   },
+   {
+    "id": "jinx-foguetes-com-troca-de-lado",
+    "name": "Foguetes com troca de lado",
+    "input": "5M > 5H > 2H > j.H > j.2H, j.2S2, j.S2, 2H, j.[H]",
+    "difficulty": 2,
+    "resource": "nenhum",
+    "damage": 403,
+    "situation": "confirmacao",
+    "when": "Quando o 5M acerta e você quer sair do canto.",
+    "tip": "No canto, atrase o 2H; fora dele, a rota troca os lados."
+   },
+   {
+    "id": "jinx-foguetes-e-limit-strike",
+    "name": "Foguetes e Limit Strike",
+    "input": "5M > 5H > 2H > j.M > j.H > j.2H, j.2S2, j.S2, dl.j.M > j.H > j.2H",
+    "difficulty": 2,
+    "resource": "nenhum",
+    "damage": 411,
+    "situation": "confirmacao",
+    "when": "Quando o 5M acerta de perto e você quer mais dano.",
+    "tip": "O atraso do j.M pode virar uma corrida curta."
+   },
+   {
+    "id": "jinx-volta-com-2h",
+    "name": "Volta com 2H",
+    "input": "5M > 5H > 2H > j.H > j.2H, j.2S2, j.H, 2H > j.H",
+    "difficulty": 2,
+    "resource": "nenhum",
+    "damage": 431,
+    "situation": "confirmacao",
+    "when": "Quando o 5M acerta de perto, para o maior dano sem barra.",
+    "tip": "A wiki não diz a dificuldade: o tempo do último 2H é apertado."
+   },
+   {
+    "id": "jinx-agarrao-no-canto",
+    "name": "Agarrão no canto",
+    "input": "Throw, j.2S2, j.M, 2H, j.H > j.2H, j.[H]",
+    "difficulty": 2,
+    "resource": "nenhum",
+    "damage": 320,
+    "position": "canto",
+    "situation": "canto",
+    "when": "Depois do agarrão com o rival no canto.",
+    "tip": "O foguete do j.2S2 pega o rival no chão."
+   },
+   {
+    "id": "jinx-anti-aereo-so-com-foguetes",
+    "name": "Anti-aéreo só com foguetes",
+    "input": "2H > j.2S2 > j.S2 > j.H > j.S2 > j.H > j.H > j.2H > j.[H]",
+    "difficulty": 3,
+    "resource": "nenhum",
+    "damage": 376,
+    "situation": "anti_aereo",
+    "when": "Quando o 2H acerta quem pulou.",
+    "tip": "Atrase tudo depois do 2H o máximo que der; o último pulo é um super pulo."
+   }
+  ]
+ },
+ {
+  "id": "lux",
+  "name": "Lux",
+  "archetype": "Lutadora versátil",
+  "difficulty": 1,
+  "color": "#e9c94f",
+  "patch": "2XKO Wiki, página de 01/11/2026",
+  "release": "Setembro de 2026",
+  "summary": "A dama da luz tem um pouco de tudo: projétil, laser, mergulho e um golpe invencível. É fácil de entender e ainda rende treino por muito tempo.",
+  "strengths": [
+   "Comandos simples e golpes para tudo",
+   "Fácil de pegar: fundamentos já bastam",
+   "O 3S2 é um golpe invencível",
+   "Rotas avançadas para quem quer mais"
+  ],
+  "weaknesses": [
+   "Os golpes altos e baixos dela dão para ver e defender",
+   "O melhor dano pede corridas curtas e tempo certo"
+  ],
+  "specials": [
+   {
+    "name": "Twinkle Spark",
+    "input": "5S1",
+    "note": "Esfera de luz reta; sai no ar também."
+   },
+   {
+    "name": "Shining Spark",
+    "input": "5[S1]",
+    "note": "Laser de tela cheia que joga na parede."
+   },
+   {
+    "name": "Rainbow Rain",
+    "input": "2S1",
+    "note": "Bastão que viaja e solta um raio."
+   },
+   {
+    "name": "Shimmer Rush",
+    "input": "5S2",
+    "note": "Avanço de vários acertos; derruba."
+   },
+   {
+    "name": "Glitter Dive",
+    "input": "j.S2",
+    "note": "Mergulho de dois acertos."
+   },
+   {
+    "name": "Light Geyser",
+    "input": "2S2",
+    "note": "Pega o rival caído."
+   },
+   {
+    "name": "Radiant Heart",
+    "input": "3S2",
+    "note": "Invencível; desliga as assistências."
+   }
+  ],
+  "supers": [
+   {
+    "name": "Final Spark",
+    "input": "Super1",
+    "note": "Laser que dá para mirar. Segure S1 para gastar mais barras."
+   },
+   {
+    "name": "Lucent Singularity",
+    "input": "Super2",
+    "note": "Prisma com cinco explosões."
+   },
+   {
+    "name": "Brilliant Revelation",
+    "input": "Ultimate",
+    "note": "Raios que seguem o rival."
+   }
+  ],
+  "keyMoves": [
+   {
+    "name": "Sweep",
+    "input": "3H",
+    "note": "Baixo que passa por baixo de golpes altos."
+   },
+   {
+    "name": "Sparkle Hop",
+    "input": "66H",
+    "note": "Sobe na varinha e já pode atacar no ar."
+   },
+   {
+    "name": "Dash no ar",
+    "input": "j.66",
+    "note": "Sobe em diagonal."
+   }
+  ],
+  "gamePlan": [
+   "Use 5S1 e 2S1 para o rival pular ou parar.",
+   "Quem pula leva 2H; apertada, use o 3S2.",
+   "De perto, varie golpe e agarrão: o agarrão rende combo.",
+   "Termine em 5S2 ou j.[S2] para o rival cair perto de você."
+  ],
+  "combos": [
+   {
+    "id": "lux-primeiro-combo",
+    "name": "Primeiro combo",
+    "input": "5M > 5H > 2H > 9jc > j.M > j.H > j.[S2]",
+    "difficulty": 1,
+    "resource": "nenhum",
+    "damage": 319,
+    "situation": "confirmacao",
+    "when": "Quando o 5M acerta de perto.",
+    "tip": "Segure o último S2 até acertar os dois golpes."
+   },
+   {
+    "id": "lux-primeiro-combo-com-super-1",
+    "name": "Primeiro combo com Super 1",
+    "input": "5M > 5H > 2H > 9jc > j.M > j.H > j.[S2] > Super1",
+    "difficulty": 1,
+    "resource": "bar1",
+    "damage": 409,
+    "situation": "confirmacao",
+    "when": "A mesma rota, com 1 barra para fechar.",
+    "tip": "Mire o Super 1 para baixo: o rival está caindo."
+   },
+   {
+    "id": "lux-limit-strike-facil",
+    "name": "Limit Strike fácil",
+    "input": "5M > 5H > 2H > 9jc > j.[H], 5S2",
+    "difficulty": 1,
+    "resource": "nenhum",
+    "damage": 323,
+    "situation": "confirmacao",
+    "when": "Quando o 5M acerta e você quer encher a barra.",
+    "tip": "Fora do canto, o pulo troca os lados."
+   },
+   {
+    "id": "lux-agarrao-com-super-1",
+    "name": "Agarrão com Super 1",
+    "input": "Throw, 2S2 > Super1",
+    "difficulty": 1,
+    "resource": "bar1",
+    "damage": 330,
+    "situation": "confirmacao",
+    "when": "Depois do agarrão para a frente, com 1 barra.",
+    "tip": "O 2S2 pega o rival no chão: pode apertar algumas vezes."
+   },
+   {
+    "id": "lux-agarrao-com-ultimate",
+    "name": "Agarrão com Ultimate",
+    "input": "Throw, 2S2 > Ultimate",
+    "difficulty": 1,
+    "resource": "bar3",
+    "damage": 504,
+    "situation": "punicao",
+    "when": "Depois do agarrão, com 3 barras, para fechar o round.",
+    "tip": "Sem o 2S2, perde uns 50 de dano."
+   },
+   {
+    "id": "lux-rota-base-sem-corrida",
+    "name": "Rota base sem corrida",
+    "input": "5M > 5H > 3H > dl.2S2 > 5M > 5H > 2H > j.H > j.S2~dl.S2, dl.j.[H] > 5S2",
+    "difficulty": 1,
+    "resource": "nenhum",
+    "damage": 432,
+    "situation": "confirmacao",
+    "when": "Quando o 5M acerta em qualquer lugar.",
+    "tip": "Deixe o rival quicar no chão depois do 3H antes do 2S2."
+   },
+   {
+    "id": "lux-a-rota-da-lux",
+    "name": "A rota da Lux",
+    "input": "5M > 5H > 2S2, 5H > 3H > 2S1, 66 > 5L > 5M > 5H, 2H > j.H > j.S2~dl.S2, dl.j.[H] > 5S2",
+    "difficulty": 2,
+    "resource": "nenhum",
+    "damage": 467,
+    "situation": "confirmacao",
+    "when": "Quando o 5M acerta: se for aprender uma só, aprenda esta.",
+    "tip": "O 2H não cancela o 5H: espere o raio do 2S1 terminar."
+   },
+   {
+    "id": "lux-laser-na-parede",
+    "name": "Laser na parede",
+    "input": "5M > 5H > 2S2, 5H > 3H > 2S1, 66 > 5L > 5M > 5H > 5[S1], 2[S1] > 2S2 > 9jc > j.[H]",
+    "difficulty": 2,
+    "resource": "nenhum",
+    "damage": 467,
+    "situation": "confirmacao",
+    "when": "Quando o 5M acerta no meio da tela, longe do canto.",
+    "tip": "Depois do 2[S1], segure o pulo para a frente e o j.[H] sai no tempo certo."
+   }
+  ]
+ },
+ {
+  "id": "samira",
+  "name": "Samira",
+  "archetype": "Agressiva e veloz",
+  "difficulty": 2,
+  "color": "#c99a4a",
+  "patch": "2XKO Wiki, página de 24/11/2026",
+  "release": "Outubro de 2026",
+  "summary": "Rainha do estilo: encadeia tiros e espada quase sem limite. Cada especial que acerta sobe o estilo, de D a S: no A os S2 melhoram, no S tudo dá 15% a mais de dano.",
+  "strengths": [
+   "Combos muito abertos, com espaço para inventar",
+   "Rápida, com corrida longa e impulso no ar",
+   "Limit Strike fácil com 6S1 e 6S2~S2"
+  ],
+  "weaknesses": [
+   "Pouco dano com o estilo baixo",
+   "As assistências têm pouco alcance",
+   "Confirmar é fácil; aproveitar tudo é difícil"
+  ],
+  "specials": [
+   {
+    "name": "Thorn",
+    "input": "5S1",
+    "note": "Avança atirando."
+   },
+   {
+    "name": "Twin Thorn",
+    "input": "5S1~S1",
+    "note": "Segundo tiro, girando."
+   },
+   {
+    "name": "Wild Hunt",
+    "input": "6S1",
+    "note": "Mergulho que quica o rival no chão."
+   },
+   {
+    "name": "Skidding Rose",
+    "input": "3S1",
+    "note": "Desliza atirando para cima; levanta."
+   },
+   {
+    "name": "Dune Sweeper",
+    "input": "2S1",
+    "note": "Tiro duplo; o primeiro é baixo."
+   },
+   {
+    "name": "Black Blossom",
+    "input": "1S1",
+    "note": "Explosivo para cima, contra quem pula."
+   },
+   {
+    "name": "Elusive Blossom",
+    "input": "4S1",
+    "note": "Mortal para trás com explosivo."
+   },
+   {
+    "name": "Sky Hunt",
+    "input": "j.S1",
+    "note": "Mergulho com a espada."
+   },
+   {
+    "name": "Blazing Thorns",
+    "input": "5S2",
+    "note": "Rajada; aperte S2 várias vezes."
+   },
+   {
+    "name": "Vanquisher",
+    "input": "6S2",
+    "note": "Estocada que avança."
+   },
+   {
+    "name": "Vanquisher, continuação",
+    "input": "6S2~S2",
+    "note": "Explosão na frente."
+   },
+   {
+    "name": "Blade Whirl",
+    "input": "2S2",
+    "note": "Sobe girando a espada."
+   },
+   {
+    "name": "Blaze Through",
+    "input": "4S2",
+    "note": "Atravessa o rival e joga no ar; dá para segurar."
+   },
+   {
+    "name": "Dual Flip",
+    "input": "j.S2",
+    "note": "Dois tiros que param Samira no ar."
+   },
+   {
+    "name": "Scarlet Storm",
+    "input": "j.2S2",
+    "note": "Chuva de tiros até o chão."
+   },
+   {
+    "name": "Pocket Change",
+    "input": "222",
+    "note": "Joga uma moeda; sobe muito o estilo."
+   }
+  ],
+  "supers": [
+   {
+    "name": "Let's Dance!",
+    "input": "Super1",
+    "note": "Sequência que sobe o estilo."
+   },
+   {
+    "name": "Desert Zenith",
+    "input": "Super2",
+    "note": "Vários acertos; bom para dano."
+   },
+   {
+    "name": "Last Bloom Of The Rose",
+    "input": "Ultimate",
+    "note": "Mais forte no estilo S."
+   }
+  ],
+  "keyMoves": [
+   {
+    "name": "Médio",
+    "input": "5M",
+    "note": "Longo; começa quase tudo."
+   },
+   {
+    "name": "Impulso no ar",
+    "input": "j.66",
+    "note": "Um salto curto para a frente no ar."
+   },
+   {
+    "name": "Forte",
+    "input": "5H",
+    "note": "Alcance longo no meio da tela."
+   }
+  ],
+  "gamePlan": [
+   "Encadeie até três S1 e cancele em qualquer S2: cada especial que acerta sobe o estilo.",
+   "Use o 5M e o 5H de longe e confirme em 5S1~S1.",
+   "Com o rival longe, jogue a moeda (222).",
+   "Quem pula leva 1S1 ou 2H."
+  ],
+  "combos": [
+   {
+    "id": "samira-primeiro-combo",
+    "name": "Primeiro combo",
+    "input": "5L > 5M > 2H > 9jc > j.L > j.M > j.H > j.S1",
+    "difficulty": 1,
+    "resource": "nenhum",
+    "damage": 211,
+    "situation": "confirmacao",
+    "when": "Quando o 5L acerta de perto.",
+    "tip": "Começar com 5M ou 2H dá mais dano."
+   },
+   {
+    "id": "samira-espada-e-chuva-de-tiros",
+    "name": "Espada e chuva de tiros",
+    "input": "5L > 5M > 2S2 > j.S2 > 2H > 9jc > j.H > j.2S2 > 6S1 > 6S2~S2",
+    "difficulty": 1,
+    "resource": "nenhum",
+    "damage": 331,
+    "situation": "confirmacao",
+    "when": "Quando o 5L acerta de perto.",
+    "tip": "Para fechar com Super, pare no 6S2 e cancele."
+   },
+   {
+    "id": "samira-sequencia-de-s1",
+    "name": "Sequência de S1",
+    "input": "5L > 5M > 5H > 3S1 > S1~S1 > 1S1 > 2S2 > j.2S2 > 6S1 > 2S2 > j.2S2 > 6S1",
+    "difficulty": 1,
+    "resource": "nenhum",
+    "situation": "confirmacao",
+    "when": "Quando o 5L acerta e você quer subir o estilo.",
+    "tip": "Cada S1 cancela no próximo: mude só a direção."
+   },
+   {
+    "id": "samira-subida-com-j-h",
+    "name": "Subida com j.H",
+    "input": "5M > 5H > 2H > 9jc > j.{H} > 66 > j.{H} > 2H > 9jc > j.{H} > 66 > j.{H} > j.S1 > 4S1 > 2S2 > j.2S2 > j.2S2 > 6S1",
+    "difficulty": 1,
+    "resource": "nenhum",
+    "situation": "confirmacao",
+    "when": "Quando o 5M acerta de perto.",
+    "tip": "Segure um pouco cada j.H para cair a tempo. Sobe o estilo em 1."
+   },
+   {
+    "id": "samira-punicao-com-6s1",
+    "name": "Punição com 6S1",
+    "input": "6S1 > 4S1 > 66 > 5H > 2H > j.{H} > j.66 > j.H > j.2H > j.2S2 > 6S1",
+    "difficulty": 1,
+    "resource": "nenhum",
+    "situation": "punicao",
+    "when": "Quando o 6S1 acerta: o rival quica no chão.",
+    "tip": "Fecha com o Limit Strike."
+   },
+   {
+    "id": "samira-atravessando-o-rival",
+    "name": "Atravessando o rival",
+    "input": "5M > 5H > 5S1~S1 > 2S1 > 3S1 > 4[S2] > 66 > 5H > 2H > j.M > j.H > j.2H > j.2S2 > 6S1 > 4S1 > 2S2 > j.2S2 > 6S1",
+    "difficulty": 1,
+    "resource": "nenhum",
+    "damage": 432,
+    "situation": "confirmacao",
+    "when": "Quando o 5M acerta: sobe o estilo em 2.",
+    "tip": "Segure o 4S2 para ele atravessar e deixar tempo de correr."
+   },
+   {
+    "id": "samira-tela-inteira",
+    "name": "Tela inteira",
+    "input": "5M > 5H > 5S1~S1 > 3S1 > 1S1 > 66 > 5M > 9jc > j.M > j.{H} > j.66 > j.S2 > 4S2 > 66 > 2S1 > 2S2 > j.2S2 > 6S1 > 6S2~S2",
+    "difficulty": 2,
+    "resource": "nenhum",
+    "damage": 421,
+    "situation": "confirmacao",
+    "when": "Quando o 5M acerta fora do canto.",
+    "tip": "No canto a corrida não funciona: atrase o 5M no lugar dela."
+   },
+   {
+    "id": "samira-tela-inteira-com-4s1",
+    "name": "Tela inteira com 4S1",
+    "input": "5M > 5H > 5S1~S1 > 3S1 > 1S1 > 66 > 5M > 9jc > j.M > j.{H} > j.66 > j.S2 > 4S2 > 66 > 4S1 > 2S2 > j.2S2 > 6S1 > dl.4S1 > 6S2~S2",
+    "difficulty": 2,
+    "resource": "nenhum",
+    "damage": 434,
+    "situation": "confirmacao",
+    "when": "Quando o 5M acerta fora do canto, para subir mais o estilo.",
+    "tip": "Contra alguns campeões, atrase o 6S2~S2 do fim."
+   },
+   {
+    "id": "samira-canto",
+    "name": "Canto",
+    "input": "5M > 5H > S1~S1 > 3S1 > 4S1 > 66 > 5M > 5H > S2 > 5M > 5H > 4S2 > 66 > j.2H > j.S2 > 2S2 > j.2S2 > 6S1 > dl.4S1 > 6S2~S2",
+    "difficulty": 2,
+    "resource": "nenhum",
+    "damage": 461,
+    "position": "canto",
+    "situation": "canto",
+    "when": "Rival no canto e o 5M acertou.",
+    "tip": "Dá para trocar o ~S2 do fim por um Super."
+   },
+   {
+    "id": "samira-muitos-especiais",
+    "name": "Muitos especiais",
+    "input": "5M > 5H > 5S1~S1 > 3S1 > 1S1 > 66 > 9jc > j.M > j.{H} > 5S2 > 5M > 2S1 > 4S2 > 4S1 > 4S2 > 2S2 > j.2S2 > 6S1 > dl.4S1 > 6S2~S2",
+    "difficulty": 2,
+    "resource": "nenhum",
+    "situation": "confirmacao",
+    "when": "Quando o 5M acerta e você quer subir o estilo em 3.",
+    "tip": "São muitos especiais seguidos: decore primeiro os três S1 do começo."
+   },
+   {
+    "id": "samira-estilo-no-maximo",
+    "name": "Estilo no máximo",
+    "input": "5L > 5M > 5H > 5S1~S1 > 3S1 > 1S1 > 66 > 9jc > j.M > j.{H} > j.66 > dl.j.S2 > 66 > 2S1 > 4S2 > 66 > 4S1 > 4S2 > 2S2 > j.2S2 > 6S1 > dl.4S1 > 6S2~S2",
+    "difficulty": 3,
+    "resource": "nenhum",
+    "situation": "confirmacao",
+    "when": "Quando o 5L acerta: sobe o estilo em 3 e atravessa a tela.",
+    "tip": "Com barra, pare no 6S2: Super 1 sobe mais um nível, Super 2 dá mais dano."
+   }
+  ]
+ },
+ {
+  "id": "senna",
+  "name": "Senna",
+  "archetype": "Duas formas",
+  "difficulty": 2,
+  "color": "#7fcfc0",
+  "patch": "2XKO Wiki, página de 16/09/2026",
+  "release": "Junho de 2026",
+  "summary": "A Redentora joga em duas formas: humana, com o canhão de longe, e espectral (Wraith), que voa para cima do rival. Alternar as duas no combo é o segredo.",
+  "strengths": [
+   "Joga de longe e de perto",
+   "Assistências ótimas, com raio de tela cheia",
+   "Os projéteis seguram quem quer pular"
+  ],
+  "weaknesses": [
+   "A forma Wraith gasta uma barra própria",
+   "Os combos altos trocam de forma no meio"
+  ],
+  "specials": [
+   {
+    "name": "Piercing Light",
+    "input": "5S1",
+    "note": "Batida com o canhão e raio de longe."
+   },
+   {
+    "name": "Piercing Light para cima",
+    "input": "2S1",
+    "note": "Raio em diagonal."
+   },
+   {
+    "name": "Piercing Light no ar",
+    "input": "j.S1/j.2S1",
+    "note": "Raio reto ou para baixo."
+   },
+   {
+    "name": "Wraith Shift",
+    "input": "3S2",
+    "note": "Vira Wraith; também sai com S2 durante o S1."
+   },
+   {
+    "name": "End Seeker",
+    "input": "5S2",
+    "note": "Névoa que corre pelo chão e sobe quando você solta."
+   },
+   {
+    "name": "Final Embrace",
+    "input": "2S2",
+    "note": "Granada que prende; o raio detona."
+   },
+   {
+    "name": "Last Grasp",
+    "input": "6S2",
+    "note": "Puxa Senna para cima do rival."
+   },
+   {
+    "name": "Soul Storm",
+    "input": "j.S2",
+    "note": "Almas que jogam o rival no chão."
+   },
+   {
+    "name": "Wraith Dive (Wraith)",
+    "input": "S1",
+    "note": "Mergulho que segue o rival."
+   },
+   {
+    "name": "Wraith Vortex (Wraith)",
+    "input": "S2",
+    "note": "Redemoinho que dá para guiar."
+   }
+  ],
+  "supers": [
+   {
+    "name": "Dawning Shadow",
+    "input": "Super1",
+    "note": "Raio de luz."
+   },
+   {
+    "name": "Curse of the Black Mist",
+    "input": "Super2",
+    "note": "Vira Wraith e cai com força."
+   },
+   {
+    "name": "Judgment",
+    "input": "Ultimate",
+    "note": "Invencível, de qualquer distância."
+   }
+  ],
+  "keyMoves": [
+   {
+    "name": "Relic Slam",
+    "input": "6H",
+    "note": "Precisa ser defendido em pé; derruba."
+   },
+   {
+    "name": "Low Blast",
+    "input": "3H",
+    "note": "Baixo de longe."
+   },
+   {
+    "name": "Dash no ar",
+    "input": "j.66",
+    "note": "Vai para a frente, para trás, para cima ou para baixo."
+   }
+  ],
+  "gamePlan": [
+   "De longe, use 5S1 e 2S1 para manter o rival no chão.",
+   "Junte a barra de Wraith acertando golpes.",
+   "Com ela, entre com o mergulho e pressione com 3H e 6H.",
+   "Prenda com o 2S2 e detone com o raio."
+  ],
+  "combos": [
+   {
+    "id": "senna-quique-na-parede",
+    "name": "Quique na parede",
+    "input": "5M > 2M > 5H > 6S2 > j.H > j.2H > j.2S2 > j.H > 5H > 2H > j.H > j.S2",
+    "difficulty": 1,
+    "resource": "nenhum",
+    "damage": 365,
+    "situation": "confirmacao",
+    "when": "Quando o 5M acerta no meio da tela.",
+    "tip": "O j.H depois do j.2S2 é um pulo reto: não precisa correr."
+   },
+   {
+    "id": "senna-granada-e-super-1",
+    "name": "Granada e Super 1",
+    "input": "5M > 2M > 2H > 2S2, 2S1, 66 > 2M > 5M > 5H > 2H > 9jc > j.M > j.H > j.S2 > Super1",
+    "difficulty": 1,
+    "resource": "bar1",
+    "damage": 474,
+    "situation": "confirmacao",
+    "when": "Quando o 5M acerta bem de perto, com 1 barra.",
+    "tip": "Cancele o j.S2 no quinto acerto: antes ou depois disso o Super erra."
+   },
+   {
+    "id": "senna-granada-no-canto",
+    "name": "Granada no canto",
+    "input": "5M > 2M > 2H > 2S2, 7jc > j.H, 2M > 5M > 5H > 2H > 9jc > j.M > j.H > j.S2 > Super1",
+    "difficulty": 1,
+    "resource": "bar1",
+    "damage": 493,
+    "position": "canto",
+    "situation": "canto",
+    "when": "Rival no canto e 1 barra.",
+    "tip": "Pule para trás logo depois da granada. O Super entra no quinto acerto do j.S2."
+   },
+   {
+    "id": "senna-sair-do-canto",
+    "name": "Sair do canto",
+    "input": "5M > 2M > 5H > 6H > 3S2 > 2H > 9jc > j.M > j.H > j.S1 > 5M > 5H > 2H > 9jc > j.M > j.H > 66 > 8jc > j.M > j.H > j.S2",
+    "difficulty": 1,
+    "resource": "nenhum",
+    "damage": 439,
+    "situation": "confirmacao",
+    "when": "Quando você está no canto, com uma barra de Wraith.",
+    "tip": "O 6H precisa ser defendido em pé, e a rota troca os lados."
+   },
+   {
+    "id": "senna-granada-segurada",
+    "name": "Granada segurada",
+    "input": "5M > 2M > 2H > 2{S2}, 2S1, 66 > 2M > 5M > 5H > 2H > 9jc > j.M > j.H > j.S2 > Super1",
+    "difficulty": 2,
+    "resource": "bar1",
+    "damage": 474,
+    "situation": "confirmacao",
+    "when": "Quando o 5M acerta no limite do alcance, com 1 barra.",
+    "tip": "Segurar um pouco o 2S2 faz a granada chegar mais longe."
+   },
+   {
+    "id": "senna-nevoa-e-super-pulos",
+    "name": "Névoa e super pulos",
+    "input": "5M > 5H > 5S2 > 66 > 5M > 5H > j.2H > dl.j.H, 5H > j.H > j.2H > j.2S2 > 9sj > j.H > j.2H > j.2S2 > 9sj > j.H > 2S2 > 2S1~3S2 > 5{H}",
+    "difficulty": 3,
+    "resource": "nenhum",
+    "damage": 518,
+    "situation": "confirmacao",
+    "when": "Quando o 5M acerta em qualquer lugar, sem gastar Wraith.",
+    "tip": "Escolha a direção do último super pulo pela distância do canto: no canto, para trás."
+   },
+   {
+    "id": "senna-de-canto-a-canto",
+    "name": "De canto a canto",
+    "input": "5M > 5H > 3H > 66 > S2 > 66 > 5M > 5H > j.H > j.2H > j.2S2 > 9jc > j.H > 66 > 2S2 > 66 > 2S1 > 3S2 > 5{H}",
+    "difficulty": 3,
+    "resource": "nenhum",
+    "damage": 403,
+    "situation": "confirmacao",
+    "when": "Quando o 5M acerta e não há barra de Wraith.",
+    "tip": "Atrase o 2S1. No canto, algumas corridas sobram."
+   },
+   {
+    "id": "senna-de-canto-a-canto-na-forma-wraith",
+    "name": "De canto a canto na forma Wraith",
+    "input": "5M > 5H > 2H > j.{H} > j.66~3 > j.H > 5H > 3S2 > S2 > 66 > 5M > 5H > j.H > j.2H > j.2S2 > 9jc > j.H > 66 > 2S2 > 66 > 2S1 > 3S2 > 5{H}",
+    "difficulty": 3,
+    "resource": "nenhum",
+    "damage": 424,
+    "situation": "confirmacao",
+    "when": "Quando o 5M acerta na forma Wraith.",
+    "tip": "O j.66~3 é o dash no ar para baixo e para a frente."
+   }
+  ]
+ },
+ {
+  "id": "sett",
+  "name": "Sett",
+  "archetype": "Agarrador de briga",
+  "difficulty": 1,
+  "color": "#d8b24a",
+  "patch": "2XKO Wiki, página de 05/11/2026",
+  "release": "Outubro de 2026",
+  "summary": "O chefão das arenas resolve tudo no soco e no agarrão. Os dois agarrões dele rendem combo inteiro, e apanhar enquanto carrega o Haymaker deixa o soco mais forte.",
+  "strengths": [
+   "Agarrões 5S2 e 2S2 rendem combo completo",
+   "Super 1 passa por projétil e sempre leva ao canto",
+   "Super 2 bate também no parceiro do rival",
+   "Combos de dano alto"
+  ],
+  "weaknesses": [
+   "Anti-aéreo de pouco alcance",
+   "Contra quem joga longe, só tem o S1"
+  ],
+  "specials": [
+   {
+    "name": "Haymaker",
+    "input": "5S1",
+    "note": "Soco com energia; acertar guarda o Power Hand."
+   },
+   {
+    "name": "Power Hand",
+    "input": "5S1~S1",
+    "note": "Soco de tela cheia; segure para ganhar armadura."
+   },
+   {
+    "name": "Knuckle Down",
+    "input": "6S1",
+    "note": "Avanço que levanta; cancela em pulo."
+   },
+   {
+    "name": "Pit Kick",
+    "input": "2S1",
+    "note": "Calcanhar que salta; segure para quicar mais."
+   },
+   {
+    "name": "Crescent Claw",
+    "input": "j.S1",
+    "note": "Chute que avança no ar."
+   },
+   {
+    "name": "Fang Driver",
+    "input": "j.S1~S1",
+    "note": "Soco para baixo; derruba."
+   },
+   {
+    "name": "Manhandle",
+    "input": "5S2",
+    "note": "Corre e agarra; escolha as continuações com L, M ou H."
+   },
+   {
+    "name": "Pay Up",
+    "input": "2S2",
+    "note": "Agarrão contra quem está no ar, com as mesmas continuações."
+   },
+   {
+    "name": "Toss 'Em",
+    "input": "j.S2",
+    "note": "Pega no ar e joga no chão."
+   }
+  ],
+  "supers": [
+   {
+    "name": "Boss Rush",
+    "input": "Super1",
+    "note": "Passa por projétil e leva ao canto."
+   },
+   {
+    "name": "Facebreaker",
+    "input": "Super2",
+    "note": "Agarrão que bate no rival e no parceiro dele."
+   },
+   {
+    "name": "The Showstopper",
+    "input": "Ultimate",
+    "note": "Agarrão contra quem está no ar."
+   }
+  ],
+  "keyMoves": [
+   {
+    "name": "Calf Crush",
+    "input": "3H",
+    "note": "Rasteira de muito alcance."
+   },
+   {
+    "name": "Manhandle com M",
+    "input": "5S2~M",
+    "note": "Quica o rival no chão."
+   },
+   {
+    "name": "Manhandle com H",
+    "input": "5S2~H",
+    "note": "O maior dano do agarrão."
+   }
+  ],
+  "gamePlan": [
+   "Chegue perto com 3H e 6S1.",
+   "De perto, varie golpe e 5S2: quem defende é agarrado.",
+   "Contra projétil, guarde 1 barra para o Super 1.",
+   "Com pouca vida, o Grit diminui o dano que Sett leva e libera mais uma continuação no agarrão."
+  ],
+  "combos": [
+   {
+    "id": "sett-basico-de-perto",
+    "name": "Básico de perto",
+    "input": "5M > 5H > 6S1 > 2S1, 5M > 5H > 2H > 9jc > j.M > j.H > j.S1~S1",
+    "difficulty": 1,
+    "resource": "nenhum",
+    "situation": "confirmacao",
+    "when": "Quando o 5M acerta de perto.",
+    "tip": "O 2S1 quica o rival no chão: espere ele subir para o 5M."
+   },
+   {
+    "id": "sett-basico-com-agarrao-no-ar",
+    "name": "Básico com agarrão no ar",
+    "input": "5M > 5H > 6S1 > 2S1, 5M > 5H > 2H > 2S2~M",
+    "difficulty": 1,
+    "resource": "nenhum",
+    "situation": "confirmacao",
+    "when": "Quando o 5M acerta de perto e você quer guardar o Haymaker.",
+    "tip": "O 2S2~M pega o rival no ar no lugar da subida."
+   },
+   {
+    "id": "sett-rasteira-e-pit-kick",
+    "name": "Rasteira e Pit Kick",
+    "input": "5M > 5H > 3H > 2[S1], 5M > 5H > 6S1 > 9jc > j.H > j.S1~S1",
+    "difficulty": 1,
+    "resource": "nenhum",
+    "situation": "confirmacao",
+    "when": "Quando o 5M acerta em qualquer lugar.",
+    "tip": "Segure o 2S1 para o rival quicar mais alto."
+   },
+   {
+    "id": "sett-rasteira-com-super-1",
+    "name": "Rasteira com Super 1",
+    "input": "5M > 5H > 3H > 2[S1], 5M > 5H > 6S1 > 9jc > j.H > j.S2 > j.2H > Super1",
+    "difficulty": 1,
+    "resource": "bar1",
+    "situation": "confirmacao",
+    "when": "Quando o 5M acerta e há 1 barra: leva ao canto.",
+    "tip": "Troca o fim por j.S2 > j.2H para o Super 1 ligar."
+   },
+   {
+    "id": "sett-maior-dano-no-meio",
+    "name": "Maior dano no meio",
+    "input": "5M > 5H > 3H > 2[S1], 6S1 > 9jc > j.S1 > 5M > 5H > 2H > 9jc > j.M > j.H > j.2H",
+    "difficulty": 2,
+    "resource": "nenhum",
+    "situation": "confirmacao",
+    "when": "Quando o 5M acerta e você já domina o Pit Kick segurado.",
+    "tip": "O j.S1 traz Sett ao chão a tempo do 5M."
+   },
+   {
+    "id": "sett-maior-dano-com-ultimate",
+    "name": "Maior dano com Ultimate",
+    "input": "5M > 5H > 3H > 2[S1], 6S1 > 9jc > j.S1 > 5M > 5H > 2H > 9jc > j.M > j.H > j.2H > Ultimate",
+    "difficulty": 2,
+    "resource": "bar3",
+    "situation": "punicao",
+    "when": "Quando o rival erra um golpe e há 3 barras.",
+    "tip": "Cancele o último j.2H no Ultimate."
+   },
+   {
+    "id": "sett-canto",
+    "name": "Canto",
+    "input": "5M > 5H > 3H > 2[S1], 5S1~S1, 5M > 5H > 6S1 > 9jc > j.M > j.H > j.S2 > j.2H",
+    "difficulty": 2,
+    "resource": "nenhum",
+    "position": "canto",
+    "situation": "canto",
+    "when": "Rival no canto e o 5M acertou.",
+    "tip": "O 5S1~S1 já usa o Power Hand no meio do combo."
+   },
+   {
+    "id": "sett-canto-com-super-1",
+    "name": "Canto com Super 1",
+    "input": "5M > 5H > 3H > 2[S1], 5S1~S1, 5M > 5H > 6S1 > 9jc > j.M > j.H > j.S2 > j.2H > Super1",
+    "difficulty": 2,
+    "resource": "bar1",
+    "position": "canto",
+    "situation": "canto",
+    "when": "Rival no canto e 1 barra.",
+    "tip": "A mesma rota do canto, com o último j.2H cancelado no Super 1."
+   }
+  ]
+ },
+ {
+  "id": "teemo",
+  "name": "Teemo",
+  "archetype": "Armadilhas",
+  "difficulty": 2,
+  "color": "#8fc060",
+  "patch": "2XKO Wiki, página de 29/01/2026",
+  "release": "Lançamento",
+  "summary": "O batedor de Bandle City espalha cogumelos e atira dardos. Quanto mais cada especial acerta, mais forte ele fica, e o progresso vale pela partida toda.",
+  "strengths": [
+   "Muitas ferramentas para controlar o espaço",
+   "Os especiais evoluem durante a partida",
+   "Combos criativos com cogumelos"
+  ],
+  "weaknesses": [
+   "Golpes curtos e lentos",
+   "Começa a partida sem as melhores versões dos especiais",
+   "Uma das menores vidas do jogo (900)"
+  ],
+  "specials": [
+   {
+    "name": "Sharpshooting Scout",
+    "input": "5S1",
+    "note": "Projétil que quica; segure para mais força."
+   },
+   {
+    "name": "Sharpshooting Scout para cima",
+    "input": "2S1",
+    "note": "O mesmo, mais alto."
+   },
+   {
+    "name": "Bandle Dash",
+    "input": "6S1",
+    "note": "Salta girando para a frente; sai no ar."
+   },
+   {
+    "name": "Noxious Trap",
+    "input": "5S2",
+    "note": "Cogumelo que explode no toque; sai no ar."
+   },
+   {
+    "name": "Noxious Trap para a frente",
+    "input": "6S2",
+    "note": "Joga o cogumelo longe."
+   },
+   {
+    "name": "Guerilla Tactics",
+    "input": "2S2",
+    "note": "Planta um arbusto que cresce."
+   },
+   {
+    "name": "Retreat!",
+    "input": "2S2~2S2",
+    "note": "Volta ao arbusto."
+   }
+  ],
+  "supers": [
+   {
+    "name": "Bandle Sky Patrol",
+    "input": "Super1",
+    "note": "Voa atirando dardos; você guia o voo."
+   },
+   {
+    "name": "Noxious Surprise",
+    "input": "Super2",
+    "note": "Cogumelo gigante."
+   },
+   {
+    "name": "Blinding Dart",
+    "input": "Ultimate",
+    "note": "Dardo que deixa o rival sem defesa."
+   }
+  ],
+  "keyMoves": [
+   {
+    "name": "Treasure Hunt",
+    "input": "3H",
+    "note": "Levanta o rival e os cogumelos; pega quem caiu e liga no Super 1."
+   },
+   {
+    "name": "Yordle Hike",
+    "input": "j.2M",
+    "note": "Ataque com pulinhos, até três."
+   },
+   {
+    "name": "Paraquedas",
+    "input": "j.8",
+    "note": "Segure o pulo para planar."
+   }
+  ],
+  "gamePlan": [
+   "Espalhe cogumelos e plane com o paraquedas para escolher a hora.",
+   "Use 5S1 e 2S1 para o rival parar de andar.",
+   "Acerte os mesmos especiais para eles evoluírem.",
+   "De perto, não troque golpe com quem tem alcance: use o j.2M."
+  ],
+  "combos": [
+   {
+    "id": "teemo-versao-curta-com-super-1",
+    "name": "Versão curta com Super 1",
+    "input": "5M > 2M > 5H > 2H > 9jc > j.M > j.2H > 3H > Super1",
+    "difficulty": 1,
+    "resource": "bar1",
+    "situation": "confirmacao",
+    "when": "Quando o 5M acerta no meio da tela e há 1 barra.",
+    "tip": "O 3H pega o rival no chão e liga sempre no Super 1."
+   },
+   {
+    "id": "teemo-basico-com-super-1",
+    "name": "Básico com Super 1",
+    "input": "5M > 2M > 5H > 5H > 2H > 9jc > j.M > j.2M > j.2M > j.2M > j.2H > 3H > Super1",
+    "difficulty": 1,
+    "resource": "bar1",
+    "damage": 458,
+    "situation": "confirmacao",
+    "when": "Quando o 5M acerta no meio da tela e há 1 barra.",
+    "tip": "Os três j.2M saem com um pulinho cada; solte a pressa."
+   },
+   {
+    "id": "teemo-super-pulo-com-super-1",
+    "name": "Super pulo com Super 1",
+    "input": "5M > 2M > 5H > 5H > 2H > 9sj > j.M > j.2M > j.2M > j.2M > j.2H > 3H > 9jc > j.M > Super1",
+    "difficulty": 1,
+    "resource": "bar1",
+    "damage": 488,
+    "situation": "confirmacao",
+    "when": "Quando o 5M acerta no meio da tela e há 1 barra.",
+    "tip": "Espere um instante antes do super pulo, para o j.M acertar três vezes."
+   },
+   {
+    "id": "teemo-agarrao-com-super-1",
+    "name": "Agarrão com Super 1",
+    "input": "Throw, 3H > Super1",
+    "difficulty": 1,
+    "resource": "bar1",
+    "situation": "confirmacao",
+    "when": "Depois do agarrão no meio da tela, com 1 barra.",
+    "tip": "O 3H levanta quem caiu."
+   },
+   {
+    "id": "teemo-anti-aereo-com-super-1",
+    "name": "Anti-aéreo com Super 1",
+    "input": "2H > 9jc > j.M > j.2M~2M~2M > j.2H, 3H > 9jc > j.L~L~L > j.H > j.2H, 3H > Super1",
+    "difficulty": 1,
+    "resource": "bar1",
+    "situation": "anti_aereo",
+    "when": "Quando o 2H acerta quem pulou e há 1 barra.",
+    "tip": "São duas subidas: a segunda começa no 3H."
+   },
+   {
+    "id": "teemo-agarrao-no-canto",
+    "name": "Agarrão no canto",
+    "input": "Throw, 3H > 9jc > j.H > j.2H, 3H > Super1",
+    "difficulty": 1,
+    "resource": "bar1",
+    "position": "canto",
+    "situation": "canto",
+    "when": "Depois do agarrão com o rival no canto e 1 barra.",
+    "tip": "O primeiro 3H levanta, o segundo pega o rival caindo."
+   },
+   {
+    "id": "teemo-voltas-com-cogumelo",
+    "name": "Voltas com cogumelo",
+    "input": "5M > 2M > 5H > 5H > 2[H] > 9jc > j.6S2, 5M > 2[H] > 9jc > j.6S2, 5M > 2[H] > 9jc > j.M > j.2M > dl.j.2M > dl.j.2M > dl.j.2H, 3H > Super1",
+    "difficulty": 1,
+    "resource": "bar1",
+    "damage": 547,
+    "situation": "confirmacao",
+    "when": "Quando o 5M acerta no meio da tela e há 1 barra.",
+    "tip": "Se o primeiro cogumelo atrasar, pule o 5M e vá direto ao fim."
+   },
+   {
+    "id": "teemo-tres-cogumelos",
+    "name": "Três cogumelos",
+    "input": "5M > 2M > 5H > 5H > 2[H] > 9jc > j.6S2, 5M > 2[H] > 9jc > j.6S2, 5M > 2[H] > 9jc > j.6S2, 5M > 9jc > j.L~L~L > j.2M~2M~2M > j.H > j.2H, 3H > Super1",
+    "difficulty": 2,
+    "resource": "bar1",
+    "damage": 568,
+    "situation": "confirmacao",
+    "when": "Quando o 5M acerta no meio da tela e há 1 barra.",
+    "tip": "Uma volta a mais que a rota anterior: carrega mais a evolução do cogumelo."
+   },
+   {
+    "id": "teemo-de-canto-a-canto",
+    "name": "De canto a canto",
+    "input": "5M > 2M > 5H > 5H > 9jc > j.H > j.6S1, 5M > 9jc > j.L > j.6S1, 5M > 9jc > j.M > j.6S1, 5H > 2[H] > 9jc > j.M > j.2M > j.H > j.2H, 3H > Super1",
+    "difficulty": 2,
+    "resource": "bar1",
+    "damage": 569,
+    "situation": "confirmacao",
+    "when": "Quando o 5M acerta e você quer levar o rival ao canto.",
+    "tip": "A wiki marca como média, mas avisa que é muito difícil."
+   },
+   {
+    "id": "teemo-canto-com-dois-supers",
+    "name": "Canto com dois Supers",
+    "input": "5M > 2M > 5H > 5H > 2[H] > 9jc > j.S2, 9jc > j.6S2, 5H > 6[S1], Super2, 2S2, 9jc > j.2H, 3H > Super1",
+    "difficulty": 2,
+    "resource": "bar2",
+    "damage": 680,
+    "position": "canto",
+    "situation": "canto",
+    "when": "Rival no canto e 2 barras.",
+    "tip": "O 5H precisa acertar entre os dois cogumelos."
+   },
+   {
+    "id": "teemo-cogumelo-gigante-no-meio",
+    "name": "Cogumelo gigante no meio",
+    "input": "5M > 2M > 5H > 5H > 2[H] > 9jc > j.6S2, 9jc > j.6S2, Super2, 2[H] > 9jc > j.6S2, 5M > 9jc > j.M > j.2M~2M~2M > j.H > j.2H, 3H > Super1",
+    "difficulty": 3,
+    "resource": "bar2",
+    "damage": 673,
+    "situation": "confirmacao",
+    "when": "Quando o 5M acerta no meio da tela e há 2 barras.",
+    "tip": "O Super 2 entra logo depois do segundo cogumelo; o resto é a volta normal."
+   }
+  ]
+ },
+ {
+  "id": "thresh",
+  "name": "Thresh",
+  "archetype": "Estrategista",
+  "difficulty": 3,
+  "color": "#3fd8b0",
+  "patch": "2XKO Wiki, página de 21/06/2026",
+  "release": "Junho de 2026",
+  "summary": "O guardião das correntes tem golpes gigantes e uma lanterna para onde ele pode se teleportar. Domina o espaço, mas cada ataque é uma aposta.",
+  "strengths": [
+   "Golpes e especiais enormes",
+   "Ganha quase toda troca de projétil",
+   "Muitas formas de abrir a defesa",
+   "A lanterna cria combos e armadilhas únicos"
+  ],
+  "weaknesses": [
+   "Tudo é lento e comprometido",
+   "O Parry do rival pune golpes tão grandes",
+   "Fraco colado no rival"
+  ],
+  "specials": [
+   {
+    "name": "Death Sentence",
+    "input": "5S1",
+    "note": "Gancho de tela cheia; o chute que levanta sai sozinho."
+   },
+   {
+    "name": "Soul Shatter",
+    "input": "5S1~4",
+    "note": "Joga o rival para trás de Thresh."
+   },
+   {
+    "name": "Death Binding",
+    "input": "2S1",
+    "note": "Gancho para cima."
+   },
+   {
+    "name": "Death Sentence no ar",
+    "input": "j.S1",
+    "note": "Gancho do ar."
+   },
+   {
+    "name": "Dark Passage",
+    "input": "5S2",
+    "note": "Manda a lanterna para a frente; ela explode no fim."
+   },
+   {
+    "name": "Dark Shift",
+    "input": "!5S2",
+    "note": "Com a lanterna na tela, teleporta até ela."
+   },
+   {
+    "name": "Dark Flicker",
+    "input": "!5[S2]",
+    "note": "Teleporta até a lanterna atacando."
+   },
+   {
+    "name": "Spirit Summon",
+    "input": "2S2",
+    "note": "Solta uma alma que anda e explode."
+   },
+   {
+    "name": "Dark Passage no ar",
+    "input": "j.S2",
+    "note": "Lanterna solta do ar."
+   }
+  ],
+  "supers": [
+   {
+    "name": "Cruelty",
+    "input": "Super1",
+    "note": "Lâminas que caem em cima do rival; pega quem caiu."
+   },
+   {
+    "name": "The Box",
+    "input": "Super2",
+    "note": "Prende o rival e joga longe."
+   },
+   {
+    "name": "Damnation",
+    "input": "Ultimate",
+    "note": "Invencível; pega quem caiu."
+   }
+  ],
+  "keyMoves": [
+   {
+    "name": "Flay",
+    "input": "6H",
+    "note": "Baixo longo que levanta o rival."
+   },
+   {
+    "name": "Rake",
+    "input": "4H",
+    "note": "Começa do outro lado da tela e volta."
+   },
+   {
+    "name": "Scalp Splitter",
+    "input": "j.6H",
+    "note": "Golpe em arco que estica combos."
+   }
+  ],
+  "gamePlan": [
+   "Fique longe: 5S1, 4H e 6H cobrem a tela.",
+   "Deixe a lanterna no caminho e use o teleporte para trocar o lado.",
+   "O dash atravessa golpes e projéteis, mas não o agarrão.",
+   "Não aperte à toa: um Parry do rival devolve a vez para ele."
+  ],
+  "combos": [
+   {
+    "id": "thresh-primeiro-combo",
+    "name": "Primeiro combo",
+    "input": "5L > 5M > 2H > 9jc > j.L > j.M > j.H > j.S1",
+    "difficulty": 1,
+    "resource": "nenhum",
+    "damage": 247,
+    "situation": "confirmacao",
+    "when": "Quando o 5L acerta de perto.",
+    "tip": "Começar com 5M ou 2H dá mais dano. O Super 2 fecha bem."
+   },
+   {
+    "id": "thresh-ganchos-no-chao",
+    "name": "Ganchos no chão",
+    "input": "5L > 5M > 5H > 5S1 > 2S1",
+    "difficulty": 1,
+    "resource": "nenhum",
+    "damage": 252,
+    "situation": "confirmacao",
+    "when": "Quando o 5L acerta, sem sair do chão.",
+    "tip": "Segurar para trás no 2S1 joga o rival para o outro lado."
+   },
+   {
+    "id": "thresh-j-h-segurado",
+    "name": "j.H segurado",
+    "input": "5M > 5H > 6H > 9jc > j.[H] > 5M > 2H > 9jc > j.L > j.M > j.H > j.S1",
+    "difficulty": 1,
+    "resource": "nenhum",
+    "damage": 380,
+    "situation": "confirmacao",
+    "when": "Quando o 5H acerta e o 6H levantou o rival.",
+    "tip": "Segure o j.H até o fim: ele devolve você ao chão a tempo."
+   },
+   {
+    "id": "thresh-lanterna-no-combo",
+    "name": "Lanterna no combo",
+    "input": "5M > 2H > 9jc > j.6H > j.S2 > 2[H] > 2[S1] > j.H > j.S1 > !5S2 > j.S1",
+    "difficulty": 1,
+    "resource": "nenhum",
+    "damage": 410,
+    "situation": "confirmacao",
+    "when": "Quando o 5M acerta de perto.",
+    "tip": "O !5S2 teleporta até a lanterna que o j.S2 deixou."
+   },
+   {
+    "id": "thresh-canto-com-lanterna",
+    "name": "Canto com lanterna",
+    "input": "2L > 5M > 5H~H > 2S2, 5S2 > 9jc > j.H > j.S1 > !5[S2]",
+    "difficulty": 1,
+    "resource": "nenhum",
+    "damage": 374,
+    "position": "canto",
+    "situation": "canto",
+    "when": "Rival no canto e o 2L acertou.",
+    "tip": "A lanterna levanta o rival; o fim teleporta batendo."
+   },
+   {
+    "id": "thresh-rota-principal",
+    "name": "Rota principal",
+    "input": "j.{H} > 6H > j.{H} > 5M > 2H > 9jc > j.6H > j.S2 > 2[H] > 2[S1] > j.S1 > !5S2 > j.S1",
+    "difficulty": 2,
+    "resource": "nenhum",
+    "damage": 463,
+    "situation": "confirmacao",
+    "when": "Depois de quase qualquer golpe que levante, já no ar.",
+    "tip": "Segure baixo e trás no 2H, para não sair 3H."
+   },
+   {
+    "id": "thresh-rota-base-do-meio",
+    "name": "Rota base do meio",
+    "input": "5M > 5H > 6H > 9jc > j.{H} > 6H > 8jc > j.{H} > 5M > 2H > j.6H > j.S2 > 2[H] > 2[S1] > j.S1 > !5S2 > j.S1",
+    "difficulty": 2,
+    "resource": "nenhum",
+    "damage": 473,
+    "situation": "confirmacao",
+    "when": "Quando o 5M acerta no meio da tela.",
+    "tip": "O segundo pulo é reto. O 2[S1] precisa ser solto cedo."
+   },
+   {
+    "id": "thresh-comecando-com-6h",
+    "name": "Começando com 6H",
+    "input": "5M > 6H > j.{H}, 5M > 2[H] > j.{H} > j.6H > j.S2, 2{H} > 2{S1}, j.S1 > !6[S2], j.6H",
+    "difficulty": 2,
+    "resource": "nenhum",
+    "damage": 528,
+    "situation": "confirmacao",
+    "when": "Quando o 6H pega o rival defendendo em pé, no meio da tela.",
+    "tip": "O fim teleporta batendo e ainda liga o j.6H."
+   },
+   {
+    "id": "thresh-agarrao-no-canto",
+    "name": "Agarrão no canto",
+    "input": "Throw > 2[H] > 2[S1] > j.S1 > !5[S2] > Super1",
+    "difficulty": 2,
+    "resource": "bar1",
+    "damage": 496,
+    "position": "canto",
+    "situation": "canto",
+    "when": "Depois do agarrão com o rival no canto e 1 barra.",
+    "tip": "O 2[H] pega o rival caído; o fim é o teleporte com golpe."
+   },
+   {
+    "id": "thresh-gancho-de-longe",
+    "name": "Gancho de longe",
+    "input": "5S1 > 9jc > j.[H] > 6H > j.{H} > 5M > 2H > 9jc > j.6H > j.S2 > 2[H] > 2[S1] > j.S1 > !5S2 > j.S1",
+    "difficulty": 3,
+    "resource": "nenhum",
+    "damage": 456,
+    "situation": "confirmacao",
+    "when": "Quando o 5S1 acerta de longe.",
+    "tip": "O gancho segura bastante: dá tempo de segurar o j.H inteiro."
+   },
+   {
+    "id": "thresh-longe-do-canto",
+    "name": "Longe do canto",
+    "input": "5M > 5H > 5S1 > 6S2 > 9jc > j.H > j.S1 > !6[S2] > 4H > 3H > 6S2 > 2[H] > 2[S1] > j.S1 > !5S2 > j.S1",
+    "difficulty": 3,
+    "resource": "nenhum",
+    "damage": 537,
+    "situation": "confirmacao",
+    "when": "Quando o 5M acerta e o canto está longe.",
+    "tip": "O 4H só pega se o rival estiver do outro lado da tela."
+   },
+   {
+    "id": "thresh-rota-base-do-canto",
+    "name": "Rota base do canto",
+    "input": "5M > 5H > 6H > 9jc > j.{H} > 6H > 8jc > j.{H} > 5M > 2H > 9jc > j.6H > j.S2 > 2[H] > 2[S1] > j.S1 > !6[S2]",
+    "difficulty": 3,
+    "resource": "nenhum",
+    "damage": 528,
+    "position": "canto",
+    "situation": "canto",
+    "when": "Rival no canto, ou quase.",
+    "tip": "A ordem dos pulos importa: para a frente, reto e para a frente."
+   }
+  ]
+ },
+ {
+  "id": "vi",
+  "name": "Vi",
+  "archetype": "Agressiva de perto",
+  "difficulty": 1,
+  "color": "#e9398a",
+  "patch": "2XKO Wiki, página de 02/04/2026",
+  "release": "Lançamento",
+  "summary": "A justiceira de Piltover vence no soco. O passo rápido (Footwork) atravessa projéteis e vira gancho, agarrão ou troca de lado sem pausa.",
+  "strengths": [
+   "Pressão sem parar, com agarrão e troca de lado",
+   "O 2S1 devolve o golpe do rival sem gastar barra",
+   "Assistências grandes e versáteis",
+   "O agarrão rende bastante"
+  ],
+  "weaknesses": [
+   "Fraca no ar e sem projétil",
+   "Anti-aéreo diferente: o 2S2, não o 2H",
+   "Os especiais que avançam rendem punição"
+  ],
+  "specials": [
+   {
+    "name": "Vault Breaker",
+    "input": "5S1",
+    "note": "Soco que atravessa meia tela; segure para ir mais longe."
+   },
+   {
+    "name": "Footwork",
+    "input": "6S1/4S1",
+    "note": "Passo rápido que atravessa projéteis."
+   },
+   {
+    "name": "Hook",
+    "input": "6S1~L",
+    "note": "Gancho rápido."
+   },
+   {
+    "name": "Upper",
+    "input": "6S1~M",
+    "note": "Soco para cima que levanta."
+   },
+   {
+    "name": "Knuckle Down",
+    "input": "6S1~H",
+    "note": "Salta e derruba."
+   },
+   {
+    "name": "One Girl Wrecking Crew",
+    "input": "6S1~Throw",
+    "note": "Agarrão que joga na parede."
+   },
+   {
+    "name": "Slide",
+    "input": "6S1~6S1",
+    "note": "Desliza por baixo do rival."
+   },
+   {
+    "name": "Blast Shield",
+    "input": "2S1",
+    "note": "Escudo que devolve golpes, menos projéteis."
+   },
+   {
+    "name": "Denting Blows",
+    "input": "5S2",
+    "note": "Sequência de socos; aperte S2 várias vezes."
+   },
+   {
+    "name": "Crater Maker",
+    "input": "2S2",
+    "note": "Explosão no chão; pega quem caiu e quem está no ar."
+   },
+   {
+    "name": "Vault Breaker no ar",
+    "input": "j.S1",
+    "note": "Agarra no ar e joga no chão."
+   }
+  ],
+  "supers": [
+   {
+    "name": "Relentless Force",
+    "input": "Super1",
+    "note": "Investida com explosão."
+   },
+   {
+    "name": "Hyper Crater Maker",
+    "input": "Super2",
+    "note": "Várias explosões; aperte S2 para mais dano."
+   },
+   {
+    "name": "Cease and Desist",
+    "input": "Ultimate",
+    "note": "Gancho invencível."
+   }
+  ],
+  "keyMoves": [
+   {
+    "name": "Axe-Handle Crash",
+    "input": "6H",
+    "note": "Precisa ser defendido em pé; o 2S2 liga depois."
+   },
+   {
+    "name": "Médio duplo",
+    "input": "5M~M",
+    "note": "O segundo golpe troca os lados."
+   },
+   {
+    "name": "Forte duplo",
+    "input": "5H~H",
+    "note": "Confirma e liga no 5S1."
+   }
+  ],
+  "gamePlan": [
+   "Aproxime com 6S1 quando o rival jogar projétil.",
+   "De perto, varie golpe, 6S1~Throw e 6S1~6S1.",
+   "Quem pula leva 2S2.",
+   "Apertada, o 2S1 devolve o golpe, mas não segura agarrão."
+  ],
+  "combos": [
+   {
+    "id": "vi-primeiro-combo",
+    "name": "Primeiro combo",
+    "input": "5M > 5H > 6S1~L~M~5H > 2S2",
+    "difficulty": 1,
+    "resource": "nenhum",
+    "damage": 353,
+    "situation": "confirmacao",
+    "when": "Quando o 5M acerta em qualquer lugar.",
+    "tip": "O 2S2 pega o rival no chão; dá para fechar com Super."
+   },
+   {
+    "id": "vi-quique-na-parede",
+    "name": "Quique na parede",
+    "input": "5M > 5H > 5S2 > 66 > 5M > 5H > 2H > 9jc > j.[S1]",
+    "difficulty": 1,
+    "resource": "nenhum",
+    "damage": 381,
+    "situation": "confirmacao",
+    "when": "Quando o 5M acerta em qualquer lugar.",
+    "tip": "Ande até o rival cair na altura do ombro antes do 5M."
+   },
+   {
+    "id": "vi-agarrao-especial",
+    "name": "Agarrão especial",
+    "input": "6S1~Throw, 66 > 2S2",
+    "difficulty": 1,
+    "resource": "nenhum",
+    "damage": 285,
+    "situation": "confirmacao",
+    "when": "Quando o 6S1~Throw pega quem só defende.",
+    "tip": "Corra e use o 2S2 no rival caído."
+   },
+   {
+    "id": "vi-tela-quase-inteira",
+    "name": "Tela quase inteira",
+    "input": "5M > 5H~H > 5S1, 5L > 5M > 5H~H > 6S1~M~H, 2S2",
+    "difficulty": 1,
+    "resource": "nenhum",
+    "damage": 417,
+    "situation": "confirmacao",
+    "when": "Quando o 5M acerta em qualquer lugar.",
+    "tip": "Depois do 5S1, espere o rival cair na altura de Vi para o 5L."
+   },
+   {
+    "id": "vi-canto-simples",
+    "name": "Canto simples",
+    "input": "5M > 5H~H > 5S1 > 5L > 5M > 5H~H > 5S1 > 5H > S2 > 5H > 5S1",
+    "difficulty": 1,
+    "resource": "nenhum",
+    "damage": 450,
+    "position": "canto",
+    "situation": "canto",
+    "when": "Rival no canto e o 5M acertou.",
+    "tip": "Cada S1 deixa o rival parado para o próximo golpe."
+   },
+   {
+    "id": "vi-corrida-curta-no-meio",
+    "name": "Corrida curta no meio",
+    "input": "5M > 5H~H > S1, 66 > 5L > 5M > 5H > 2H > 9jc > j.M > j.H > j.S1",
+    "difficulty": 2,
+    "resource": "nenhum",
+    "damage": 413,
+    "situation": "confirmacao",
+    "when": "Quando o 5M acerta em qualquer lugar.",
+    "tip": "A corrida curta antes do 5L ajuda; contra Yasuo ela é obrigatória."
+   },
+   {
+    "id": "vi-com-troca-de-lado",
+    "name": "Com troca de lado",
+    "input": "5M~M, 5H~H > S1, 66 > 5L > 5M > 5H > 2H > 9jc > j.M > j.H > j.S1",
+    "difficulty": 2,
+    "resource": "nenhum",
+    "damage": 462,
+    "situation": "confirmacao",
+    "when": "Quando o 5M acerta e você quer inverter os lados.",
+    "tip": "Corra bem tarde, quando parece que o rival já vai tocar o chão."
+   },
+   {
+    "id": "vi-denting-blows-no-meio",
+    "name": "Denting Blows no meio",
+    "input": "5M > 5H > S2, 66 > 5H > S1 > 5M > 5H~H > 6S1~L~M~H > 2L",
+    "difficulty": 2,
+    "resource": "nenhum",
+    "damage": 443,
+    "situation": "confirmacao",
+    "when": "Quando o 5M acerta em qualquer lugar.",
+    "tip": "O S2 joga na parede: corra e pegue o rival com 5H."
+   },
+   {
+    "id": "vi-primeiro-eletrico",
+    "name": "Primeiro elétrico",
+    "input": "5M > 5H > 6S1~L~{M}~[H] > 5M > 5H~H > 6S1~L~M~H > 2L",
+    "difficulty": 2,
+    "resource": "nenhum",
+    "damage": 454,
+    "situation": "confirmacao",
+    "when": "Quando o 5M acerta e você quer aprender o golpe carregado.",
+    "tip": "Solte o M no brilho e segure o H até o fim: o tempo é próprio desta rota."
+   },
+   {
+    "id": "vi-eletrico-no-canto",
+    "name": "Elétrico no canto",
+    "input": "5M > 5H > 6S1~L~{M} > 6S1~{L}~{M}~{H} > 5M > 2M > 5H~H > 2H > 9jc > j.H > j.S1",
+    "difficulty": 2,
+    "resource": "nenhum",
+    "damage": 501,
+    "position": "canto",
+    "situation": "canto",
+    "when": "Rival no canto e o 5M acertou.",
+    "tip": "Os três botões entre chaves são segurados só um pouco."
+   },
+   {
+    "id": "vi-dois-eletricos",
+    "name": "Dois elétricos",
+    "input": "5M > 5H > 5S2, 6S1~{M} > 6S1~{M} > S1, 66 > 5M > 2M > 2H > j.H > j.S1",
+    "difficulty": 3,
+    "resource": "nenhum",
+    "damage": 507,
+    "situation": "confirmacao",
+    "when": "Quando o 5M acerta e o elétrico já sai sempre.",
+    "tip": "Emende um passo no outro sem pausa e corra depois do S1."
+   },
+   {
+    "id": "vi-eletricos-de-canto-a-canto",
+    "name": "Elétricos de canto a canto",
+    "input": "5M > 5H > 6S1~L~{M} > 6S1~{M}~{H} > 6S1~{M} > 6S1~{M}~{H}",
+    "difficulty": 3,
+    "resource": "nenhum",
+    "damage": 465,
+    "situation": "confirmacao",
+    "when": "Quando o 5M acerta e você quer o canto e o Limit Strike.",
+    "tip": "São três passos seguidos com golpes meio segurados."
+   }
+  ]
+ },
+ {
+  "id": "warwick",
+  "name": "Warwick",
+  "archetype": "Agressivo e veloz",
+  "difficulty": 1,
+  "color": "#7f9f6a",
+  "patch": "2XKO Wiki, página de 11/11/2026",
+  "release": "Lançamento",
+  "summary": "A fera de Zaun enche a barra de Sede de Sangue (Bloodlust) batendo. Quando ela enche, os especiais mudam, cancelam uns nos outros e o ataque não para.",
+  "strengths": [
+   "A Sede de Sangue libera golpes novos",
+   "Atravessa projéteis correndo",
+   "Muda o tempo do ataque para confundir a defesa"
+  ],
+  "weaknesses": [
+   "Corpo grande: leva golpe que erraria em outros",
+   "Sem a barra cheia, perde parte das opções"
+  ],
+  "specials": [
+   {
+    "name": "Claws of the Beast",
+    "input": "5S1",
+    "note": "Salto que precisa ser defendido em pé; segure para correr antes."
+   },
+   {
+    "name": "Rage of the Beast",
+    "input": "6S1",
+    "note": "Cabeçada; correndo, atravessa projéteis."
+   },
+   {
+    "name": "Primal Leap",
+    "input": "2S1",
+    "note": "Salto com várias continuações; segure para ir mais longe."
+   },
+   {
+    "name": "Pursuit",
+    "input": "2S1~L",
+    "note": "Mordida que levanta."
+   },
+   {
+    "name": "Tear",
+    "input": "2S1~M",
+    "note": "Chute que quica o rival no chão."
+   },
+   {
+    "name": "Snare",
+    "input": "2S1~H",
+    "note": "Agarrão."
+   },
+   {
+    "name": "Feral Fang",
+    "input": "j.S1",
+    "note": "Mordidas no ar."
+   },
+   {
+    "name": "Savage Slashes",
+    "input": "5S2",
+    "note": "Até três cortes; cinco com a Sede de Sangue."
+   },
+   {
+    "name": "Feral Bite",
+    "input": "6S2",
+    "note": "Pega o rival do chão e joga para o outro lado."
+   },
+   {
+    "name": "Blood Seeker",
+    "input": "2S2",
+    "note": "Sobe cortando; bom anti-aéreo."
+   },
+   {
+    "name": "Spinning Slicer",
+    "input": "j.S2",
+    "note": "Cortes girando no ar."
+   }
+  ],
+  "supers": [
+   {
+    "name": "Infinite Duress",
+    "input": "Super1",
+    "note": "Salta para trás e dispara no rival; também sai no ar."
+   },
+   {
+    "name": "No Escape",
+    "input": "Super2",
+    "note": "Muitos cortes; enche rápido a Sede de Sangue."
+   },
+   {
+    "name": "Blood Hunt",
+    "input": "Ultimate",
+    "note": "Pega quem caiu e ativa a Sede de Sangue."
+   }
+  ],
+  "keyMoves": [
+   {
+    "name": "Ankle Swipe",
+    "input": "3H",
+    "note": "Rasteira longa; confirme antes, defendida ela é punida."
+   },
+   {
+    "name": "Correr",
+    "input": "6[S1]",
+    "note": "Segure o S1 e corra atravessando projéteis."
+   },
+   {
+    "name": "Médio",
+    "input": "5M",
+    "note": "Começa quase todos os combos."
+   }
+  ],
+  "gamePlan": [
+   "Corra com o S1 segurado quando o rival jogar projétil.",
+   "Bata para encher a Sede de Sangue: termine em 5S2~S2~S2.",
+   "De perto, varie 5S1 (em pé), 3H (baixo) e 2S1~H (agarrão).",
+   "Quem pula leva 2S2."
+  ],
+  "combos": [
+   {
+    "id": "warwick-primeiro-combo",
+    "name": "Primeiro combo",
+    "input": "5L > 5M > 5H > 5S2~S2~S2",
+    "difficulty": 1,
+    "resource": "nenhum",
+    "damage": 251,
+    "situation": "confirmacao",
+    "when": "Quando o 5L acerta.",
+    "tip": "Aperte S2 três vezes, esperando cada corte acertar."
+   },
+   {
+    "id": "warwick-depois-do-golpe-alto",
+    "name": "Depois do golpe alto",
+    "input": "5S1, 6S2 > 5S2~S2~S2 > Super2",
+    "difficulty": 1,
+    "resource": "bar1",
+    "damage": 392,
+    "situation": "confirmacao",
+    "when": "Quando o 5S1 pega quem defendia agachado, com 1 barra.",
+    "tip": "O 6S2 pega o rival no chão e troca os lados."
+   },
+   {
+    "id": "warwick-basico-no-ar",
+    "name": "Básico no ar",
+    "input": "5M > 5H > 2H > 9jc > j.M > j.H > j.S1, 6S2 > 2S2",
+    "difficulty": 1,
+    "resource": "nenhum",
+    "damage": 372,
+    "situation": "confirmacao",
+    "when": "Quando o 5M acerta de perto.",
+    "tip": "De longe o 2H erra: use a rota com 3H."
+   },
+   {
+    "id": "warwick-rota-mais-usada",
+    "name": "Rota mais usada",
+    "input": "5M > 5H > 3H > 2S1~5L, 5L > 5H > 2H > 9jc > j.M > j.H > j.S1",
+    "difficulty": 1,
+    "resource": "nenhum",
+    "damage": 391,
+    "situation": "confirmacao",
+    "when": "Quando o 5H acerta e você confirmou.",
+    "tip": "Troca os lados duas vezes, então o canto continua seu."
+   },
+   {
+    "id": "warwick-enchendo-a-sede-de-sangue",
+    "name": "Enchendo a Sede de Sangue",
+    "input": "5M > 2M > 5H > 3H > dl.2S1~L > 5L > 5M > 2H > 9jc > j.M > j.H > j.S1 > 6S2 > S2~S2~S2 > Super2",
+    "difficulty": 1,
+    "resource": "bar1",
+    "damage": 554,
+    "situation": "confirmacao",
+    "when": "Quando o 5M acerta no meio da tela e há 1 barra.",
+    "tip": "Não ponha o 5H depois do 2S1~L: o fim precisa da altura."
+   },
+   {
+    "id": "warwick-canto-que-enche-a-barra",
+    "name": "Canto que enche a barra",
+    "input": "5M > 2M > 5H > 2H > dl.2S2 > 5L > 5M > 5H > 2[S1]~M > 6S2 > S2~S2~S2 > Super2",
+    "difficulty": 1,
+    "resource": "bar1",
+    "damage": 528,
+    "position": "canto",
+    "situation": "canto",
+    "when": "Rival no canto e 1 barra.",
+    "tip": "Termina com a Sede de Sangue cheia."
+   },
+   {
+    "id": "warwick-canto-com-super-1",
+    "name": "Canto com Super 1",
+    "input": "5M > 5H > 2H > 2[S1]~L > 5M > 5H > 2[S1]~M > 5H > 2H > 2S2 > Super1",
+    "difficulty": 1,
+    "resource": "bar1",
+    "damage": 594,
+    "position": "canto",
+    "situation": "canto",
+    "when": "Rival no canto e 1 barra.",
+    "tip": "Mantém o rival no canto até o fim."
+   },
+   {
+    "id": "warwick-limit-strike-sem-barra",
+    "name": "Limit Strike sem barra",
+    "input": "5M > 2M > 5H > 2[S1]~M > 5M > 5H > 9jc > j.L > j.M > j.H > 5M > 5H > 2[S1]~M",
+    "difficulty": 2,
+    "resource": "nenhum",
+    "damage": 430,
+    "situation": "confirmacao",
+    "when": "Quando o 5M acerta e você quer pressionar depois.",
+    "tip": "O fim deixa Warwick com muita vantagem perto do rival."
+   },
+   {
+    "id": "warwick-volta-com-2h",
+    "name": "Volta com 2H",
+    "input": "5M > 2M > 5H > 3H > dl.2S1~L > 5L > 5H > 9jc > j.L > j.M > j.H > 2H > 5M > 5H > j.S1 > 6S2 > 2S2 > Super1",
+    "difficulty": 2,
+    "resource": "bar1",
+    "damage": 583,
+    "situation": "confirmacao",
+    "when": "Quando o 5M acerta e há 1 barra.",
+    "tip": "Mais dano, mas quase não leva ao canto."
+   },
+   {
+    "id": "warwick-j-h-meio-segurado",
+    "name": "j.H meio segurado",
+    "input": "5M > 2M > 5H > 2H > j.{H} > j.M > 5M > 5H > 2H > j.M > j.H > j.S1 > 6S2 > 2S2 > Super1",
+    "difficulty": 2,
+    "resource": "bar1",
+    "damage": 594,
+    "situation": "confirmacao",
+    "when": "Quando o 5M acerta de perto e há 1 barra.",
+    "tip": "O j.H pede só um ou dois quadros segurado."
+   },
+   {
+    "id": "warwick-salto-segurado",
+    "name": "Salto segurado",
+    "input": "5M > 5H > 2[S1]~M > 5H > j.L > j.M > j.H > 2H > j.M > j.H > j.S1 > 6S2 > 2S2 > Super1",
+    "difficulty": 2,
+    "resource": "bar1",
+    "damage": 591,
+    "situation": "confirmacao",
+    "when": "Quando o 5M acerta no meio da tela e há 1 barra.",
+    "tip": "O 2H é a parte difícil: ande um passo antes."
+   },
+   {
+    "id": "warwick-canto-sem-gastar-barra",
+    "name": "Canto sem gastar barra",
+    "input": "2M > 5M > 5H > 3H > 5S2, 5L > 5M > 5H > 5S2, 5L > 5M > 5H > 2[S1] > 2[S1]~M > 6S2 > 2S2",
+    "difficulty": 2,
+    "resource": "nenhum",
+    "damage": 406,
+    "position": "canto",
+    "situation": "canto",
+    "when": "Rival no canto, para guardar barra.",
+    "tip": "Enche três quartos da Sede de Sangue."
+   }
+  ]
+ },
+ {
+  "id": "yasuo",
+  "name": "Yasuo",
+  "archetype": "Versátil e técnico",
+  "difficulty": 2,
+  "color": "#5c9fd0",
+  "patch": "2XKO Wiki, página de 26/05/2026",
+  "release": "Lançamento",
+  "summary": "O espadachim do vento entra na postura Calm e escolhe entre corte, dash e subida. Tem golpes longos, parede de vento e combos que decidem o lado final.",
+  "strengths": [
+   "A postura cancela qualquer especial",
+   "Golpes longos e parede contra projéteis",
+   "Muito dano com troca de lado à escolha",
+   "Pressiona sem precisar do parceiro"
+  ],
+  "weaknesses": [
+   "Os melhores combos caem sem treino",
+   "As assistências são bem específicas"
+  ],
+  "specials": [
+   {
+    "name": "Steel Tempest",
+    "input": "5S1",
+    "note": "Estocada longa de dois acertos."
+   },
+   {
+    "name": "Calm",
+    "input": "2S1",
+    "note": "Postura; o próximo botão escolhe o golpe."
+   },
+   {
+    "name": "Stomp",
+    "input": "2S1~L",
+    "note": "Pisada curta."
+   },
+   {
+    "name": "Lashing Wind",
+    "input": "2S1~M",
+    "note": "Corte que levanta."
+   },
+   {
+    "name": "Sever Wind",
+    "input": "2S1~H",
+    "note": "Passo atrás e corte de longe."
+   },
+   {
+    "name": "Sever Cloud",
+    "input": "2S1~2H",
+    "note": "O mesmo corte, para cima."
+   },
+   {
+    "name": "Zephyr Step",
+    "input": "2S1~S1",
+    "note": "Dash que atravessa o rival e projéteis."
+   },
+   {
+    "name": "Updraft",
+    "input": "2S1~S2",
+    "note": "Sobe com o vento."
+   },
+   {
+    "name": "Tailwind",
+    "input": "2S1~6",
+    "note": "Dash para a frente na postura."
+   },
+   {
+    "name": "Headwind",
+    "input": "2S1~4",
+    "note": "Dash para trás na postura."
+   },
+   {
+    "name": "Sweeping Blade",
+    "input": "6S1",
+    "note": "Investida; siga com S1, ou S2 para subir."
+   },
+   {
+    "name": "Gale Blade",
+    "input": "j.S1",
+    "note": "Investida no ar com continuações."
+   },
+   {
+    "name": "Settling Gale",
+    "input": "j.S1~S1~S2",
+    "note": "Cai com o rival; termina combos."
+   },
+   {
+    "name": "Turbulent Wind",
+    "input": "5S2",
+    "note": "Tornado; sai no ar."
+   },
+   {
+    "name": "Wind Wall",
+    "input": "4S2",
+    "note": "Parede que para projéteis por dois segundos."
+   }
+  ],
+  "supers": [
+   {
+    "name": "Storm Breaker",
+    "input": "Super1",
+    "note": "Investida que sempre troca os lados."
+   },
+   {
+    "name": "Rise, With the Wind",
+    "input": "Super2",
+    "note": "Tornado; segure S2 para gastar mais duas barras no Ultimate."
+   },
+   {
+    "name": "Last Breath",
+    "input": "Ultimate",
+    "note": "Subida com cortes; troca os lados."
+   }
+  ],
+  "keyMoves": [
+   {
+    "name": "Ankle Cut",
+    "input": "3H",
+    "note": "Avança e bate baixo."
+   },
+   {
+    "name": "Médio",
+    "input": "5M",
+    "note": "Longo; começa quase tudo."
+   },
+   {
+    "name": "Cruzado",
+    "input": "j.2H",
+    "note": "Acerta dos dois lados."
+   }
+  ],
+  "gamePlan": [
+   "Pare projéteis com o 4S2 e chegue com 5S1.",
+   "Cancele o especial no 2S1 para continuar a pressão.",
+   "Quem pula leva 2H.",
+   "De perto, 2S1~S1 troca o lado e 2S1~S2 volta a atacar por cima."
+  ],
+  "combos": [
+   {
+    "id": "yasuo-primeiro-combo",
+    "name": "Primeiro combo",
+    "input": "5M > 5H > 2H > 9jc > j.M > j.H > j.2H > j.S1~S1~S2",
+    "difficulty": 1,
+    "resource": "nenhum",
+    "damage": 307,
+    "situation": "confirmacao",
+    "when": "Quando o 5M acerta de perto, ou o 2H pega quem pulou.",
+    "tip": "O fim é j.S1, S1 e S2, sem pausa."
+   },
+   {
+    "id": "yasuo-entrando-na-postura",
+    "name": "Entrando na postura",
+    "input": "5M > 5H > 6S1~S2 > j.[S1] > 2S1~2H, 66 > 5M > 5H > 2H > 9jc > j.M > j.H > j.2H > j.S1~S1~S2",
+    "difficulty": 1,
+    "resource": "nenhum",
+    "damage": 452,
+    "situation": "confirmacao",
+    "when": "Quando o 5M acerta em qualquer lugar.",
+    "tip": "Aperte o 2S1 quando Yasuo tocar o chão."
+   },
+   {
+    "id": "yasuo-postura-com-super-2",
+    "name": "Postura com Super 2",
+    "input": "5M > 5H > 6S1~S2 > j.[S1] > 2S1~2H, 66 > 5M > 5H > 2H > 9jc > j.M > j.H > j.2H > j.S1~S1~S2 > Super2",
+    "difficulty": 1,
+    "resource": "bar1",
+    "damage": 553,
+    "situation": "confirmacao",
+    "when": "A mesma rota, com 1 barra para fechar.",
+    "tip": "O Super 2 pega o rival caído; segurar S2 gasta mais duas barras."
+   },
+   {
+    "id": "yasuo-agarrao-com-postura",
+    "name": "Agarrão com postura",
+    "input": "Throw, 2S1~L > 2S1~M > 2S1~2H > 2S1~4, 6[S1] > 2S1~M > 9jc > j.2H > j.S1~S1~S2",
+    "difficulty": 1,
+    "resource": "nenhum",
+    "damage": 319,
+    "situation": "confirmacao",
+    "when": "Depois do agarrão para a frente.",
+    "tip": "O 2S1~4 recua: assim o 6[S1] não troca os lados."
+   },
+   {
+    "id": "yasuo-de-longe-com-6s1",
+    "name": "De longe com 6S1",
+    "input": "5M > 5H > 6S1~S2 > j.S2, 66 > 5M > 5H > 9jc > j.2H > j.S2 > 2S1~2[H] > 2S1~2S1, 6[S1] > 2S1~M > 9jc > j.2H > j.S1~S1~S2",
+    "difficulty": 1,
+    "resource": "nenhum",
+    "damage": 458,
+    "situation": "confirmacao",
+    "when": "Quando o 5M acerta no limite do alcance.",
+    "tip": "Corra depois do tornado do ar para pegar o rival."
+   },
+   {
+    "id": "yasuo-vindo-do-ar",
+    "name": "Vindo do ar",
+    "input": "j.2H > j.[S1] > 2S1~M > 9jc > j.2H > dl.j.S2 > 2S1~2H > 2S1~2S1, 6[S1] > 2S1~M > 9jc > j.H > j.2H > j.S1~S1~S2",
+    "difficulty": 1,
+    "resource": "nenhum",
+    "damage": 460,
+    "situation": "confirmacao",
+    "when": "Quando o j.2H acerta depois de subir com 2S1~S2.",
+    "tip": "Começar com j.L também serve, mas dá menos dano."
+   },
+   {
+    "id": "yasuo-de-longe-mais-dano",
+    "name": "De longe, mais dano",
+    "input": "5M > 5H > 6S1~S2 > j.S2, 9jc > j.2H > j.S2, 66 > 5H > 9jc > j.2H > j.S2 > 2S1~M > 2S1~2[H] > 2S1~4, 6[S1] > 2S1~M > 9jc > j.2H > j.S1~S1~S2",
+    "difficulty": 1,
+    "resource": "nenhum",
+    "damage": 507,
+    "situation": "confirmacao",
+    "when": "Quando o 5M acerta de longe e você quer mais dano.",
+    "tip": "O 2S1~4 recua para o 6[S1] não trocar os lados."
+   },
+   {
+    "id": "yasuo-dash-da-postura",
+    "name": "Dash da postura",
+    "input": "5M > 5H > 5S1 > 2S1~6~dl.M > 9jc > j.[S1] > 2S1~5M > 2S1~2H, 66 > 5M > 5H > 2H > 9jc > j.M > j.H > j.2H > j.S1~S1~S2",
+    "difficulty": 2,
+    "resource": "nenhum",
+    "damage": 485,
+    "situation": "confirmacao",
+    "when": "Quando o 5M acerta em qualquer lugar.",
+    "tip": "Segure para a frente logo depois do 2S1; quanto mais longe, mais atraso no M."
+   },
+   {
+    "id": "yasuo-anti-aereo-com-postura",
+    "name": "Anti-aéreo com postura",
+    "input": "2H > 2S1~dl.2H > 2S1~2S1, 6[S1] > 2S1~dl.6M > 9jc > j.S2, 66 > 5H > 2H > 9jc > j.M > j.H > j.2H > j.S1~S1~S2",
+    "difficulty": 2,
+    "resource": "nenhum",
+    "damage": 490,
+    "situation": "anti_aereo",
+    "when": "Quando o 2H acerta quem pulou, em qualquer altura.",
+    "tip": "Trocar o 2S1~2S1 por 2S1~4 evita inverter os lados."
+   },
+   {
+    "id": "yasuo-corte-segurado-da-postura",
+    "name": "Corte segurado da postura",
+    "input": "5M > 5H > 5S1 > 2S1~3[M] > 9jc > j.[S1] > 2S1~dl.6M > 9jc > j.S2, 66 > 5M > 5H > 9jc > j.2H > j.S2 > 2S1~2[H] > 2S1~2S1, 6[S1] > 2S1~M > 9jc > j.2H > j.S1~S1~S2",
+    "difficulty": 2,
+    "resource": "nenhum",
+    "damage": 542,
+    "situation": "confirmacao",
+    "when": "Quando o 5M acerta e a postura já sai no automático.",
+    "tip": "Segure o golpe durante a postura: ele sai sozinho no primeiro momento possível."
+   },
+   {
+    "id": "yasuo-quase-automatico",
+    "name": "Quase automático",
+    "input": "5M > 5H > S1 > 3S1~3[M] > 9jc > j.S2, 3H > 5S1 > 3S1~3[M] > 9jc > j.S2 > 3S1~3[M] > 9jc > j.2H > j.S2 > 2S1~2[H] > 2S1~2S1, 66 > dl.2H > 9jc > j.2H > j.S1~S1~S2",
+    "difficulty": 2,
+    "resource": "nenhum",
+    "damage": 538,
+    "situation": "confirmacao",
+    "when": "Quando o 5M acerta e você quer um tempo mais fácil no longo.",
+    "tip": "Com os golpes segurados na postura, quase tudo sai no tempo sozinho."
+   },
+   {
+    "id": "yasuo-maior-dano-sem-barra",
+    "name": "Maior dano sem barra",
+    "input": "5M > 5H > S1 > 3S1~M > 9jc > j.[S1] > 2S1~5H > 2S1~S2 > j.[S1] > 2S1~M > 9jc > j.S2, 9jc > j.2H > j.S2 > 3S1~M > j.2H > j.S2, j.2H > j.S1~S1~S2",
+    "difficulty": 2,
+    "resource": "nenhum",
+    "damage": 600,
+    "situation": "confirmacao",
+    "when": "Quando o 5M acerta e você quer o máximo sem gastar barra.",
+    "tip": "Dá Break ao rival: evite fechar com Super logo depois."
+   }
+  ]
+ }
+]

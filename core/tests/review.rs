@@ -256,3 +256,11 @@ fn super_pela_metade_diz_o_movimento() {
     let cause = Cause::HalfSuper { label: "SA1".into(), motion: "236236".into() };
     has(&text("5HP > SA1", &attempt(Break::Motion, cause)), &["só uma parte", "↓↘→↓↘→"]);
 }
+
+#[test]
+fn botao_solto_cedo_manda_segurar() {
+    use sf6_core::input::layout::Layout;
+    let steps = Layout::Xko.parse_plain("5M > 2[H]");
+    let card = moment(&steps, &attempt(Break::Motion, Cause::Tapped), 0.0).card;
+    has(&format!("{} | {}", card.what_you_did, card.how_to_improve), &["cedo demais", "2[H]", "segurando"]);
+}

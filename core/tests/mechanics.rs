@@ -62,3 +62,14 @@ fn a_barra_skybound_acha_o_que_gasta_barra_junto_com_bravura() {
     assert!(found.iter().any(|i| i.contains("214U") && !i.contains("236236")));
     assert!(inputs("gbvsr", "raging-strike").iter().all(|i| i.contains("RS")));
 }
+
+#[test]
+fn no_2xko_cada_super_e_o_golpe_segurado_tem_filtro() {
+    assert!(inputs("2xko", "super-1").iter().all(|i| i.contains("Super1")));
+    assert!(inputs("2xko", "super-2").iter().all(|i| i.contains("Super2")));
+    let held = inputs("2xko", "golpe-segurado");
+    assert!(held.iter().any(|i| i.contains("2[S1]")) && held.iter().any(|i| i.contains("j.[H]")));
+    // o segurado curto, entre chaves, não é a versão carregada
+    assert!(held.iter().all(|i| i.contains('[')));
+    assert!(inputs("2xko", "super-pulo").iter().all(|i| i.contains("sj")));
+}

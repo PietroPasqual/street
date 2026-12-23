@@ -48,7 +48,7 @@ const CLASSIC_SITUATIONS: &[Situation] = &[
     Situation::Pulo,
 ];
 
-pub const GAMES: [Game; 4] = [
+pub const GAMES: [Game; 5] = [
     Game {
         id: "sf6",
         name: "Street Fighter 6",
@@ -124,6 +124,25 @@ pub const GAMES: [Game; 4] = [
         has_modern: false,
         modern_label: "",
         modern_notation: &notation::GBVSR,
+    },
+    Game {
+        id: "2xko",
+        name: "2XKO",
+        short: "2XKO",
+        available: true,
+        cover: "ekko",
+        progress_key: "hitconfirm:progress:2xko",
+        reference: "2XKO, combos da 2XKO Wiki (data de cada página na página do campeão)",
+        supers_title: "Supers e Ultimate",
+        specials_title: "Golpes especiais",
+        specials_suffix: " com S1 e S2",
+        supers_note: "Cada Super gasta 1 barra; o Ultimate gasta 3",
+        resources: &[Resource::Nenhum, Resource::Bar1, Resource::Bar2, Resource::Bar3],
+        situations: CLASSIC_SITUATIONS,
+        notation: &notation::XKO,
+        has_modern: false,
+        modern_label: "",
+        modern_notation: &notation::XKO,
     },
 ];
 

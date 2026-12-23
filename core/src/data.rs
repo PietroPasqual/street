@@ -381,12 +381,13 @@ fn explained_words(glossary: &[GlossaryItem]) -> HashMap<String, usize> {
     words
 }
 
-/// Conteúdo do jogo pelo id (`"ggst"` é o Strive, `"tekken8"` o Tekken 8, `"gbvsr"` o Granblue; qualquer outro é o Street Fighter 6).
+/// Conteúdo do jogo pelo id (`"ggst"` é o Strive, `"tekken8"` o Tekken 8, `"gbvsr"` o Granblue, `"2xko"` o 2XKO; qualquer outro é o Street Fighter 6).
 pub fn content_for(game_id: &str) -> &'static Content {
     static SF6: OnceLock<Content> = OnceLock::new();
     static GGST: OnceLock<Content> = OnceLock::new();
     static TEKKEN8: OnceLock<Content> = OnceLock::new();
     static GBVSR: OnceLock<Content> = OnceLock::new();
+    static XKO: OnceLock<Content> = OnceLock::new();
     match game_id {
         "tekken8" => TEKKEN8.get_or_init(|| {
             Content::parse(
@@ -399,6 +400,9 @@ pub fn content_for(game_id: &str) -> &'static Content {
         }),
         "gbvsr" => GBVSR.get_or_init(|| {
             Content::parse(include_str!("../data/gbvsr/characters.json"), include_str!("../data/gbvsr/devices.json"))
+        }),
+        "2xko" => XKO.get_or_init(|| {
+            Content::parse(include_str!("../data/2xko/characters.json"), include_str!("../data/2xko/devices.json"))
         }),
         _ => SF6.get_or_init(|| {
             Content::parse(include_str!("../data/sf6/characters.json"), include_str!("../data/sf6/devices.json"))

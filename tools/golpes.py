@@ -127,9 +127,12 @@ def modern(move):
     return found[0][1] if found else ""
 
 
-def apply_official(name, move_input, field, value, past):
-    """O valor da nota oficial enquanto a wiki mostra o velho: (valor, o que era antes)."""
-    old, new = OFFICIAL["golpes"].get(name, {}).get(move_input, {}).get(field, (None, None))
+def apply_official(name, move, field, value, past):
+    """O valor da nota oficial enquanto a wiki mostra o velho: (valor, o que era antes).
+
+    O golpe é achado pelo comando ou, quando dois dividem o mesmo comando, pelo nome."""
+    golpes, move_input = OFFICIAL["golpes"].get(name, {}), move["input"]
+    old, new = {**golpes.get(move_input, {}), **golpes.get(move.get("name", ""), {})}.get(field, (None, None))
     if old is None or value == new:
         return value, past
     if value != old:
@@ -148,9 +151,9 @@ def fighter(entry):
         past = dict(old.get(key(move), {}))
         values = []
         for field in FIELDS:
-            value, past[field] = apply_official(name, move["input"], field, move.get(field, ""), past.get(field))
+            value, past[field] = apply_official(name, move, field, move.get(field, ""), past.get(field))
             values.append(value)
-        command, _ = apply_official(name, move["input"], "modern", modern(move), None)
+        command, _ = apply_official(name, move, "modern", modern(move), None)
         row = [move["input"], move.get("name", ""), command, *values]
         # campo que estava vazio é a wiki se completando, não o golpe mudando
         changed = {str(i): past[f] for i, f in enumerate(FIELDS) if past.get(f) and past[f] != values[i]}

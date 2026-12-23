@@ -193,6 +193,7 @@ fn os_frames_seguem_a_nota_oficial() {
         ("ken", "KK~HK", "+2", "-4"),
         ("alex", "5[HK]", "KD +40", "+3"),
         ("blanka", "j.[4]6PP", "KD +29(+30)", "-7(-1)"),
+        ("yasmine", "214PP", "KD +46", "-12"),
     ] {
         let mut achou = false;
         for m in sf6_core::moves::fighter(lutador).unwrap().moves.iter().filter(|m| m.input == golpe) {
@@ -201,4 +202,39 @@ fn os_frames_seguem_a_nota_oficial() {
         }
         assert!(achou, "{lutador} {golpe}");
     }
+}
+
+/// Yasmine e Arjun, os dois primeiros do Ano 4. Fontes e contas em
+/// docs/superpowers/specs/2026-12-23-yasmine-e-arjun-design.md.
+#[test]
+fn yasmine_e_arjun_estao_no_elenco_com_o_dano_da_2_0510() {
+    for (id, dano) in [
+        ("yasmine-leves-em-alon", 1360),
+        ("yasmine-2mp-em-talim-od", 2790), // o 5HP cancelado no segundo acerto subiu de 400 para 600
+        ("yasmine-punicao-forte", 3520),
+        ("arjun-leves-em-arm-of-justice", 1100), // os 20% novos do 236LP só valem quando ele começa o combo
+        ("arjun-drive-rush-com-2hp", 2532),
+        ("arjun-punicao-sem-drive", 2870),
+        ("arjun-punicao-com-pilar-no-canto", 4480),
+    ] {
+        assert_eq!(sf6(id).damage, Some(dano), "{id}");
+    }
+    for id in ["yasmine", "arjun"] {
+        let ch = content_for("sf6").get_character(id).unwrap();
+        assert_eq!(ch.release, "Ano 4");
+        assert_eq!(ch.combos.len(), 12);
+    }
+}
+
+/// O patch encurtou o início destes golpes; a wiki ainda mostra o velho.
+#[test]
+fn os_golpes_novos_trazem_o_inicio_da_nota_oficial() {
+    for (lutador, golpe, inicio, antes) in [("yasmine", "214PP", "17", "20"), ("arjun", "236KK", "15", "17")] {
+        let m = sf6_core::moves::fighter(lutador).unwrap().moves.iter().find(|m| m.input == golpe).unwrap();
+        assert_eq!((m.get(Field::Startup), m.changed[&Field::Startup].as_str()), (inicio, antes), "{lutador} {golpe}");
+    }
+    let alon = sf6_core::moves::fighter("yasmine").unwrap();
+    let na_defesa: Vec<&str> =
+        alon.moves.iter().filter(|m| m.input == "236PP~6P").map(|m| m.get(Field::Block)).collect();
+    assert_eq!(na_defesa, ["-12", "+1"], "só o Alon OD com Bayani ficou positivo");
 }

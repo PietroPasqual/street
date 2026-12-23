@@ -1,5 +1,5 @@
 //! Tempos do jogo por golpe, em frames: até quando um normal cancela e quanto dura cada carga.
-//! Conferidos na wiki SuperCombo em dezembro de 2026 (início + janela de cancelamento de 30 lutadores).
+//! Conferidos na wiki SuperCombo em dezembro de 2026 (início + janela de cancelamento de 32 lutadores).
 use super::types::Button;
 
 /// Limite do aperto do normal ao aperto do cancelamento, pela força do botão. Fica acima da mediana de propósito:
@@ -14,7 +14,10 @@ fn by_strength(button: Button) -> u32 {
 
 /// Normais que no jogo ainda cancelam depois do limite comum: início lento ou dois golpes.
 /// O valor é o último frame em que o cancelamento pode sair, com 3 de folga.
-const SLOW_NORMALS: [(&str, &str, u32); 30] = [
+const SLOW_NORMALS: [(&str, &str, u32); 35] = [
+    ("arjun", "2HK", 47),
+    ("arjun", "5HK", 47),
+    ("arjun", "5HP", 38),
     ("blanka", "2MP", 34),
     ("blanka", "4MK", 36),
     ("cammy", "6HK", 41),
@@ -45,6 +48,8 @@ const SLOW_NORMALS: [(&str, &str, u32); 30] = [
     ("sagat", "4HP", 49),
     ("sagat", "5HK", 48),
     ("terry", "5HP", 40),
+    ("yasmine", "4HK", 48),
+    ("yasmine", "5MP", 37),
 ];
 
 /// Até quantos frames depois do aperto o normal ainda cancela. `motion` vazio é o golpe em pé.

@@ -19,7 +19,7 @@ test('cada lutador do elenco mostra o retrato', async ({ page }) => {
   await fresh(page);
   await nav(page, 'Personagens');
   const portraits = page.getByRole('list', { name: 'Elenco' }).locator('img.tile__portrait');
-  await expect(portraits).toHaveCount(30);
+  await expect(portraits).toHaveCount(32);
   for (const portrait of await portraits.all()) await expectLoaded(portrait);
 });
 
@@ -72,7 +72,7 @@ test('as iniciais tomam o lugar dos retratos em todo o app, e a escolha fica', a
   await page.getByRole('combobox').fill('iniciais');
   await page.getByRole('option', { name: 'Mostrar iniciais no lugar dos retratos' }).click();
   const elenco = page.getByRole('list', { name: 'Elenco' });
-  await expect(elenco.locator('.tile__portrait.monogram')).toHaveCount(30);
+  await expect(elenco.locator('.tile__portrait.monogram')).toHaveCount(32);
   await expect(elenco.locator('.tile__portrait').first()).toHaveAttribute('aria-hidden', 'true');
 
   // ao abrir de novo, nenhuma imagem oficial é pedida

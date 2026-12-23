@@ -226,10 +226,22 @@ pub fn blockable(id: &str) -> Vec<&'static FrameMove> {
     moves_of(id).iter().filter(|m| !m.is_throw() && m.on_block().is_some()).collect()
 }
 
+/// Posturas de contra-ataque: a tabela mostra o golpe que sai delas, mas ele só sai se o rival bater.
+const COUNTERS: [(&str, &str); 6] = [
+    ("arjun", "22HK"),
+    ("ingrid", "22K"),
+    ("ingrid", "22KK"),
+    ("marisa", "214K"),
+    ("marisa", "214KK"),
+    ("zangief", "22HK"),
+];
+
 /// O que `id` acerta num golpe que ficou `minus` frames negativo na defesa dele: quem começa em até `minus` frames.
 /// Do mais lento ao mais rápido. A conta não vê distância.
 pub fn punishers(id: &str, minus: u32) -> Vec<&'static FrameMove> {
-    let fits = |m: &&FrameMove| m.stands_alone() && m.startup().is_some_and(|s| s <= minus);
+    let fits = |m: &&FrameMove| {
+        m.stands_alone() && m.startup().is_some_and(|s| s <= minus) && !COUNTERS.contains(&(id, m.input.as_str()))
+    };
     let mut out = once(moves_of(id).iter().filter(fits));
     out.sort_by_key(|m| std::cmp::Reverse(m.startup()));
     out

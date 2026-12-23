@@ -3,6 +3,10 @@
   "fonte": "Nota oficial do patch (texto em eventhubs.com/news/2026/dec/16/street-fighter-6-patch-notes/)",
   "golpes": {
     "alex": { "5[HK]": { "blockAdv": ["+2", "+3"] } },
+    "arjun": {
+      "236K": { "active": ["[37]", "[42]"] },
+      "236KK": { "startup": ["17", "15"], "active": ["[74]", "[79]"] }
+    },
     "blanka": { "j.[4]6PP": { "recovery": ["15 land", "15(19) land"], "blockAdv": ["-3(+3)", "-7(-1)"] } },
     "chun-li": { "4HP": { "blockAdv": ["-1", "+1"] } },
     "dhalsim": { "6HPHK": { "hitAdv": ["KD +24", "KD +23"] } },
@@ -27,6 +31,10 @@
       "5HP": { "blockAdv": ["-2", "-3"] },
       "5HK": { "blockAdv": ["+1", "+3"] },
       "5HP~HK": { "blockAdv": ["-8(-18)", "+3"] }
+    },
+    "yasmine": {
+      "214PP": { "startup": ["20", "17"] },
+      "OD Alon (Bayani)": { "blockAdv": ["-1", "+1"] }
     },
     "zangief": { "6LPLK": { "total": ["30", "33"] }, "2LPLK": { "total": ["30", "33"] } }
   }

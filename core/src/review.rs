@@ -7,7 +7,7 @@ use std::collections::{BTreeMap, VecDeque};
 use crate::confirm::decision;
 use crate::input::combo::Step;
 use crate::input::fight::FightAttempt;
-use crate::input::judge::{Break, Cause, RUSH_DOWN, arrow, arrows, names};
+use crate::input::judge::{Break, Cause, FALLING, RUSH_DOWN, arrow, arrows, names};
 use crate::input::types::Entry;
 use crate::session::{Side, Tally};
 
@@ -102,6 +102,11 @@ fn success(steps: &[Step], edge: Option<(usize, &'static str)>, side: Option<Sid
             format!("A sequência fechou, mas o {label} saiu com baixo segurado: no jogo pode não sair."),
             "Solte o direcional para o neutro (•) ou toque → antes de apertar MP+MK.",
         )
+    } else if why == FALLING {
+        (
+            format!("A sequência fechou, mas o {label} saiu com o rival já caindo: no jogo pode não pegar."),
+            "Aperte um pouco antes, com o rival ainda no alto.",
+        )
     } else {
         (
             format!("A sequência fechou, mas o {label} passou no limite: no jogo pode não sair."),
@@ -152,6 +157,13 @@ fn failure(
             ),
             format!("Repita só o {label}, sem o resto do combo, até o tempo entrar na mão."),
         ),
+        (Break::Early, Some(Cause::Rushed)) => (
+            "Cedo",
+            format!("Você emendou o {label} direto em {previous}: o rival ainda não estava onde ele pega."),
+            format!(
+                "Este golpe pede atraso. Espere o rival cair um pouco depois de {previous} antes de apertar {button}."
+            ),
+        ),
         (Break::Early, _) => (
             "Cedo",
             format!("Você apertou {button} antes de {previous} acabar: o jogo ignorou o comando."),
@@ -163,6 +175,13 @@ fn failure(
             format!(
                 "Antecipe o aperto em uns {n}f. O jogo guarda o comando feito nos últimos 4 frames da recuperação: \
                  é melhor errar um pouco antes do que depois."
+            ),
+        ),
+        (Break::Late, Some(Cause::GotUp(n))) => (
+            "Tarde",
+            format!("O {label} saiu {n}f depois do limite: no jogo o rival já teria se levantado."),
+            format!(
+                "Aperte antes, com o rival ainda no ar. Comece a preparar o {label} assim que {previous} derrubar."
             ),
         ),
         (Break::Late, cause) => {

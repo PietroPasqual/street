@@ -57,6 +57,17 @@ fn tarde_separa_o_cancelamento_do_link() {
 }
 
 #[test]
+fn o_rival_invisivel_tem_os_proprios_conselhos() {
+    let rushed = text("236KK~dl.6HK", &attempt(Break::Early, Cause::Rushed));
+    has(&rushed, &["Cedo", "direto", "atraso"]);
+    let up = text("214LP, 214HP", &attempt(Break::Late, Cause::GotUp(5)));
+    has(&up, &["Tarde", "5f depois", "levantado"]);
+    let falling = read("214LP, 214HP", &success(Some((1, "Rival caindo: no jogo pode não pegar")))).card;
+    has(&falling.what_you_did, &["214HP", "caindo"]);
+    assert!(falling.drill.is_some());
+}
+
+#[test]
 fn movimento_explica_a_carga_a_direcao_o_drive_rush_e_a_versao_od() {
     let charge = Cause::ShortCharge { hold: '4', held: 30, need: 45 };
     has(&text("2MK > [4]6HP", &attempt(Break::Motion, charge)), &["30f", "45f", "←"]);

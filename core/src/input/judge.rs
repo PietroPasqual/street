@@ -3,7 +3,7 @@ use std::fmt;
 use super::combo::{Link, Loosely, Step, is_super_motion, missing_super};
 use super::log::{FRAME_MS, frames};
 use super::recorder::SIMULTANEOUS_MS;
-use super::sim::{Fate, Sim};
+use super::sim::{Doubt, Fate, Sim};
 use super::types::{Button, Entry};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -90,6 +90,12 @@ pub enum Cause {
     Early(i64),
     /// Quantos frames depois: o golpe sai, mas o rival já se defende.
     TooLate(i64),
+    /// O golpe anterior ainda não acabou, sem dar para dizer quanto faltava.
+    Busy,
+    /// O golpe com espera (`dl.`) saiu direto.
+    Rushed,
+    /// Quantos frames depois de o rival, que tinha caído, se levantar.
+    GotUp(i64),
     /// Quantos frames depois de o golpe anterior parar de aceitar cancelamento.
     Closed(i64),
     /// Drive Rush com trás segurado.
@@ -134,6 +140,9 @@ impl fmt::Display for Cause {
             Cause::AfterCharge { missing } => write!(f, "Faltou {} depois da carga.", arrows(missing)),
             Cause::Early(n) => write!(f, "Cedo: {n}f antes, o jogo ignora"),
             Cause::TooLate(n) => write!(f, "Tarde: {n}f depois, não pega mais"),
+            Cause::Busy => f.write_str("Cedo: o golpe anterior ainda não acabou"),
+            Cause::Rushed => f.write_str("Cedo: espere um pouco antes deste golpe"),
+            Cause::GotUp(n) => write!(f, "Tarde: {n}f depois, o rival já levantou"),
             Cause::Closed(n) => write!(f, "Tarde: {n}f depois, não cancela"),
             Cause::RushBack => f.write_str("Trás segurado: o Drive Rush não sai."),
             Cause::NeverCame => f.write_str("Demorou demais: o próximo golpe não veio."),
@@ -518,6 +527,9 @@ fn mistimed(fate: Fate) -> Option<(Cause, Break)> {
     match fate {
         Fate::Comes { .. } => None,
         Fate::Dropped(f) => Some((Cause::Early(f), Break::Early)),
+        Fate::Busy => Some((Cause::Busy, Break::Early)),
+        Fate::Rushed => Some((Cause::Rushed, Break::Early)),
+        Fate::GotUp(f) => Some((Cause::GotUp(f), Break::Late)),
         Fate::Late(f) => Some((Cause::TooLate(f), Break::Late)),
         Fate::Closed(f) => Some((Cause::Closed(f), Break::Late)),
     }
@@ -738,6 +750,7 @@ fn cuts_into_rush(step: &Step) -> bool {
 }
 
 pub(crate) const ON_THE_EDGE: &str = "No limite: no jogo pode não sair";
+pub(crate) const FALLING: &str = "Rival caindo: no jogo pode não pegar";
 pub(crate) const RUSH_DOWN: &str = "Baixo segurado: no jogo pode não sair";
 
 /// O passo procurado com folga sai neste aperto? Devolve quantos apertos ele usou.
@@ -934,7 +947,7 @@ pub fn judge(steps: &[Step], entries: &[Entry], now: Option<f64>) -> Verdict {
             }
             let limit = time_limit(steps, i);
             let deadline = sim.deadline(steps, i).map_or(last_t + limit, |end| end.min(last_t + limit));
-            let mut fate = Fate::Comes { edge: false };
+            let mut fate = Fate::Comes { doubt: None };
             let t;
             if let Some(kind) = &step.loosely {
                 // procura o comando certo dentro do tempo; o que não serve é ignorado, nunca reprovado
@@ -942,8 +955,8 @@ pub fn judge(steps: &[Step], entries: &[Entry], now: Option<f64>) -> Verdict {
                 let mut found = (k..k + near).find_map(|n| {
                     let used = loosely_met(kind, step, &presses[n..], &line, since)?;
                     let at = presses[n].t;
-                    let early = mistimed(sim.fate(steps, i, at)).filter(|(_, broke)| *broke == Break::Early);
-                    if let Some((why, broke)) = early {
+                    let fate = sim.fate(steps, i, at);
+                    if let Some((why, broke)) = mistimed(fate).filter(|_| fate.ignored()) {
                         swallowed.get_or_insert(Swallowed { why, broke, off: Some(at - last_ok) });
                         return None;
                     }
@@ -1085,7 +1098,7 @@ pub fn judge(steps: &[Step], entries: &[Entry], now: Option<f64>) -> Verdict {
                     Some(_) => {}
                 }
                 // cedo demais, o jogo ignora o aperto: ainda dá para apertar de novo na hora certa
-                if let Some((why, Break::Early)) = problem {
+                if let Some((why, Break::Early)) = problem.take_if(|_| fate.ignored()) {
                     // os botões do golpe seguinte também trazem este: fica o aperto que era mesmo dele
                     if press.press.len() == 1 || swallowed.as_ref().is_none_or(|s| s.broke != Break::Early) {
                         swallowed = Some(Swallowed { why, broke: Break::Early, off });
@@ -1113,8 +1126,11 @@ pub fn judge(steps: &[Step], entries: &[Entry], now: Option<f64>) -> Verdict {
                 prev_press = Some((i, press.t));
                 t = press.t;
             }
-            if fate == (Fate::Comes { edge: true }) {
-                hint.get_or_insert(ON_THE_EDGE);
+            if let Fate::Comes { doubt: Some(doubt) } = fate {
+                hint.get_or_insert(match doubt {
+                    Doubt::Edge => ON_THE_EDGE,
+                    Doubt::Falling => FALLING,
+                });
             }
             sim = sim.next(steps, i, t);
             result[i] = StepVerdict { gap: Some(t - last_ok), hint: hint.take(), ..StepVerdict::of(StepStatus::Ok) };

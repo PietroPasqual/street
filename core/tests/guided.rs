@@ -4,7 +4,7 @@ use sf6_core::data::{Combo, characters};
 use sf6_core::history::{History, Tempo};
 use sf6_core::hud::Mode;
 use sf6_core::input::combo::{Link, Step, parse_combo, parse_combo_for};
-use sf6_core::input::judge::{Verdict, judge};
+use sf6_core::input::judge::{Break, Verdict, judge};
 use sf6_core::input::log::FRAME_MS;
 use sf6_core::input::types::{Button, Entry};
 use sf6_core::mix::{Mix, draw, known};
@@ -19,6 +19,9 @@ fn d(f: f64, dir: u8) -> Entry {
 }
 fn p(f: f64, dir: u8, press: &[Button]) -> Entry {
     Entry { t: f * FRAME_MS, dir, press: press.to_vec() }
+}
+fn at(f: f64) -> Option<f64> {
+    Some(f * FRAME_MS)
 }
 fn steps_of(fighter: &str, input: &str) -> Vec<Step> {
     parse_combo_for(characters().iter().find(|c| c.id == fighter).unwrap(), input)
@@ -249,6 +252,18 @@ fn acertou_pede_terminar_e_mede_a_reacao() {
 fn defendeu_pede_segurar() {
     assert_eq!(review(&round(false, Some(6.0)), &played(None)), Some(Outcome::Held));
     assert_eq!(review(&round(false, Some(6.0)), &played(Some(46.0))), Some(Outcome::Unsafe));
+}
+
+#[test]
+fn especial_com_o_botao_errado_na_defesa_tambem_e_soltar() {
+    let steps = parse_combo("2MK > 236HP");
+    let special = [p(0.0, 2, &[MK]), d(8.0, 2), d(10.0, 3), d(12.0, 6), p(14.0, 6, &[LP])];
+    let v = judge(&steps, &special, None);
+    assert_eq!(v.finished[0].broke, Some(Break::Button));
+    assert_eq!(review(&round(false, Some(6.0)), &v), Some(Outcome::Unsafe));
+    // um botão sem movimento é outra coisa: a pessoa não tentou terminar o combo
+    let v = judge(&steps, &[p(0.0, 2, &[MK]), d(4.0, 5), p(14.0, 5, &[LP])], at(100.0));
+    assert!(matches!(review(&round(false, Some(6.0)), &v), Some(Outcome::Broken(_))));
 }
 
 #[test]

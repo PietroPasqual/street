@@ -28,7 +28,8 @@ Counter Hit (+2), golpe depois de Drive Rush (+4) e Punish Counter mudam a conta
 ## Quando ela não opina
 
 - Sem o número na wiki, vale a regra antiga.
-- Com o rival no ar, depois de Super e de Drive Impact não há atraso: a vantagem depende da altura e da distância.
+- Com o rival no ar, depois de Super e de Drive Impact não há atraso: a vantagem depende da altura. O que o rival
+  invisível decide nesses casos está em `2026-12-23-rival-invisivel-design.md`.
 - Com pulo, corrida ou caminhada no meio.
 - Na Luta e num trecho do meio do combo, não se sabe se o primeiro golpe pegou em Counter: ele não gera atraso no seguinte.
 - Se nem o aperto perfeito pegaria pela tabela, a tabela é que não descreve a situação.

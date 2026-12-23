@@ -57,6 +57,17 @@ fn tarde_separa_o_cancelamento_do_link() {
 }
 
 #[test]
+fn o_rival_invisivel_tem_os_proprios_conselhos() {
+    let rushed = text("236KK~dl.6HK", &attempt(Break::Early, Cause::Rushed));
+    has(&rushed, &["Cedo", "direto", "atraso"]);
+    let up = text("214LP, 214HP", &attempt(Break::Late, Cause::GotUp(5)));
+    has(&up, &["Tarde", "5f depois", "levantado"]);
+    let falling = read("214LP, 214HP", &success(Some((1, "Rival caindo: no jogo pode não pegar")))).card;
+    has(&falling.what_you_did, &["214HP", "caindo"]);
+    assert!(falling.drill.is_some());
+}
+
+#[test]
 fn movimento_explica_a_carga_a_direcao_o_drive_rush_e_a_versao_od() {
     let charge = Cause::ShortCharge { hold: '4', held: 30, need: 45 };
     has(&text("2MK > [4]6HP", &attempt(Break::Motion, charge)), &["30f", "45f", "←"]);
@@ -213,4 +224,35 @@ fn da_leitura_da_luta_ate_o_cartao() {
 #[test]
 fn na_luta_a_janela_e_so_um_selo() {
     assert_eq!(Mode::Fight.size(), (220, 36));
+}
+
+#[test]
+fn parar_na_hora_de_cancelar_nao_e_erro_de_execucao() {
+    let steps = parse_combo("5MP, 2MK > 236HP, 5HP");
+    let stopped = |step: usize, broke: Break| {
+        let mut a = attempt(broke, Cause::NeverCame);
+        (a.attempt.failed_step, a.attempt.hits) = (Some(step), step);
+        a
+    };
+    let card = moment(&steps, &stopped(2, Break::Missing), 0.0).card;
+    has(&card.headline, &["Parou antes de terminar", "passo 3"]);
+    has(&card.what_you_did, &["2MK", "236HP", "defendeu"]);
+    has(&card.how_to_improve, &["Confirmação"]);
+    // num passo qualquer, continua sendo um golpe que não veio
+    has(&moment(&steps, &stopped(3, Break::Missing), 0.0).card.headline, &["Não veio"]);
+    // e quem segura duas vezes não tem ali o seu gargalo
+    let mut late = attempt(Break::Late, Cause::Closed(4));
+    late.attempt.failed_step = Some(2);
+    let log = log_with(&steps, &[stopped(2, Break::Missing), stopped(2, Break::Missing), late]);
+    let worst = summarize_fight(&steps, log.moments()).worst.expect("um erro");
+    assert_eq!((worst.broke, worst.times), (Break::Late, 1));
+    has(&worst.text, &["no único erro"]);
+    let held = log_with(&steps, &[stopped(2, Break::Missing)]);
+    assert_eq!(summarize_fight(&steps, held.moments()).worst, None);
+}
+
+#[test]
+fn super_pela_metade_diz_o_movimento() {
+    let cause = Cause::HalfSuper { label: "SA1".into(), motion: "236236".into() };
+    has(&text("5HP > SA1", &attempt(Break::Motion, cause)), &["só uma parte", "↓↘→↓↘→"]);
 }

@@ -3,7 +3,7 @@
 //! Só leitura: o app abre o aparelho em modo compartilhado e lê os relatórios que ele já manda. Nada é escrito nele,
 //! não há driver e o jogo continua lendo o mesmo controle. A conversão dos relatórios fica fora do Windows, para
 //! os testes rodarem em qualquer sistema.
-use crate::pads::Pad;
+use crate::pads::{Pad, TRIGGER_THRESHOLD};
 
 pub const SONY: u16 = 0x054c;
 const DS4: [u16; 3] = [0x05c4, 0x09cc, 0x0ba0];
@@ -51,13 +51,13 @@ fn hat(buttons: &mut [bool], value: Option<u32>) {
 /// Um relatório do DualShock 4 ou do DualSense, por cabo ou Bluetooth. `None` se não é o dos botões.
 pub fn sony_pad(name: &str, id: u16, report: &[u8]) -> Option<Pad> {
     let dualsense = DUALSENSE.contains(&id);
-    // onde ficam as alavancas e os três bytes de botões
-    let (sticks, keys) = match (report.first()?, dualsense) {
-        (0x01, true) if report.len() == USB_REPORT => (1, 8),
-        (0x31, true) => (2, 9),
-        (0x11, false) => (3, 7),
+    // onde ficam as alavancas, os três bytes de botões e a força de L2 e R2
+    let (sticks, keys, triggers) = match (report.first()?, dualsense) {
+        (0x01, true) if report.len() == USB_REPORT => (1, 8, 5),
+        (0x31, true) => (2, 9, 6),
+        (0x11, false) => (3, 7, 10),
         // o modo simples do Bluetooth é igual nos dois
-        (0x01, _) => (1, 5),
+        (0x01, _) => (1, 5, 8),
         _ => return None,
     };
     let (sticks, keys) = (report.get(sticks..sticks + 4)?, report.get(keys..keys + 3)?);
@@ -69,6 +69,10 @@ pub fn sony_pad(name: &str, id: u16, report: &[u8]) -> Option<Pad> {
     // L1, R1, L2, R2, Share, Options, L3 e R3, nesta ordem também no mapeamento padrão
     for bit in 0..8 {
         buttons[4 + bit] = keys[1] & (1 << bit) != 0;
+    }
+    // o mesmo ponto do XInput. Sem força nenhuma vale o botão: há controle de fliperama que só manda ele
+    for (i, &force) in report.get(triggers..triggers + 2).into_iter().flatten().enumerate().filter(|(_, f)| **f > 0) {
+        buttons[6 + i] = force > TRIGGER_THRESHOLD;
     }
     buttons[16] = keys[2] & 1 != 0;
     buttons[17] = keys[2] & 2 != 0;
@@ -338,6 +342,8 @@ mod device {
                 }
                 self.pending = false;
                 let len = (len as usize).min(self.report.len());
+                // o resto é do relatório anterior
+                self.report[len..].fill(0);
                 if let Some(pad) = self.parse(len) {
                     self.last = Some(pad);
                 }
@@ -359,8 +365,8 @@ mod device {
         }
     }
 
-    /// Os caminhos de todos os aparelhos HID ligados.
-    fn paths() -> Vec<String> {
+    /// Os caminhos de todos os aparelhos HID ligados; `None` se o Windows não soube responder agora.
+    fn paths() -> Option<Vec<String>> {
         let mut guid = GUID::from_u128(0);
         let mut len = 0;
         // SAFETY: os destinos são nossos; a lista vem com o tamanho pedido logo antes
@@ -368,14 +374,14 @@ mod device {
             HidD_GetHidGuid(&mut guid);
             let flags = CM_GET_DEVICE_INTERFACE_LIST_PRESENT;
             if CM_Get_Device_Interface_List_SizeW(&mut len, &guid, null(), flags) != CR_SUCCESS {
-                return vec![];
+                return None;
             }
             let mut list = vec![0u16; len as usize];
             // um aparelho pode ter chegado entre as duas chamadas: fica para a próxima volta
             if CM_Get_Device_Interface_ListW(&guid, null(), list.as_mut_ptr(), len, flags) != CR_SUCCESS {
-                return vec![];
+                return None;
             }
-            list.split(|&c| c == 0).filter(|p| !p.is_empty()).map(String::from_utf16_lossy).collect()
+            Some(list.split(|&c| c == 0).filter(|p| !p.is_empty()).map(String::from_utf16_lossy).collect())
         }
     }
 
@@ -390,7 +396,7 @@ mod device {
     impl Devices {
         /// Procura controles que chegaram.
         pub fn probe(&mut self) {
-            let present = paths();
+            let Some(present) = paths() else { return };
             self.others.retain(|p| present.contains(p));
             for path in present {
                 if self.others.contains(&path) || self.open.iter().any(|d| d.path == path) {

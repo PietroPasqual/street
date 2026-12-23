@@ -107,21 +107,23 @@ fn o_combo_so_fecha_depois_do_super() {
     assert!(steps[2].verifiable, "no fim do combo o Super é lido");
     let before = judge(&steps, &cancel(5, HP, 20.0, LP), at(30.0));
     assert!(!before.done && !before.success, "sem o Super, o combo ainda não saiu");
-    // o SA3 do Ryu é 236236K; meia-lua com o botão certo basta
+    // o SA3 do Ryu é 236236K; a meia-lua do especial cancelado já vale como a primeira
     assert!(judge(&steps, &into_super(&[2, 3, 6, 2, 3, 6], &[HK]), None).success);
     assert!(judge(&steps, &into_super(&[2, 3, 6], &[LK]), None).success);
     // botão da outra família ou movimento pela metade: ninguém é reprovado na hora
-    for e in [into_super(&[2, 3, 6], &[HP]), into_super(&[2, 6], &[HK])] {
+    let half = "Faltou o SA3: faça ↓↘→↓↘→ inteiro";
+    for (e, reason) in [(into_super(&[2, 3, 6], &[HP]), "Faltou o SA3"), (into_super(&[6], &[HK]), half)] {
         assert!(!judge(&steps, &e, at(60.0)).done);
         let v = judge(&steps, &e, at(200.0));
-        assert_eq!((v.done, why(&v)), (true, "Faltou o SA3"));
+        assert_eq!((v.done, why(&v)), (true, reason));
     }
 }
 
 #[test]
 fn super_por_comando_tambem_e_lido_no_fim() {
     let steps = combo("ryu", "5HP > 236236P");
-    assert!(judge(&steps, &cancel(5, HP, 20.0, LP), None).success);
+    let e = [d(0.0, 5), p(1.0, 5, &[HP]), d(9.0, 2), d(11.0, 3), d(13.0, 6), d(15.0, 2), d(17.0, 3), d(19.0, 6)];
+    assert!(judge(&steps, &[&e[..], &[p(20.0, 6, &[LP])]].concat(), None).success);
     let v = judge(&steps, &[p(0.0, 5, &[HP])], at(80.0));
     assert_eq!(why(&v), "Faltou o Super");
 }
@@ -134,8 +136,7 @@ fn super_com_dois_comandos_no_mesmo_nivel_aceita_qualquer_um() {
 }
 
 #[test]
-fn super_de_carga_e_de_giro_pedem_so_uma_parte_do_movimento() {
-    assert!(judge(&combo("guile", "5HP > 236LP > SA1"), &into_super(&[4, 6, 4, 6], &[HP]), None).success);
+fn o_giro_do_super_aproveita_o_movimento_do_especial() {
     assert!(judge(&combo("zangief", "5HP > 236LP > SA3"), &into_super(&[2, 4, 8, 6], &[HP]), None).success);
 }
 
@@ -192,7 +193,18 @@ fn no_meio_do_combo_o_drive_rush_tambem_e_conferido() {
 fn no_meio_do_combo_o_super_e_o_golpe_no_ar_tambem_sao_conferidos() {
     let steps = combo("ryu", "5HP > SA2, 5MP");
     let e = |end: &[Button]| {
-        vec![p(0.0, 5, &[HP]), d(10.0, 2), d(12.0, 1), d(14.0, 4), p(16.0, 4, end), d(20.0, 5), p(200.0, 5, &[MP])]
+        vec![
+            p(0.0, 5, &[HP]),
+            d(6.0, 2),
+            d(8.0, 1),
+            d(10.0, 4),
+            d(12.0, 2),
+            d(14.0, 1),
+            d(15.0, 4),
+            p(16.0, 4, end),
+            d(20.0, 5),
+            p(200.0, 5, &[MP]),
+        ]
     };
     assert!(judge(&steps, &e(&[LP]), None).success);
     assert_eq!(why(&judge(&steps, &e(&[LK]), at(210.0))), "Faltou o SA2");
@@ -205,7 +217,8 @@ fn no_meio_do_combo_o_super_e_o_golpe_no_ar_tambem_sao_conferidos() {
     assert_eq!(judge(&steps, &e[2..], None).started_at, None);
 }
 
-/// Faz o combo no ritmo que o app ensina. Cargas ficam de fora: seguram a direção durante os golpes de antes.
+/// Faz o combo no ritmo que o app ensina. Golpes de carga ficam de fora; para os Supers de carga, trás fica segurado
+/// desde o começo.
 fn perform(fighter: &str, steps: &[Step]) -> Vec<Entry> {
     let beats = rhythm(fighter, steps, None);
     let wait = |i: usize| {
@@ -218,7 +231,7 @@ fn perform(fighter: &str, steps: &[Step]) -> Vec<Entry> {
             "22" => vec![2, 5, 2],
             "360" => vec![6, 3, 2, 1, 4, 7, 8],
             "720" => vec![6, 3, 2, 1, 4, 7, 8, 9, 6, 3, 2, 1, 4, 7, 8],
-            m if m.starts_with('[') => vec![4, 6, 4, 6],
+            m if m.starts_with('[') => vec![6, 4, 6],
             m => m.bytes().map(|b| b - b'0').collect(),
         }
     };
@@ -226,7 +239,8 @@ fn perform(fighter: &str, steps: &[Step]) -> Vec<Entry> {
         let family = if buttons.starts_with('P') { [LP, MP, HP] } else { [LK, MK, HK] };
         Button::from_id(buttons).map_or_else(|| family[..buttons.len()].to_vec(), |b| vec![b])
     };
-    let mut out = Vec::new();
+    let charges = |s: &Step| s.super_charge.is_some();
+    let mut out = if steps.iter().any(charges) { vec![d(-60.0, 4)] } else { vec![] };
     let mut t = 0.0;
     for (i, step) in steps.iter().enumerate().filter(|(_, s)| s.verifiable) {
         let before = t;
@@ -238,6 +252,9 @@ fn perform(fighter: &str, steps: &[Step]) -> Vec<Entry> {
             Some(Loosely::Air { .. }) => {
                 out.push(d(before + 0.5, 9));
                 (digits(&step.motion), press(&step.buttons))
+            }
+            None if steps[i..].iter().any(charges) && matches!(step.motion.as_str(), "" | "5" | "2") => {
+                (vec![if step.motion == "2" { 1 } else { 4 }], press(&step.buttons))
             }
             None => (digits(&step.motion), press(&step.buttons)),
         };

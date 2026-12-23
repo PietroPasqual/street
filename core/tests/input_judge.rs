@@ -1,5 +1,5 @@
 use sf6_core::data::all_combos;
-use sf6_core::input::combo::parse_combo;
+use sf6_core::input::combo::{Link, parse_combo};
 use sf6_core::input::judge::{StepStatus, judge};
 use sf6_core::input::recorder::Recorder;
 use sf6_core::input::types::{Button, Control, Entry, InputEvent};
@@ -534,4 +534,47 @@ fn a_tentativa_terminada_diz_em_que_passo_quebrou() {
     let hadoken = parse_combo("236P, 5HP");
     let v = judge(&hadoken, &[p(0.0, 5, &[LP])], Some(1000.0));
     assert_eq!(v.finished.iter().map(|a| a.failed_step).collect::<Vec<_>>(), [Some(0)]);
+}
+
+#[test]
+fn o_repique_do_botao_nao_gasta_o_golpe_seguinte() {
+    let steps = parse_combo("5LP~LP > 236HP");
+    let e = |second: f64| {
+        let end = second + 200.0;
+        vec![
+            p(0.0, 5, &[LP]),
+            p(35.0, 5, &[LP]),
+            p(second, 5, &[LP]),
+            d(end - 60.0, 2),
+            d(end - 40.0, 3),
+            d(end - 20.0, 6),
+            p(end, 6, &[HP]),
+        ]
+    };
+    assert!(judge(&steps, &e(230.0), None).success);
+    // sem aperto sobrando, o rápido vale: no teclado dá para apertar assim
+    let fast = parse_combo("5LP~LP~LP");
+    assert!(judge(&fast, &[p(0.0, 5, &[LP]), p(50.0, 5, &[LP]), p(100.0, 5, &[LP])], None).success);
+}
+
+#[test]
+fn botao_segurado_e_um_golpe_so() {
+    let steps = parse_combo("PC 5HK~[HP] > 214KK");
+    let labels: Vec<&str> = steps.iter().map(|s| s.label.as_str()).collect();
+    assert_eq!(labels, ["PC", "5HK", "[HP]", "214KK"]);
+    assert_eq!((steps[2].buttons.as_str(), steps[2].verifiable, steps[2].link), ("HP", true, Link::Chain));
+    let steps = parse_combo("236[HP], 5HP");
+    assert_eq!((steps[0].label.as_str(), steps[0].motion.as_str(), steps.len()), ("236[HP]", "236", 2));
+    // a carga continua sendo direção
+    assert_eq!(parse_combo("[4]6HP")[0].motion, "[4]6");
+}
+
+#[test]
+fn o_historico_nunca_anda_para_tras() {
+    let mut r = Recorder::new(true);
+    let feed = |r: &mut Recorder, t, control, down| r.feed(&InputEvent { t, control, down });
+    feed(&mut r, 100.0, Control::Down, true);
+    feed(&mut r, 90.0, Control::Right, true);
+    feed(&mut r, 95.0, Control::HP, true);
+    assert_eq!(r.entries().iter().map(|e| e.t).collect::<Vec<_>>(), [100.0, 100.0, 100.0]);
 }

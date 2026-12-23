@@ -146,7 +146,7 @@ impl Calibration {
 
 /// A zona morta da alavanca e o teste que diz se ela se mexe sozinha. Só lê o controle.
 #[component]
-fn StickPanel(sticks: Sticks) -> impl IntoView {
+fn StickPanel(sticks: Sticks, bindings: RwSignal<Bindings>) -> impl IntoView {
     let Sticks { zone, testing, drift } = sticks;
     let result = RwSignal::new(None::<Drift>);
     let pick = move |v: f64| {
@@ -165,7 +165,7 @@ fn StickPanel(sticks: Sticks) -> impl IntoView {
         testing.set(true);
         set_timeout(
             move || {
-                if drift.try_set_value(Some(DriftTest::default())).is_none() {
+                if drift.try_set_value(Some(DriftTest::of(&bindings.get_untracked()))).is_none() {
                     set_timeout(finish, Duration::from_millis(DRIFT_MS));
                 }
             },
@@ -188,7 +188,7 @@ fn StickPanel(sticks: Sticks) -> impl IntoView {
                 <output class="look__value">{move || percent(zone.get())}</output>
             </label>
             <p class="calibrate__intro">
-                "Quanto a alavanca pode sair do centro sem contar. O Treino só lê uma direção depois da metade do curso; acima de 50%, a zona morta passa a mandar."
+                "Quanto a alavanca precisa sair do centro para a direção contar. Mais baixa, responde antes; mais alta, ignora esbarrões e drift."
             </p>
             <button
                 type="button"
@@ -322,7 +322,7 @@ pub fn CalibrationPanel(
                         .collect_view()}
                 </select>
             </label>
-            <StickPanel sticks=calibration.sticks />
+            <StickPanel sticks=calibration.sticks bindings=calibration.bindings />
             <CompactLook />
             <button type="button" class="link calibrate__reset" on:click=move |_| calibration.restore()>
                 "Restaurar o padrão"

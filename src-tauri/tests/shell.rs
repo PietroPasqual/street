@@ -117,10 +117,11 @@ fn xinput_no_mapeamento_padrao() {
 #[test]
 fn a_zona_morta_configurada_vale_para_as_alavancas() {
     let zone = Zone::default();
-    assert_eq!(zone.get(), 0.15);
+    assert_eq!(zone.get(), 0.5);
     // 20% de drift na horizontal
     let drift = || vec![xinput_pad(0, 0, 0, [6553, 0, 0, 0])];
     assert!((drift()[0].axes[0] - 0.2).abs() < 0.001);
+    zone.set(0.15);
     assert!(calm(drift(), zone.get())[0].axes[0] > 0.0);
     zone.set(0.25);
     assert_eq!(calm(drift(), zone.get())[0].axes, [0.0; 4]);
@@ -610,4 +611,22 @@ fn backup_grava_o_arquivo() {
     assert_ne!(a, b);
     assert_eq!(std::fs::read_to_string(&b).unwrap(), "{\"b\":1}");
     let _ = std::fs::remove_dir_all(&dir);
+}
+
+#[test]
+fn gatilhos_da_sony_ligam_no_mesmo_ponto_do_xinput() {
+    let cases = [
+        ("DualSense no cabo", 0x0ce6, 0x01, 64, 1, 8, 5),
+        ("DualSense por Bluetooth", 0x0ce6, 0x31, 78, 2, 9, 6),
+        ("DualSense por Bluetooth, modo simples", 0x0ce6, 0x01, 10, 1, 5, 8),
+        ("DualShock 4 no cabo", 0x09cc, 0x01, 64, 1, 5, 8),
+        ("DualShock 4 por Bluetooth", 0x09cc, 0x11, 78, 3, 7, 10),
+    ];
+    for (what, id, first, len, sticks, keys, triggers) in cases {
+        // o bit dos dois ligado, L2 mal encostado e R2 apertado
+        let mut r = report(first, len, sticks, keys, [8, 0x04 | 0x08, 0]);
+        r[triggers] = 30;
+        r[triggers + 1] = 31;
+        assert_eq!(on(&sony_pad("x", id, &r).unwrap()), [7], "{what}");
+    }
 }

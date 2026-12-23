@@ -187,11 +187,11 @@ fn soma_os_botoes_e_fica_com_o_eixo_mais_forte() {
 
 #[test]
 fn controles_de_tamanhos_diferentes_somam_ate_o_maior() {
-    let small = PadSnapshot { buttons: vec![true], axes: vec![0.5] };
+    let small = PadSnapshot { buttons: vec![true], axes: vec![] };
     let merged = merge_pads(&[small, pad(&[16], &[0.0, -1.0], 17)]).unwrap();
     assert_eq!(merged.buttons.len(), 17);
     assert!(merged.buttons[0] && merged.buttons[16]);
-    assert_eq!(merged.axes, [0.5, -1.0]);
+    assert_eq!(merged.axes, [0.0, -1.0]);
 }
 
 #[test]
@@ -249,7 +249,38 @@ fn o_analogico_divide_o_circulo_em_oito_fatias_iguais() {
     assert_eq!(at(25.0), set(&[Control::Right, Control::Down]));
     assert_eq!(at(65.0), set(&[Control::Right, Control::Down]));
     assert_eq!(at(70.0), set(&[Control::Down]));
-    assert!(pad_controls(Some(&pad(&[], &[0.3, 0.3], 17)), &b).is_empty(), "inclinação fraca não conta");
+}
+
+#[test]
+fn a_zona_morta_escolhida_decide_quando_a_direcao_conta() {
+    use sf6_core::input::deadzone::{DEADZONE_DEFAULT, apply_deadzone};
+    let b = default_bindings();
+    let read = |mut axes: Vec<f64>, zone| {
+        apply_deadzone(&mut axes, zone);
+        pad_controls(Some(&pad(&[], &axes, 17)), &b)
+    };
+    // sem nenhum limite escondido por cima do ajuste
+    assert_eq!(read(vec![0.2, 0.0], 0.15), set(&[Control::Right]));
+    assert_eq!(read(vec![0.2, 0.2], 0.15), set(&[Control::Right, Control::Down]));
+    assert!(read(vec![0.1, 0.0], 0.15).is_empty());
+    assert!(read(vec![0.6, 0.0], 0.7).is_empty());
+    // quem nunca mexeu no ajuste continua com a metade do curso
+    assert!(read(vec![0.45, 0.0], DEADZONE_DEFAULT).is_empty());
+    assert_eq!(read(vec![0.55, 0.0], DEADZONE_DEFAULT), set(&[Control::Right]));
+    // o direcional que chega como eixo 9 não é alavanca: o ajuste não vale para ele
+    let hat = set_binding(&b, Control::Right, Binding::Axis { axis: 9, sign: 1 });
+    let at = |v: f64| pad_controls(Some(&pad(&[], &[0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, v], 17)), &hat);
+    assert!(at(0.3).is_empty());
+    assert_eq!(at(1.0), set(&[Control::Right]));
+}
+
+#[test]
+fn o_monitor_mostra_a_alavanca_assim_que_ela_conta() {
+    let still = pad(&[], &[0.0, 0.0], 17);
+    let light = pad(&[], &[0.3, 0.02], 17);
+    assert_eq!(describe_pad_change(Some(&still), &light).as_deref(), Some("eixo 0: +0.30 (analógico)"));
+    // o tremor do outro eixo não é direção
+    assert_eq!(describe_pad_change(Some(&pad(&[], &[0.3, 0.0], 17)), &light), None);
 }
 
 #[test]
@@ -305,4 +336,15 @@ fn calibracao_salva_com_parry_e_impact_trocados_e_corrigida_uma_vez() {
     // quem escolhe Parry no LB e Impact no LT daqui em diante fica com a escolha
     let escolhida = set_binding(&set_binding(&b, Control::Parry, pad(4)), Control::Impact, pad(6));
     assert_eq!(load_bindings(Some(&save_bindings(&escolhida))), escolhida);
+}
+
+#[test]
+fn a_alavanca_vem_inteira_de_um_controle_so() {
+    // o maior de cada eixo, somado de dois controles, dava uma diagonal que ninguém fez
+    let merged = merge_pads(&[pad(&[], &[0.9, 0.1], 17), pad(&[], &[-0.2, 0.6], 17)]).unwrap();
+    assert_eq!(merged.axes, [0.9, 0.1]);
+    // cada alavanca é escolhida sozinha, e os eixos depois delas não formam par
+    let axes = |a: [f64; 6]| pad(&[], &a, 17);
+    let merged = merge_pads(&[axes([0.9, 0.1, 0.0, 0.1, 1.0, 0.0]), axes([0.0, 0.0, 0.5, 0.5, 0.0, -1.0])]).unwrap();
+    assert_eq!(merged.axes, [0.9, 0.1, 0.5, 0.5, 1.0, -1.0]);
 }

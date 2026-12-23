@@ -2,8 +2,8 @@ use super::route::Need;
 use super::timing::{Charge, cancel_limit, charge_of};
 use super::types::Button;
 use crate::data::{Character, Move};
-use crate::notation::{TokenKind, tokenize};
-use crate::rhythm::{MoveTime, move_time};
+use crate::notation::{Token, TokenKind, tokenize};
+use crate::rhythm::{MoveTime, at_least, move_time};
 
 /// Como o passo se liga ao anterior.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -33,12 +33,16 @@ pub enum Loosely {
     DriveImpact,
 }
 
+pub(crate) fn missing_super(label: &str) -> String {
+    let named = label.starts_with("SA") || label == "CA";
+    format!("Faltou o {}", if named { label } else { "Super" })
+}
+
 impl Loosely {
     /// "Faltou ...", para quando o comando não veio.
     pub fn missing(&self, label: &str) -> String {
         match self {
-            Loosely::Super(_) if label.starts_with("SA") || label == "CA" => format!("Faltou o {label}"),
-            Loosely::Super(_) => "Faltou o Super".to_owned(),
+            Loosely::Super(_) => missing_super(label),
             Loosely::Air { .. } => "Faltou o golpe no ar".to_owned(),
             Loosely::DriveRush => "Faltou o Drive Rush".to_owned(),
             Loosely::DriveImpact => "Faltou o Drive Impact".to_owned(),
@@ -65,10 +69,14 @@ pub struct Step {
     pub after: Option<u32>,
     /// Os tempos deste golpe no jogo, quando a wiki tem.
     pub game: Option<MoveTime>,
+    /// Sem os tempos do jogo: antes disto, em frames, o golpe com certeza não acabou.
+    pub at_least: Option<u32>,
     /// Quantos frames depois do golpe anterior a pessoa já viu este pegar no jogo: vale mais que a simulação.
     pub proven: Option<u32>,
     /// Num golpe de carga: (versão comum, versão OD).
     pub charge: Option<(Charge, Charge)>,
+    /// Num Super de carga: quantos frames segurar.
+    pub super_charge: Option<u32>,
     /// O que o aperto precisa ter no Tekken e no Strive; `None` nos passos do Street Fighter 6.
     pub need: Option<Need>,
 }
@@ -143,6 +151,27 @@ pub fn parse_combo_for(fighter: &Character, input: &str) -> Vec<Step> {
     parse(input, Some(fighter))
 }
 
+/// `[HP]` é um botão segurado, e não três pedaços: os colchetes ficam no nome do golpe. O app vê o aperto, não quanto
+/// tempo ele durou.
+fn held_buttons(tokens: Vec<Token>) -> Vec<Token> {
+    let mut out: Vec<Token> = Vec::with_capacity(tokens.len());
+    for t in tokens {
+        if t.value == "]"
+            && let [.., open, button] = out.as_mut_slice()
+            && open.value == "["
+            && button.kind == TokenKind::Button
+        {
+            button.value = format!("[{}]", button.value);
+            let button = out.pop();
+            out.pop();
+            out.extend(button);
+            continue;
+        }
+        out.push(t);
+    }
+    out
+}
+
 fn parse(input: &str, fighter: Option<&Character>) -> Vec<Step> {
     let mut steps: Vec<Step> = Vec::new();
     let mut motion = String::new();
@@ -151,7 +180,7 @@ fn parse(input: &str, fighter: Option<&Character>) -> Vec<Step> {
     // "dl." (atraso) e "j." (pulo) prefixam o golpe seguinte, não viram passo à parte
     let mut prefix = String::new();
     let mut push = |step: Step, link: &mut Link| steps.push(Step { link: std::mem::take(link), ..step });
-    for t in tokenize(input) {
+    for t in held_buttons(tokenize(input)) {
         match t.kind {
             TokenKind::Dir => {
                 if !motion.is_empty() {
@@ -163,12 +192,13 @@ fn parse(input: &str, fighter: Option<&Character>) -> Vec<Step> {
                 let loosely = if air {
                     Some(Loosely::Air { airborne: false })
                 } else {
-                    is_super_motion(&motion).then(|| Loosely::Super(vec![(motion.clone(), t.value.clone())]))
+                    is_super_motion(&motion)
+                        .then(|| Loosely::Super(vec![(motion.clone(), t.value.trim_matches(['[', ']']).to_owned())]))
                 };
                 let step = Step {
                     label: format!("{}{}{}", std::mem::take(&mut prefix), motion, t.value),
                     motion: std::mem::take(&mut motion),
-                    buttons: t.value,
+                    buttons: t.value.trim_matches(['[', ']']).to_owned(),
                     verifiable: true,
                     loosely,
                     ..Step::default()
@@ -221,6 +251,10 @@ fn time_steps(steps: &mut [Step], fighter: Option<&str>) {
     for i in 0..steps.len() {
         let hold = steps[i].motion.strip_prefix('[').and_then(|m| m.chars().next());
         steps[i].charge = hold.map(|dir| (charge_of(fighter, dir, false), charge_of(fighter, dir, true)));
+        if let Some(Loosely::Super(commands)) = &steps[i].loosely {
+            let hold = commands.iter().find_map(|(motion, _)| motion.strip_prefix('[')?.chars().next());
+            steps[i].super_charge = hold.map(|dir| charge_of(fighter, dir, false).hold);
+        }
         let Some((before, [step, ..])) = steps.split_at_mut_checked(i) else { continue };
         let Some(previous) = before.last() else { continue };
         if let Some(Loosely::Air { airborne }) = &mut step.loosely {
@@ -240,6 +274,9 @@ fn time_steps(steps: &mut [Step], fighter: Option<&str>) {
     for i in 0..steps.len() {
         if steps[i].verifiable && !matches!(steps[i].loosely, Some(Loosely::Air { .. } | Loosely::DriveRush)) {
             steps[i].game = move_time(fighter, steps, i);
+        }
+        if steps[i].verifiable {
+            steps[i].at_least = at_least(fighter, steps, i);
         }
         if !matches!(steps[i].link, Link::Cancel | Link::Chain) {
             steps[i].after = steps[..i].iter().rev().find(|s| s.verifiable).and_then(|s| s.game).map(|m| m.over);

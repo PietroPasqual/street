@@ -12,14 +12,16 @@ struct Row {
     entry: Entry,
     /// Tempo desde o aperto anterior, em ms.
     gap: Option<f64>,
+    /// Quantos apertos já houve nesta mesma hora: dois avisos podem chegar com a hora igual.
+    nth: usize,
     /// Direções feitas logo antes do aperto (sem a do próprio aperto).
     trail: Vec<u8>,
 }
 
 impl Row {
     /// O segundo botão de um PP chega depois do primeiro, no mesmo aperto: a linha é refeita com os dois.
-    fn key(&self) -> (u64, usize) {
-        (self.entry.t.to_bits(), self.entry.press.len())
+    fn key(&self) -> (u64, usize, usize) {
+        (self.entry.t.to_bits(), self.nth, self.entry.press.len())
     }
 }
 
@@ -71,6 +73,7 @@ pub fn InputLog(entries: RwSignal<Vec<Entry>>, layout: Layout) -> impl IntoView 
                 .enumerate()
                 .map(|(k, &i)| Row {
                     entry: all[i].clone(),
+                    nth: presses[..k].iter().rev().take_while(|&&p| all[p].t == all[i].t).count(),
                     gap: (k > 0).then(|| all[i].t - all[presses[k - 1]].t),
                     trail: direction_trail(all, i),
                 })

@@ -62,8 +62,8 @@ impl Tips {
         }
         self.text.set(text);
         let show = move || {
-            if self.at.get_value().is_some_and(|el| el.is_connected()) {
-                self.shown.set(true);
+            if self.at.try_get_value().flatten().is_some_and(|el| el.is_connected()) {
+                let _ = self.shown.try_set(true);
             }
         };
         self.timer.set_value(set_timeout_with_handle(show, if open { Duration::ZERO } else { WAIT }).ok());

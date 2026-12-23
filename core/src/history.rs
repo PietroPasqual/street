@@ -69,7 +69,7 @@ pub struct Tempo {
 /// O histórico de um combo.
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Practice {
-    #[serde(default)]
+    #[serde(default, deserialize_with = "read_days")]
     days: Vec<Day>,
     /// Os tempos dos últimos acertos, do mais antigo para o mais novo.
     #[serde(default)]
@@ -79,6 +79,17 @@ pub struct Practice {
     /// Tempos que a simulação reprovou e a pessoa viu pegar no jogo, um por passo.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     taught: Gaps,
+}
+
+/// Um dia estragado sai sozinho, sem levar os outros.
+fn read_days<'de, D: serde::Deserializer<'de>>(from: D) -> Result<Vec<Day>, D::Error> {
+    let items = Vec::<Value>::deserialize(from)?;
+    Ok(items.into_iter().filter_map(|v| serde_json::from_value(v).ok()).collect())
+}
+
+/// Um tempo medido; `None` no que não pode ser um intervalo entre dois apertos.
+fn whole_ms(gap: f64) -> Option<u32> {
+    (gap.is_finite() && gap >= 0.0).then(|| gap.round() as u32)
 }
 
 fn sum(tallies: impl Iterator<Item = Tally>) -> Tally {
@@ -142,7 +153,16 @@ impl Practice {
     fn cleaned(mut self) -> Practice {
         self.days.retain(Day::sane);
         self.days.sort_by_key(|d| d.day);
-        self.days.dedup_by_key(|d| d.day);
+        // o mesmo dia escrito duas vezes: as contas se somam, e nenhum treino se perde
+        self.days.dedup_by(|again, kept| {
+            let same = again.day == kept.day;
+            if same {
+                kept.train = sum([kept.train, again.train].into_iter());
+                kept.fight = sum([kept.fight, again.fight].into_iter());
+                kept.best = kept.best.max(again.best);
+            }
+            same
+        });
         self.trim();
         self
     }
@@ -201,7 +221,7 @@ impl History {
     /// Guarda os tempos de um acerto no Treino.
     pub fn hit(&mut self, combo_id: &str, gaps: &[Option<f64>]) {
         let practice = self.combos.entry(combo_id.to_owned()).or_default();
-        practice.hits.push(gaps.iter().map(|g| g.map(|ms| ms.round() as u32)).collect());
+        practice.hits.push(gaps.iter().map(|g| g.and_then(whole_ms)).collect());
         practice.trim();
     }
 
@@ -216,12 +236,13 @@ impl History {
 
     /// O golpe que a simulação reprovou pegou no jogo: `gap` são os ms entre o aperto anterior e o dele.
     pub fn teach(&mut self, combo_id: &str, steps: usize, step: usize, gap: f64) {
+        let Some(gap) = whole_ms(gap) else { return };
         let practice = self.combos.entry(combo_id.to_owned()).or_default();
         if practice.taught.len() != steps {
             practice.taught = vec![None; steps];
         }
         if let Some(own) = practice.taught.get_mut(step) {
-            *own = Some(gap.round() as u32);
+            *own = Some(gap);
         }
     }
 

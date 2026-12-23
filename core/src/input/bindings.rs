@@ -67,20 +67,21 @@ const ADDED: [Control; 8] = [
 ];
 /// Marca, no que é salvo, a tabela de fábrica já conferida com o manual do SF6.
 const CHECKED: &str = "checked";
-const AXIS_DEADZONE: f64 = 0.5;
+/// Metade do curso: para o que não é alavanca, e para escolher um eixo na calibração.
+const HALF: f64 = 0.5;
 /// Quanto da inclinação cabe a cada eixo para ele contar (seno de 22,5°): divide o círculo em oito
 /// fatias iguais. Olhando cada eixo sozinho, a diagonal ficava com metade do espaço das retas.
 const DIAGONAL_SHARE: f64 = 0.3827;
 
-/// O valor de um eixo se a alavanca está inclinada nessa direção. Os eixos 0 a 3 formam duas alavancas.
+/// A alavanca está inclinada nessa direção? Os eixos 0 a 3 formam duas alavancas, e quanto elas precisam sair do centro
+/// é a zona morta que decide: aqui elas já chegam zeroadas enquanto não passam dela (`apply_deadzone`).
 fn axis_on(axes: &[f64], axis: usize, sign: i8) -> bool {
     let at = |i: usize| axes.get(i).copied().unwrap_or(0.0);
     let v = at(axis) * f64::from(sign);
     if axis > 3 {
-        return v > AXIS_DEADZONE;
+        return v > HALF;
     }
-    let tilt = v.hypot(at(axis ^ 1));
-    tilt > AXIS_DEADZONE && v > tilt * DIAGONAL_SHARE
+    v > v.hypot(at(axis ^ 1)) * DIAGONAL_SHARE
 }
 
 fn index_of(c: Control) -> usize {
@@ -303,7 +304,8 @@ pub struct PadSnapshot {
     pub axes: Vec<f64>,
 }
 
-/// Junta vários controles num só: botão apertado em qualquer um conta; em cada eixo fica o valor mais forte.
+/// Junta vários controles num só: botão apertado em qualquer um conta. Cada alavanca (eixos 0-1 e 2-3) vem inteira do
+/// controle que mais a inclinou: juntar o X de um com o Y do outro daria uma direção que ninguém fez.
 pub fn merge_pads(snaps: &[PadSnapshot]) -> Option<PadSnapshot> {
     if snaps.is_empty() {
         return None;
@@ -313,10 +315,10 @@ pub fn merge_pads(snaps: &[PadSnapshot]) -> Option<PadSnapshot> {
     let buttons = (0..nb).map(|i| snaps.iter().any(|s| s.buttons.get(i).copied().unwrap_or(false))).collect();
     let axes = (0..na)
         .map(|i| {
-            snaps.iter().fold(0.0, |best: f64, s| {
-                let v = s.axes.get(i).copied().unwrap_or(0.0);
-                if v.abs() > best.abs() { v } else { best }
-            })
+            let at = |s: &PadSnapshot, i: usize| s.axes.get(i).copied().unwrap_or(0.0);
+            let tilt = |s: &PadSnapshot| if i > 3 { at(s, i).abs() } else { at(s, i).hypot(at(s, i ^ 1)) };
+            let strongest = snaps.iter().fold(&snaps[0], |best, s| if tilt(s) > tilt(best) { s } else { best });
+            at(strongest, i)
         })
         .collect();
     Some(PadSnapshot { buttons, axes })
@@ -432,7 +434,7 @@ pub fn pad_capture(prev: Option<&PadSnapshot>, next: Option<&PadSnapshot>) -> Op
     }
     for (a, v) in next.axes.iter().enumerate() {
         let before = prev.and_then(|p| p.axes.get(a).copied()).unwrap_or(0.0);
-        if v.abs() > AXIS_DEADZONE && before.abs() <= AXIS_DEADZONE {
+        if v.abs() > HALF && before.abs() <= HALF {
             return Some(Binding::Axis { axis: a as u32, sign: if *v < 0.0 { -1 } else { 1 } });
         }
     }
@@ -452,8 +454,8 @@ pub fn describe_pad_change(prev: Option<&PadSnapshot>, next: &PadSnapshot) -> Op
         }
     }
     for (a, v) in next.axes.iter().enumerate() {
-        let before = prev.and_then(|p| p.axes.get(a).copied()).unwrap_or(0.0);
-        if v.abs() > AXIS_DEADZONE && before.abs() <= AXIS_DEADZONE {
+        let sign = if *v < 0.0 { -1 } else { 1 };
+        if axis_on(&next.axes, a, sign) && !prev.is_some_and(|p| axis_on(&p.axes, a, sign)) {
             let kind = if a <= 3 { " (analógico)" } else { "" };
             return Some(format!("eixo {a}: {v:+.2}{kind}"));
         }

@@ -62,7 +62,13 @@ pub fn FightReview(
     let steps = layout.parse(fighter, &combo.input);
     let summary = summarize_fight(&steps, log.moments());
     let total = log.total();
-    let verdict = summary.worst.as_ref().map_or_else(|| "Nenhum combo quebrou.".to_owned(), |w| w.text.clone());
+    let verdict = match &summary.worst {
+        Some(worst) => worst.text.clone(),
+        None if summary.hits < summary.attempts => {
+            "Nenhum erro de execução: você só parou antes de terminar.".to_owned()
+        }
+        None => "Nenhum combo quebrou.".to_owned(),
+    };
     let left_out = (log.dropped() > 0).then(|| {
         let shown = log.moments().len();
         format!("A luta teve {} momentos; aqui estão os últimos {shown}.", total.attempts)

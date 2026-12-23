@@ -1,6 +1,9 @@
 //! O lutador invisível: repete a tentativa quadro a quadro com os tempos do jogo, para saber se cada golpe teria saído
 //! e se ainda pegaria o rival em combo.
 //!
+//! O rival é um boneco de treino: fica parado e só se mexe quando apanha. A cada tentativa os dois voltam à distância que
+//! o golpe pede, então a distância nunca reprova; o que conta é se ele está preso, no ar ou já de pé.
+//!
 //! Só reprova o que não daria certo de jeito nenhum. O app e o jogo não contam o frame no mesmo instante, então o que
 //! cai na beirada passa com um aviso; e onde a wiki não tem o número, a simulação não opina.
 use super::combo::{Link, Loosely, Step};
@@ -27,18 +30,44 @@ const COUNTER_BONUS: f64 = 2.0;
 const HELD: f64 = 40.0;
 /// Folga do golpe atrasado de propósito (`dl.`).
 const DELAY: f64 = 24.0;
+/// Com o rival caindo, quantos frames de demora já podem deixar ele baixo demais.
+const FALLING: f64 = 10.0;
+/// Com menos frames que isto para ele acabar de levantar, também: nos combos do app sobram 5 ou mais.
+const RISING: f64 = 4.0;
+
+/// Por que um golpe que saiu pode não pegar no jogo.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Doubt {
+    /// Passou por um triz.
+    Edge,
+    /// O rival está caindo, e se ainda dá para acertar depende da altura.
+    Falling,
+}
 
 /// O que o jogo faria com um aperto.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub enum Fate {
-    /// O golpe sai; `edge` quando foi por um triz e no jogo pode não sair.
-    Comes { edge: bool },
+    /// O golpe sai e pega no rival.
+    Comes { doubt: Option<Doubt> },
     /// Cedo demais: o jogo ignora o aperto. O valor é quantos frames faltavam.
     Dropped(i64),
+    /// O mesmo, sem dar para dizer quanto faltava.
+    Busy,
+    /// O golpe pede espera (`dl.`) e saiu direto: o rival ainda não está onde ele pega.
+    Rushed,
     /// O golpe sai, mas o rival já se defende.
     Late(i64),
+    /// O golpe sai, mas o rival, que tinha caído, já se levantou.
+    GotUp(i64),
     /// O golpe anterior já não aceitava cancelamento.
     Closed(i64),
+}
+
+impl Fate {
+    /// O jogo não faz nada com o aperto, e ainda dá para apertar de novo.
+    pub(crate) fn ignored(&self) -> bool {
+        matches!(self, Fate::Dropped(_) | Fate::Busy)
+    }
 }
 
 /// Um instante que só se conhece entre dois limites, em frames.
@@ -72,6 +101,8 @@ pub struct Sim {
     /// Quando o rival volta a se defender. `None`: não dá para saber.
     rival: Option<f64>,
     airborne: bool,
+    /// Um golpe com certeza tirou o rival do chão.
+    fell: bool,
     /// Quanto a pausa do último golpe pode ter passado do normal.
     pause: f64,
 }
@@ -105,7 +136,8 @@ impl Sim {
     /// O combo abriu no passo `i`, com o aperto em `t` ms.
     pub fn open(steps: &[Step], i: usize, t: f64) -> Sim {
         let press = t / FRAME_MS;
-        let blank = Sim { step: i, press, began: Span::at(press), rival: None, airborne: false, pause: 0.0 };
+        let blank =
+            Sim { step: i, press, began: Span::at(press), rival: None, airborne: false, fell: false, pause: 0.0 };
         blank.landed(steps, i, press, Span::at(press), None)
     }
 
@@ -130,7 +162,7 @@ impl Sim {
         let pause = if state("PC") { PUNISH_PAUSE } else { 0.0 };
         // no ar, a vantagem depende da altura
         let rival = free.filter(|_| !self.airborne).map(|f| began.to + f64::from(f) + bonus + pause);
-        Sim { rival, airborne: self.airborne || knocks || rival.is_none(), pause, ..next }
+        Sim { rival, airborne: self.airborne || knocks || rival.is_none(), fell: self.fell || knocks, pause, ..next }
     }
 
     fn game(&self, steps: &[Step]) -> Option<MoveTime> {
@@ -154,12 +186,27 @@ impl Sim {
         self.game(steps).map(|g| self.after(g.over))
     }
 
+    /// Antes disto o lutador com certeza ainda está no golpe anterior. Correr até o rival também espera ele acabar.
+    fn busy_until(&self, steps: &[Step], i: usize) -> Option<f64> {
+        let waits = |s: &Step| matches!(s.label.as_str(), "PC" | "CH" | "dash" | "66");
+        if steps[i].link == Link::Loose || !steps[self.step + 1..i].iter().all(waits) {
+            return None;
+        }
+        let last = &steps[self.step];
+        // um especial que se corta com a própria corrida não espera acabar
+        if steps[i - 1].label == "dash" && last.game.is_some_and(|g| last.is_special() && g.cancels && !g.super_only) {
+            return None;
+        }
+        let over = last.game.map(|g| g.over).or(last.at_least)?;
+        Some(self.began.from + f64::from(over))
+    }
+
     /// O passo `i` pode cortar o golpe anterior, esteja escrito assim ou não?
     fn cuts(&self, steps: &[Step], i: usize) -> bool {
         let step = &steps[i];
         !self.after_rush(steps) && matches!(step.link, Link::Cancel | Link::Chain)
             || self.game(steps).is_some_and(|g| {
-                g.cancels && step.cancels()
+                g.cancels && step.cancels() && (!g.super_only || matches!(step.loosely, Some(Loosely::Super(_))))
                     || g.chains && is_light(step)
                     // a vírgula é de quem espera o golpe acabar, e não da sequência dele
                     || g.follows && step.link != Link::Link && !step.cancels()
@@ -206,19 +253,33 @@ impl Sim {
         let press = t / FRAME_MS;
         let unknown = Span { from: press, to: press + HELD };
         let ready = self.ready(steps, i);
-        let sure = |starts| (Fate::Comes { edge: false }, starts);
+        let sure = |starts| (Fate::Comes { doubt: None }, starts);
+        let rushed = |soonest: f64| step.label.contains("dl.") && press < soonest - SLACK;
         if matches!(step.loosely, Some(Loosely::Air { .. })) {
             return sure(unknown);
         }
         // `soonest`: quando o golpe começaria com o aperto perfeito
         let hits = |soonest: f64, starts: Span| match self.reaches(steps, i, soonest) {
-            Some(last) if starts.from > last + SLACK => (Fate::Late(whole(starts.from - last)), starts),
-            Some(last) => (Fate::Comes { edge: starts.from > last }, starts),
+            Some(last) if starts.from > last + SLACK => {
+                let after = whole(starts.from - last);
+                (if self.fell { Fate::GotUp(after) } else { Fate::Late(after) }, starts)
+            }
+            Some(last) => {
+                let doubt = if starts.from > last {
+                    Some(Doubt::Edge)
+                } else {
+                    (self.fell && starts.from > last - delay(step) - RISING).then_some(Doubt::Falling)
+                };
+                (Fate::Comes { doubt }, starts)
+            }
             None => sure(starts),
         };
         if self.cuts(steps, i) {
             let cut = self.cut_starts(steps, i);
             let starts = cut.map_or(unknown, |s| s.or_later(press));
+            if cut.is_some_and(|s| rushed(s.from)) {
+                return (Fate::Rushed, starts);
+            }
             let closes = self.closes(steps, i);
             if closes.is_none_or(|(end, slack)| press <= end + slack) {
                 // escrito como link, é pelo link que se sabe se a tabela descreve a situação; fraco com fraco emenda
@@ -232,15 +293,27 @@ impl Sim {
                 return (Fate::Closed(whole(press - closes.map_or(press, |(end, _)| end))), starts);
             }
         }
-        let Some(ready) = ready else { return hits(self.press, unknown) };
+        let Some(ready) = ready else {
+            return match self.busy_until(steps, i) {
+                Some(busy) if press < busy - BUFFER - SLACK => (Fate::Busy, unknown),
+                Some(busy) => hits(self.press, Span { from: busy.max(press), ..unknown }),
+                None => hits(self.press, unknown),
+            };
+        };
         // na corrida do Drive Rush o jogo guarda o botão
         let missing = ready.from - BUFFER - press;
         if !self.after_rush(steps) && missing > SLACK {
             return (Fate::Dropped(whole(missing)), ready);
         }
+        if rushed(ready.from) {
+            return (Fate::Rushed, ready);
+        }
         match hits(ready.from, ready.or_later(press)) {
-            (Fate::Comes { edge }, starts) => {
-                (Fate::Comes { edge: edge || missing > 0.0 && !self.after_rush(steps) }, starts)
+            (Fate::Comes { .. }, starts) if missing > 0.0 && !self.after_rush(steps) => {
+                (Fate::Comes { doubt: Some(Doubt::Edge) }, starts)
+            }
+            (Fate::Comes { doubt: None }, starts) if self.fell && starts.from > ready.to + delay(step) + FALLING => {
+                (Fate::Comes { doubt: Some(Doubt::Falling) }, starts)
             }
             other => other,
         }
@@ -255,11 +328,11 @@ impl Sim {
         let fate = self.play(steps, i, t).0;
         let gap = t / FRAME_MS - self.press;
         let seen = steps[i].proven.is_some_and(|proven| match fate {
-            Fate::Dropped(_) => gap >= f64::from(proven) - SLACK,
-            Fate::Late(_) | Fate::Closed(_) => gap <= f64::from(proven) + SLACK,
+            Fate::Dropped(_) | Fate::Busy | Fate::Rushed => gap >= f64::from(proven) - SLACK,
+            Fate::Late(_) | Fate::GotUp(_) | Fate::Closed(_) => gap <= f64::from(proven) + SLACK,
             Fate::Comes { .. } => true,
         });
-        if seen { Fate::Comes { edge: false } } else { fate }
+        if seen { Fate::Comes { doubt: None } } else { fate }
     }
 
     /// O passo `i` saiu com o aperto em `t` ms.

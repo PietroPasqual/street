@@ -123,8 +123,10 @@ impl Recorder {
         self.push(Entry { t, dir, press: vec![button] });
     }
 
+    /// Os eventos vêm de fontes diferentes (casca, navegador), e o juiz conta com a ordem: o tempo nunca volta.
     fn push(&mut self, entry: Entry) {
-        self.list.push(entry);
+        let t = self.list.last().map_or(entry.t, |last| entry.t.max(last.t));
+        self.list.push(Entry { t, ..entry });
         if self.list.len() > MAX_ENTRIES {
             self.list.remove(0);
         }

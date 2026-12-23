@@ -31,10 +31,14 @@ pub struct MoveTime {
     pub punish_knocks: bool,
     /// Cancela em especial, Super ou Drive Rush.
     pub cancels: bool,
+    /// Só cancela em Super.
+    pub super_only: bool,
     /// Emenda em golpes fracos.
     pub chains: bool,
     /// Tem um segundo golpe próprio.
     pub follows: bool,
+    /// A wiki só garante o começo: `over` é o menor fim possível, e o resto não vale.
+    pub at_least: bool,
 }
 
 impl From<(u32, u32, u32, u32, u32, u32, u8)> for MoveTime {
@@ -53,6 +57,8 @@ impl From<(u32, u32, u32, u32, u32, u32, u8)> for MoveTime {
             cancels: has(4),
             chains: has(8),
             follows: has(16),
+            super_only: has(32),
+            at_least: has(64),
         }
     }
 }
@@ -69,8 +75,8 @@ fn name(label: &str) -> String {
     if standing { format!("5{label}") } else { label.to_owned() }
 }
 
-/// Os tempos do passo `i`: primeiro como parte da sequência em que está, depois como golpe solto.
-pub fn move_time(fighter: &str, steps: &[Step], i: usize) -> Option<MoveTime> {
+/// A linha do passo `i`: primeiro como parte da sequência em que está, depois como golpe solto.
+fn row(fighter: &str, steps: &[Step], i: usize) -> Option<MoveTime> {
     let moves = table().get(fighter)?;
     let own = name(&steps[i].label);
     let mut chain = own.clone();
@@ -83,6 +89,16 @@ pub fn move_time(fighter: &str, steps: &[Step], i: usize) -> Option<MoveTime> {
         chain = format!("{}~{chain}", name(&steps[at].label));
     }
     moves.get(&chain).or_else(|| moves.get(&own)).copied()
+}
+
+/// Os tempos do passo `i`.
+pub fn move_time(fighter: &str, steps: &[Step], i: usize) -> Option<MoveTime> {
+    row(fighter, steps, i).filter(|m| !m.at_least)
+}
+
+/// Sem os tempos certos: o menor número de frames em que o golpe acaba.
+pub fn at_least(fighter: &str, steps: &[Step], i: usize) -> Option<u32> {
+    row(fighter, steps, i).filter(|m| m.at_least).map(|m| m.over)
 }
 
 /// Quantos frames depois do aperto o golpe encosta.
@@ -158,7 +174,7 @@ fn from_game(fighter: &str, steps: &[Step], before: usize, i: usize) -> (u32, So
     } else {
         move_time(fighter, steps, before).map(|m| if wait { m.over } else { m.cancel })
     };
-    let frames = known.unwrap_or_else(|| rough(previous, wait));
+    let frames = known.unwrap_or_else(|| rough(previous, wait).max(previous.at_least.filter(|_| wait).unwrap_or(0)));
     let frames = if odd || !on_ground { frames + 12 } else { frames };
     // o jogo já não aceitaria o cancelamento depois disto
     let frames = step.late_after.map_or(frames, |last| frames.min(last.saturating_sub(4)));

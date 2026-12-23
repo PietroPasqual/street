@@ -310,8 +310,17 @@ impl Inner {
         self.read_at(now());
     }
 
+    /// Os controles que só o navegador vê. O mesmo aparelho lido também pela casca chegaria duas vezes, uma atrasada:
+    /// o botão já solto numa leitura continuaria apertado na outra.
+    fn browser_only(&self) -> Vec<(String, PadSnapshot)> {
+        let mut pads = browser_pads();
+        let shell = &self.pads.borrow().bridge;
+        pads.retain(|(name, _)| shell.iter().all(|(own, _)| own != name));
+        pads
+    }
+
     fn read_at(&self, t: f64) {
-        let browser = browser_pads();
+        let browser = self.browser_only();
         let browser_empty = browser.is_empty();
         let capturing = self.capturing();
         let (name_changed, events, captured, seen) = {
@@ -378,7 +387,7 @@ impl Inner {
     }
 
     fn probe(&self) {
-        if !browser_pads().is_empty() {
+        if !self.browser_only().is_empty() {
             self.start_fast();
             self.read();
         }

@@ -118,6 +118,7 @@ fn botoes_de_fabrica_do_granblue() {
             ("T", "LB", "L1", "O"),
             ("RS", "Y+B", "△+○", "I+K"),
             ("RC", "Y+B", "△+○", "I+K"),
+            ("microdash", "LT", "L2", "L"),
         ],
     );
 }
@@ -202,7 +203,7 @@ fn siglas_que_pedem_mais_de_um_botao_dizem_o_que_pedem() {
 #[test]
 fn a_tela_controles_mostra_as_teclas_e_os_botoes_do_app() {
     type Linhas = &'static [(&'static str, &'static str)];
-    let tabela: [(&str, bool, Option<&str>, Linhas); 5] = [
+    let tabela: [(&str, bool, Option<&str>, Linhas); 6] = [
         (
             "sf6",
             false,
@@ -252,6 +253,12 @@ fn a_tela_controles_mostra_as_teclas_e_os_botoes_do_app() {
                 ("1+3", "Agarrão (1+3)"),
                 ("2+4", "Agarrão (2+4)"),
             ],
+        ),
+        (
+            "gbvsr",
+            false,
+            None,
+            &[("L", "L"), ("M", "M"), ("H", "H"), ("U", "U"), ("S", "Skill"), ("T", "Agarrão"), ("dash", "Dash")],
         ),
     ];
     for (jogo, simples, lista, acoes) in tabela {

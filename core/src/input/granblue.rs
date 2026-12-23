@@ -1,5 +1,5 @@
 //! Os combos do Granblue Fantasy Versus: Rising em passos: Triple Attack, especiais, sequências (`~`) e Raging Strike.
-use super::combo::{Link, Step, is_super_motion};
+use super::combo::{Link, Step};
 use super::layout::Layout;
 use super::route::{Need, Press, Simple, Stance};
 use super::types::Button;
@@ -29,6 +29,11 @@ fn button(value: &str) -> Option<Button> {
     })
 }
 
+/// O comando das Skybound Arts. O 632146 também é longo, mas é um especial (quase sempre um agarrão).
+fn is_art(motion: &str) -> bool {
+    matches!(motion, "236236" | "214214" | "720")
+}
+
 /// Com qual direção o botão Skill faz o golpe deste comando, pela lista de cada lutador na Dustloop.
 fn simple_dirs(fighter: &str, motion: &str) -> Option<&'static [u8]> {
     Some(match (fighter, motion) {
@@ -56,10 +61,10 @@ fn simple_dirs(fighter: &str, motion: &str) -> Option<&'static [u8]> {
 fn simple(fighter: &str, motion: &str, b: Button, air: bool) -> Option<Simple> {
     let dirs = simple_dirs(fighter, motion)?;
     let mut buttons = vec![Button::MK];
-    if b != Button::LP && !(is_super_motion(motion) && b == Button::HP) {
+    if b != Button::LP && !(is_art(motion) && b == Button::HP) {
         buttons.push(b);
     }
-    if is_super_motion(motion) {
+    if is_art(motion) {
         buttons.push(Button::HK);
     }
     Some(Simple { dirs: if air { ANY_DIR } else { dirs }, buttons })
@@ -91,7 +96,7 @@ fn hit(fighter: &str, p: Pending, b: Button, hold: bool, triple: bool, link: &mu
     let written = if hold { format!("[{name}]") } else { name.to_owned() };
     let standing = !p.air && (p.motion == "5" || (p.motion.is_empty() && (p.close || p.far || triple)));
     let special = p.motion.chars().count() > 1;
-    let wait = if is_super_motion(&p.motion) {
+    let wait = if is_art(&p.motion) {
         AFTER_SUPER_MS
     } else if special || hold || p.air {
         AFTER_SPECIAL_MS
@@ -166,7 +171,9 @@ pub fn parse(fighter: Option<&str>, input: &str) -> Vec<Step> {
                         link = Link::Chain;
                     }
                     let follows = after_hit && bare && triple > 0 && ATTACKS.contains(&b);
-                    triple = match (p.close, follows) {
+                    // sem golpe de perto, a sequência sai do 5: 2B `5HHH`, Narmaya `5LLL`
+                    let opens = p.close || p.motion == "5";
+                    triple = match (opens, follows) {
                         (true, _) => 2,
                         (_, true) => triple - 1,
                         _ => 0,
@@ -219,7 +226,7 @@ pub fn resource(input: &str) -> Resource {
     let has = |f: &dyn Fn(&Step) -> bool| steps.iter().any(f);
     if has(&|s| s.label.ends_with("RS")) {
         Resource::Bravery
-    } else if has(&|s| is_super_motion(&s.motion) || (s.need.is_some() && s.is_special() && s.buttons == "U")) {
+    } else if has(&|s| is_art(&s.motion) || (s.need.is_some() && s.is_special() && s.buttons == "U")) {
         Resource::Skybound
     } else {
         Resource::Nenhum

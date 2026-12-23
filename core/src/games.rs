@@ -38,7 +38,7 @@ pub struct Game {
     pub modern_notation: &'static Notation,
 }
 
-/// Situações dos jogos 2D (SF6 e Strive).
+/// Situações dos jogos 2D (SF6, Strive e Granblue).
 const CLASSIC_SITUATIONS: &[Situation] = &[
     Situation::Confirmacao,
     Situation::Punicao,
@@ -48,7 +48,7 @@ const CLASSIC_SITUATIONS: &[Situation] = &[
     Situation::Pulo,
 ];
 
-pub const GAMES: [Game; 3] = [
+pub const GAMES: [Game; 4] = [
     Game {
         id: "sf6",
         name: "Street Fighter 6",
@@ -105,6 +105,25 @@ pub const GAMES: [Game; 3] = [
         has_modern: true,
         modern_label: "NEXUS",
         modern_notation: &notation::GGST_NEXUS,
+    },
+    Game {
+        id: "gbvsr",
+        name: "Granblue Fantasy Versus: Rising",
+        short: "GBVSR",
+        available: true,
+        cover: "gran",
+        progress_key: "hitconfirm:progress:gbvsr",
+        reference: "Granblue Fantasy Versus: Rising, combos da wiki Dustloop (versão conferida na página de cada lutador)",
+        supers_title: "Skybound Arts",
+        specials_title: "Golpes especiais",
+        specials_suffix: " com o comando técnico",
+        supers_note: "Pedem a barra Skybound cheia",
+        resources: &[Resource::Nenhum, Resource::Skybound, Resource::Bravery],
+        situations: CLASSIC_SITUATIONS,
+        notation: &notation::GBVSR,
+        has_modern: false,
+        modern_label: "",
+        modern_notation: &notation::GBVSR,
     },
 ];
 

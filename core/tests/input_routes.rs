@@ -99,8 +99,10 @@ fn perform(step: &Step, play: Play) -> Play {
 }
 
 #[test]
-fn todo_combo_do_tekken_e_do_strive_e_lido_e_da_para_acertar() {
-    for (game, layout, total) in [("tekken8", Layout::Tekken, 483), ("ggst", Layout::Strive, 369)] {
+fn todo_combo_do_tekken_do_strive_e_do_granblue_e_lido_e_da_para_acertar() {
+    for (game, layout, total) in
+        [("tekken8", Layout::Tekken, 483), ("ggst", Layout::Strive, 369), ("gbvsr", Layout::Granblue, 463)]
+    {
         let mut seen = 0;
         for c in content_for(game).characters() {
             for combo in &c.combos {
@@ -418,6 +420,7 @@ fn granblue_sabe_o_que_o_combo_gasta() {
     for (input, gasta) in [
         ("c.HHH > 214M", Resource::Nenhum),
         ("5U, 2U > j.U", Resource::Nenhum),
+        ("c.HHH > 632146H", Resource::Nenhum),
         ("c.HHH > 214U", Resource::Skybound),
         ("c.HHH > 236236H", Resource::Skybound),
         ("c.HHH > RS, 236236H", Resource::Bravery),

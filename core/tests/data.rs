@@ -6,7 +6,7 @@ use sf6_core::data::{
 };
 use sf6_core::games::GAMES;
 use sf6_core::input::combo::parse_combo;
-use sf6_core::notation::{GGST, SF6, TEKKEN, TokenKind, tokenize, tokenize_with};
+use sf6_core::notation::{GBVSR, GGST, SF6, TEKKEN, TokenKind, tokenize, tokenize_with};
 
 const LAUNCH: [&str; 18] = [
     "ryu", "ken", "chun-li", "guile", "luke", "jamie", "kimberly", "juri", "manon", "marisa", "jp", "zangief",
@@ -309,6 +309,18 @@ const POUCOS_DIFICEIS: &[(&str, usize)] = &[
     ("asuka", 0),
     // A página da Queen Dizzy não marca nenhum combo como Hard.
     ("dizzy", 0),
+    // Granblue: nestas páginas a wiki marca um combo Hard, ou nenhum.
+    ("lancelot", 0),
+    ("metera", 1),
+    ("charlotta", 1),
+    ("ferry", 0),
+    ("zooey", 0),
+    ("belial", 0),
+    ("lucilius", 1),
+    ("sandalphon", 1),
+    ("wilnas", 1),
+    // A do Beelzebub só tem duas rotas escritas; as outras vêm da descrição dos golpes.
+    ("beelzebub", 1),
     // A página do Kunimitsu na Wavu tem um único combo de lançamento.
     ("kunimitsu", 1),
 ];
@@ -492,6 +504,91 @@ fn glossario_do_tekken_explica_a_notacao_usada() {
     assert_glossario(1);
 }
 
+fn granblue() -> &'static sf6_core::data::Content {
+    content_for("gbvsr")
+}
+
+#[test]
+fn elenco_completo_do_granblue() {
+    let mut ids: Vec<&str> = granblue().characters().iter().map(|c| c.id.as_str()).collect();
+    ids.sort_unstable();
+    let mut expected: Vec<&str> =
+        "2b anila anre avatar-belial beatrix beelzebub belial cagliostro charlotta djeeta djeeta-ex eustace ferry \
+         galleon gran gran-ex grimnir id ilsa katalina ladiva lancelot lowain lucilius meg metera narmaya narmaya-ex \
+         nier percival sandalphon seox siegfried soriz vane vaseraga versusia vikala vira wilnas yuel zeta zooey"
+            .split_whitespace()
+            .collect();
+    expected.sort_unstable();
+    assert_eq!(ids, expected);
+    assert!(granblue().all_combos().len() >= 400);
+}
+
+#[test]
+fn escada_completa_do_granblue() {
+    for ch in granblue().characters() {
+        assert_escada(ch);
+        assert!(!ch.specials.is_empty() && !ch.supers.is_empty() && !ch.key_moves.is_empty(), "{}: sem golpes", ch.id);
+        assert_eq!(ch.game_plan.len(), 4, "{}", ch.id);
+        assert!(ch.patch.starts_with("Dustloop"), "{}: {}", ch.id, ch.patch);
+    }
+}
+
+#[test]
+fn combos_do_granblue_usam_recursos_e_situacoes_do_granblue() {
+    let g = &GAMES[3];
+    for c in granblue().all_combos() {
+        // o recurso escrito é o que o comando gasta
+        assert_eq!(c.combo.resource, sf6_core::input::granblue::resource(&c.combo.input), "{}", c.combo.id);
+        assert!(g.resources.contains(&c.combo.resource), "{}", c.combo.id);
+        let canto = c.combo.position.as_deref() == Some("canto");
+        assert_eq!(canto, c.combo.situation == Some(Situation::Canto), "{}: canto", c.combo.id);
+    }
+}
+
+#[test]
+fn comandos_do_granblue_sao_legiveis() {
+    let n = GAMES[3].notation;
+    for ch in granblue().characters() {
+        let inputs = ch.combos.iter().map(|c| (c.id.as_str(), c.input.as_str())).chain(
+            ch.specials.iter().chain(&ch.supers).chain(&ch.key_moves).map(|m| (m.name.as_str(), m.input.as_str())),
+        );
+        for (what, input) in inputs {
+            let tokens = tokenize_with(input, n);
+            assert!(!tokens.is_empty(), "{}: {what}", ch.id);
+            for t in tokens {
+                let loose =
+                    t.kind == TokenKind::Text && t.value.len() == 1 && t.value.chars().all(|c| c.is_ascii_uppercase());
+                assert!(!loose, "{}: {what}: letra solta {:?} em {input:?}", ch.id, t.value);
+            }
+        }
+    }
+}
+
+#[test]
+fn ids_de_combo_do_granblue_sao_unicos_e_vem_do_lutador() {
+    let ids: HashSet<&str> = granblue().all_combos().iter().map(|c| c.combo.id.as_str()).collect();
+    assert_eq!(ids.len(), granblue().all_combos().len());
+    for ch in granblue().characters() {
+        for c in &ch.combos {
+            assert_eq!(c.id, format!("{}-{}", ch.id, slug(&c.name)));
+        }
+    }
+}
+
+#[test]
+fn guia_do_granblue() {
+    assert_eq!(granblue().devices().len(), 3);
+    assert!(granblue().control_types().is_empty());
+    for d in granblue().devices() {
+        assert!(!d.layout.is_empty() && !d.settings.is_empty() && !d.tips.is_empty(), "{}", d.id);
+    }
+}
+
+#[test]
+fn glossario_do_granblue_explica_a_notacao_usada() {
+    assert_glossario(3);
+}
+
 #[test]
 fn cada_jogo_fala_das_proximas_atualizacoes() {
     for g in &GAMES {
@@ -549,7 +646,7 @@ fn a_legenda_de_um_combo_traz_so_as_siglas_dele_na_ordem() {
 
 #[test]
 fn cada_jogo_explica_os_sinais_de_ligacao_no_glossario() {
-    for (game, notation) in [("sf6", &SF6), ("tekken8", &TEKKEN), ("ggst", &GGST)] {
+    for (game, notation) in [("sf6", &SF6), ("tekken8", &TEKKEN), ("ggst", &GGST), ("gbvsr", &GBVSR)] {
         let links = content_for(game).glossary().iter().filter(|g| g.is_link()).map(|g| g.term.as_str());
         let text = links.collect::<Vec<_>>().join(" ");
         for sign in notation.link_signs() {

@@ -66,12 +66,15 @@ const NEXUS: [(&str, u32, Option<&str>); 6] =
     [("L", 2, None), ("M", 3, None), ("H", 1, None), ("SP", 5, None), ("D", 0, None), ("dash", 4, None)];
 /// O Dash do CLASSIC, que a calibração não tem: clique do analógico esquerdo, pela mesma nota oficial, e Q.
 const CLASSIC_DASH: (&str, u32, Option<&str>) = ("dash", 10, Some("KeyQ"));
+/// O Dash do Granblue, que a calibração também não tem.
+const GRANBLUE_DASH: (&str, u32, Option<&str>) = ("dash", 6, Some("KeyL"));
 
-/// As várias escritas da mesma ação no Strive: os Roman Cancels saem todos igual, e os dashes também.
+/// As várias escritas da mesma ação: os Roman Cancels do Strive saem todos igual, e os dashes também.
 fn same_action(layout: Layout, token: &str) -> &str {
     match token {
         "RRC" | "YRC" | "PRC" | "BRC" if layout == Layout::Strive => "RC",
         "microdash" | "dc" | "adc" if layout == Layout::Strive => "dash",
+        "microdash" if layout == Layout::Granblue => "dash",
         _ => token,
     }
 }
@@ -105,8 +108,14 @@ pub fn presses(
         let parts: &[&str] = if layout == Layout::Strive && action == "RC" { &["L", "M"] } else { &[action] };
         return parts.iter().map(|part| factory(own.iter().find(|m| m.0 == *part)?, part)).collect();
     }
-    if layout == Layout::Strive && action == "dash" {
-        return factory(&CLASSIC_DASH, action).map(|press| vec![press]);
+    if action == "dash"
+        && let Some(own) = match layout {
+            Layout::Strive => Some(&CLASSIC_DASH),
+            Layout::Granblue => Some(&GRANBLUE_DASH),
+            _ => None,
+        }
+    {
+        return factory(own, action).map(|press| vec![press]);
     }
     let on = |control: Control| bindings.get(control).iter().find_map(|b| device.name(b));
     // o atalho de vários botões, quando ele existe: fora do SF6, só depois de calibrado
@@ -171,8 +180,8 @@ pub fn any_of(layout: Layout, token: &str) -> Option<&'static str> {
         (Layout::Tekken, "HB!") => "Heat Burst",
         (Layout::Granblue, "RS") => "Raging Strike",
         (Layout::Granblue, "RC") => "Raging Chain, logo depois do Raging Strike",
-        (Layout::Strive, "dash") => "botão de Dash",
-        (Layout::Strive, "microdash") => "um toque curto no Dash",
+        (Layout::Strive | Layout::Granblue, "dash") => "botão de Dash",
+        (Layout::Strive | Layout::Granblue, "microdash") => "um toque curto no Dash",
         (Layout::Strive, "dc") => "cancele o golpe com o Dash",
         (Layout::Strive, "adc") => "Dash no ar",
         _ => return None,

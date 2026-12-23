@@ -65,7 +65,12 @@ const GBVSR: &[Mechanic] = &[
     written("raging-strike", "Raging Strike", "RS RC raging chain bravura", &["RS"]),
     Mechanic {
         resource: Some(Resource::Skybound),
-        ..written("skybound", "Barra Skybound", "SBA SSBA ultimate skill skybound art", &["236236H", "236236U"])
+        ..written(
+            "skybound",
+            "Barra Skybound",
+            "SBA SSBA ultimate skill skybound art",
+            &["236236H", "236236U", "214214H", "236U", "214U", "623U", "22U", "[2]8U", "[4]6U"],
+        )
     },
     COUNTER_HIT,
     CORNER,

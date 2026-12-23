@@ -53,3 +53,12 @@ fn o_filtro_de_combos_combina_mecanica_com_o_resto() {
     assert!(!ryu.is_empty() && ryu.len() < rush.len());
     assert!(ryu.iter().all(|c| c.character_id == "ryu" && c.combo.input.contains("DR")));
 }
+
+#[test]
+fn a_barra_skybound_acha_o_que_gasta_barra_junto_com_bravura() {
+    // o recurso de um combo com Raging Strike é Bravura; o filtro da barra precisa achar a Skybound Art dele também
+    let found = inputs("gbvsr", "skybound");
+    assert!(found.iter().any(|i| i.contains("RS") && i.contains("236236H")));
+    assert!(found.iter().any(|i| i.contains("214U") && !i.contains("236236")));
+    assert!(inputs("gbvsr", "raging-strike").iter().all(|i| i.contains("RS")));
+}

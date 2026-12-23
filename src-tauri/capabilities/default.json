@@ -13,6 +13,8 @@
     "allow-keyboard-stop",
     "allow-set-compact",
     "allow-drag-compact",
+    "allow-window-shape",
+    "allow-window-action",
     "allow-set-click-through",
     "allow-pads-start",
     "allow-pads-stop",

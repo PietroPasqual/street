@@ -2,6 +2,8 @@ use leptos::prelude::*;
 use sf6_core::data::Combo;
 use sf6_core::filters::ladder_neighbors;
 
+use crate::components::input_string::arrow;
+
 /// Um degrau vizinho: id e nome do combo.
 type Rung = Option<(String, String)>;
 
@@ -33,21 +35,21 @@ pub fn LadderNav(
                 type="button"
                 class="btn btn--secondary btn--small"
                 disabled=move || prev().is_none()
-                title=move || title(prev())
+                data-tip=move || title(prev())
                 on:click=move |_| go(prev())
             >
-                <span aria-hidden="true">"← "</span>
+                {arrow(180)}
                 "Anterior"
             </button>
             <button
                 type="button"
                 class="btn btn--secondary btn--small"
                 disabled=move || next().is_none()
-                title=move || title(next())
+                data-tip=move || title(next())
                 on:click=move |_| go(next())
             >
                 "Próximo"
-                <span aria-hidden="true">" →"</span>
+                {arrow(0)}
             </button>
         </div>
     }

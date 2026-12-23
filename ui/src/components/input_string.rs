@@ -61,7 +61,7 @@ fn angle(glyph: char) -> Option<u16> {
 }
 
 /// Seta desenhada: os glifos de seta variam de fonte para fonte.
-fn arrow(deg: u16) -> impl IntoView {
+pub fn arrow(deg: u16) -> impl IntoView {
     view! {
         <svg class="arrow" viewBox="0 0 24 24" aria-hidden="true" style=format!("transform: rotate({deg}deg);")>
             <path
@@ -161,7 +161,7 @@ fn motion_part(part: &MotionPart) -> AnyView {
         }
         Motion::Arrows(arrows) => return arrows_of(arrows).into_any(),
     };
-    view! { <span class="motion" title=name>{glyph}</span> }.into_any()
+    view! { <span class="motion" data-tip=name>{glyph}</span> }.into_any()
 }
 
 fn arrows_of(arrows: &str) -> impl IntoView + use<> {
@@ -216,7 +216,7 @@ fn direction(value: &str, arrows: &str) -> AnyView {
 fn arrow_cap(arrows: &str, held: bool) -> AnyView {
     let spoken = if held { format!("segure {arrows}") } else { arrows.to_owned() };
     view! {
-        <span class="cap cap--dir" class:cap--hold=held title=held.then_some("Segure")>
+        <span class="cap cap--dir" class:cap--hold=held data-tip=held.then_some("Segure")>
             <span class="sr">{spoken}</span>
             {arrows_of(arrows)}
         </span>
@@ -301,7 +301,7 @@ fn device_buttons(value: &str, pad: Pad, held: bool) -> Option<AnyView> {
     let title = if held { format!("Segure {title}") } else { title };
     Some(
         view! {
-            <span class="chord" title=title.clone()>
+            <span class="chord" data-tip=title.clone()>
                 <span class="sr">{format!("{title}, ")}</span>
                 {caps}
                 {motion}
@@ -320,7 +320,7 @@ fn device_super(value: &str, pad: Pad, d: &Drawing) -> Option<AnyView> {
     let title = format!("{value}: {input}");
     let caps = render_all(&tokenize_with(&input, d.notation), d);
     Some(
-        view! { <span class="chord" title=title><span class="sr">{format!("{value}, ")}</span>{caps}</span> }
+        view! { <span class="chord" data-tip=title><span class="sr">{format!("{value}, ")}</span>{caps}</span> }
             .into_any(),
     )
 }
@@ -334,14 +334,14 @@ fn word(value: &str, d: &Drawing) -> AnyView {
         WordTone::Delay => "word word--delay",
     };
     let title = d.content.explain(value).map(str::to_owned);
-    view! { <span class=class title=title>{value.to_owned()}</span> }.into_any()
+    view! { <span class=class data-tip=title>{value.to_owned()}</span> }.into_any()
 }
 
 /// A ligação é desenhada pelo CSS, mas o sinal da comunidade continua no texto (selecionar e copiar leva junto).
 fn joint(sep: &str, d: &Drawing) -> AnyView {
     let link = d.notation.link(sep);
     view! {
-        <span class=format!("joint joint--{}", link.id()) role="img" aria-label=link.label() title=link.meaning()>
+        <span class=format!("joint joint--{}", link.id()) role="img" aria-label=link.label() data-tip=link.meaning()>
             {sep.to_owned()}
         </span>
     }
@@ -398,7 +398,7 @@ fn render_all(tokens: &[Token], d: &Drawing) -> Vec<AnyView> {
 
 fn held_button(value: &str) -> AnyView {
     view! {
-        <span class=format!("{} cap--hold", button_class(value)) title="Segure">
+        <span class=format!("{} cap--hold", button_class(value)) data-tip="Segure">
             <span class="sr">"segure "</span>
             {value.to_owned()}
         </span>

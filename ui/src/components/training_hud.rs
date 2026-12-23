@@ -78,6 +78,6 @@ pub fn HudSteps(
                     .collect_view()
             }}
         </ol>
-        <span class="hud__more" class:hud__more--on=move || more.get() title="O combo continua">"…"</span>
+        <span class="hud__more" class:hud__more--on=move || more.get() data-tip="O combo continua">"…"</span>
     }
 }

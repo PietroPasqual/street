@@ -13,9 +13,6 @@
   100% { --fade-l: 2.75rem; --fade-r: 0px; }
 }
 @container combo (max-width: 44rem) {
-  .ribbon__scroll {
-    scrollbar-width: auto;
-  }
   /* o WebKitGTK (Linux) ainda não prende animação à rolagem: sem isso ela pararia no fim e esconderia a ponta
      errada. Lá a fita fica inteira, só com a barra de rolagem */
   @supports (animation-timeline: scroll(self inline)) {
@@ -26,7 +23,7 @@
     }
   }
   .ribbon__scroll::-webkit-scrollbar { height: 4px; }
-  .ribbon__scroll::-webkit-scrollbar-thumb { border-radius: 2px; background: transparent; }
+  .ribbon__scroll::-webkit-scrollbar-thumb { border: 0; background: transparent; }
   .combo:is(:hover, :focus-within) .ribbon__scroll::-webkit-scrollbar-thumb { background: var(--line-field); }
 }
 
@@ -34,11 +31,9 @@
 
 .stage__glass { background: var(--flute); }
 
-.segmented--metal button[aria-pressed='true']::before {
-  background:
-    linear-gradient(90deg, transparent 3px, var(--accent) 3px 6px, transparent 6px) no-repeat,
-    linear-gradient(105deg, transparent 18%, rgb(255 255 255 / 0.3) 34%, transparent 47%, rgb(255 255 255 / 0.12) 62%, transparent 76%) 30% 0 / 220% 100%,
-    var(--bg-control);
+/* no palco, a placa acesa é de metal escovado. No Strive, de letra clara, o brilho é escuro */
+.segmented--metal::after {
+  background: linear-gradient(105deg, transparent 18%, rgb(var(--sheen-rgb) / calc(var(--sheen-a) * 0.6)) 34%, transparent 47%, rgb(var(--sheen-rgb) / calc(var(--sheen-a) * 0.25)) 62%, transparent 76%), var(--accent-fill);
 }
 
 /* metal líquido: parado, o brilho espera fora da placa; com o ponteiro em cima, ele a atravessa uma vez */
@@ -55,7 +50,8 @@
   position: absolute;
   inset: -2px;
   padding: 2px;
-  border-radius: 9px;
+  border-radius: inherit;
+  corner-shape: inherit;
   background: rgb(var(--accent-rgb) / 0.9);
   mask: linear-gradient(black 0 0) content-box exclude, linear-gradient(black 0 0);
   pointer-events: none;
@@ -156,7 +152,8 @@
 
 @keyframes drawer-in { from { transform: translateX(100%); } }
 @keyframes drawer-out { to { transform: translateX(100%); } }
-@keyframes palette-in { from { opacity: 0; transform: translateY(-0.75rem); } }
+@keyframes modal-in { from { opacity: 0; transform: translateY(-0.75rem); } }
+@keyframes veil-in { from { opacity: 0; } }
 @keyframes toast {
   0% { opacity: 0; transform: translateY(1.25rem); animation-timing-function: var(--ease-out); }
   8%, 93% { opacity: 1; transform: none; animation-timing-function: var(--ease-in); }
@@ -165,7 +162,8 @@
 @media (prefers-reduced-motion: no-preference) {
   .drawer { animation: drawer-in var(--t-panel) var(--ease-out); }
   .drawer-slot--out .drawer { animation: drawer-out var(--t-panel) var(--ease-in) forwards; }
-  .palette[open] { animation: palette-in var(--t-move) var(--ease-out); }
+  .modal { animation: modal-in var(--t-move) var(--ease-out); }
+  .veil { animation: veil-in var(--t-move) var(--ease-out); }
   .toast { animation: toast var(--t-toast) both; transition: translate var(--t-move) var(--ease-out), scale var(--t-move) var(--ease-out); }
 }
 /* sem movimento, a gaveta some na hora em que é fechada */
@@ -193,21 +191,39 @@
   .ribbon__scroll { animation: ribbon-edges linear both !important; animation-timeline: scroll(self inline) !important; }
 }
 
-/* alto contraste do Windows: as cores de fundo somem, então os cartões voltam a ter borda de verdade */
+/* alto contraste do Windows: as cores de fundo somem. Cartões, placas e bandejas voltam a ter borda de verdade, e
+   os controles desenhados à mão voltam a ser os do sistema, que já sabem se mostrar nele */
 @media (forced-colors: active) {
-  .path, .tile, .combo, .board, .compare__col, .detail__banner, .hero, .start, .feature__art, .game__art, .ribbon { border: 1px solid CanvasText; }
-  /* sem o fundo pintado, o recorte na diagonal só comeria a borda; e o nome grande não pode cobrir a pílula acima dele */
+  .path, .tile, .combo, .board, .session, .setup, .calibrate, .aside, .compare__col, .detail__banner, .hero, .start, .feature__art, .game__art, .ribbon, .panel, .stepmap__item, .revisit__item, .find { border: 1px solid CanvasText; }
+  /* sem o fundo pintado, o recorte na diagonal só comeria a borda; e o nome grande não pode cobrir a linha acima dele */
   .detail__banner, .hero, .feature__art, .game__art { clip-path: none; }
   .detail__name { line-height: 1.1; }
-  .nav__item::before, .segmented button::before { display: none; }
-  .nav__item[aria-current='page'] { border-left: 4px solid Highlight; }
-  .segmented button[aria-pressed='true'] { outline: 2px solid Highlight; outline-offset: -2px; }
   .tile:focus-visible { outline-color: Highlight; }
+
   /* sem cores de fundo a placa some: volta a borda de verdade e o foco vira contorno do sistema */
-  .btn { border: 1px solid ButtonText; }
-  .btn::before, .btn__key::before { display: none; }
-  .btn:focus-visible { outline: 2px solid Highlight; outline-offset: 2px; }
-  .btn__key { border: 1px solid ButtonText; }
+  .btn, .star, .winbtn, .hud__btn { border: 1px solid ButtonText; }
+  .segmented, kbd, .btn__key { border: 1px solid CanvasText; }
+  .btn::before, .btn__key::before, kbd::before, .link::after, .star::before, .winbtn::before, .hud__btn::before, .hud__side::before, .step__unread::before, .path::before, .revisit__item::before, summary::after,
+  .nav__item::before, .nav__item::after, .palette__item::before, .palette__item::after, .suggest__item::before, .toast::before, .segmented::before, .segmented::after, .segmented > button::before { display: none; }
+  :is(.btn, .link, .nav__item, .segmented > button, .star, .winbtn, .hud__btn, .step__unread, .path, .revisit__item, .find, summary):focus-visible,
+  :is(input, select, textarea):focus-visible { outline: 2px solid Highlight; outline-offset: 2px; }
+  .btn[aria-pressed='true'] { border-width: 3px; }
+  .nav__item[aria-current='page'] { border-left: 4px solid Highlight; }
+  .nav__item[aria-current='page'] .icon { color: inherit; }
+  .segmented > button:is([aria-pressed='true'], [aria-selected='true']) { forced-color-adjust: none; background: Highlight; color: HighlightText; }
+  :is(.palette__item, .suggest__item)[aria-selected='true'] { outline: 2px solid Highlight; outline-offset: -2px; }
+  .star[aria-pressed='true'], .hud__btn[aria-pressed='true'] { border: 2px solid Highlight; }
+  .toast > .tick, .toast > .icon { color: CanvasText; }
+  .tip, .hud__side { border: 1px solid CanvasText; background: Canvas; }
+  .tip::before { display: none; }
+
+  select, ::picker(select) { appearance: auto; }
+  select { background-image: none; }
+  .check input, input[type='range'] { appearance: auto; transform: none; }
+  .check input::before { display: none; }
+  summary::before, .link::before, .aside::before, .sheet__to { forced-color-adjust: none; background: CanvasText; }
+  ::-webkit-search-cancel-button { appearance: searchfield-cancel-button; }
+
   .cap { border: 1px solid CanvasText; }
   .cap--l { border-style: dashed; }
   .cap--m { border-width: 3px; }
@@ -215,25 +231,17 @@
   .joint, .word--delay::before { forced-color-adjust: none; background: CanvasText; }
   .word--drive, .word--super, .word--counter { border: 1px solid CanvasText; }
   .word--drive::before, .word--super::before, .word--counter::before { display: none; }
-  .btn[aria-pressed='true'] { border-width: 3px; }
   .hero__monogram, .hero__portrait, .detail__portrait, .feature__portrait, .game__portrait, .tile__frame, .stage__plane, .stage__mark, .stage__glass { display: none; }
   .hero::before, .hero::after, .feature__art::after, .game__art::after, .detail__banner::after, .board__status::before { display: none; }
+
   /* barras: o trilho fica com borda e o que já encheu fica na cor de destaque do sistema */
-  .meter, .tile__meter, .rung__meter, .streakbar__seg, .mastery__seg, .versus--won .versus__emblem, .board__side { border: 1px solid CanvasText; }
+  .meter, .tile__meter, .rung__meter, .streakbar__seg, .mastery__seg, .versus--won .versus__emblem, .board__side, .quiz__pip { border: 1px solid CanvasText; }
   .versus__emblem::before, .versus__emblem::after, .board__side::before, .step--beam::before { display: none; }
-  .meter__fill, .tile__meter > span, .rung__meter > span, .streakbar__seg--on:nth-child(n), .mastery__seg--on { forced-color-adjust: none; background: Highlight; box-shadow: none; }
+  .meter__fill, .tile__meter > span, .rung__meter > span, .streakbar__seg--on:nth-child(n), .mastery__seg--on, .quiz__pip--on { forced-color-adjust: none; background: Highlight; box-shadow: none; }
   .step--current { border: 3px solid Highlight; }
-  select { appearance: auto; background-image: none; }
-  .panel { border: 1px solid CanvasText; }
-  .panel__dir--on, .panel__btn--on { forced-color-adjust: none; background: Highlight; color: HighlightText; }
-  .star { border: 1px solid ButtonText; }
-  .star[aria-pressed='true'] { border: 2px solid Highlight; }
   .step--current::after { forced-color-adjust: none; background: Highlight; }
-  .hud__seg[aria-pressed='true'] { forced-color-adjust: none; background: Highlight; color: HighlightText; }
-  .find, .session, .stepmap__item { border: 1px solid CanvasText; }
+  .panel__dir--on, .panel__btn--on { forced-color-adjust: none; background: Highlight; color: HighlightText; }
   .stepmap__item--unread { border-style: dashed; }
-  .palette__item::before { display: none; }
-  .palette__item[aria-selected='true'] { outline: 2px solid Highlight; outline-offset: -2px; }
   .bar { outline: 1px solid CanvasText; }
   .bar__track { fill: Canvas; }
   .bar__fill { fill: Highlight; }
@@ -241,4 +249,8 @@
   .mirror__key::before { forced-color-adjust: none; background: Highlight; }
   .mirror__key--p2::before { background: CanvasText; }
   .moves tr[data-found] { outline: 2px solid Highlight; }
+
+  /* a barra da janela: sem as barras de vida, só o nome da tela e os botões */
+  .life { visibility: hidden; }
+  .titlebar__round::before { display: none; }
 }

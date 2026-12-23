@@ -15,6 +15,7 @@ use sf6_core::input::types::Control;
 
 use super::state::control_label;
 use crate::components::compact_button::CompactLook;
+use crate::components::slider::Slider;
 use crate::input::Sticks;
 use crate::state::saved_keys;
 use crate::storage;
@@ -171,23 +172,18 @@ fn StickPanel(sticks: Sticks) -> impl IntoView {
             Duration::from_millis(DRIFT_WARMUP_MS),
         );
     };
-    let step = |v: f64| (v * 100.0).round().to_string();
+    let hundredths = |v: f64| (v * 100.0).round();
     view! {
         <div class="calibrate__stick">
             <label class="look">
                 <span>"Zona morta da alavanca"</span>
-                <input
-                    type="range"
-                    min=step(DEADZONE_MIN)
-                    max=step(DEADZONE_MAX)
-                    step=step(DEADZONE_STEP)
-                    disabled=move || testing.get()
-                    prop:value=move || step(zone.get())
-                    on:input=move |e| {
-                        if let Ok(v) = event_target_value(&e).parse::<f64>() {
-                            pick(v / 100.0);
-                        }
-                    }
+                <Slider
+                    value=Signal::derive(move || hundredths(zone.get()))
+                    min=hundredths(DEADZONE_MIN)
+                    max=hundredths(DEADZONE_MAX)
+                    step=hundredths(DEADZONE_STEP)
+                    disabled=testing
+                    on_input=move |v: f64| pick(v / 100.0)
                 />
                 <output class="look__value">{move || percent(zone.get())}</output>
             </label>
@@ -249,7 +245,7 @@ pub fn CalibrationPanel(
                 "O jogo também recebe o que você aperta. Se for ligar um atalho do app (Treino / Luta, Próximo combo, Zerar...) a um botão do controle, escolha um que não faça nada no jogo."
             </p>
             // monitor ao vivo: mostra o que chega, até o que não está ligado a nada
-            <p class="calibrate__live" data-testid="monitor">
+            <p class="aside calibrate__live" data-testid="monitor">
                 <span class="calibrate__live-label">"Detectado: "</span>
                 {move || {
                     raw.get().unwrap_or_else(|| "nada ainda. Aperte uma tecla ou um botão do controle.".to_owned())
@@ -261,7 +257,7 @@ pub fn CalibrationPanel(
                         .get()
                         .map(|n| {
                             view! {
-                                <p class="calibrate__notice">
+                                <p class="aside aside--warn calibrate__notice">
                                     <span>{n.text}</span>
                                     <button type="button" class="link" on:click=move |_| calibration.undo()>"Desfazer"</button>
                                 </p>
@@ -274,45 +270,47 @@ pub fn CalibrationPanel(
                     .get()
                     .map(|c| {
                         view! {
-                            <p class="calibrate__wait" role="alert">
+                            <p class="aside calibrate__wait" role="alert">
                                 {format!("Aperte a tecla ou o botão de {}. Esc cancela.", control_label(layout, c))}
                             </p>
                         }
                     })
             }}
-            <table class="settings calibrate__table">
-                <tbody>
-                    {layout
-                        .controls()
-                        .iter()
-                        .map(|&c| {
-                            let label = control_label(layout, c);
-                            view! {
-                                <tr>
-                                    <th scope="row">{label}</th>
-                                    <td data-testid=format!("binding-{}", c.id())>
-                                        {move || {
-                                            let l = bindings.with(|b| b.get(c).iter().map(binding_label).collect::<Vec<_>>().join(" · "));
-                                            if l.is_empty() { "Nada".to_owned() } else { l }
-                                        }}
-                                    </td>
-                                    <td>
-                                        <button
-                                            type="button"
-                                            class="link"
-                                            aria-label=format!("Trocar {label}")
-                                            aria-pressed=move || (waiting.get() == Some(c)).to_string()
-                                            on:click=move |_| waiting.set(Some(c))
-                                        >
-                                            "Trocar"
-                                        </button>
-                                    </td>
-                                </tr>
-                            }
-                        })
-                        .collect_view()}
-                </tbody>
-            </table>
+            <div class="calibrate__keys">
+                <table class="settings calibrate__table">
+                    <tbody>
+                        {layout
+                            .controls()
+                            .iter()
+                            .map(|&c| {
+                                let label = control_label(layout, c);
+                                view! {
+                                    <tr>
+                                        <th scope="row">{label}</th>
+                                        <td data-testid=format!("binding-{}", c.id())>
+                                            {move || {
+                                                let l = bindings.with(|b| b.get(c).iter().map(binding_label).collect::<Vec<_>>().join(" · "));
+                                                if l.is_empty() { "Nada".to_owned() } else { l }
+                                            }}
+                                        </td>
+                                        <td>
+                                            <button
+                                                type="button"
+                                                class="link"
+                                                aria-label=format!("Trocar {label}")
+                                                aria-pressed=move || (waiting.get() == Some(c)).to_string()
+                                                on:click=move |_| waiting.set(Some(c))
+                                            >
+                                                "Trocar"
+                                            </button>
+                                        </td>
+                                    </tr>
+                                }
+                            })
+                            .collect_view()}
+                    </tbody>
+                </table>
+            </div>
             <label class="calibrate__socd">
                 <span>"Cima e baixo apertados juntos"</span>
                 <select on:change=move |e| on_socd.run(SocdMode::load(Some(&event_target_value(&e))))>
@@ -326,7 +324,9 @@ pub fn CalibrationPanel(
             </label>
             <StickPanel sticks=calibration.sticks />
             <CompactLook />
-            <button type="button" class="link" on:click=move |_| calibration.restore()>"Restaurar o padrão"</button>
+            <button type="button" class="link calibrate__reset" on:click=move |_| calibration.restore()>
+                "Restaurar o padrão"
+            </button>
         </details>
     }
 }

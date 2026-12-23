@@ -56,7 +56,7 @@ test('no máximo três mains: a quarta estrela avisa em vez de marcar', async ({
   for (const n of ['Ryu', 'Ken', 'Luke']) await page.getByRole('button', { name: `Main: ${n}` }).click();
   const quarta = page.getByRole('button', { name: 'Main: Juri' });
   await expect(quarta).toHaveAttribute('aria-disabled', 'true');
-  await expect(quarta).toHaveAttribute('title', /Desmarque um/);
+  await expect(quarta).toHaveAttribute('data-tip', /Desmarque um/);
   await quarta.click({ force: true });
   await expect(quarta).toHaveAttribute('aria-pressed', 'false');
   expect((await nomes(page)).slice(0, 3)).toEqual(['Ryu', 'Ken', 'Luke']);

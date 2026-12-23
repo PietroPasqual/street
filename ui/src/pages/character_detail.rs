@@ -124,6 +124,8 @@ pub fn CharacterDetail(id: String) -> impl IntoView {
             <button type="button" class="link back" on:click=back>"Voltar ao elenco"</button>
             <Stage character=c on_notes=show_notes />
 
+            <div class="detail__cols">
+            <div class="detail__guide">
             <div class="split">
                 <section>
                     <h2>"Pontos fortes"</h2>
@@ -154,7 +156,9 @@ pub fn CharacterDetail(id: String) -> impl IntoView {
                 <h2>{game.supers_title}</h2>
                 {move_table(&c.supers, game.supers_note.into())}
             </section>
+            </div>
 
+            <div class="detail__ladder">
             <section class="block">
                 <h2>"Combos"</h2>
                 {combos}
@@ -172,7 +176,7 @@ pub fn CharacterDetail(id: String) -> impl IntoView {
                         {if note.is_empty() {
                             view! { <p class="note note--empty">{format!("Nada anotado sobre {} ainda.", c.name)}</p> }
                         } else {
-                            view! { <p class="note">{note}</p> }
+                            view! { <p class="aside note">{note}</p> }
                         }}
                         <button type="button" class="btn btn--secondary btn--small" on:click=move |_| show_notes(())>
                             {label}
@@ -180,6 +184,8 @@ pub fn CharacterDetail(id: String) -> impl IntoView {
                     }
                 }}
             </section>
+            </div>
+            </div>
         </article>
     }
     .into_any()

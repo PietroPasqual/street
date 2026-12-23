@@ -36,7 +36,7 @@ pub fn SetupGuide(
                             <h2>"Depois, a decisão"</h2>
                             <p>{setup.goal}</p>
                             {settings(setup.real)}
-                            {setup.caveat.map(|c| view! { <p class="setup__caveat">{c}</p> })}
+                            {setup.caveat.map(|c| view! { <p class="aside aside--bare aside--warn setup__caveat">{c}</p> })}
                         </section>
                     </div>
                 }

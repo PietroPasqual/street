@@ -1,37 +1,6 @@
 import { expect, test, type Locator, type Page } from './fixtures';
+import { calls, desktop, emitir, responder } from './casca';
 import { poke } from './teclas';
-
-// A casca desktop é imitada: cada comando fica anotado em __calls, e "hud:click-through" pode ser
-// disparado pelo teste como se o atalho global tivesse sido apertado.
-type Call = [string, Record<string, unknown> | undefined];
-type Win = { __calls: Call[]; __emit: (ev: string, payload: unknown) => void; __refuse?: boolean; __TAURI__: unknown };
-
-const desktop = (page: Page) =>
-  page.addInitScript(() => {
-    const w = window as unknown as Win;
-    const listeners: Record<string, ((e: { payload: unknown }) => void)[]> = {};
-    w.__calls = [];
-    w.__emit = (ev, payload) => (listeners[ev] ?? []).forEach((cb) => cb({ payload }));
-    w.__TAURI__ = {
-      core: {
-        invoke: async (cmd: string, args: Record<string, unknown>) => {
-          w.__calls.push([cmd, args]);
-          if (cmd === 'legacy_storage') return { progress: null, bindings: null };
-          if (cmd === 'set_click_through' && args.on && w.__refuse) throw 'Não deu para reservar o atalho Ctrl+Shift+H.';
-          return null;
-        },
-      },
-      event: {
-        listen: async (ev: string, cb: (e: { payload: unknown }) => void) => {
-          (listeners[ev] ??= []).push(cb);
-          return () => (listeners[ev] = listeners[ev].filter((x) => x !== cb));
-        },
-      },
-    };
-  });
-
-const calls = (page: Page, cmd: string) =>
-  page.evaluate((cmd) => (window as unknown as Win).__calls.filter(([c]) => c === cmd).map(([, a]) => a), cmd);
 
 const abrir = async (page: Page) => {
   await desktop(page);
@@ -195,7 +164,7 @@ test('arrastar move a janela, e cada modo reabre onde foi deixado', async ({ pag
   await barra(page).getByRole('button', { name: 'Som' }).click();
   expect((await calls(page, 'drag_compact')).length).toBe(1);
 
-  await page.evaluate(() => (window as unknown as Win).__emit('hud:moved', { x: 700, y: 40 }));
+  await emitir(page, 'hud:moved', { x: 700, y: 40 });
   await page.keyboard.press('F6');
   await expect.poll(async () => (await calls(page, 'set_compact')).at(-1)).toEqual({ on: true, mode: 'fight', at: null });
   await page.keyboard.press('F6');
@@ -210,13 +179,13 @@ test('cliques passam para o jogo e o atalho global os devolve', async ({ page })
   // sem poder clicar, a pessoa precisa ver como voltar
   await expect(hud(page)).toContainText('Ctrl+Shift+H devolve os cliques');
   await expect.poll(async () => (await calls(page, 'set_click_through')).at(-1)).toEqual({ on: true });
-  await page.evaluate(() => (window as unknown as Win).__emit('hud:click-through', false));
+  await emitir(page, 'hud:click-through', false);
   await expect(cliques).toHaveAttribute('aria-pressed', 'false');
 });
 
 test('se o atalho não puder ser reservado, os cliques continuam na janela', async ({ page }) => {
   await compactar(page);
-  await page.evaluate(() => ((window as unknown as Win).__refuse = true));
+  await responder(page, 'set_click_through', { erro: 'Não deu para reservar o atalho Ctrl+Shift+H.' });
   const cliques = barra(page).getByRole('button', { name: /^Cliques passam/ });
   await cliques.click();
   await expect(hud(page).getByRole('alert')).toContainText('Não deu para reservar o atalho');

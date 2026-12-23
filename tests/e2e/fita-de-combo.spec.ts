@@ -61,7 +61,7 @@ test('link e cancelamento têm desenhos diferentes e dizem o que são', async ({
   const link = linha.locator('.joint--chain, .joint--link').first();
   const cancelamento = linha.locator('.joint--cancel').first();
   await expect(cancelamento).toHaveAttribute('aria-label', 'cancela em');
-  await expect(cancelamento).toHaveAttribute('title', /^Cancele: /);
+  await expect(cancelamento).toHaveAttribute('data-tip', /^Cancele: /);
   const desenho = (el: Element) => getComputedStyle(el).maskImage;
   expect(await link.evaluate(desenho)).not.toBe(await cancelamento.evaluate(desenho));
 });

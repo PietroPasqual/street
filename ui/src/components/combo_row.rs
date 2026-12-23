@@ -129,7 +129,7 @@ pub fn ComboRow(
                     .map(|gap| view! { <p class="combo__gap">{gap}</p> })
             }}
             {(!patched.is_empty()).then(|| view! {
-                <p class="combo__patch">
+                <p class="aside aside--bare combo__patch">
                     <strong>{format!("Mudou no patch {}: ", frames().patch)}</strong>
                     {patched.join(" · ")}
                 </p>

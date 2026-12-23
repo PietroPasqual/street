@@ -23,5 +23,5 @@ web-sys = { version = "0.3", features = [
   "Document", "Element", "ScrollIntoViewOptions", "ScrollLogicalPosition", "HtmlElement", "HtmlButtonElement", "Window", "Storage", "Navigator", "Performance",
   "KeyboardEvent", "PointerEvent", "Event", "FocusEvent", "DomTokenList", "DomRect", "NodeList",
   "AudioBuffer", "AudioBufferSourceNode", "AudioContext", "AudioContextState", "AudioDestinationNode", "AudioNode",
-  "HtmlDialogElement", "HtmlInputElement", "HtmlAnchorElement", "FileList", "File", "Blob", "BlobPropertyBag", "Url", "Location", "CssStyleDeclaration", "Response",
+  "HtmlDialogElement", "HtmlInputElement", "Selection", "HtmlAnchorElement", "FileList", "File", "Blob", "BlobPropertyBag", "Url", "Location", "CssStyleDeclaration", "Response",
 ] }

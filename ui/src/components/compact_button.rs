@@ -7,6 +7,7 @@ use wasm_bindgen::{JsCast, JsValue};
 
 use crate::bridge;
 use crate::components::icon::{Icon, IconName};
+use crate::components::slider::Slider;
 use crate::state::use_app;
 
 /// Quanto tempo um aviso cobre a janela compacta.
@@ -187,24 +188,19 @@ pub fn CompactLook() -> impl IntoView {
         view! {
             <label class="look">
                 <span>"Fundo da janela compacta"</span>
-                <input
-                    type="range"
-                    min=MIN_OPACITY
-                    max=MAX_OPACITY
-                    step=OPACITY_STEP
-                    prop:value=move || prefs.with(|p| p.opacity).to_string()
-                    on:input=move |e| {
-                        if let Ok(v) = event_target_value(&e).parse::<u8>() {
-                            prefs.update(|p| *p = HudPrefs { opacity: v, ..*p }.clamped());
-                        }
-                    }
+                <Slider
+                    value=Signal::derive(move || f64::from(prefs.with(|p| p.opacity)))
+                    min=f64::from(MIN_OPACITY)
+                    max=f64::from(MAX_OPACITY)
+                    step=f64::from(OPACITY_STEP)
+                    on_input=move |v: f64| prefs.update(|p| *p = HudPrefs { opacity: v as u8, ..*p }.clamped())
                 />
                 <output class="look__value">{move || format!("{}%", prefs.with(|p| p.opacity))}</output>
             </label>
             <button
                 type="button"
                 class="btn btn--secondary btn--small look__calm"
-                title="Desliga feixe, brilhos e texturas no app todo"
+                data-tip="Desliga feixe, brilhos e texturas no app todo"
                 aria-pressed=move || prefs.with(|p| p.calm).to_string()
                 on:click=move |_| prefs.update(|p| p.calm = !p.calm)
             >
@@ -229,7 +225,7 @@ pub fn HudButton(
             type="button"
             class="hud__btn"
             aria-label=move || label.get()
-            title=move || label.get()
+            data-tip=move || label.get()
             aria-pressed=move || pressed.map(|p| p.get().to_string())
             on:click=move |_| on_click.run(())
         >

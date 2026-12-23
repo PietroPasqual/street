@@ -63,7 +63,7 @@ fn MirrorRow(
     let half = move |side: Side| {
         let m = Memo::new(move |_| session.with(|s| measure(s, side)));
         view! {
-            <div class=side_class("mirror__half", side) title=move || m.get().2>
+            <div class=side_class("mirror__half", side) data-tip=move || m.get().2>
                 <Bar value=Signal::derive(move || m.get().0) color=side.label().to_lowercase() />
                 <span class="sr">{format!("{title} no lado {}: ", side.label())}</span>
                 <span class="mirror__value">{move || m.get().1}</span>
@@ -103,7 +103,7 @@ fn StepColumn(session: Signal<Session>, index: usize, step: Step, offset: Signal
                 <p
                     class="gauge"
                     class:gauge--worst=move || worst.get() == Some(side)
-                    title=move || {
+                    data-tip=move || {
                         let what = side.map_or_else(|| "Sem lado definido".to_owned(), |s| format!("Lado {}", s.label()));
                         format!("{what}: {}", in_words(tally.get()))
                     }

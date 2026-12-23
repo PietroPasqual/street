@@ -12,6 +12,7 @@ use sf6_core::piece::around;
 use sf6_core::review::{DrillTarget, FightMoment, summarize_fight};
 use sf6_core::session::Side;
 
+use crate::components::character_options::CharacterOptions;
 use crate::components::icon::Tick;
 use crate::components::input_log::press_view;
 use crate::components::step_accuracy_chart::{Drill, StepAccuracyChart, in_words};
@@ -89,18 +90,18 @@ pub fn FightReview(
             }
         });
         let kind = match (m.success, &m.edge_warning) {
-            (false, _) => "fail",
+            (false, _) => "bad",
             (true, Some(_)) => "warn",
-            (true, None) => "ok",
+            (true, None) => "good",
         };
         view! {
-            <li class=format!("moment moment--{kind}")>
+            <li class=format!("aside aside--{kind} moment")>
                 <p class="moment__when">
                     <span>{clock(m.elapsed_s)}</span>
                     {m.side.map(|side| view! { <span class="moment__side">{side.label()}</span> })}
                 </p>
                 <div class="moment__body">
-                    <h3>{(kind == "ok").then(|| view! { <Tick /> })} {m.card.headline.clone()}</h3>
+                    <h3>{(kind == "good").then(|| view! { <Tick /> })} {m.card.headline.clone()}</h3>
                     <p>{m.card.what_you_did.clone()}</p>
                     <p class="moment__fix">{m.card.how_to_improve.clone()}</p>
                     <ol class="moment__trail" aria-label="O que você apertou">{trail(layout, &m.executed)}</ol>
@@ -225,13 +226,9 @@ fn DiaryForm(note: StoredValue<FightNote>) -> impl IntoView {
             <form class="filters fight-review__form" aria-label="Diário da luta" on:submit=|e| e.prevent_default()>
                 <label>
                     <span>"Rival"</span>
-                    <select on:change=move |e| opponent.set(event_target_value(&e))>
+                    <select class="fighters" on:change=move |e| opponent.set(event_target_value(&e))>
                         <option value="">"Sem anotar"</option>
-                        {s.content()
-                            .characters()
-                            .iter()
-                            .map(|c| view! { <option value=c.id.clone()>{c.name.clone()}</option> })
-                            .collect_view()}
+                        <CharacterOptions characters=s.content().characters().iter().collect() selected=opponent />
                     </select>
                 </label>
                 <div class="segmented fight-review__result" role="group" aria-label="Resultado">{results.clone()}</div>

@@ -16,10 +16,13 @@
         "label": "main",
         "title": "Hit Confirm",
         "width": 1280,
-        "height": 800,
+        "height": 840,
         "minWidth": 720,
-        "minHeight": 560,
+        "minHeight": 600,
         "center": true,
+        "visible": false,
+        "decorations": false,
+        "theme": "Dark",
         "backgroundColor": "#080A0F",
         "transparent": true
       }

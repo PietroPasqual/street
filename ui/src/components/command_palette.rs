@@ -1,5 +1,5 @@
-use leptos::ev::{KeyboardEvent, MouseEvent};
-use leptos::html::{Dialog, Div, Input};
+use leptos::ev::KeyboardEvent;
+use leptos::html::{Div, Input};
 use leptos::prelude::*;
 use sf6_core::data::{Character, Combo, Move};
 use sf6_core::games::{GAMES, Game};
@@ -12,7 +12,8 @@ use wasm_bindgen::JsCast;
 use crate::bridge;
 use crate::components::art::{Face, OFFICIAL_ART};
 use crate::components::icon::{Icon, IconName};
-use crate::components::input_string::InputString;
+use crate::components::input_string::{InputString, arrow};
+use crate::components::modal::Modal;
 use crate::components::sidebar::icon_for;
 use crate::pages::frame_lab::Tab;
 use crate::state::{AppState, CombosView, Drawer, PageId, use_app};
@@ -279,25 +280,14 @@ fn perform(s: AppState, action: Action, typed: String) {
 }
 
 /// Busca única do app: lutadores, golpes, combos por mecânica, telas e ajustes, sem tirar a mão do teclado.
-/// Vive num `<dialog>` modal: o navegador prende o foco nela, fecha com Esc e devolve o foco a quem o tinha.
 #[component]
 pub fn CommandPalette() -> impl IntoView {
     let s = use_app();
-    let dialog = NodeRef::<Dialog>::new();
     let field = NodeRef::<Input>::new();
     let list = NodeRef::<Div>::new();
     let groups = StoredValue::new(untrack(|| groups(s)));
     let query = RwSignal::new(String::new());
     let active = RwSignal::new(0usize);
-
-    Effect::new(move |_| {
-        if let Some(d) = dialog.get() {
-            let _ = d.show_modal();
-        }
-        if let Some(f) = field.get() {
-            let _ = f.focus();
-        }
-    });
 
     // grupos com resultado, do que combina melhor para o pior; empate fica na ordem de sempre
     let found = Memo::new(move |_| {
@@ -334,12 +324,7 @@ pub fn CommandPalette() -> impl IntoView {
     let searching = move || !query.with(|q| q.trim().is_empty());
     let count = move || found.with(|f| f.iter().map(|(_, e)| e.len()).sum::<usize>()) + usize::from(searching());
 
-    let close = move || {
-        if let Some(d) = dialog.get_untracked() {
-            d.close();
-        }
-    };
-    // fecha antes de agir: o diálogo devolve o foco, e só depois a ação o leva para onde precisa
+    // fecha antes de agir: o foco volta para quem o tinha, e só depois a ação o leva para onde precisa
     let run = move |index: usize| {
         let action = untrack(|| {
             found
@@ -348,14 +333,14 @@ pub fn CommandPalette() -> impl IntoView {
                 .or_else(|| searching().then_some(Action::Search))
         });
         if let Some(action) = action {
-            close();
+            s.close_overlay();
             perform(s, action, query.get_untracked().trim().to_owned());
         }
     };
     let on_key = move |e: KeyboardEvent| {
         if opens_palette(&e) {
             e.prevent_default();
-            close();
+            s.close_overlay();
             return;
         }
         let total = untrack(count).max(1);
@@ -370,14 +355,6 @@ pub fn CommandPalette() -> impl IntoView {
         options.set_block(web_sys::ScrollLogicalPosition::Nearest);
         if let Some(item) = document().get_element_by_id(&format!("paleta-{}", active.get_untracked())) {
             item.scroll_into_view_with_scroll_into_view_options(&options);
-        }
-    };
-    let on_backdrop = move |e: MouseEvent| {
-        let outside = dialog.get_untracked().is_some_and(|d| {
-            e.target().and_then(|t| t.dyn_into::<web_sys::Element>().ok()).is_some_and(|t| t.is_same_node(Some(&d)))
-        });
-        if outside {
-            close();
         }
     };
 
@@ -427,13 +404,7 @@ pub fn CommandPalette() -> impl IntoView {
     };
 
     view! {
-        <dialog
-            class="palette"
-            node_ref=dialog
-            aria-label="Buscar em tudo"
-            on:close=move |_| s.palette.set(false)
-            on:click=on_backdrop
-        >
+        <Modal class="palette" title="Buscar em tudo" bare=true>
             <div class="palette__box" on:keydown=on_key>
                 <label class="palette__field">
                     <Icon name=IconName::Search />
@@ -503,11 +474,11 @@ pub fn CommandPalette() -> impl IntoView {
                     }}
                 </div>
                 <p class="palette__keys" aria-hidden="true">
-                    <span><kbd>"↑"</kbd><kbd>"↓"</kbd>" escolhe"</span>
+                    <span><kbd>{arrow(270)}</kbd><kbd>{arrow(90)}</kbd>" escolhe"</span>
                     <span><kbd>"Enter"</kbd>" abre"</span>
                     <span><kbd>"Esc"</kbd>" fecha"</span>
                 </p>
             </div>
-        </dialog>
+        </Modal>
     }
 }

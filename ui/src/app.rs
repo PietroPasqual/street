@@ -11,15 +11,20 @@ use sf6_core::progress::{load_progress, save_progress};
 use sf6_core::version::{UPDATE_KEY, Updates};
 use wasm_bindgen::JsCast;
 
+use crate::bridge;
+use crate::components::backup::BackupDialog;
 use crate::components::command_palette::{CommandPalette, opens_palette};
 use crate::components::detail_drawer::DetailDrawer;
 use crate::components::sidebar::Sidebar;
+use crate::components::tip::Tip;
+use crate::components::title_bar::TitleBar;
 use crate::components::toasts::{ToastStack, Toasts};
+use crate::components::upcoming::UpcomingDialog;
 use crate::pages::{
     character_detail::CharacterDetail, characters::Characters, combos::Combos, controls::Controls, frame_lab::FrameLab,
     games::Games, home::Home, matchup::Matchup, quiz::Quiz, training::Training,
 };
-use crate::state::{AppState, CombosView, PageId, ViewMemory, saved_keys};
+use crate::state::{AppState, CombosView, Overlay, PageId, ViewMemory, compact, saved_keys};
 use crate::storage;
 use crate::update;
 
@@ -29,14 +34,21 @@ fn typing(target: Option<web_sys::EventTarget>) -> bool {
     el.is_content_editable() || el.closest("input, select, textarea").ok().flatten().is_some()
 }
 
+/// O menu do botão direito do WebView (Recarregar, Salvar como...) não é do app. Ele só fica onde serve: num campo
+/// ou com um texto selecionado, para copiar e colar.
+fn own_context_menu() {
+    let handle = window_event_listener(ev::contextmenu, |e| {
+        let picked = window().get_selection().ok().flatten().is_some_and(|x| !x.is_collapsed());
+        if !typing(e.target()) && !picked {
+            e.prevent_default();
+        }
+    });
+    on_cleanup(move || handle.remove());
+}
+
 /// Alguma janela de diálogo aberta: os atalhos do app esperam ela fechar.
 fn dialog_open() -> bool {
     document().query_selector("dialog[open]").ok().flatten().is_some()
-}
-
-/// Na janela compacta só cabe o Treino.
-fn compact() -> bool {
-    document().document_element().is_some_and(|root| root.class_list().contains("compact"))
 }
 
 #[component]
@@ -63,7 +75,8 @@ pub fn App() -> impl IntoView {
         views,
         combos: RwSignal::new(CombosView::default()),
         in_view: RwSignal::new(None),
-        palette: RwSignal::new(false),
+        overlay: RwSignal::new(None),
+        opener: StoredValue::new_local(None),
         drawer: RwSignal::new(None),
         toasts: Toasts::default(),
         hud,
@@ -76,6 +89,9 @@ pub fn App() -> impl IntoView {
     };
     provide_context(state);
     update::check(state);
+    if bridge::available() {
+        own_context_menu();
+    }
 
     Effect::new(move |_| progress.with(|p| storage::set(progress_key(), &save_progress(p))));
     Effect::new(move |_| {
@@ -118,7 +134,7 @@ pub fn App() -> impl IntoView {
         if opens_palette(&e) {
             if !untrack(|| state.full_screen()) && !compact() {
                 e.prevent_default();
-                state.palette.set(true);
+                state.open_overlay(Overlay::Palette);
             }
             return;
         }
@@ -157,7 +173,11 @@ pub fn App() -> impl IntoView {
     });
 
     view! {
-        <div class="shell" class:shell--full=move || state.full_screen()>
+        <div
+            class="shell"
+            class:shell--full=move || state.full_screen()
+            inert=move || state.overlay.with(Option::is_some)
+        >
             <Show when=move || !state.full_screen()>
                 <Sidebar />
             </Show>
@@ -193,9 +213,16 @@ pub fn App() -> impl IntoView {
             </main>
             <DetailDrawer />
         </div>
-        <Show when=move || state.palette.get()>
-            <CommandPalette />
-        </Show>
+        // depois do app na ordem do Tab: quem usa o teclado chega primeiro ao que veio fazer
+        <TitleBar />
+        {move || {
+            state.overlay.get().map(|overlay| match overlay {
+                Overlay::Palette => view! { <CommandPalette /> }.into_any(),
+                Overlay::Backup => view! { <BackupDialog /> }.into_any(),
+                Overlay::Upcoming => view! { <UpcomingDialog /> }.into_any(),
+            })
+        }}
         <ToastStack toasts=state.toasts />
+        <Tip />
     }
 }

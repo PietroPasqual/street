@@ -4,16 +4,35 @@
    O jogo entra como data-game no <html> (theme.js, antes do primeiro desenho), e um pedaço da tela pode levar o
    data-game de outro jogo, como os cartões da escolha de jogo. Toda cor em hex do app mora neste arquivo. */
 :root {
-  --ui: 'Segoe UI Variable Text', 'Segoe UI', 'Atkinson Hyperlegible', system-ui, sans-serif;
-  --ui-display: 'Segoe UI Variable Display', 'Segoe UI', 'Atkinson Hyperlegible', system-ui, sans-serif;
-  /* letra de jogo: comandos, nomes dos lutadores e títulos grandes */
+  /* leitura: a letra vem com o app, para ele ser igual em qualquer computador */
+  --ui: 'Atkinson Hyperlegible', 'Segoe UI', system-ui, sans-serif;
+  /* letra de jogo: comandos, nomes, títulos e tudo que se aperta */
   --display: 'Big Shoulders Display', 'Arial Narrow', sans-serif;
 
-  /* corte diagonal dos cantos (cartões de destaque e capas) */
+  /* os únicos tamanhos de letra do app */
+  --f-1: 0.8rem;
+  --f-2: 0.9rem;
+  --f-3: 1rem;
+  --f-4: 1.15rem;
+  --f-5: 1.35rem;
+  --f-6: 1.6rem;
+  --f-7: 2rem;
+  --f-8: 2.6rem;
+  --f-9: 3rem;
+  --f-10: 4.25rem;
+
+  /* corte diagonal: nos cartões, que mostram, e nas bandejas, onde se escreve */
   --cut: 18px;
-  --r-control: 6px;
+  --notch: 9px;
   --r-key: 0.55rem;
   --r-pill: 999px;
+
+  /* altura da barra da janela, no app desktop, e quanto a tela desce por causa dela: nada no navegador,
+     na tela cheia e na janela compacta */
+  --titlebar: 2.5rem;
+  --top: 0px;
+  /* até onde uma tela se estica; daí em diante ela fica no meio */
+  --page: 120rem;
 
   --t-press: 90ms;
   --t-fast: 140ms;
@@ -41,6 +60,7 @@
   --good-fill-hover: #11855a;
   --bad: #ff8a73;
   --bad-rgb: 255 138 115;
+  --bad-press: color-mix(in srgb, var(--bad) 78%, black);
   /* erro escrito por cima do jogo, na janela compacta translúcida */
   --bad-soft: #ffc4b8;
   --warn: #ffc93d;
@@ -66,6 +86,8 @@
   --stage-stripe: 16%;
   --stage-mark: 5%;
   --stage-chip: 60%;
+  /* menu: quanto da cor do jogo escorre por trás do nome da tela atual */
+  --nav-lit: 24%;
   /* respingo do acerto, atrás do texto verde */
   --splat: 22%;
   /* elenco: escuro atrás do nome e atrás das linhas pequenas, por cima de qualquer retrato */
@@ -123,6 +145,7 @@
 
   --skew: -14deg;
   --r-plate: 3px;
+  --r-control: 5px;
   --r-surface: 10px;
   /* retícula de quadrinho */
   --texture: radial-gradient(circle, rgb(0 0 0 / 0.38) 0 1.15px, transparent 1.6px) 0 0 / 6px 6px;
@@ -175,6 +198,7 @@
 
   --skew: -10deg;
   --r-plate: 2px;
+  --r-control: 3px;
   --r-surface: 6px;
   --texture:
     repeating-linear-gradient(60deg, rgb(0 0 0 / 0.32) 0 1.5px, transparent 1.5px 8px),
@@ -228,6 +252,7 @@
 
   --skew: -16deg;
   --r-plate: 0px;
+  --r-control: 1px;
   --r-surface: 2px;
   --texture: repeating-linear-gradient(0deg, rgb(0 0 0 / 0.4) 0 1px, transparent 1px 4px);
 }
@@ -240,6 +265,8 @@
   --control-press: color-mix(in srgb, var(--bg-canvas) 48%, var(--bg-control));
   --control-on: color-mix(in srgb, var(--accent) 22%, var(--bg-surface));
   --control-on-hover: color-mix(in srgb, var(--accent) 30%, var(--bg-surface));
+  /* a sombra do que abre por cima da tela: diálogo, lista, dica e aviso */
+  --shade: 0 18px 44px -14px rgb(0 0 0 / 0.75);
   /* placa de "Dominado": o metal na segunda cor do jogo, com a letra escura das teclas por cima */
   --medal-light: color-mix(in srgb, var(--accent-2) 55%, var(--white));
   --medal-dark: color-mix(in srgb, var(--accent-2) 82%, black);

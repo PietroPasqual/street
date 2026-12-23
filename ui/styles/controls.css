@@ -1,0 +1,558 @@
+/* As peças do app, desenhadas por inteiro por cima do elemento de verdade. São três formas e um sinal:
+   a placa inclinada se aperta, a bandeja de canto cortado se preenche, o cartão de canto cortado só mostra,
+   e o que está escolhido acende na cor do jogo.
+   O filete das placas tem a borda desfeita em 1px: um corte seco num degradê inclinado sai serrilhado. */
+
+:is(button, summary, label, kbd, option) { user-select: none; }
+
+/* ---------- botões: placa diagonal ---------- */
+
+/* A placa é o ::before inclinado, com um filete colorido na ponta (o "lado" do jogador).
+   O ::after é só área de clique, folgada em cima e embaixo: no meio de uma luta,
+   quem clica perto da borda ainda acerta. */
+.btn {
+  --sk: var(--skew);
+  --plate: var(--bg-control);
+  --edge: var(--accent);
+  --fg: var(--text);
+  /* contorno da placa (os de contorno e os ligados usam) */
+  --ring: inset 0 0 0 0 transparent;
+  --focus: 0 0 0 0 transparent;
+  /* a última camada é o brilho: só o principal acende */
+  --glow: 0 0 0 0 transparent;
+  position: relative;
+  isolation: isolate;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+  min-height: 2.6rem;
+  padding: 0.4rem calc(1.25rem + 6px);
+  background: none;
+  border: 0;
+  color: var(--fg);
+  font: 700 var(--f-4) / 1 var(--display);
+  letter-spacing: 0.02em;
+}
+.btn::before {
+  content: '';
+  position: absolute;
+  /* a inclinação passa uns 5px para fora de cada lado; o recuo mantém a placa dentro da caixa */
+  inset: 0 6px;
+  z-index: -1;
+  transform: skewX(var(--sk));
+  border-radius: var(--r-plate);
+  background: linear-gradient(90deg, transparent 4.5px, var(--edge) 5.5px 8.5px, transparent 9.5px) no-repeat, var(--sheen, none), var(--plate);
+  box-shadow: var(--ring), inset 0 1px 0 rgb(255 255 255 / 0.16), inset 0 -2px 0 rgb(0 0 0 / 0.28), var(--focus), var(--glow);
+}
+.btn::after { content: ''; position: absolute; inset: -7px -1px; }
+.btn:focus-visible { outline: none; --focus: 0 0 0 2px var(--bg-canvas), 0 0 0 4px var(--text); }
+.btn:hover { --plate: var(--control-hover); }
+/* apertado: escurece (aparece mesmo com movimento reduzido) */
+.btn:active, .btn.btn:active:hover { --plate: var(--control-press); }
+.btn .icon { width: 1.15rem; height: 1.15rem; }
+/* sem ação agora: a placa se apaga e perde o filete */
+.btn.btn.btn:disabled { --plate: transparent; --edge: transparent; --fg: var(--muted); --ring: inset 0 0 0 1px var(--line-strong); cursor: default; }
+
+/* principal: a cor cheia do jogo, com brilho */
+.btn--primary { --plate: var(--accent-fill); --fg: var(--on-accent); --edge: var(--on-accent); --glow: 0 0 22px -6px rgb(var(--accent-rgb) / 0.75); }
+.btn--primary:hover { --plate: var(--accent-fill-hover); --glow: 0 0 28px -4px rgb(var(--accent-rgb) / 0.9); }
+.btn--primary:active, .btn--primary.btn--primary:active:hover { --plate: var(--accent-fill-press); }
+/* ir treinar: claro com filete da cor do jogo, o segundo mais forte da tela */
+.btn--go { --plate: var(--light); --fg: var(--on-light); --edge: var(--accent-fill-press); }
+.btn--go:hover { --plate: var(--white); }
+.btn--go:active, .btn--go.btn--go:active:hover { --plate: var(--light-press); }
+/* aprendido: contorno verde até ser marcado, verde cheio depois */
+.btn--learn { --plate: transparent; --edge: var(--good); --fg: var(--good-soft); --ring: inset 0 0 0 1.5px var(--good-line); }
+.btn--learn:hover { --plate: rgb(var(--good-rgb) / 0.16); --ring: inset 0 0 0 1.5px var(--good); }
+.btn--learn[aria-pressed='true'] { --plate: var(--good-fill); --fg: var(--white); --edge: var(--white); --ring: inset 0 0 0 0 transparent; }
+.btn--learn[aria-pressed='true']:hover { --plate: var(--good-fill-hover); }
+/* chaves de liga e desliga: ligadas ganham a tinta do jogo e o contorno aceso */
+.btn--secondary[aria-pressed='true'] { --plate: var(--control-on); --ring: inset 0 0 0 1.5px var(--accent); }
+.btn--secondary[aria-pressed='true']:hover { --plate: var(--control-on-hover); }
+.btn--small { min-height: 2.2rem; padding: 0.3rem calc(0.9rem + 6px); font-size: var(--f-3); }
+/* só o desenho, quando o espaço já diz do que se trata; o nome vai no aria-label e na dica */
+.btn--icon { width: 2.6rem; padding: 0; --edge: transparent; }
+.btn--icon.btn--small { width: 2.2rem; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .btn { transition: transform var(--t-press) var(--ease-out); }
+  .btn::before { transition: background-color var(--t-fast), box-shadow var(--t-fast); }
+  .btn:active:not(:disabled) { transform: scale(0.97); }
+}
+
+/* ---------- botão de texto: só o filete, e a placa quando o ponteiro chega ---------- */
+
+.link {
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-height: 1.8rem;
+  margin-left: -0.5rem;
+  padding: 0.15rem 0.7rem 0.15rem 0.5rem;
+  border: 0;
+  background: none;
+  color: var(--link);
+  font: 700 var(--f-4) / 1.1 var(--display);
+  letter-spacing: 0.02em;
+  text-align: left;
+}
+.link::before { content: ''; flex-shrink: 0; width: 3px; height: 0.95em; transform: skewX(var(--skew)); background: currentColor; }
+.link::after { content: ''; position: absolute; inset: 0 3px; z-index: -1; transform: skewX(var(--skew)); border-radius: var(--r-plate); }
+.link:hover { color: var(--text); }
+.link:hover::after { background: var(--bg-control); }
+.link:hover::before { background: var(--accent); }
+.link:active::after { background: var(--control-press); }
+.link[aria-pressed='true'] { color: var(--text); }
+.link[aria-pressed='true']::after { background: var(--control-on); box-shadow: inset 0 0 0 1.5px var(--accent); }
+.link:focus-visible { outline: none; }
+.link:focus-visible::after { box-shadow: 0 0 0 2px var(--text); }
+
+/* ---------- tecla do teclado ---------- */
+
+kbd, .btn__key {
+  position: relative;
+  isolation: isolate;
+  flex-shrink: 0;
+  display: inline-grid;
+  place-items: center;
+  min-width: 1.75rem;
+  min-height: 1.5rem;
+  padding: 0.1rem 0.5rem;
+  color: var(--text);
+  font: 900 var(--f-3) / 1 var(--display);
+  letter-spacing: 0.02em;
+  text-align: center;
+  white-space: nowrap;
+}
+kbd::before, .btn__key::before {
+  content: '';
+  position: absolute;
+  inset: 0 2px;
+  z-index: -1;
+  transform: skewX(var(--skew));
+  border-radius: var(--r-plate);
+  background: var(--bg-canvas);
+}
+kbd::before { box-shadow: inset 0 0 0 1px var(--line-strong), inset 0 -2px 0 var(--line-strong); }
+/* dentro do botão, a etiqueta de comando de uma transmissão: acende junto com ele */
+.btn__key { min-width: 2rem; min-height: 1.6rem; margin-left: -0.35rem; }
+.btn[aria-pressed='true'] .btn__key { color: var(--on-accent); }
+.btn[aria-pressed='true'] .btn__key::before { background: var(--accent-fill); }
+
+/* ---------- escolha entre poucos ---------- */
+
+/* a bandeja e a placa acesa têm o mesmo corte; a placa desliza de uma opção para a outra */
+.segmented {
+  --count: 2;
+  --side: 5px;
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: repeat(var(--count), minmax(0, 1fr));
+  min-width: max-content;
+  min-height: 2.1rem;
+  padding: 0 var(--side);
+}
+.segmented:has(> :nth-child(3)) { --count: 3; }
+.segmented:has(> :nth-child(4)) { --count: 4; }
+.segmented:has(> :nth-child(5)) { --count: 5; }
+.segmented::before, .segmented::after {
+  content: '';
+  position: absolute;
+  inset: 0 var(--side);
+  z-index: -2;
+  transform: skewX(var(--skew));
+  border-radius: var(--r-plate);
+  background: var(--bg-canvas);
+  box-shadow: inset 0 0 0 1px var(--line-strong);
+}
+.segmented::after {
+  right: auto;
+  z-index: -1;
+  width: calc((100% - var(--side) * 2) / var(--count));
+  transform: translateX(calc(var(--chosen, 0) * 100%)) skewX(var(--skew));
+  background: var(--accent-fill);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.22), inset 0 -2px 0 rgb(0 0 0 / 0.22);
+}
+.segmented:has(> :nth-child(2):is([aria-pressed='true'], [aria-selected='true'])) { --chosen: 1; }
+.segmented:has(> :nth-child(3):is([aria-pressed='true'], [aria-selected='true'])) { --chosen: 2; }
+.segmented:has(> :nth-child(4):is([aria-pressed='true'], [aria-selected='true'])) { --chosen: 3; }
+.segmented:has(> :nth-child(5):is([aria-pressed='true'], [aria-selected='true'])) { --chosen: 4; }
+.segmented:not(:has(> :is([aria-pressed='true'], [aria-selected='true'])))::after { visibility: hidden; }
+.segmented > button {
+  position: relative;
+  isolation: isolate;
+  min-width: 0;
+  padding: 0 0.7rem;
+  border: 0;
+  background: none;
+  color: var(--soft);
+  font: 700 var(--f-3) / 1 var(--display);
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+.segmented > button::before { content: ''; position: absolute; inset: 0; z-index: -1; transform: skewX(var(--skew)); border-radius: var(--r-plate); }
+.segmented > button:hover { color: var(--text); }
+.segmented > button:not([aria-pressed='true'], [aria-selected='true']):hover::before { background: rgb(255 255 255 / 0.08); }
+.segmented > button:is([aria-pressed='true'], [aria-selected='true']) { color: var(--on-accent); }
+.segmented > button:focus-visible { outline: none; }
+.segmented > button:focus-visible::before { box-shadow: 0 0 0 2px var(--bg-canvas), 0 0 0 4px var(--text); }
+@media (prefers-reduced-motion: no-preference) {
+  .segmented::after { transition: transform var(--t-move) var(--ease-out); }
+  .segmented > button { transition: color var(--t-fast); }
+}
+/* as abas de uma tela são a mesma peça, maior; em janela estreita o nome comprido quebra em duas linhas */
+.tabs { width: fit-content; max-width: 100%; min-height: 2.7rem; margin-bottom: 1.75rem; }
+.tabs > button { padding: 0 1.3rem; font-size: var(--f-4); }
+@container main (max-width: 54rem) {
+  .tabs { min-width: 0; }
+  .tabs > button { padding: 0.35rem 0.5rem; white-space: normal; }
+}
+@container main (max-width: 34rem) {
+  .tabs > button { font-size: var(--f-3); }
+}
+
+/* ---------- campos: bandeja de canto cortado ---------- */
+
+:is(.search, .field) { display: flex; flex-direction: column; gap: 0.35rem; }
+.search { max-width: 26rem; margin-bottom: 1.5rem; }
+/* o nome do campo, sempre em cima dele e do mesmo tamanho */
+.search > span, .field > label, :is(.filters, .own__form) label > span { font-size: var(--f-2); line-height: 1.5; color: var(--muted); }
+.check.check > span { color: var(--text); }
+
+input:is([type='search'], [type='text'], [type='number'], [type='url']), select, textarea {
+  border: 1px solid var(--line-strong);
+  border-bottom-color: var(--line-field);
+  border-radius: var(--r-control) var(--r-control) var(--notch) var(--r-control);
+  corner-bottom-right-shape: bevel;
+  background: var(--bg-elevated);
+  color: var(--text);
+}
+input:is([type='search'], [type='text'], [type='number'], [type='url']), select {
+  /* campo e lista na mesma altura: os rótulos dos filtros ficam na mesma linha */
+  height: 2.65rem;
+  padding: 0.5rem 0.75rem;
+}
+input:is([type='search'], [type='text'], [type='number'], [type='url']):hover, select:hover, textarea:hover { border-color: var(--line-field); }
+input:is([type='search'], [type='text'], [type='number'], [type='url']):focus-visible, select:focus-visible, textarea:focus-visible {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: inset 0 -2px 0 var(--accent);
+}
+::placeholder { color: var(--muted); opacity: 1; }
+textarea { display: block; width: 100%; padding: 0.75rem 0.9rem; font: inherit; resize: none; field-sizing: content; }
+
+/* limpar a busca: o mesmo × dos outros fechares */
+::-webkit-search-cancel-button {
+  appearance: none;
+  width: 1.1rem;
+  height: 1.1rem;
+  margin-left: 0.4rem;
+  background: var(--muted);
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round'%3E%3Cpath d='m6 6 12 12M18 6 6 18'/%3E%3C/svg%3E") center / contain no-repeat;
+  cursor: pointer;
+}
+::-webkit-search-cancel-button:hover { background: var(--accent); }
+/* sem nada escrito não há o que limpar: o lugar do × fica para o texto de exemplo */
+:placeholder-shown::-webkit-search-cancel-button { display: none; }
+
+/* número com os botões de menos e mais nos lados */
+input[type='number'] { appearance: textfield; width: 5rem; text-align: center; font-variant-numeric: tabular-nums; }
+::-webkit-inner-spin-button, ::-webkit-outer-spin-button { appearance: none; margin: 0; }
+.stepper { display: flex; align-items: center; gap: 0.15rem; }
+
+/* ---------- listas ---------- */
+
+/* seta própria, em vez da do sistema; o nome que não cabe some por baixo dela, numa linha só */
+select {
+  --arrow:
+    linear-gradient(to top right, transparent 48%, var(--accent) 52%) calc(50% - 0.18rem) 50% / 0.36rem 0.46rem no-repeat,
+    linear-gradient(to top left, transparent 48%, var(--accent) 52%) calc(50% + 0.18rem) 50% / 0.36rem 0.46rem no-repeat;
+  appearance: none;
+  padding-right: 2.1rem;
+  background:
+    linear-gradient(to top right, transparent 48%, var(--accent) 52%) right 1.21rem center / 0.36rem 0.46rem no-repeat,
+    linear-gradient(to top left, transparent 48%, var(--accent) 52%) right 0.85rem center / 0.36rem 0.46rem no-repeat,
+    var(--bg-elevated);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+
+/* a lista aberta também é do app: um cartão com as mesmas placas do menu */
+@supports (appearance: base-select) {
+  select, ::picker(select) { appearance: base-select; }
+  select {
+    display: inline-grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    min-width: 8rem;
+    padding-block: 0;
+    padding-right: 0;
+    overflow: hidden;
+    background: var(--bg-elevated);
+  }
+  select::picker-icon {
+    content: '';
+    align-self: stretch;
+    width: 2.3rem;
+    background: var(--arrow), linear-gradient(90deg, transparent, var(--bg-elevated) 35%);
+  }
+  select:open::picker-icon { background: var(--arrow), linear-gradient(90deg, transparent, var(--bg-elevated) 35%); scale: 1 -1; }
+  ::picker(select) {
+    min-width: anchor-size(self-inline);
+    max-width: min(34rem, 100vw - 1rem);
+    max-height: 26rem;
+    margin-block: 0.35rem;
+    padding: 0.45rem 0.3rem;
+    overflow-y: auto;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--r-surface);
+    border-bottom-right-radius: var(--cut);
+    corner-bottom-right-shape: bevel;
+    background: var(--bg-elevated);
+    color: var(--text);
+    box-shadow: var(--shade);
+  }
+  /* lutadores: a tela de seleção em miniatura, em colunas, com o rosto de cada um */
+  .fighters::picker(select) { width: min(46rem, 100vw - 2rem); max-width: none; margin-right: 0.5rem; max-height: 34rem; columns: 3 10.5rem; column-gap: 0; }
+  .fighters optgroup { columns: 3 10.5rem; column-gap: 0; column-span: all; }
+  .fighters option { min-height: 2.35rem; padding-block: 0.1rem; break-inside: avoid; }
+  /* os nomes do Strive são compridos: o rosto na placa acesa já diz quem é o escolhido, sem o visto */
+  @media (forced-colors: none) { .fighters option::checkmark { display: none; } }
+  @media (max-width: 50rem) { .fighters option { font-size: var(--f-2); } }
+  optgroup { color: var(--muted); font: 700 var(--f-2) / 1.4 var(--ui); }
+  optgroup option { font: 400 var(--f-3) / 1.3 var(--ui); }
+  /* o visto fica na ponta, para os nomes começarem todos no mesmo lugar */
+  option::checkmark {
+    content: '';
+    order: 1;
+    flex-shrink: 0;
+    width: 0.95rem;
+    height: 0.95rem;
+    margin-left: auto;
+    background: currentColor;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4.5 12.8 9.6 18 19.5 6.6'/%3E%3C/svg%3E") center / contain no-repeat;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    ::picker(select) { transition: opacity var(--t-fast), translate var(--t-move) var(--ease-out); }
+    @starting-style {
+      ::picker(select):popover-open { opacity: 0; translate: 0 -0.4rem; }
+    }
+  }
+}
+/* uma linha de lista: apagada, com a placa no ponteiro e acesa quando é a escolhida */
+option, .suggest__item {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 2.1rem;
+  padding: 0.2rem 1.1rem;
+  outline: none;
+  background: none;
+  color: var(--soft);
+  cursor: pointer;
+}
+option::before, .suggest__item::before { content: ''; position: absolute; inset: 0 0.45rem; z-index: -1; transform: skewX(var(--skew)); border-radius: var(--r-plate); }
+option:is(:hover, :focus-visible), .suggest__item:hover { background: none; color: var(--text); }
+option:is(:hover, :focus-visible)::before, .suggest__item:hover::before { background: var(--control-hover); }
+option:focus-visible { outline: none; }
+option:focus-visible::before { box-shadow: inset 0 0 0 1.5px var(--text); }
+option:checked { color: var(--on-accent); font-weight: 700; }
+option:checked::before, .suggest__item[aria-selected='true']::before { background: var(--accent-fill); }
+option:checked:is(:hover, :focus-visible), .suggest__item[aria-selected='true'] { color: var(--on-accent); }
+option:disabled { color: var(--muted); cursor: default; }
+.pick__face { width: 2.1rem; height: 1.9rem; flex-shrink: 0; object-fit: cover; object-position: 50% 12%; clip-path: polygon(20% 0, 100% 0, 80% 100%, 0 100%); background: var(--bg-control); }
+
+/* enquanto se escreve, os golpes que combinam, com as teclas desenhadas */
+.suggest { position: relative; }
+.suggest__list {
+  position: absolute;
+  top: calc(100% + 0.35rem);
+  left: 0;
+  z-index: 5;
+  width: max(100%, 18rem);
+  max-width: calc(100vw - 2rem);
+  max-height: 18rem;
+  padding: 0.45rem 0.3rem;
+  overflow-y: auto;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-surface);
+  border-bottom-right-radius: var(--cut);
+  corner-bottom-right-shape: bevel;
+  background: var(--bg-elevated);
+  box-shadow: var(--shade);
+}
+.suggest__item { justify-content: space-between; min-height: 2.5rem; }
+.suggest__name { font-size: var(--f-2); text-align: right; }
+
+/* ---------- caixa de marcar: placa que acende e desenha o visto ---------- */
+
+.check { cursor: pointer; }
+.check input {
+  appearance: none;
+  position: relative;
+  flex-shrink: 0;
+  width: 1.35rem;
+  height: 1.35rem;
+  margin: 0 3px;
+  transform: skewX(var(--skew));
+  border-radius: var(--r-plate);
+  background: var(--bg-elevated);
+  box-shadow: inset 0 0 0 1.5px var(--line-field);
+  cursor: pointer;
+}
+.check input::before {
+  content: '';
+  position: absolute;
+  inset: 0.15rem;
+  transform: skewX(calc(var(--skew) * -1));
+  background: var(--on-accent);
+  clip-path: inset(0 100% 0 0);
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='4.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4.5 12.8 9.6 18 19.5 6.6'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+.check:hover input { box-shadow: inset 0 0 0 1.5px var(--accent); }
+.check input:checked { background: var(--accent-fill); box-shadow: inset 0 0 0 0 transparent; }
+.check input:checked::before { clip-path: inset(0); }
+.check input:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+@media (prefers-reduced-motion: no-preference) {
+  .check input { transition: background-color var(--t-fast), box-shadow var(--t-fast); }
+  .check input::before { transition: clip-path var(--t-move) var(--ease-out); }
+}
+
+/* ---------- controle deslizante: os gomos da barra de especial ---------- */
+
+/* o trilho inclina e leva o puxador junto, que vira uma placa; --v é quanto já encheu, de 0 a 1 */
+input[type='range'] { appearance: none; width: 11rem; height: 1.8rem; margin: 0; background: none; cursor: pointer; }
+input[type='range']:disabled { opacity: 0.5; cursor: default; }
+input[type='range']::-webkit-slider-runnable-track {
+  height: 0.75rem;
+  transform: skewX(var(--skew));
+  background:
+    repeating-linear-gradient(90deg, transparent 0 calc(10% - 3px), var(--bg-canvas) calc(10% - 2px) 10%) 1px 0 / 100% 100%,
+    linear-gradient(90deg, var(--accent-fill) calc(var(--v) * 100%), var(--line-strong) calc(var(--v) * 100%));
+}
+input[type='range']::-webkit-slider-thumb {
+  appearance: none;
+  width: 0.8rem;
+  height: 1.55rem;
+  margin-top: -0.4rem;
+  border-radius: var(--r-plate);
+  background: var(--light);
+  box-shadow: 0 0 0 3px var(--bg-canvas), inset 0 -2px 0 rgb(0 0 0 / 0.25);
+}
+input[type='range']:hover::-webkit-slider-thumb { background: var(--white); }
+input[type='range']:focus-visible { outline: none; }
+input[type='range']:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 2px var(--bg-canvas), 0 0 0 4px var(--text); }
+
+/* ---------- blocos que abrem ---------- */
+
+summary {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  width: fit-content;
+  min-height: 2.2rem;
+  margin-left: -0.5rem;
+  padding: 0.25rem 1rem 0.25rem 0.75rem;
+  color: var(--text);
+  font: 700 var(--f-4) / 1.15 var(--display);
+  letter-spacing: 0.02em;
+  list-style: none;
+  cursor: pointer;
+}
+summary::-webkit-details-marker { display: none; }
+summary::before { content: ''; flex-shrink: 0; width: 0.5rem; height: 0.8rem; clip-path: polygon(0 0, 100% 50%, 0 100%); background: var(--accent); }
+summary::after { content: ''; position: absolute; inset: 0 4px; z-index: -1; transform: skewX(var(--skew)); border-radius: var(--r-plate); }
+summary:hover::after { background: var(--bg-control); }
+summary:focus-visible { outline: none; }
+summary:focus-visible::after { box-shadow: 0 0 0 2px var(--text); }
+details[open] > summary::before { rotate: 90deg; }
+@media (prefers-reduced-motion: no-preference) {
+  summary::before { transition: rotate var(--t-move) var(--ease-out); }
+  @supports (interpolate-size: allow-keywords) {
+    details { interpolate-size: allow-keywords; }
+    details::details-content { height: 0; overflow: visible clip; overflow-clip-margin: 0.4rem; opacity: 0; transition: height var(--t-panel) var(--ease-out), opacity var(--t-move), content-visibility var(--t-panel) allow-discrete; }
+    details[open]::details-content { height: auto; opacity: 1; }
+  }
+}
+
+/* ---------- recado: cartão com o filete na primeira linha ---------- */
+
+.aside {
+  --edge: var(--accent);
+  --pad: 0.75rem;
+  position: relative;
+  padding: var(--pad) 1rem var(--pad) 1.75rem;
+  border-radius: var(--r-surface);
+  border-bottom-right-radius: var(--cut);
+  corner-bottom-right-shape: bevel;
+  background: var(--bg-surface);
+}
+.aside::before { content: ''; position: absolute; left: 0.8rem; top: calc(var(--pad) + 0.22rem); width: 4px; height: 1.05rem; transform: skewX(var(--skew)); background: var(--edge); }
+/* dentro de um cartão, o recado é só o filete e o texto */
+.aside--bare { --pad: 0rem; padding: 0 0 0 1rem; border-radius: 0; background: none; }
+.aside--bare::before { left: 1px; }
+.aside--good { --edge: var(--good); }
+.aside--warn { --edge: var(--warn); }
+.aside--bad { --edge: var(--bad); }
+
+/* ---------- dica: uma placa só para o app todo ---------- */
+
+.tip {
+  position: fixed;
+  z-index: 50;
+  margin: 0;
+  max-width: min(22rem, 100vw - 1rem);
+  padding: 0.4rem 1rem;
+  isolation: isolate;
+  color: var(--text);
+  font-size: var(--f-2);
+  line-height: 1.35;
+  pointer-events: none;
+}
+.tip::before {
+  content: '';
+  position: absolute;
+  inset: 0 5px;
+  z-index: -1;
+  transform: skewX(var(--skew));
+  border-radius: var(--r-plate);
+  background: linear-gradient(90deg, var(--accent) 3px, transparent 4px) no-repeat, var(--bg-control);
+  box-shadow: 0 0 0 1px var(--line-strong), var(--shade);
+}
+/* texto de mais de uma linha não cabe numa placa inclinada: ele ganha um cartão */
+.tip--long { padding: 0.6rem 0.9rem; }
+.tip--long::before { inset: 0; transform: none; border-radius: var(--r-surface) var(--r-surface) var(--notch) var(--r-surface); corner-bottom-right-shape: bevel; }
+
+/* ---------- rolagem ---------- */
+
+/* a ponta do puxador tem o mesmo corte das placas */
+::-webkit-scrollbar { width: 12px; height: 12px; }
+::-webkit-scrollbar-track, ::-webkit-scrollbar-corner { background: transparent; }
+::-webkit-scrollbar-thumb {
+  --thumb: var(--line-field);
+  border: 3px solid transparent;
+  background:
+    linear-gradient(to top right, var(--thumb) 47%, transparent 53%) top / 100% 5px no-repeat,
+    linear-gradient(var(--thumb), var(--thumb)) center / 100% calc(100% - 9px) no-repeat,
+    linear-gradient(to bottom left, var(--thumb) 47%, transparent 53%) bottom / 100% 5px no-repeat;
+  background-clip: padding-box;
+}
+::-webkit-scrollbar-thumb:horizontal {
+  background:
+    linear-gradient(to bottom left, transparent 47%, var(--thumb) 53%) left / 5px 100% no-repeat,
+    linear-gradient(var(--thumb), var(--thumb)) center / calc(100% - 9px) 100% no-repeat,
+    linear-gradient(to top right, transparent 47%, var(--thumb) 53%) right / 5px 100% no-repeat;
+  background-clip: padding-box;
+}
+::-webkit-scrollbar-thumb:hover { --thumb: var(--soft); }
+::-webkit-scrollbar-thumb:active { --thumb: var(--accent); }

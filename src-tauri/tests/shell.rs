@@ -1,3 +1,4 @@
+use std::cell::{Cell, RefCell};
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
@@ -5,7 +6,8 @@ use sf6_core::hud::{Mode, Monitor, Place};
 use sf6_guia_lib::hid::{Range, generic_pad, is_sony, is_xinput, pad_name, sony_pad};
 use sf6_guia_lib::keyboard::Filter;
 use sf6_guia_lib::pads::{Pad, Pads, XINPUT_NAME, Zone, calm, xinput_pad};
-use sf6_guia_lib::window::{Bounds, CompactState, Frame, toggle_compact};
+use sf6_guia_lib::placement;
+use sf6_guia_lib::window::{Action, Bounds, CompactState, Frame, Shape, act, loose, open, toggle_compact};
 
 fn codes(list: &[&str]) -> Vec<String> {
     list.iter().map(|s| s.to_string()).collect()
@@ -81,7 +83,7 @@ fn eixo_y_invertido() {
     assert_eq!(axis_index(Axis::Unknown), None);
 }
 
-const NORMAL: Bounds = Bounds { x: 10, y: 20, width: 1280, height: 800, maximized: false };
+const NORMAL: Bounds = Bounds { x: 10, y: 20, width: 1280, height: 840, maximized: false, fullscreen: false };
 
 #[test]
 fn compacta_guarda_e_restaura_o_tamanho() {
@@ -95,7 +97,7 @@ fn compacta_guarda_e_restaura_o_tamanho() {
 fn entrar_duas_vezes_nao_perde_o_tamanho_original() {
     let mut s = CompactState::default();
     s.enter(NORMAL);
-    s.enter(Bounds { x: 0, y: 0, width: 560, height: 110, maximized: false });
+    s.enter(Bounds { width: 560, height: 110, ..Bounds::default() });
     assert_eq!(s.leave(), Some(NORMAL));
 }
 
@@ -296,33 +298,58 @@ fn sem_app_antigo_nao_ha_nada_para_importar() {
     assert_eq!(got.bindings, None);
 }
 
-/// Janela de mentira que imita o Windows: maximizada, ela informa o tamanho da tela;
-/// `normal` é o tamanho que volta ao desmaximizar.
+/// Janela de mentira que imita o Windows: enchendo a tela, ela informa o tamanho da tela; `normal` é o tamanho
+/// que volta ao sair disso, e a tela cheia volta para como a janela estava.
+#[derive(Default)]
 struct FakeFrame {
-    maximized: std::cell::Cell<bool>,
-    normal: std::cell::Cell<Bounds>,
-    on_top: std::cell::Cell<bool>,
-    see_through: std::cell::Cell<bool>,
-    overlay: std::cell::Cell<bool>,
+    maximized: Cell<bool>,
+    fullscreen: Cell<bool>,
+    minimized: Cell<bool>,
+    normal: Cell<Bounds>,
+    on_top: Cell<bool>,
+    see_through: Cell<bool>,
+    overlay: Cell<bool>,
+    shown: Cell<bool>,
+    /// O que foi pedido, na ordem.
+    asked: RefCell<Vec<&'static str>>,
 }
 
 impl FakeFrame {
     fn new(maximized: bool) -> Self {
-        FakeFrame {
-            maximized: std::cell::Cell::new(maximized),
-            normal: std::cell::Cell::new(NORMAL),
-            on_top: std::cell::Cell::new(false),
-            see_through: std::cell::Cell::new(false),
-            overlay: std::cell::Cell::new(false),
-        }
+        FakeFrame { maximized: Cell::new(maximized), normal: Cell::new(NORMAL), ..FakeFrame::default() }
+    }
+
+    fn ask(&self, what: &'static str) {
+        self.asked.borrow_mut().push(what);
     }
 }
 
-const SCREEN: Bounds = Bounds { x: -8, y: -8, width: 1936, height: 1056, maximized: true };
+const SCREEN: Bounds = Bounds { x: 0, y: 0, width: 1920, height: 1040, maximized: true, fullscreen: false };
+const WHOLE: Bounds = Bounds { x: 0, y: 0, width: 1920, height: 1080, maximized: false, fullscreen: true };
 
 impl Frame for FakeFrame {
     fn bounds(&self) -> Option<Bounds> {
-        Some(if self.maximized.get() { SCREEN } else { self.normal.get() })
+        Some(match (self.fullscreen.get(), self.maximized.get()) {
+            (true, maximized) => Bounds { maximized, ..WHOLE },
+            (false, true) => SCREEN,
+            (false, false) => self.normal.get(),
+        })
+    }
+    fn shape(&self) -> Option<Shape> {
+        let shape = Shape { maximized: self.maximized.get(), fullscreen: self.fullscreen.get() };
+        (!self.minimized.get()).then_some(shape)
+    }
+    fn show(&self) {
+        self.shown.set(true);
+    }
+    fn drag(&self) {
+        self.ask("arrastar");
+    }
+    fn minimize(&self) {
+        self.ask("minimizar");
+    }
+    fn close(&self) {
+        self.ask("fechar");
     }
     fn maximize(&self) {
         self.maximized.set(true);
@@ -330,19 +357,23 @@ impl Frame for FakeFrame {
     fn unmaximize(&self) {
         self.maximized.set(false);
     }
+    fn set_fullscreen(&self, on: bool) {
+        assert!(!on || self.shown.get() || !self.maximized.get(), "a tela cheia só entra com a janela à vista");
+        self.fullscreen.set(on);
+    }
     fn set_compact_size(&self, mode: Option<Mode>) {
         if let Some((width, height)) = mode.map(Mode::size) {
-            self.normal.set(Bounds { width, height, maximized: false, ..self.normal.get() });
+            self.normal.set(Bounds { width, height, ..self.normal.get() });
         }
     }
     fn set_place(&self, at: Place) {
         self.normal.set(Bounds { x: at.x, y: at.y, ..self.normal.get() });
     }
     fn monitors(&self) -> (Vec<Monitor>, usize) {
-        (vec![Monitor { x: 0, y: 0, width: 1920, height: 1040, scale: 1.0 }], 0)
+        (vec![DESK], 0)
     }
     fn set_bounds(&self, b: Bounds) {
-        self.normal.set(Bounds { maximized: false, ..b });
+        self.normal.set(Bounds { maximized: false, fullscreen: false, ..b });
     }
     fn set_on_top(&self, on: bool) {
         self.on_top.set(on);
@@ -354,6 +385,10 @@ impl Frame for FakeFrame {
         self.overlay.set(on);
     }
 }
+
+/// Um monitor Full HD com a barra de tarefas embaixo, e outro em 150% à direita dele.
+const DESK: Monitor = Monitor { x: 0, y: 0, width: 1920, height: 1040, scale: 1.0 };
+const SIDE: Monitor = Monitor { x: 1920, y: 0, width: 2560, height: 1368, scale: 1.5 };
 
 fn seen(w: &FakeFrame) -> Option<(i32, i32, u32, u32)> {
     w.bounds().map(|b| (b.x, b.y, b.width, b.height))
@@ -385,6 +420,136 @@ fn compacta_abre_no_pe_da_tela_ou_onde_a_pessoa_deixou_e_volta_ao_mesmo_lugar() 
     toggle_compact(&st, &w, false, Mode::Fight, None);
     assert_eq!(w.bounds(), Some(NORMAL));
     assert!(!w.see_through.get() && !w.on_top.get() && !w.overlay.get() && !w.maximized.get());
+}
+
+#[test]
+fn compacta_a_partir_da_tela_cheia_a_devolve_ao_sair() {
+    for maximized in [false, true] {
+        let w = FakeFrame::new(maximized);
+        w.show();
+        act(&w, Action::Fullscreen);
+        let st = std::sync::Mutex::new(CompactState::default());
+        toggle_compact(&st, &w, true, Mode::Train, None);
+        assert_eq!(seen(&w), Some((680, 889, 560, 110)), "a janela compacta não pode abrir do tamanho da tela");
+        toggle_compact(&st, &w, false, Mode::Train, None);
+        assert_eq!(w.shape(), Some(Shape { maximized, fullscreen: true }));
+        act(&w, Action::Fullscreen);
+        assert_eq!(w.bounds(), Some(if maximized { SCREEN } else { NORMAL }));
+    }
+}
+
+#[test]
+fn os_botoes_da_barra() {
+    let w = FakeFrame::new(false);
+    act(&w, Action::Maximize);
+    assert_eq!(w.shape(), Some(Shape { maximized: true, fullscreen: false }));
+    act(&w, Action::Maximize);
+    assert_eq!(w.shape(), Some(Shape::default()));
+    act(&w, Action::Fullscreen);
+    assert_eq!(w.shape(), Some(Shape { maximized: false, fullscreen: true }));
+    act(&w, Action::Drag);
+    assert!(w.asked.borrow().is_empty(), "em tela cheia não há para onde arrastar");
+    act(&w, Action::Maximize);
+    assert_eq!(w.shape(), Some(Shape::default()), "dois cliques no topo saem da tela cheia");
+    for action in [Action::Drag, Action::Minimize, Action::Close] {
+        act(&w, action);
+    }
+    assert_eq!(*w.asked.borrow(), ["arrastar", "minimizar", "fechar"]);
+    for (name, action) in [
+        ("drag", Action::Drag),
+        ("minimize", Action::Minimize),
+        ("maximize", Action::Maximize),
+        ("fullscreen", Action::Fullscreen),
+        ("close", Action::Close),
+    ] {
+        assert_eq!(serde_json::from_str::<Action>(&format!("\"{name}\"")).unwrap(), action);
+    }
+}
+
+#[test]
+fn na_primeira_vez_a_janela_enche_a_tela() {
+    let w = FakeFrame::new(false);
+    assert_eq!(open(&w, None), Some(NORMAL));
+    assert!(w.shown.get());
+    assert_eq!(w.shape(), Some(Shape { maximized: true, fullscreen: false }));
+    act(&w, Action::Maximize);
+    assert_eq!(w.bounds(), Some(NORMAL));
+}
+
+#[test]
+fn depois_ela_abre_como_a_pessoa_a_deixou() {
+    let loose_at = Bounds { x: 300, y: 60, width: 1000, height: 700, ..Bounds::default() };
+    for (maximized, fullscreen) in [(false, false), (true, false), (false, true), (true, true)] {
+        let w = FakeFrame::new(false);
+        assert_eq!(open(&w, Some(Bounds { maximized, fullscreen, ..loose_at })), Some(loose_at));
+        assert_eq!(w.shape(), Some(Shape { maximized, fullscreen }));
+        w.fullscreen.set(false);
+        w.maximized.set(false);
+        assert_eq!(w.bounds(), Some(loose_at));
+    }
+}
+
+#[test]
+fn monitor_desligado_nao_esconde_a_janela() {
+    let far = Bounds { x: 2400, y: 100, width: 1500, height: 900, maximized: true, ..Bounds::default() };
+    assert_eq!(placement::fit(far, &[DESK, SIDE]), Some(far));
+    assert_eq!(placement::fit(far, &[DESK]), None);
+    // sem lugar, vale o de fábrica, e o resto do jeito guardado continua
+    let w = FakeFrame::new(false);
+    assert_eq!(open(&w, Some(far)), Some(NORMAL));
+    assert_eq!(w.shape(), Some(Shape { maximized: true, fullscreen: false }));
+
+    // cortada na borda ou maior que o monitor de agora: entra inteira
+    let cut = Bounds { x: 1500, y: -10, width: 1280, height: 1400, ..Bounds::default() };
+    assert_eq!(placement::fit(cut, &[DESK]), Some(Bounds { x: 640, y: 0, width: 1280, height: 1040, ..cut }));
+    // com a barra escondida não dá para puxar a janela de volta
+    for lost in [Bounds { y: -60, ..NORMAL }, Bounds { y: 1035, ..NORMAL }, Bounds { x: -1200, ..NORMAL }] {
+        assert_eq!(placement::fit(lost, &[DESK]), None, "{lost:?}");
+    }
+    let absurd = Bounds { x: i32::MIN, y: i32::MAX, width: u32::MAX, height: u32::MAX, ..Bounds::default() };
+    assert_eq!(placement::fit(absurd, &[DESK, SIDE]), None);
+}
+
+#[test]
+fn so_o_tamanho_solto_e_lembrado() {
+    let w = FakeFrame::new(false);
+    assert_eq!(loose(&w), Some(NORMAL));
+    for (maximized, fullscreen) in [(true, false), (false, true)] {
+        w.maximized.set(maximized);
+        w.fullscreen.set(fullscreen);
+        assert_eq!(loose(&w), None);
+    }
+    w.maximized.set(false);
+    w.fullscreen.set(false);
+    // o Windows muda o tamanho antes de dizer que maximizou, e manda a minimizada para longe
+    w.set_bounds(SCREEN);
+    assert_eq!(loose(&w), None);
+    w.set_bounds(Bounds { x: -32000, y: -32000, width: 160, height: 40, ..Bounds::default() });
+    assert_eq!(loose(&w), None);
+    w.set_bounds(NORMAL);
+    w.minimized.set(true);
+    assert_eq!(loose(&w), None);
+}
+
+#[test]
+fn o_arquivo_da_janela_vai_e_volta() {
+    let dir = std::env::temp_dir().join(format!("hc-janela-{}", std::process::id()));
+    assert_eq!(placement::load(&dir), None);
+    let b = Bounds { x: -40, y: 12, fullscreen: true, ..NORMAL };
+    placement::save(&dir, &b);
+    assert_eq!(placement::load(&dir), Some(b));
+    std::fs::write(dir.join("janela.json"), "{").unwrap();
+    assert_eq!(placement::load(&dir), None);
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+#[test]
+fn a_janela_nasce_escondida_e_sem_a_barra_do_sistema() {
+    let conf: serde_json::Value = serde_json::from_str(include_str!("../tauri.conf.json")).unwrap();
+    let main = &conf["app"]["windows"][0];
+    assert_eq!((&main["decorations"], &main["visible"]), (&false.into(), &false.into()));
+    assert_eq!((&main["width"], &main["height"]), (&1280.into(), &840.into()));
+    assert_eq!((&main["minWidth"], &main["minHeight"]), (&720.into(), &600.into()));
 }
 
 #[test]

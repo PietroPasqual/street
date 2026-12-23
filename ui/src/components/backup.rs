@@ -1,9 +1,10 @@
-use leptos::html::{Dialog, Input};
+use leptos::html::Input;
 use leptos::prelude::*;
 use sf6_core::backup::{Backup, backup_keys, make_backup, read_backup};
 use wasm_bindgen::{JsCast, JsValue};
 use wasm_bindgen_futures::JsFuture;
 
+use crate::components::modal::Modal;
 use crate::{bridge, storage};
 
 /// Hora de agora em ISO (UTC) e só a data, para o nome do arquivo.
@@ -34,26 +35,11 @@ enum Status {
 }
 
 /// Exportar e importar um backup do app (progresso dos jogos, calibração e preferências).
-/// Abre como diálogo a partir do link "Backup" do menu.
 #[component]
 pub fn BackupDialog() -> impl IntoView {
-    let dialog = NodeRef::<Dialog>::new();
     let file = NodeRef::<Input>::new();
     let status = RwSignal::new(Status::Idle);
     let pending = RwSignal::new(None::<Backup>);
-
-    let open = move |_| {
-        status.set(Status::Idle);
-        pending.set(None);
-        if let Some(d) = dialog.get_untracked() {
-            let _ = d.show_modal();
-        }
-    };
-    let close = move |_| {
-        if let Some(d) = dialog.get_untracked() {
-            d.close();
-        }
-    };
 
     let export = move |_| {
         let now = now_iso();
@@ -115,10 +101,8 @@ pub fn BackupDialog() -> impl IntoView {
     };
 
     view! {
-        <button type="button" class="link" on:click=open>"Backup"</button>
-        <dialog class="backup" node_ref=dialog aria-labelledby="backup-title">
-            <h2 id="backup-title">"Backup"</h2>
-            <p class="backup__lede">
+        <Modal class="backup" title="Backup">
+            <p class="modal__lede">
                 "O Hit Confirm guarda tudo só neste computador. O backup junta num arquivo o jogo escolhido, o progresso de cada jogo, o histórico de treino, os seus combos, as fichas de matchup e a calibração, para levar a outro PC ou guardar antes de formatar."
             </p>
             <div class="backup__row">
@@ -144,7 +128,7 @@ pub fn BackupDialog() -> impl IntoView {
                             .map(|d| format!(" de {}/{}/{}", &d[8..10], &d[5..7], &d[..4]))
                             .unwrap_or_default();
                         view! {
-                            <div class="backup__confirm">
+                            <div class="aside aside--warn backup__confirm">
                                 <p>
                                     <strong>{format!("Importar o backup{when}?")}</strong>
                                     " Isto substitui, neste computador:"
@@ -160,7 +144,6 @@ pub fn BackupDialog() -> impl IntoView {
                         }
                     })
             }}
-            <button type="button" class="link backup__close" on:click=close>"Fechar"</button>
-        </dialog>
+        </Modal>
     }
 }

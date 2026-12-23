@@ -9,6 +9,8 @@ fn main() {
         "keyboard_stop",
         "set_compact",
         "drag_compact",
+        "window_shape",
+        "window_action",
         "set_click_through",
         "pads_start",
         "pads_stop",

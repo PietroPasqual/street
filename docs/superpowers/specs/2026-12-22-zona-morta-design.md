@@ -6,7 +6,7 @@ Item 10 do P2.
 
 A calibração do Treino ganha:
 
-- **Zona morta da alavanca**, de 5% a 80% (padrão: 15%, o valor fixo de antes).
+- **Zona morta da alavanca**, de 5% a 80% (padrão: 50%, onde as direções sempre contaram).
 - **Testar o drift**: a pessoa solta a alavanca por 4 segundos. O app diz quanto ela se mexeu sozinha e, se passou da
   zona morta, oferece um valor que cobre.
 
@@ -18,8 +18,9 @@ A calibração do Treino ganha:
 - Durante o teste a casca recebe zona morta zero; ao fim, ou ao sair do Treino, volta a escolhida.
 - Fora do Treino a leitura continua dormindo.
 - Se a alavanca foi mexida durante o teste, o app pede para repetir em vez de sugerir um valor.
-- O Treino só lê uma direção depois de 50% do curso. Abaixo disso a zona morta só limpa ruído; acima, ela manda. A tela
-  explica.
+- Só a zona morta decide quando uma direção conta (pedido do dono do projeto em 23/12/2026: "deixa o ajuste da tela
+  decidir"). Antes havia um limite fixo de 50% por cima dela. Quem já tinha escolhido um valor passa a ter exatamente ele.
+- Direcional que chega como eixo não é alavanca: continua valendo a metade do curso.
 
 ## Limites
 

@@ -249,7 +249,38 @@ fn o_analogico_divide_o_circulo_em_oito_fatias_iguais() {
     assert_eq!(at(25.0), set(&[Control::Right, Control::Down]));
     assert_eq!(at(65.0), set(&[Control::Right, Control::Down]));
     assert_eq!(at(70.0), set(&[Control::Down]));
-    assert!(pad_controls(Some(&pad(&[], &[0.3, 0.3], 17)), &b).is_empty(), "inclinação fraca não conta");
+}
+
+#[test]
+fn a_zona_morta_escolhida_decide_quando_a_direcao_conta() {
+    use sf6_core::input::deadzone::{DEADZONE_DEFAULT, apply_deadzone};
+    let b = default_bindings();
+    let read = |mut axes: Vec<f64>, zone| {
+        apply_deadzone(&mut axes, zone);
+        pad_controls(Some(&pad(&[], &axes, 17)), &b)
+    };
+    // sem nenhum limite escondido por cima do ajuste
+    assert_eq!(read(vec![0.2, 0.0], 0.15), set(&[Control::Right]));
+    assert_eq!(read(vec![0.2, 0.2], 0.15), set(&[Control::Right, Control::Down]));
+    assert!(read(vec![0.1, 0.0], 0.15).is_empty());
+    assert!(read(vec![0.6, 0.0], 0.7).is_empty());
+    // quem nunca mexeu no ajuste continua com a metade do curso
+    assert!(read(vec![0.45, 0.0], DEADZONE_DEFAULT).is_empty());
+    assert_eq!(read(vec![0.55, 0.0], DEADZONE_DEFAULT), set(&[Control::Right]));
+    // o direcional que chega como eixo 9 não é alavanca: o ajuste não vale para ele
+    let hat = set_binding(&b, Control::Right, Binding::Axis { axis: 9, sign: 1 });
+    let at = |v: f64| pad_controls(Some(&pad(&[], &[0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, v], 17)), &hat);
+    assert!(at(0.3).is_empty());
+    assert_eq!(at(1.0), set(&[Control::Right]));
+}
+
+#[test]
+fn o_monitor_mostra_a_alavanca_assim_que_ela_conta() {
+    let still = pad(&[], &[0.0, 0.0], 17);
+    let light = pad(&[], &[0.3, 0.02], 17);
+    assert_eq!(describe_pad_change(Some(&still), &light).as_deref(), Some("eixo 0: +0.30 (analógico)"));
+    // o tremor do outro eixo não é direção
+    assert_eq!(describe_pad_change(Some(&pad(&[], &[0.3, 0.0], 17)), &light), None);
 }
 
 #[test]

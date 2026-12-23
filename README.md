@@ -95,7 +95,7 @@ A gravação é de um combo por vez: para trocar, encerre ou descarte (`F9`). A 
 - **Resumo da sessão e gargalo:** compara acerto entre P1 e P2 e aponta automaticamente o passo onde o combo mais quebra a partir de 3 tentativas (ex.: *"Passo 2: 33% de acerto no lado P2"*).
 - **Ritmo e metrônomo (`F3`):** exibe as linhas **Ritmo** e **Você** com espera estimada em frames (`frames.json` da SuperCombo ou seu último acerto confirmado com `F10`) e modo **Mais devagar** (metade da velocidade).
 - **Trecho, Misturar e Confirmação:** **Trecho** isola 2 golpes (incluindo o passo gargalo) sem afetar o histórico; **Misturar os que já sei** alterna combos aprendidos; **Confirmação** treina a reação (*Acertou* vs. *Defendeu*) medindo seu tempo de resposta em frames.
-- **Zona morta e teste de drift:** na calibração, meça se a alavanca se mexe sozinha e ajuste a zona morta de 5% a 80%.
+- **Zona morta e teste de drift:** na calibração, meça se a alavanca se mexe sozinha e ajuste a zona morta de 5% a 80%. Só ela decide quanto a alavanca precisa andar para a direção contar (de fábrica, 50%).
 - **Histórico e revisão:** salva acertos diários de Treino e Luta e destaca combos parados há 7 dias ou mais em **Para revisar** no Início. Tudo fica armazenado localmente e entra no arquivo de backup.
 
 ### Como o juiz e a simulação funcionam

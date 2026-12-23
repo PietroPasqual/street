@@ -94,7 +94,8 @@ test('teste de drift: mede a alavanca solta e oferece a zona morta que cobre', a
   await open(page);
   const painel = page.locator('.calibrate__stick');
   const zona = painel.getByLabel('Zona morta da alavanca');
-  await expect(zona).toHaveValue('15');
+  await expect(zona).toHaveValue('50');
+  await zona.fill('15');
   await setPad(page, pad([], [0.24, 0, 0, 0]));
   await painel.getByRole('button', { name: 'Testar o drift' }).click();
   await expect(painel.locator('.calibrate__drift')).toContainText('Solte a alavanca');
@@ -116,6 +117,20 @@ test('a zona morta grande segura uma alavanca presa', async ({ page }) => {
   await expect(monitor).toContainText('eixo 0: +0.90');
 });
 
+test('a zona morta decide sozinha quando a direção conta', async ({ page }) => {
+  await open(page);
+  const monitor = page.getByTestId('monitor');
+  const zona = page.getByLabel('Zona morta da alavanca');
+  // de fábrica, só depois da metade do curso
+  await setPad(page, pad([], [0.3, 0, 0, 0]));
+  await setPad(page, pad([3], [0.3, 0, 0, 0]));
+  await expect(monitor).toContainText('botão 3');
+  await setPad(page, pad());
+  await zona.fill('20');
+  await setPad(page, pad([], [0.3, 0, 0, 0]));
+  await expect(monitor).toContainText('eixo 0: +0.30');
+});
+
 test('no app desktop, a casca recebe a zona morta, e zero só durante o teste', async ({ page }) => {
   await page.addInitScript(() => {
     const w = window as unknown as { __TAURI__: unknown; __zones: number[] };
@@ -134,7 +149,7 @@ test('no app desktop, a casca recebe a zona morta, e zero só durante o teste', 
   const painel = page.locator('.calibrate__stick');
   await painel.getByRole('button', { name: 'Testar o drift' }).click();
   await expect(painel.locator('.calibrate__drift')).toContainText('Nenhuma alavanca respondeu', { timeout: 8000 });
-  expect(await page.evaluate(() => (window as unknown as { __zones: number[] }).__zones)).toEqual([0.15, 0, 0.15]);
+  expect(await page.evaluate(() => (window as unknown as { __zones: number[] }).__zones)).toEqual([0.5, 0, 0.5]);
 });
 
 test('sair do Treino no meio do teste de drift não derruba o app', async ({ page }) => {

@@ -4,7 +4,8 @@ use serde_json::{Value, json};
 use super::bindings::{Binding, Bindings, CONTROLS};
 
 pub const DEADZONE_KEY: &str = "hitconfirm:zona-morta";
-pub const DEADZONE_DEFAULT: f64 = 0.15;
+/// Metade do curso, onde o Treino sempre leu as direções.
+pub const DEADZONE_DEFAULT: f64 = 0.5;
 pub const DEADZONE_MIN: f64 = 0.05;
 pub const DEADZONE_MAX: f64 = 0.8;
 pub const DEADZONE_STEP: f64 = 0.05;

@@ -117,10 +117,11 @@ fn xinput_no_mapeamento_padrao() {
 #[test]
 fn a_zona_morta_configurada_vale_para_as_alavancas() {
     let zone = Zone::default();
-    assert_eq!(zone.get(), 0.15);
+    assert_eq!(zone.get(), 0.5);
     // 20% de drift na horizontal
     let drift = || vec![xinput_pad(0, 0, 0, [6553, 0, 0, 0])];
     assert!((drift()[0].axes[0] - 0.2).abs() < 0.001);
+    zone.set(0.15);
     assert!(calm(drift(), zone.get())[0].axes[0] > 0.0);
     zone.set(0.25);
     assert_eq!(calm(drift(), zone.get())[0].axes, [0.0; 4]);

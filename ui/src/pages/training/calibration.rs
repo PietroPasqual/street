@@ -188,7 +188,7 @@ fn StickPanel(sticks: Sticks, bindings: RwSignal<Bindings>) -> impl IntoView {
                 <output class="look__value">{move || percent(zone.get())}</output>
             </label>
             <p class="calibrate__intro">
-                "Quanto a alavanca pode sair do centro sem contar. O Treino só lê uma direção depois da metade do curso; acima de 50%, a zona morta passa a mandar."
+                "Quanto a alavanca precisa sair do centro para a direção contar. Mais baixa, responde antes; mais alta, ignora esbarrões e drift."
             </p>
             <button
                 type="button"

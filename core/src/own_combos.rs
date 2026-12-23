@@ -8,6 +8,7 @@ use serde_json::{Value, json};
 use crate::backup::BACKUP_APP;
 use crate::data::{Combo, Resource, content_for, slug};
 use crate::games::{GAMES, Game};
+use crate::input::granblue;
 use crate::input::layout::Layout;
 use crate::notation::{Notation, TokenKind, tokenize_with};
 use crate::text::clean_line;
@@ -168,6 +169,7 @@ impl OwnCombo {
             "sf6" if has(&["SA1", "SA2", "SA3", "CA", "236236", "214214", "720"]) => Resource::Super,
             "sf6" if has(&["DR", "DRC", "DI", "OD", "PP", "KK"]) => Resource::Drive,
             "ggst" if has(&["RC", "RRC", "PRC", "BRC", "YRC", "632146", "236236", "214214"]) => Resource::Tension,
+            "gbvsr" => granblue::resource(&self.input),
             "tekken8" if has(&["H!", "HB!", "H."]) => Resource::Heat,
             _ => Resource::Nenhum,
         }

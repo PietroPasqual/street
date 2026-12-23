@@ -105,6 +105,24 @@ fn botoes_de_fabrica_do_tekken_e_do_strive() {
 }
 
 #[test]
+fn botoes_de_fabrica_do_granblue() {
+    confere(
+        Layout::Granblue,
+        false,
+        &[
+            ("L", "X", "□", "U"),
+            ("M", "Y", "△", "I"),
+            ("H", "B", "○", "K"),
+            ("U", "A", "✕", "J"),
+            ("S", "RB", "R1", "P"),
+            ("T", "LB", "L1", "O"),
+            ("RS", "Y+B", "△+○", "I+K"),
+            ("RC", "Y+B", "△+○", "I+K"),
+        ],
+    );
+}
+
+#[test]
 fn botoes_de_fabrica_do_nexus() {
     // no teclado o jogo não publicou as teclas: ficam as letras
     confere(

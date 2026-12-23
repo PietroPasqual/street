@@ -202,7 +202,7 @@ pub fn rhythm(fighter: &str, steps: &[Step], tempo: Option<&Tempo>) -> Option<Ve
         };
         beats.push(Beat { step: i, frames, source });
     }
-    // no Tekken e no Strive não há tempo de tabela: ou o ritmo é o da pessoa, ou não há ritmo
+    // fora do Street Fighter 6 não há tempo de tabela: ou o ritmo é o da pessoa, ou não há ritmo
     if steps.iter().any(|s| s.need.is_some()) && beats.iter().skip(1).any(|b| b.source == Source::Rough) {
         return None;
     }

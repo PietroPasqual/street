@@ -5,6 +5,7 @@ pub mod deadzone;
 pub mod device;
 pub mod direction;
 pub mod fight;
+pub mod granblue;
 pub mod judge;
 pub mod layout;
 pub mod log;

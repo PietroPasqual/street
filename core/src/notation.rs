@@ -82,6 +82,13 @@ pub const GGST_NEXUS: Notation = Notation {
     mechanics: &["YRC", "PRC", "RRC", "BRC", "RC", "FD", "DS", "IAD", "hjc", "jc", "j.", "c.", "f.", "dl.", "dc"],
 };
 
+/// Granblue Fantasy Versus: Rising: L, M, H, U (golpe único) e S (Skill). RS e RC são o Raging Strike e o Raging Chain.
+pub const GBVSR: Notation = Notation {
+    style: Style::Numpad,
+    buttons: &["L", "M", "H", "U", "S"],
+    mechanics: &["RS", "RC", "hjc", "jc", "j.", "c.", "f.", "dl."],
+};
+
 /// Tekken 8: 1 e 2 são os socos (esquerdo e direito), 3 e 4 os chutes; `+` junta botões apertados juntos.
 /// Mecânicas: levantando (ws), correndo (wr), passo lateral (ss, SSL, SSR), agachado (FC), Counter Hit (CH)
 /// e os marcadores de combo (T! Tornado, W! parede, H! Heat, FB! chão quebrado, B! Balcony).
@@ -189,7 +196,7 @@ impl Notation {
             "CH" | "PC" | "CL" => WordTone::Counter,
             "SA1" | "SA2" | "SA3" | "CA" => WordTone::Super,
             "H." | "H!" | "HB!" | "R." if tekken => WordTone::Super,
-            "DR" | "DRC" | "DI" | "DP" | "YRC" | "PRC" | "RRC" | "BRC" | "RC" if !tekken => WordTone::Drive,
+            "DR" | "DRC" | "DI" | "DP" | "YRC" | "PRC" | "RRC" | "BRC" | "RC" | "RS" if !tekken => WordTone::Drive,
             _ if tekken && word.ends_with('!') => WordTone::Drive,
             _ => WordTone::Plain,
         }

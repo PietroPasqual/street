@@ -61,11 +61,22 @@ const GGST: &[Mechanic] = &[
     CORNER,
 ];
 
+const GBVSR: &[Mechanic] = &[
+    written("raging-strike", "Raging Strike", "RS RC raging chain bravura", &["RS"]),
+    Mechanic {
+        resource: Some(Resource::Skybound),
+        ..written("skybound", "Barra Skybound", "SBA SSBA ultimate skill skybound art", &["236236H", "236236U"])
+    },
+    COUNTER_HIT,
+    CORNER,
+];
+
 /// As mecânicas de um jogo, na ordem do filtro.
 pub fn mechanics_for(game_id: &str) -> &'static [Mechanic] {
     match game_id {
         "tekken8" => TEKKEN8,
         "ggst" => GGST,
+        "gbvsr" => GBVSR,
         _ => SF6,
     }
 }

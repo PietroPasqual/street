@@ -1,10 +1,10 @@
 //! O que muda de um jogo para outro na leitura: o nome dos botões, os atalhos, as teclas de fábrica e o parser.
-//! As posições (`Button`) são as mesmas nos três; cada jogo dá a elas o seu nome.
+//! As posições (`Button`) são as mesmas em todos; cada jogo dá a elas o seu nome.
 use super::bindings::BINDINGS_KEY;
 use super::combo::{Step, parse_combo, parse_combo_for};
 use super::direction::{SOCD_KEY, SocdMode};
 use super::types::{Button, Control};
-use super::{strive, tekken};
+use super::{granblue, strive, tekken};
 use crate::data::Character;
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -15,6 +15,8 @@ pub enum Layout {
     Tekken,
     /// P, K, S, H e D.
     Strive,
+    /// L, M, H e U (golpe único), mais S (Skill) e T (agarrão).
+    Granblue,
 }
 
 const TEKKEN_CONTROLS: [Control; 20] = [
@@ -61,11 +63,34 @@ const STRIVE_CONTROLS: [Control; 18] = [
     Control::Rhythm,
 ];
 
+const GRANBLUE_CONTROLS: [Control; 19] = [
+    Control::Up,
+    Control::Down,
+    Control::Left,
+    Control::Right,
+    Control::LP,
+    Control::MP,
+    Control::HP,
+    Control::LK,
+    Control::MK,
+    Control::HK,
+    Control::Parry,
+    Control::Side,
+    Control::Pause,
+    Control::Mode,
+    Control::Hide,
+    Control::Next,
+    Control::Reset,
+    Control::Confirm,
+    Control::Rhythm,
+];
+
 impl Layout {
     pub fn of(game: &str) -> Layout {
         match game {
             "tekken8" => Layout::Tekken,
             "ggst" => Layout::Strive,
+            "gbvsr" => Layout::Granblue,
             _ => Layout::Sf6,
         }
     }
@@ -76,6 +101,7 @@ impl Layout {
             Layout::Sf6 => &Button::ALL,
             Layout::Tekken => &[Button::LP, Button::MP, Button::LK, Button::MK],
             Layout::Strive => &[Button::LP, Button::LK, Button::MP, Button::HP, Button::HK],
+            Layout::Granblue => &[Button::LP, Button::MP, Button::HP, Button::LK, Button::MK, Button::HK],
         }
     }
 
@@ -93,6 +119,12 @@ impl Layout {
             (Layout::Strive, Button::MP) => "S",
             (Layout::Strive, Button::HP) => "H",
             (Layout::Strive, Button::HK | Button::MK) => "D",
+            (Layout::Granblue, Button::LP) => "L",
+            (Layout::Granblue, Button::MP) => "M",
+            (Layout::Granblue, Button::HP) => "H",
+            (Layout::Granblue, Button::LK) => "U",
+            (Layout::Granblue, Button::MK) => "S",
+            (Layout::Granblue, Button::HK) => "T",
         }
     }
 
@@ -111,7 +143,8 @@ impl Layout {
             (Layout::Tekken, Control::Parry) => &[Button::MP, Button::LK],
             (Layout::Tekken, Control::Impact) => &[Button::HP],
             (Layout::Strive, Control::Parry) => &[Button::LP, Button::LK, Button::MP],
-            (Layout::Strive, Control::MK | Control::Impact) => &[],
+            (Layout::Strive, Control::MK | Control::Impact) | (Layout::Granblue, Control::Impact) => &[],
+            (Layout::Granblue, Control::Parry) => &[Button::MP, Button::HP],
             (_, c) => c.buttons(),
         }
     }
@@ -122,6 +155,7 @@ impl Layout {
             Layout::Sf6 => &super::bindings::CONTROLS,
             Layout::Tekken => &TEKKEN_CONTROLS,
             Layout::Strive => &STRIVE_CONTROLS,
+            Layout::Granblue => &GRANBLUE_CONTROLS,
         }
     }
 
@@ -142,6 +176,13 @@ impl Layout {
             (Layout::Strive, Control::HP) => "H (Heavy Slash)",
             (Layout::Strive, Control::HK) => "D (Dust)",
             (Layout::Strive, Control::Parry) => "Roman Cancel (P+K+S)",
+            (Layout::Granblue, Control::LP) => "L (fraco)",
+            (Layout::Granblue, Control::MP) => "M (médio)",
+            (Layout::Granblue, Control::HP) => "H (forte)",
+            (Layout::Granblue, Control::LK) => "U (golpe único)",
+            (Layout::Granblue, Control::MK) => "S (Skill)",
+            (Layout::Granblue, Control::HK) => "T (agarrão)",
+            (Layout::Granblue, Control::Parry) => "Raging Strike (M+H)",
             (Layout::Sf6, Control::Parry) => "Drive Parry (MP+MK)",
             (Layout::Sf6, Control::Impact) => "Drive Impact (HP+HK)",
             (Layout::Sf6, Control::LP | Control::MP | Control::HP | Control::LK | Control::MK | Control::HK) => c.id(),
@@ -174,6 +215,7 @@ impl Layout {
             Layout::Sf6 => BINDINGS_KEY,
             Layout::Tekken => "hitconfirm:bindings:tekken8",
             Layout::Strive => "hitconfirm:bindings:ggst",
+            Layout::Granblue => "hitconfirm:bindings:gbvsr",
         }
     }
 
@@ -182,10 +224,11 @@ impl Layout {
             Layout::Sf6 => SOCD_KEY,
             Layout::Tekken => "hitconfirm:socd:tekken8",
             Layout::Strive => "hitconfirm:socd:ggst",
+            Layout::Granblue => "hitconfirm:socd:gbvsr",
         }
     }
 
-    /// Cima e baixo juntos: no Strive o padrão é cima; no SF6 e no Tekken, neutro.
+    /// Cima e baixo juntos: no Strive o padrão é cima; nos outros, neutro.
     pub fn load_socd(self, raw: Option<&str>) -> SocdMode {
         match raw {
             None if self == Layout::Strive => SocdMode::UpPriority,
@@ -197,6 +240,8 @@ impl Layout {
     pub fn parse(self, fighter: &Character, input: &str) -> Vec<Step> {
         match self {
             Layout::Sf6 => parse_combo_for(fighter, input),
+            // o comando simples de cada golpe muda de um lutador para outro
+            Layout::Granblue => granblue::parse(Some(&fighter.id), input),
             _ => self.parse_plain(input),
         }
     }
@@ -207,6 +252,7 @@ impl Layout {
             Layout::Sf6 => parse_combo(input),
             Layout::Tekken => tekken::parse(input),
             Layout::Strive => strive::parse(input),
+            Layout::Granblue => granblue::parse(None, input),
         }
     }
 }

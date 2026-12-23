@@ -1,4 +1,4 @@
-//! Os parsers e o juiz do Tekken 8 e do Strive.
+//! Os parsers e o juiz do Tekken 8, do Strive e do Granblue.
 use sf6_core::data::content_for;
 use sf6_core::input::bindings::{default_bindings_for, load_bindings_for, save_bindings};
 use sf6_core::input::combo::{Link, Step};
@@ -49,6 +49,9 @@ fn tekken(input: &str) -> Vec<Step> {
 fn strive(input: &str) -> Vec<Step> {
     Layout::Strive.parse_plain(input)
 }
+fn granblue(input: &str) -> Vec<Step> {
+    Layout::Granblue.parse_plain(input)
+}
 fn labels(steps: &[Step]) -> Vec<&str> {
     steps.iter().map(|s| s.label.as_str()).collect()
 }
@@ -73,6 +76,7 @@ fn perform(step: &Step, play: Play) -> Play {
     let Some(need) = &step.need else { return play.wait(10.0) };
     let press = match &need.press {
         Press::Exactly(b) => b.clone(),
+        Press::AnyOf(b) => b[..1].to_vec(),
         Press::RomanCancel => vec![LP, LK, MP],
     };
     let mut play = play.wait(6.0);
@@ -82,7 +86,8 @@ fn perform(step: &Step, play: Play) -> Play {
         Stance::Running => play.dirs("6"),
         _ => play.dirs("5"),
     };
-    let motion: Vec<u8> = step.motion.bytes().filter(u8::is_ascii_digit).map(|d| d - b'0').collect();
+    let motion = step.motion.replace("360", "63214789").replace("720", "6321478963214789");
+    let motion: Vec<u8> = motion.bytes().filter(u8::is_ascii_digit).map(|d| d - b'0').collect();
     for (i, &d) in motion.iter().enumerate() {
         // dois toques na mesma direção passam pelo neutro
         if i > 0 && motion[i - 1] == d {
@@ -318,9 +323,10 @@ fn cada_jogo_tem_os_proprios_nomes_e_teclas() {
     assert_eq!(Layout::Tekken.names(&[MK, LP]), "1+4");
     assert_eq!(Layout::Strive.names(&[MP, LP, LK]), "P+K+S");
     assert_eq!(Layout::Tekken.dir(3), "df");
-    let keys = [Layout::Sf6, Layout::Tekken, Layout::Strive].map(Layout::bindings_key);
-    assert!(keys[0] != keys[1] && keys[1] != keys[2]);
-    for layout in [Layout::Tekken, Layout::Strive] {
+    assert_eq!(Layout::Granblue.names(&[HP, MP]), "M+H");
+    let keys = [Layout::Sf6, Layout::Tekken, Layout::Strive, Layout::Granblue].map(Layout::bindings_key);
+    assert!(keys.iter().enumerate().all(|(i, k)| !keys[..i].contains(k)));
+    for layout in [Layout::Tekken, Layout::Strive, Layout::Granblue] {
         let b = default_bindings_for(layout);
         assert_eq!(load_bindings_for(layout, None), b);
         assert_eq!(load_bindings_for(layout, Some(&save_bindings(&b))), b);
@@ -345,10 +351,84 @@ fn o_gravador_segue_os_botoes_do_jogo() {
 fn entradas_estranhas_nao_derrubam_o_parser() {
     for text in ["", ">", "~~~", ":::", "+", "[", "]", "[[H]]", "f,", "H.", "j.", "dl.", "ç > é", "1+2+3+4:~,1", "66"]
     {
-        let _ = (tekken(text), strive(text));
+        let _ = (tekken(text), strive(text), granblue(text));
         let play = Play::new().dir(3).press(&[LP]).wait(3.0).press(&[MP]);
-        for steps in [tekken(text), strive(text)] {
+        for steps in [tekken(text), strive(text), granblue(text)] {
             let _ = judge(&steps, &play.entries, Some(play.t + 9000.0));
         }
     }
+}
+
+/// Os passos de um combo no jeito de um lutador do Granblue.
+fn de(fighter: &str, input: &str) -> Vec<Step> {
+    sf6_core::input::granblue::parse(Some(fighter), input)
+}
+
+#[test]
+fn granblue_separa_o_triple_attack_a_corrida_e_o_raging_strike() {
+    let s = granblue("c.L, c.HHH > 236H, 66H > RS~RC, c.MMM > 236236H");
+    assert_eq!(labels(&s), ["c.L", "c.H", "H", "H", "236H", "66", "H", "RS", "RC", "c.M", "M", "M", "236236H"]);
+    assert_eq!(s[2].need.as_ref().unwrap().press, Press::AnyOf(vec![LP, MP, HP]));
+    // fora do Triple Attack, repetir é o próprio botão
+    assert_eq!(granblue("5UU")[1].need.as_ref().unwrap().press, Press::Exactly(vec![LK]));
+    assert_eq!(granblue("RS")[0].buttons, "M+H");
+}
+
+#[test]
+fn granblue_aceita_o_comando_tecnico_e_o_simples() {
+    let s = de("lancelot", "c.HHH > 214H");
+    let abre = || Play::new().press(&[HP]).wait(12.0).press(&[LP]).wait(12.0).press(&[MP]).wait(12.0);
+    ok(&s, &abre().dirs("214").press(&[HP]));
+    ok(&s, &abre().dir(4).press(&[MK, HP]));
+    // a direção certa do comando simples muda com o lutador
+    let why = fails(&s, &abre().dir(2).press(&[MK, HP]), Break::Motion);
+    assert_eq!(why, Cause::Direction { expected: "4".into(), got: 2 });
+    ok(&de("gran", "c.HHH > 214H"), &abre().dir(2).press(&[MK, HP]));
+    // Skill sozinho é a versão L, e não a H
+    fails(&s, &abre().dir(4).press(&[MK]), Break::Button);
+    ok(&de("lancelot", "214L"), &Play::new().dir(4).press(&[MK]));
+}
+
+#[test]
+fn granblue_skybound_art_giro_e_golpe_no_ar() {
+    ok(&granblue("236236H"), &Play::new().press(&[MK, HK]));
+    ok(&granblue("236236U"), &Play::new().press(&[MK, LK, HK]));
+    ok(&granblue("236236H"), &Play::new().dirs("236236").press(&[HP]));
+    fails(&granblue("236236H"), &Play::new().dirs("236").press(&[HP]), Break::Motion);
+    ok(&de("ladiva", "360H"), &Play::new().dirs("63214789").press(&[HP]));
+    ok(&de("ladiva", "360H"), &Play::new().press(&[MK, HP]));
+    assert_eq!(fails(&de("ladiva", "360H"), &Play::new().dirs("632").press(&[HP]), Break::Motion), Cause::Spin);
+    ok(&de("anre", "j.214H"), &Play::new().dir(9).press(&[MK, HP]));
+}
+
+#[test]
+fn raging_strike_em_dois_frames_e_um_aperto_so() {
+    let mut r = Recorder::new(true);
+    r.set_layout(Layout::Granblue);
+    r.feed(&InputEvent { t: 1000.0, control: Control::MP, down: true });
+    r.feed(&InputEvent { t: 1012.0, control: Control::HP, down: true });
+    let v = judge(&granblue("RS"), r.entries(), Some(1200.0));
+    assert!(v.success, "{:?}", r.entries());
+}
+
+#[test]
+fn granblue_sabe_o_que_o_combo_gasta() {
+    use sf6_core::data::Resource;
+    use sf6_core::input::granblue::resource;
+    for (input, gasta) in [
+        ("c.HHH > 214M", Resource::Nenhum),
+        ("5U, 2U > j.U", Resource::Nenhum),
+        ("c.HHH > 214U", Resource::Skybound),
+        ("c.HHH > 236236H", Resource::Skybound),
+        ("c.HHH > RS, 236236H", Resource::Bravery),
+    ] {
+        assert_eq!(resource(input), gasta, "{input}");
+    }
+}
+
+#[test]
+fn direcao_errada_no_comando_simples_diz_qual_era() {
+    let texto = |s: &[Step], dir: u8| fails(s, &Play::new().dir(dir).press(&[MK, HP]), Break::Motion).to_string();
+    assert_eq!(texto(&de("gran", "214H"), 6), "Direção errada: esperado ↓ ou ←, veio →.");
+    assert_eq!(texto(&de("gran", "236H"), 6), "Direção errada: esperado •, veio →.");
 }

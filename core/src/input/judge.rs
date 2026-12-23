@@ -417,6 +417,29 @@ fn check_charge(step: &Step, press: &Entry, line: &[Point], since: Option<(f64, 
     (contains_in_order(&after, rest) != rest.chars().count()).then(|| Cause::AfterCharge { missing: rest.to_owned() })
 }
 
+/// O giro (`360`) ou os dois (`720`) passaram pelas quatro direções retas desde `floor`?
+pub(crate) fn spun(motion: &str, line: &[Point], floor: f64, t: f64) -> bool {
+    let (window, need) = if motion == "360" { (SPIN_MS, 1) } else { (SPIN_MS * 2.0, 2) };
+    let mut seen = [0u32; 10];
+    for d in dirs_between(line, floor.max(t - window), t) {
+        let covers: &[usize] = match d {
+            1 => &[2, 4],
+            2 => &[2],
+            3 => &[2, 6],
+            4 => &[4],
+            6 => &[6],
+            7 => &[4, 8],
+            8 => &[8],
+            9 => &[6, 8],
+            _ => &[],
+        };
+        for &c in covers {
+            seen[c] += 1;
+        }
+    }
+    [2, 4, 6, 8].iter().all(|&c| seen[c] >= need)
+}
+
 /// Devolve None se o movimento está certo, ou o motivo do erro.
 fn check_motion(motion: &str, line: &[Point], t: f64, since: Option<(f64, &str)>) -> Option<Cause> {
     let floor = since.map_or(f64::NEG_INFINITY, |(at, _)| at);
@@ -432,26 +455,7 @@ fn check_motion(motion: &str, line: &[Point], t: f64, since: Option<(f64, &str)>
     }
 
     if motion == "360" || motion == "720" {
-        let (window, need) = if motion == "360" { (SPIN_MS, 1) } else { (SPIN_MS * 2.0, 2) };
-        let mut seen = [0u32; 10];
-        for d in dirs_between(line, floor.max(t - window), t) {
-            let covers: &[usize] = match d {
-                1 => &[2, 4],
-                2 => &[2],
-                3 => &[2, 6],
-                4 => &[4],
-                6 => &[6],
-                7 => &[4, 8],
-                8 => &[8],
-                9 => &[6, 8],
-                _ => &[],
-            };
-            for &c in covers {
-                seen[c] += 1;
-            }
-        }
-        let full = [2, 4, 6, 8].iter().all(|&c| seen[c] >= need);
-        return (!full).then_some(Cause::Spin);
+        return (!spun(motion, line, floor, t)).then_some(Cause::Spin);
     }
 
     if motion.chars().count() == 1 {
@@ -863,7 +867,7 @@ impl Swallowed {
 /// Com `now`, o último aperto só é julgado quando já não pode mais ganhar um segundo botão
 /// ([`SIMULTANEOUS_MS`]): no teclado, os dois botões de um PP nunca chegam juntos.
 ///
-/// Os passos do Tekken e do Strive vão para o juiz deles, que não conhece os tempos do jogo.
+/// Os passos dos outros jogos vão para o juiz deles, que não conhece os tempos do jogo.
 pub fn judge(steps: &[Step], entries: &[Entry], now: Option<f64>) -> Verdict {
     if steps.iter().any(|s| s.need.is_some()) {
         return super::route::judge(steps, entries, now);

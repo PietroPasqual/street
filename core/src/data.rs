@@ -16,11 +16,22 @@ pub enum Resource {
     Tension,
     /// Heat do Tekken 8 (Heat Burst, Heat Smash, Heat Dash), uma vez por round.
     Heat,
+    /// Barra Skybound do Granblue (Ultimate Skill, Skybound Art).
+    Skybound,
+    /// Pontos de Bravura do Granblue (Raging Strike).
+    Bravery,
 }
 
 impl Resource {
-    pub const ALL: [Resource; 5] =
-        [Resource::Nenhum, Resource::Drive, Resource::Super, Resource::Tension, Resource::Heat];
+    pub const ALL: [Resource; 7] = [
+        Resource::Nenhum,
+        Resource::Drive,
+        Resource::Super,
+        Resource::Tension,
+        Resource::Heat,
+        Resource::Skybound,
+        Resource::Bravery,
+    ];
 
     pub fn id(self) -> &'static str {
         match self {
@@ -29,6 +40,8 @@ impl Resource {
             Resource::Super => "super",
             Resource::Tension => "tension",
             Resource::Heat => "heat",
+            Resource::Skybound => "skybound",
+            Resource::Bravery => "bravery",
         }
     }
 
@@ -440,6 +453,8 @@ pub fn resource_label(r: Resource) -> &'static str {
         Resource::Super => "Super Art",
         Resource::Tension => "Tensão",
         Resource::Heat => "Heat",
+        Resource::Skybound => "Barra Skybound",
+        Resource::Bravery => "Bravura",
     }
 }
 

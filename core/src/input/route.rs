@@ -1,11 +1,12 @@
-//! O juiz do Tekken 8 e do Guilty Gear -Strive-: ordem, botões, direções, just frames e Roman Cancel.
+//! O juiz do Tekken 8, do Guilty Gear -Strive- e do Granblue: ordem, botões, direções, just frames, Roman Cancel e
+//! comandos simples.
 //!
 //! O app não tem a tabela de frames destes jogos. Por isso ele não diz "cedo" nem "tarde" num golpe comum: só mede o
 //! que os próprios comandos mostram, e o tempo entre os golpes só reprova quando o próximo claramente não veio.
 use super::combo::Step;
 use super::judge::{
     Attempt, Break, Cause, ON_THE_EDGE, Point, StepStatus, StepVerdict, Verdict, digit_matches, dir_at, dirs_between,
-    timeline,
+    spun, timeline,
 };
 use super::layout::Layout;
 use super::log::{FRAME_MS, frames};
@@ -20,6 +21,15 @@ pub enum Press {
     Exactly(Vec<Button>),
     /// Três botões de ataque, sem o D.
     RomanCancel,
+    /// Qualquer um destes, sozinho: o segundo e o terceiro golpe do Triple Attack do Granblue.
+    AnyOf(Vec<Button>),
+}
+
+/// O comando simples do Granblue: Skill e uma direção no lugar do movimento.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Simple {
+    pub dirs: &'static [u8],
+    pub buttons: Vec<Button>,
 }
 
 /// Como o lutador precisa estar no aperto.
@@ -61,6 +71,8 @@ pub struct Need {
     pub neutral: bool,
     /// O atalho da Rage Art vale por ele.
     pub rage: bool,
+    /// O outro jeito de fazer o golpe, sem o movimento.
+    pub simple: Option<Simple>,
     pub exact: Option<Exact>,
     /// Quanto o golpe seguinte pode demorar, em ms.
     pub wait: u32,
@@ -75,6 +87,7 @@ impl Default for Need {
             held: false,
             neutral: false,
             rage: false,
+            simple: None,
             exact: None,
             wait: 0,
         }
@@ -113,6 +126,16 @@ fn alternatives(layout: Layout, motion: &str) -> &'static [&'static str] {
 /// No Tekken cada diagonal é outra direção; no Strive ↓ aceita as duas diagonais de baixo.
 fn same_dir(layout: Layout, motion: &str, d: u8, digit: char) -> bool {
     if layout == Layout::Tekken { digit.to_digit(10) == Some(u32::from(d)) } else { digit_matches(motion, d, digit) }
+}
+
+/// No comando simples as diagonais valem pela direção reta: ↙ e ↘ são baixo.
+fn on_side(want: u8, d: u8) -> bool {
+    match want {
+        2 => d <= 3,
+        8 => d >= 7,
+        5 => matches!(d, 5 | 8),
+        _ => d == want,
+    }
 }
 
 /// Quando cada direção do movimento chegou, na passagem mais recente por ele. `Err`: quantas vieram em ordem.
@@ -171,12 +194,22 @@ fn is_attack(b: &Button) -> bool {
     matches!(b, Button::LP | Button::LK | Button::MP | Button::HP)
 }
 
+fn same_buttons(want: &[Button], press: &[Button]) -> bool {
+    press.len() == want.len() && want.iter().all(|b| press.contains(b))
+}
+
+/// O comando simples deste passo, quando foram os botões dele que chegaram.
+fn simple_pressed<'a>(need: &'a Need, press: &[Button]) -> Option<&'a Simple> {
+    need.simple.as_ref().filter(|s| same_buttons(&s.buttons, press))
+}
+
 fn buttons_match(need: &Need, press: &[Button]) -> bool {
+    if simple_pressed(need, press).is_some() {
+        return true;
+    }
     match &need.press {
-        Press::Exactly(want) => {
-            let same = press.len() == want.len() && want.iter().all(|b| press.contains(b));
-            same || (need.rage && press == [Button::HP])
-        }
+        Press::Exactly(want) => same_buttons(want, press) || (need.rage && press == [Button::HP]),
+        Press::AnyOf(any) => press.len() == 1 && any.contains(&press[0]),
         Press::RomanCancel => press.len() >= 3 && press.iter().all(is_attack),
     }
 }
@@ -219,6 +252,10 @@ fn motion_met(step: &Step, need: &Need, line: &[Point], t: f64, before: Before) 
     let motion: String = step.motion.chars().filter(char::is_ascii_digit).collect();
     if motion.is_empty() {
         return Ok(vec![]);
+    }
+    if matches!(motion.as_str(), "360" | "720") {
+        let done = spun(&motion, line, before.spent, t);
+        return if done { Ok(vec![t]) } else { Err((Cause::Spin, 0)) };
     }
     let layout = need.layout;
     // o botão e a direção do mesmo frame podem chegar em qualquer ordem
@@ -309,6 +346,13 @@ fn meets(step: &Step, need: &Need, presses: &[&Entry], line: &[Point], before: B
         return met(None);
     }
     let t = press.t;
+    if let Some(simple) = simple_pressed(need, &press.press) {
+        // o botão e a direção do mesmo frame podem chegar em qualquer ordem
+        let now = [t, t + FRAME_MS].map(|t| dir_at(line, t));
+        let there = now.iter().any(|&d| simple.dirs.iter().any(|&s| on_side(s, d)));
+        let expected = simple.dirs.iter().map(u8::to_string).collect::<Vec<_>>().join(" ou ");
+        return if there { met(None) } else { no(Cause::Direction { expected, got: now[0] }, Break::Motion) };
+    }
     if let Some(why) = standing(need, line, t) {
         return no(why, Break::Motion);
     }

@@ -2,7 +2,7 @@ use super::route::Need;
 use super::timing::{Charge, cancel_limit, charge_of};
 use super::types::Button;
 use crate::data::{Character, Move};
-use crate::notation::{TokenKind, tokenize};
+use crate::notation::{Token, TokenKind, tokenize};
 use crate::rhythm::{MoveTime, move_time};
 
 /// Como o passo se liga ao anterior.
@@ -149,6 +149,27 @@ pub fn parse_combo_for(fighter: &Character, input: &str) -> Vec<Step> {
     parse(input, Some(fighter))
 }
 
+/// `[HP]` é um botão segurado, e não três pedaços: os colchetes ficam no nome do golpe. O app vê o aperto, não quanto
+/// tempo ele durou.
+fn held_buttons(tokens: Vec<Token>) -> Vec<Token> {
+    let mut out: Vec<Token> = Vec::with_capacity(tokens.len());
+    for t in tokens {
+        if t.value == "]"
+            && let [.., open, button] = out.as_mut_slice()
+            && open.value == "["
+            && button.kind == TokenKind::Button
+        {
+            button.value = format!("[{}]", button.value);
+            let button = out.pop();
+            out.pop();
+            out.extend(button);
+            continue;
+        }
+        out.push(t);
+    }
+    out
+}
+
 fn parse(input: &str, fighter: Option<&Character>) -> Vec<Step> {
     let mut steps: Vec<Step> = Vec::new();
     let mut motion = String::new();
@@ -157,7 +178,7 @@ fn parse(input: &str, fighter: Option<&Character>) -> Vec<Step> {
     // "dl." (atraso) e "j." (pulo) prefixam o golpe seguinte, não viram passo à parte
     let mut prefix = String::new();
     let mut push = |step: Step, link: &mut Link| steps.push(Step { link: std::mem::take(link), ..step });
-    for t in tokenize(input) {
+    for t in held_buttons(tokenize(input)) {
         match t.kind {
             TokenKind::Dir => {
                 if !motion.is_empty() {
@@ -169,12 +190,13 @@ fn parse(input: &str, fighter: Option<&Character>) -> Vec<Step> {
                 let loosely = if air {
                     Some(Loosely::Air { airborne: false })
                 } else {
-                    is_super_motion(&motion).then(|| Loosely::Super(vec![(motion.clone(), t.value.clone())]))
+                    is_super_motion(&motion)
+                        .then(|| Loosely::Super(vec![(motion.clone(), t.value.trim_matches(['[', ']']).to_owned())]))
                 };
                 let step = Step {
                     label: format!("{}{}{}", std::mem::take(&mut prefix), motion, t.value),
                     motion: std::mem::take(&mut motion),
-                    buttons: t.value,
+                    buttons: t.value.trim_matches(['[', ']']).to_owned(),
                     verifiable: true,
                     loosely,
                     ..Step::default()

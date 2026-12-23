@@ -303,7 +303,8 @@ pub struct PadSnapshot {
     pub axes: Vec<f64>,
 }
 
-/// Junta vários controles num só: botão apertado em qualquer um conta; em cada eixo fica o valor mais forte.
+/// Junta vários controles num só: botão apertado em qualquer um conta. Cada alavanca (eixos 0-1 e 2-3) vem inteira do
+/// controle que mais a inclinou: juntar o X de um com o Y do outro daria uma direção que ninguém fez.
 pub fn merge_pads(snaps: &[PadSnapshot]) -> Option<PadSnapshot> {
     if snaps.is_empty() {
         return None;
@@ -313,10 +314,10 @@ pub fn merge_pads(snaps: &[PadSnapshot]) -> Option<PadSnapshot> {
     let buttons = (0..nb).map(|i| snaps.iter().any(|s| s.buttons.get(i).copied().unwrap_or(false))).collect();
     let axes = (0..na)
         .map(|i| {
-            snaps.iter().fold(0.0, |best: f64, s| {
-                let v = s.axes.get(i).copied().unwrap_or(0.0);
-                if v.abs() > best.abs() { v } else { best }
-            })
+            let at = |s: &PadSnapshot, i: usize| s.axes.get(i).copied().unwrap_or(0.0);
+            let tilt = |s: &PadSnapshot| if i > 3 { at(s, i).abs() } else { at(s, i).hypot(at(s, i ^ 1)) };
+            let strongest = snaps.iter().fold(&snaps[0], |best, s| if tilt(s) > tilt(best) { s } else { best });
+            at(strongest, i)
         })
         .collect();
     Some(PadSnapshot { buttons, axes })

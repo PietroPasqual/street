@@ -298,21 +298,15 @@ pub(crate) fn timeline(entries: &[Entry]) -> Vec<Point> {
 }
 
 pub(crate) fn dir_at(line: &[Point], t: f64) -> u8 {
-    let mut dir = 5;
-    for p in line {
-        if p.t > t {
-            break;
-        }
-        dir = p.dir;
-    }
-    dir
+    // o primeiro ponto fica antes de tudo, então só um `t` que não é número não acha nenhum
+    line.partition_point(|p| p.t <= t).checked_sub(1).map_or(5, |i| line[i].dir)
 }
 
 /// Direções vistas entre `from` e `to`, incluindo a que estava segurada em `from`.
 pub(crate) fn dirs_between(line: &[Point], from: f64, to: f64) -> Vec<u8> {
-    let mut out = vec![dir_at(line, from)];
-    out.extend(line.iter().filter(|p| p.t > from && p.t <= to).map(|p| p.dir));
-    out
+    let after = line.partition_point(|p| p.t <= from);
+    let end = line.partition_point(|p| p.t <= to).max(after);
+    std::iter::once(dir_at(line, from)).chain(line[after..end].iter().map(|p| p.dir)).collect()
 }
 
 fn single(digit: char) -> Option<&'static [u8]> {
@@ -807,6 +801,13 @@ fn opens(step: &Step, presses: &[&Entry], line: &[Point], since: Option<(f64, &s
     }
 }
 
+/// Há mais apertos deste mesmo botão, até `until`, do que golpes seguidos que o pedem?
+fn to_spare(steps: &[Step], presses: &[&Entry], until: f64) -> bool {
+    let asked = steps.iter().take_while(|s| s.buttons == steps[0].buttons).count();
+    let same = |p: &&&Entry| p.press.len() == 1 && p.press == presses[0].press && p.t <= until;
+    presses.iter().take_while(same).count() > asked
+}
+
 /// Drive Rush não conta como golpe.
 fn hits_of(step: &Step) -> usize {
     usize::from(!matches!(step.loosely, Some(Loosely::DriveRush)))
@@ -922,6 +923,8 @@ pub fn judge(steps: &[Step], entries: &[Entry], now: Option<f64>) -> Verdict {
         let mut hint = None;
         let mut prev_press: Option<(usize, f64)> = opening.loosely.is_none().then_some((first, started_at));
         const DOUBLE_TAP_MS: f64 = 120.0;
+        // mais rápido que isto o mesmo dedo não aperta de novo: é o botão que repicou
+        const BOUNCE_MS: f64 = 65.0;
         while i < steps.len() {
             let step = &steps[i];
             if !step.verifiable {
@@ -1026,6 +1029,15 @@ pub fn judge(steps: &[Step], entries: &[Entry], now: Option<f64>) -> Verdict {
                     && steps[prev_i].buttons != step.buttons
                     && buttons_match(&steps[prev_i].buttons, &press.press)
                     && !buttons_match(&step.buttons, &press.press)
+                {
+                    k += 1;
+                    continue;
+                }
+                // o mesmo botão de novo, e ainda há aperto dele de sobra para os golpes que o pedem
+                if let Some((prev_i, prev_t)) = prev_press
+                    && press.t - prev_t <= BOUNCE_MS
+                    && steps[prev_i].buttons == step.buttons
+                    && to_spare(&steps[i..], &presses[k..], last_t + limit)
                 {
                     k += 1;
                     continue;

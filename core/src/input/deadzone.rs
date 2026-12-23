@@ -1,6 +1,8 @@
 //! Zona morta das alavancas e o teste de drift: quanto a alavanca se mexe sozinha.
 use serde_json::{Value, json};
 
+use super::bindings::{Binding, Bindings, CONTROLS};
+
 pub const DEADZONE_KEY: &str = "hitconfirm:zona-morta";
 pub const DEADZONE_DEFAULT: f64 = 0.15;
 pub const DEADZONE_MIN: f64 = 0.05;
@@ -50,6 +52,8 @@ fn tilt(stick: &[f64]) -> f64 {
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 pub struct DriftTest {
     sticks: [Option<(f64, f64)>; 2],
+    /// Alavancas que não movem nada no Treino: gastas ou não, não atrapalham.
+    unused: [bool; 2],
 }
 
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -63,8 +67,23 @@ pub enum Drift {
 }
 
 impl DriftTest {
+    /// Só com as alavancas ligadas a algum controle; sem nenhuma, mede as duas.
+    pub fn of(bindings: &Bindings) -> DriftTest {
+        let mut used = [false; 2];
+        for binding in CONTROLS.iter().flat_map(|&c| bindings.get(c)) {
+            if let Binding::Axis { axis, .. } = binding
+                && let Some(stick) = used.get_mut(*axis as usize / 2)
+            {
+                *stick = true;
+            }
+        }
+        let unused = if used == [false; 2] { used } else { used.map(|u| !u) };
+        DriftTest { unused, ..DriftTest::default() }
+    }
+
     pub fn add(&mut self, axes: &[f64]) {
-        for (seen, stick) in self.sticks.iter_mut().zip(axes.as_chunks::<2>().0) {
+        let sticks = self.sticks.iter_mut().zip(self.unused).zip(axes.as_chunks::<2>().0);
+        for ((seen, _), stick) in sticks.filter(|((_, unused), _)| !unused) {
             let now = tilt(stick);
             let (low, high) = seen.unwrap_or((now, now));
             *seen = Some((low.min(now), high.max(now)));

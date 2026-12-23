@@ -187,11 +187,11 @@ fn soma_os_botoes_e_fica_com_o_eixo_mais_forte() {
 
 #[test]
 fn controles_de_tamanhos_diferentes_somam_ate_o_maior() {
-    let small = PadSnapshot { buttons: vec![true], axes: vec![0.5] };
+    let small = PadSnapshot { buttons: vec![true], axes: vec![] };
     let merged = merge_pads(&[small, pad(&[16], &[0.0, -1.0], 17)]).unwrap();
     assert_eq!(merged.buttons.len(), 17);
     assert!(merged.buttons[0] && merged.buttons[16]);
-    assert_eq!(merged.axes, [0.5, -1.0]);
+    assert_eq!(merged.axes, [0.0, -1.0]);
 }
 
 #[test]
@@ -305,4 +305,15 @@ fn calibracao_salva_com_parry_e_impact_trocados_e_corrigida_uma_vez() {
     // quem escolhe Parry no LB e Impact no LT daqui em diante fica com a escolha
     let escolhida = set_binding(&set_binding(&b, Control::Parry, pad(4)), Control::Impact, pad(6));
     assert_eq!(load_bindings(Some(&save_bindings(&escolhida))), escolhida);
+}
+
+#[test]
+fn a_alavanca_vem_inteira_de_um_controle_so() {
+    // o maior de cada eixo, somado de dois controles, dava uma diagonal que ninguém fez
+    let merged = merge_pads(&[pad(&[], &[0.9, 0.1], 17), pad(&[], &[-0.2, 0.6], 17)]).unwrap();
+    assert_eq!(merged.axes, [0.9, 0.1]);
+    // cada alavanca é escolhida sozinha, e os eixos depois delas não formam par
+    let axes = |a: [f64; 6]| pad(&[], &a, 17);
+    let merged = merge_pads(&[axes([0.9, 0.1, 0.0, 0.1, 1.0, 0.0]), axes([0.0, 0.0, 0.5, 0.5, 0.0, -1.0])]).unwrap();
+    assert_eq!(merged.axes, [0.9, 0.1, 0.5, 0.5, 1.0, -1.0]);
 }

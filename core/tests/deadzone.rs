@@ -54,3 +54,20 @@ fn mede_o_drift_e_oferece_uma_zona_que_cobre() {
     let stuck = test(&[[0.95, 0.0, 0.0, 0.0]]);
     assert!(stuck.words(0.15).contains("outro controle"));
 }
+
+#[test]
+fn o_teste_so_mede_a_alavanca_que_o_treino_le() {
+    use sf6_core::input::bindings::{Binding, default_bindings, set_binding};
+    use sf6_core::input::types::Control;
+    let worn_right = [0.02, 0.0, -0.24, 0.0];
+    let measure = |b| {
+        let mut t = DriftTest::of(b);
+        t.add(&worn_right);
+        t.result()
+    };
+    // de fábrica só a alavanca esquerda anda: a direita gasta não pede zona morta maior
+    let b = default_bindings();
+    assert_eq!(measure(&b).offer(0.15), None);
+    let both = set_binding(&b, Control::Left, Binding::Axis { axis: 2, sign: -1 });
+    assert_eq!(measure(&both).offer(0.15), Some(0.3));
+}

@@ -1,4 +1,4 @@
-//! O juiz do Tekken 8, do Guilty Gear -Strive- e do Granblue: ordem, botões, direções, just frames, Roman Cancel e
+//! O juiz do Tekken 8, do Guilty Gear -Strive-, do Granblue e do 2XKO: ordem, botões, direções, just frames, Roman Cancel e
 //! comandos simples.
 //!
 //! O app não tem a tabela de frames destes jogos. Por isso ele não diz "cedo" nem "tarde" num golpe comum: só mede o
@@ -23,6 +23,8 @@ pub enum Press {
     RomanCancel,
     /// Qualquer um destes, sozinho: o segundo e o terceiro golpe do Triple Attack do Granblue.
     AnyOf(Vec<Button>),
+    /// Este botão com um ou mais destes: os Supers do 2XKO.
+    With { main: Button, any: Vec<Button> },
 }
 
 /// O comando simples do Granblue: Skill e uma direção no lugar do movimento.
@@ -48,6 +50,8 @@ pub enum Stance {
     Running,
     /// `ss`: um toque para cima ou para baixo antes do botão.
     Sidestep,
+    /// Num super pulo: ↓ e depois ↑ antes do botão.
+    SuperJump,
 }
 
 /// Just frame.
@@ -69,6 +73,10 @@ pub struct Need {
     pub held: bool,
     /// → também muda o golpe (6P e 6H no Strive).
     pub neutral: bool,
+    /// As únicas direções que valem no aperto, sem movimento antes; vazio quando quem confere é a postura e o movimento.
+    pub dirs: Vec<u8>,
+    /// O botão fica segurado: um toque curto dá outro golpe.
+    pub hold: bool,
     /// O atalho da Rage Art vale por ele.
     pub rage: bool,
     /// O outro jeito de fazer o golpe, sem o movimento.
@@ -86,6 +94,8 @@ impl Default for Need {
             stance: Stance::Any,
             held: false,
             neutral: false,
+            dirs: vec![],
+            hold: false,
             rage: false,
             simple: None,
             exact: None,
@@ -108,6 +118,8 @@ const MOTION_MS_PER_DIGIT: f64 = 150.0;
 const MOTION_MIN_MS: f64 = 250.0;
 /// O Tekken guarda o comando por 8 frames: o golpe pode começar até isso depois do aperto (Wavu Wiki).
 const TEKKEN_BUFFER: i64 = 8;
+/// Menos que isto é um toque, e não um botão segurado. Quanto segurar muda de golpe para golpe, e o app não confere.
+const TAP_MS: f64 = 8.0 * FRAME_MS;
 /// O relógio do app e o do jogo não batem no mesmo instante.
 const SLACK: i64 = 1;
 
@@ -210,6 +222,9 @@ fn buttons_match(need: &Need, press: &[Button]) -> bool {
     match &need.press {
         Press::Exactly(want) => same_buttons(want, press) || (need.rage && press == [Button::HP]),
         Press::AnyOf(any) => press.len() == 1 && any.contains(&press[0]),
+        Press::With { main, any } => {
+            press.len() >= 2 && press.contains(main) && press.iter().all(|b| b == main || any.contains(b))
+        }
         Press::RomanCancel => press.len() >= 3 && press.iter().all(is_attack),
     }
 }
@@ -239,6 +254,32 @@ fn standing(need: &Need, line: &[Point], t: f64) -> Option<Cause> {
         (Stance::Running, d) if d != 6 => Some(Cause::Direction { expected: "6".to_owned(), got: d }),
         _ => None,
     }
+}
+
+/// Nenhuma das direções do golpe estava segurada no aperto (`5S1` com →).
+fn off_dirs(need: &Need, line: &[Point], t: f64) -> Option<Cause> {
+    let got = dir_at(line, t);
+    // o botão e a direção do mesmo frame podem chegar em qualquer ordem
+    if need.dirs.is_empty() || [got, dir_at(line, t + FRAME_MS)].iter().any(|d| need.dirs.contains(d)) {
+        return None;
+    }
+    let held = match got {
+        1..=3 => '2',
+        7..=9 => '8',
+        4 => '4',
+        _ => '6',
+    };
+    Some(match need.dirs[0] {
+        5 => Cause::Standing { held },
+        own => Cause::Direction { expected: own.to_string(), got },
+    })
+}
+
+/// ↓ e depois ↑ desde o golpe anterior.
+fn super_jumped(line: &[Point], before: Before, t: f64) -> bool {
+    let seen = dirs_between(line, before.last.unwrap_or(t - MOVEMENT_MS), t);
+    let down = seen.iter().position(|d| (1..=3).contains(d));
+    down.is_some_and(|i| seen[i..].iter().any(|d| (7..=9).contains(d)))
 }
 
 /// Um toque nestas direções entre o golpe anterior e o aperto.
@@ -353,7 +394,7 @@ fn meets(step: &Step, need: &Need, presses: &[&Entry], line: &[Point], before: B
         let expected = simple.dirs.iter().map(u8::to_string).collect::<Vec<_>>().join(" ou ");
         return if there { met(None) } else { no(Cause::Direction { expected, got: now[0] }, Break::Motion) };
     }
-    if let Some(why) = standing(need, line, t) {
+    if let Some(why) = off_dirs(need, line, t).or_else(|| standing(need, line, t)) {
         return no(why, Break::Motion);
     }
     if need.stance == Stance::Instant && !tapped(&[1, 2, 3], line, before, t) {
@@ -361,6 +402,19 @@ fn meets(step: &Step, need: &Need, presses: &[&Entry], line: &[Point], before: B
     }
     if need.stance == Stance::Sidestep && !tapped(&[1, 2, 3, 7, 8, 9], line, before, t) {
         return no(Cause::Missing("Faltou o passo lateral: toque ↑ ou ↓ antes do botão".to_owned()), Break::Motion);
+    }
+    if need.stance == Stance::SuperJump && !super_jumped(line, before, t) {
+        return no(Cause::Missing("Faltou o super pulo: ↓ e depois ↑ antes do golpe".to_owned()), Break::Motion);
+    }
+    if need.hold {
+        match press.up.iter().map(|(_, up)| up - t).reduce(f64::min) {
+            Some(held) if held < TAP_MS => return no(Cause::Tapped, Break::Motion),
+            None if now.is_some_and(|now| now - t < TAP_MS) => return Outcome::Wait,
+            _ => {}
+        }
+    }
+    if !need.dirs.is_empty() {
+        return met(None);
     }
     let times = match motion_met(step, need, line, t, before) {
         Ok(times) => times,

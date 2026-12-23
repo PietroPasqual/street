@@ -16,3 +16,4 @@ pub mod strive;
 pub mod tekken;
 pub mod timing;
 pub mod types;
+pub mod xko;

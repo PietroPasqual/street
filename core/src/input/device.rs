@@ -69,6 +69,9 @@ const CLASSIC_DASH: (&str, u32, Option<&str>) = ("dash", 10, Some("KeyQ"));
 /// O Dash do Granblue, que a calibração também não tem.
 const GRANBLUE_DASH: (&str, u32, Option<&str>) = ("dash", 6, Some("KeyL"));
 
+/// E o do 2XKO.
+const XKO_DASH: (&str, u32, Option<&str>) = ("dash", 7, Some("Space"));
+
 /// As várias escritas da mesma ação: os Roman Cancels do Strive saem todos igual, e os dashes também.
 fn same_action(layout: Layout, token: &str) -> &str {
     match token {
@@ -102,7 +105,7 @@ pub fn presses(
         let own: &[_] = match layout {
             Layout::Sf6 => &MODERN,
             Layout::Strive => &NEXUS,
-            Layout::Tekken | Layout::Granblue => &[],
+            Layout::Tekken | Layout::Granblue | Layout::Xko => &[],
         };
         // no NEXUS o Roman Cancel são dois botões
         let parts: &[&str] = if layout == Layout::Strive && action == "RC" { &["L", "M"] } else { &[action] };
@@ -112,6 +115,7 @@ pub fn presses(
         && let Some(own) = match layout {
             Layout::Strive => Some(&CLASSIC_DASH),
             Layout::Granblue => Some(&GRANBLUE_DASH),
+            Layout::Xko => Some(&XKO_DASH),
             _ => None,
         }
     {
@@ -141,7 +145,11 @@ pub fn presses(
         (Layout::Sf6, "DP" | "DR" | "DRC") => vec![Button::MP, Button::MK],
         (Layout::Tekken, "HB!") => vec![Button::MP, Button::LK],
         (Layout::Strive, "RC") => vec![Button::LP, Button::LK, Button::MP],
-        (Layout::Granblue, "RS" | "RC") => vec![Button::MP, Button::HP],
+        (Layout::Granblue, "RS" | "RC") | (Layout::Xko, "Throw") => vec![Button::MP, Button::HP],
+        // qualquer botão de ataque serve junto do S1 ou do S2: o app mostra o mais fraco
+        (Layout::Xko, "Super1") => vec![Button::LK, Button::LP],
+        (Layout::Xko, "Super2") => vec![Button::MK, Button::LP],
+        (Layout::Xko, "Ultimate") => vec![Button::LK, Button::MK],
         _ => action
             .split('+')
             .map(|name| layout.buttons().iter().copied().find(|b| layout.button(*b) == name))
@@ -180,7 +188,11 @@ pub fn any_of(layout: Layout, token: &str) -> Option<&'static str> {
         (Layout::Tekken, "HB!") => "Heat Burst",
         (Layout::Granblue, "RS") => "Raging Strike",
         (Layout::Granblue, "RC") => "Raging Chain, logo depois do Raging Strike",
-        (Layout::Strive | Layout::Granblue, "dash") => "botão de Dash",
+        (Layout::Xko, "Super1") => "Super 1: S1 com L, M ou H",
+        (Layout::Xko, "Super2") => "Super 2: S2 com L, M ou H",
+        (Layout::Xko, "Ultimate") => "Ultimate: S1 e S2 juntos",
+        (Layout::Xko, "Throw") => "Agarrão: M e H juntos",
+        (Layout::Strive | Layout::Granblue | Layout::Xko, "dash") => "botão de Dash",
         (Layout::Strive | Layout::Granblue, "microdash") => "um toque curto no Dash",
         (Layout::Strive, "dc") => "cancele o golpe com o Dash",
         (Layout::Strive, "adc") => "Dash no ar",

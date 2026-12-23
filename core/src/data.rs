@@ -20,10 +20,14 @@ pub enum Resource {
     Skybound,
     /// Pontos de Bravura do Granblue (Raging Strike).
     Bravery,
+    /// Barras de Super que o combo gasta no 2XKO.
+    Bar1,
+    Bar2,
+    Bar3,
 }
 
 impl Resource {
-    pub const ALL: [Resource; 7] = [
+    pub const ALL: [Resource; 10] = [
         Resource::Nenhum,
         Resource::Drive,
         Resource::Super,
@@ -31,6 +35,9 @@ impl Resource {
         Resource::Heat,
         Resource::Skybound,
         Resource::Bravery,
+        Resource::Bar1,
+        Resource::Bar2,
+        Resource::Bar3,
     ];
 
     pub fn id(self) -> &'static str {
@@ -42,6 +49,9 @@ impl Resource {
             Resource::Heat => "heat",
             Resource::Skybound => "skybound",
             Resource::Bravery => "bravery",
+            Resource::Bar1 => "bar1",
+            Resource::Bar2 => "bar2",
+            Resource::Bar3 => "bar3",
         }
     }
 
@@ -459,6 +469,9 @@ pub fn resource_label(r: Resource) -> &'static str {
         Resource::Heat => "Heat",
         Resource::Skybound => "Barra Skybound",
         Resource::Bravery => "Bravura",
+        Resource::Bar1 => "1 barra",
+        Resource::Bar2 => "2 barras",
+        Resource::Bar3 => "3 barras",
     }
 }
 

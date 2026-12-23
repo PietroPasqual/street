@@ -209,7 +209,7 @@ fn no_empate_vale_o_passo_que_vem_antes_e_sem_erro_nao_ha_gargalo() {
 #[test]
 fn da_leitura_da_luta_ate_o_cartao() {
     // rasteira e Hadoken sem a diagonal, olhando para a esquerda, dez segundos depois de começar a gravar
-    let d = |f: f64, dir: u8| Entry { t: 10_000.0 + f * FRAME_MS, dir, press: vec![] };
+    let d = |f: f64, dir: u8| Entry { t: 10_000.0 + f * FRAME_MS, dir, press: vec![], ..Entry::default() };
     let p = |f: f64, dir: u8, b: Button| Entry { press: vec![b], ..d(f, dir) };
     let entries = [d(0.0, 2), p(1.0, 2, MK), d(12.0, 5), d(13.0, 4), p(14.0, 4, HP), d(18.0, 5)];
     let steps = parse_combo(COMBO);

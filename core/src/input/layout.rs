@@ -4,7 +4,7 @@ use super::bindings::BINDINGS_KEY;
 use super::combo::{Step, parse_combo, parse_combo_for};
 use super::direction::{SOCD_KEY, SocdMode};
 use super::types::{Button, Control};
-use super::{granblue, strive, tekken};
+use super::{granblue, strive, tekken, xko};
 use crate::data::Character;
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -17,6 +17,8 @@ pub enum Layout {
     Strive,
     /// L, M, H e U (golpe único), mais S (Skill) e T (agarrão).
     Granblue,
+    /// L, M e H, mais S1 e S2 (especiais) e T (parceiro).
+    Xko,
 }
 
 const TEKKEN_CONTROLS: [Control; 20] = [
@@ -63,6 +65,9 @@ const STRIVE_CONTROLS: [Control; 18] = [
     Control::Rhythm,
 ];
 
+/// Os mesmos do Granblue; no 2XKO o atalho é o Parry.
+const XKO_CONTROLS: [Control; 19] = GRANBLUE_CONTROLS;
+
 const GRANBLUE_CONTROLS: [Control; 19] = [
     Control::Up,
     Control::Down,
@@ -91,6 +96,7 @@ impl Layout {
             "tekken8" => Layout::Tekken,
             "ggst" => Layout::Strive,
             "gbvsr" => Layout::Granblue,
+            "2xko" => Layout::Xko,
             _ => Layout::Sf6,
         }
     }
@@ -101,7 +107,7 @@ impl Layout {
             Layout::Sf6 => &Button::ALL,
             Layout::Tekken => &[Button::LP, Button::MP, Button::LK, Button::MK],
             Layout::Strive => &[Button::LP, Button::LK, Button::MP, Button::HP, Button::HK],
-            Layout::Granblue => &[Button::LP, Button::MP, Button::HP, Button::LK, Button::MK, Button::HK],
+            Layout::Granblue | Layout::Xko => &[Button::LP, Button::MP, Button::HP, Button::LK, Button::MK, Button::HK],
         }
     }
 
@@ -125,6 +131,12 @@ impl Layout {
             (Layout::Granblue, Button::LK) => "U",
             (Layout::Granblue, Button::MK) => "S",
             (Layout::Granblue, Button::HK) => "T",
+            (Layout::Xko, Button::LP) => "L",
+            (Layout::Xko, Button::MP) => "M",
+            (Layout::Xko, Button::HP) => "H",
+            (Layout::Xko, Button::LK) => "S1",
+            (Layout::Xko, Button::MK) => "S2",
+            (Layout::Xko, Button::HK) => "T",
         }
     }
 
@@ -143,8 +155,9 @@ impl Layout {
             (Layout::Tekken, Control::Parry) => &[Button::MP, Button::LK],
             (Layout::Tekken, Control::Impact) => &[Button::HP],
             (Layout::Strive, Control::Parry) => &[Button::LP, Button::LK, Button::MP],
-            (Layout::Strive, Control::MK | Control::Impact) | (Layout::Granblue, Control::Impact) => &[],
+            (Layout::Strive, Control::MK | Control::Impact) | (Layout::Granblue | Layout::Xko, Control::Impact) => &[],
             (Layout::Granblue, Control::Parry) => &[Button::MP, Button::HP],
+            (Layout::Xko, Control::Parry) => &[Button::LP, Button::HP],
             (_, c) => c.buttons(),
         }
     }
@@ -156,6 +169,7 @@ impl Layout {
             Layout::Tekken => &TEKKEN_CONTROLS,
             Layout::Strive => &STRIVE_CONTROLS,
             Layout::Granblue => &GRANBLUE_CONTROLS,
+            Layout::Xko => &XKO_CONTROLS,
         }
     }
 
@@ -183,6 +197,13 @@ impl Layout {
             (Layout::Granblue, Control::MK) => "S (Skill)",
             (Layout::Granblue, Control::HK) => "T (agarrão)",
             (Layout::Granblue, Control::Parry) => "Raging Strike (M+H)",
+            (Layout::Xko, Control::LP) => "L (fraco)",
+            (Layout::Xko, Control::MP) => "M (médio)",
+            (Layout::Xko, Control::HP) => "H (forte)",
+            (Layout::Xko, Control::LK) => "S1 (especial 1)",
+            (Layout::Xko, Control::MK) => "S2 (especial 2)",
+            (Layout::Xko, Control::HK) => "T (parceiro)",
+            (Layout::Xko, Control::Parry) => "Parry (L+H)",
             (Layout::Sf6, Control::Parry) => "Drive Parry (MP+MK)",
             (Layout::Sf6, Control::Impact) => "Drive Impact (HP+HK)",
             (Layout::Sf6, Control::LP | Control::MP | Control::HP | Control::LK | Control::MK | Control::HK) => c.id(),
@@ -216,6 +237,7 @@ impl Layout {
             Layout::Tekken => "hitconfirm:bindings:tekken8",
             Layout::Strive => "hitconfirm:bindings:ggst",
             Layout::Granblue => "hitconfirm:bindings:gbvsr",
+            Layout::Xko => "hitconfirm:bindings:2xko",
         }
     }
 
@@ -225,6 +247,7 @@ impl Layout {
             Layout::Tekken => "hitconfirm:socd:tekken8",
             Layout::Strive => "hitconfirm:socd:ggst",
             Layout::Granblue => "hitconfirm:socd:gbvsr",
+            Layout::Xko => "hitconfirm:socd:2xko",
         }
     }
 
@@ -242,6 +265,8 @@ impl Layout {
             Layout::Sf6 => parse_combo_for(fighter, input),
             // o comando simples de cada golpe muda de um lutador para outro
             Layout::Granblue => granblue::parse(Some(&fighter.id), input),
+            // e no 2XKO a direção só importa se o campeão tem outro golpe nela
+            Layout::Xko => xko::parse(Some(fighter), input),
             _ => self.parse_plain(input),
         }
     }
@@ -253,6 +278,7 @@ impl Layout {
             Layout::Tekken => tekken::parse(input),
             Layout::Strive => strive::parse(input),
             Layout::Granblue => granblue::parse(None, input),
+            Layout::Xko => xko::parse(None, input),
         }
     }
 }

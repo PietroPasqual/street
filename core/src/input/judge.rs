@@ -76,6 +76,8 @@ pub enum Cause {
     Direction { expected: String, got: u8 },
     /// Golpe em pé apertado com ↓ ou ↑ segurado.
     Standing { held: char },
+    /// O golpe pede o botão segurado, e veio um toque.
+    Tapped,
     /// Giro sem passar por todas as direções.
     Spin,
     /// Não segurou a direção da carga; `again` quando a carga já tinha sido gasta no golpe anterior.
@@ -128,6 +130,7 @@ impl fmt::Display for Cause {
                 write!(f, "Direção errada: esperado {}, veio {}.", arrows(expected), arrows(&got.to_string()))
             }
             Cause::Standing { held } => write!(f, "Esse golpe é em pé: solte o {}.", arrow(*held)),
+            Cause::Tapped => f.write_str("Segure o botão: um toque curto dá outro golpe."),
             Cause::Spin => f.write_str("Giro incompleto: passe por todas as direções."),
             Cause::NoCharge { hold, again: false } => write!(f, "Faltou a carga: segure {}.", arrow(*hold)),
             Cause::NoCharge { hold, again: true } => {

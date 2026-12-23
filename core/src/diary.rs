@@ -26,6 +26,7 @@ pub fn tag_text(layout: Layout, id: &str) -> Option<&'static str> {
         ("drive", Layout::Tekken) => Some("Fiquei sem Heat"),
         ("drive", Layout::Strive) => Some("Fiquei sem Tensão"),
         ("drive", Layout::Granblue) => Some("Fiquei sem Bravura"),
+        ("drive", Layout::Xko) => Some("Fiquei sem barra de Super"),
         _ => TAGS.iter().find(|(own, _)| *own == id).map(|(_, text)| *text),
     }
 }

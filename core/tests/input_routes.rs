@@ -1,4 +1,4 @@
-//! Os parsers e o juiz do Tekken 8, do Strive e do Granblue.
+//! Os parsers e o juiz do Tekken 8, do Strive, do Granblue e do 2XKO.
 use sf6_core::data::content_for;
 use sf6_core::input::bindings::{default_bindings_for, load_bindings_for, save_bindings};
 use sf6_core::input::combo::{Link, Step};
@@ -30,7 +30,7 @@ impl Play {
     }
     fn dir(mut self, dir: u8) -> Play {
         self.dir = dir;
-        self.entries.push(Entry { t: self.t, dir, press: vec![] });
+        self.entries.push(Entry { t: self.t, dir, press: vec![], ..Entry::default() });
         self
     }
     /// As direções, uma a cada 2 frames.
@@ -38,7 +38,7 @@ impl Play {
         dirs.bytes().fold(self, |p, d| p.wait(2.0).dir(d - b'0'))
     }
     fn press(mut self, press: &[Button]) -> Play {
-        self.entries.push(Entry { t: self.t, dir: self.dir, press: press.to_vec() });
+        self.entries.push(Entry { t: self.t, dir: self.dir, press: press.to_vec(), ..Entry::default() });
         self
     }
 }
@@ -51,6 +51,9 @@ fn strive(input: &str) -> Vec<Step> {
 }
 fn granblue(input: &str) -> Vec<Step> {
     Layout::Granblue.parse_plain(input)
+}
+fn xko(input: &str) -> Vec<Step> {
+    Layout::Xko.parse_plain(input)
 }
 fn labels(steps: &[Step]) -> Vec<&str> {
     steps.iter().map(|s| s.label.as_str()).collect()
@@ -77,6 +80,7 @@ fn perform(step: &Step, play: Play) -> Play {
     let press = match &need.press {
         Press::Exactly(b) => b.clone(),
         Press::AnyOf(b) => b[..1].to_vec(),
+        Press::With { main, any } => vec![*main, any[0]],
         Press::RomanCancel => vec![LP, LK, MP],
     };
     let mut play = play.wait(6.0);
@@ -84,8 +88,12 @@ fn perform(step: &Step, play: Play) -> Play {
         Stance::Instant => play.dirs("15"),
         Stance::Sidestep => play.dirs("85"),
         Stance::Running => play.dirs("6"),
+        Stance::SuperJump => play.dirs("28"),
         _ => play.dirs("5"),
     };
+    if let Some(&dir) = need.dirs.first() {
+        play = play.dir(dir);
+    }
     let motion = step.motion.replace("360", "63214789").replace("720", "6321478963214789");
     let motion: Vec<u8> = motion.bytes().filter(u8::is_ascii_digit).map(|d| d - b'0').collect();
     for (i, &d) in motion.iter().enumerate() {
@@ -326,9 +334,9 @@ fn cada_jogo_tem_os_proprios_nomes_e_teclas() {
     assert_eq!(Layout::Strive.names(&[MP, LP, LK]), "P+K+S");
     assert_eq!(Layout::Tekken.dir(3), "df");
     assert_eq!(Layout::Granblue.names(&[HP, MP]), "M+H");
-    let keys = [Layout::Sf6, Layout::Tekken, Layout::Strive, Layout::Granblue].map(Layout::bindings_key);
+    let keys = [Layout::Sf6, Layout::Tekken, Layout::Strive, Layout::Granblue, Layout::Xko].map(Layout::bindings_key);
     assert!(keys.iter().enumerate().all(|(i, k)| !keys[..i].contains(k)));
-    for layout in [Layout::Tekken, Layout::Strive, Layout::Granblue] {
+    for layout in [Layout::Tekken, Layout::Strive, Layout::Granblue, Layout::Xko] {
         let b = default_bindings_for(layout);
         assert_eq!(load_bindings_for(layout, None), b);
         assert_eq!(load_bindings_for(layout, Some(&save_bindings(&b))), b);
@@ -351,11 +359,30 @@ fn o_gravador_segue_os_botoes_do_jogo() {
 
 #[test]
 fn entradas_estranhas_nao_derrubam_o_parser() {
-    for text in ["", ">", "~~~", ":::", "+", "[", "]", "[[H]]", "f,", "H.", "j.", "dl.", "ç > é", "1+2+3+4:~,1", "66"]
-    {
-        let _ = (tekken(text), strive(text), granblue(text));
+    for text in [
+        "",
+        ">",
+        "~~~",
+        ":::",
+        "+",
+        "[",
+        "]",
+        "[[H]]",
+        "f,",
+        "H.",
+        "j.",
+        "dl.",
+        "ç > é",
+        "1+2+3+4:~,1",
+        "66",
+        "]S1[",
+        "+M",
+        "{",
+        "j.sj",
+    ] {
+        let _ = (tekken(text), strive(text), granblue(text), xko(text));
         let play = Play::new().dir(3).press(&[LP]).wait(3.0).press(&[MP]);
-        for steps in [tekken(text), strive(text), granblue(text)] {
+        for steps in [tekken(text), strive(text), granblue(text), xko(text)] {
             let _ = judge(&steps, &play.entries, Some(play.t + 9000.0));
         }
     }
@@ -434,4 +461,100 @@ fn direcao_errada_no_comando_simples_diz_qual_era() {
     let texto = |s: &[Step], dir: u8| fails(s, &Play::new().dir(dir).press(&[MK, HP]), Break::Motion).to_string();
     assert_eq!(texto(&de("gran", "214H"), 6), "Direção errada: esperado ↓ ou ←, veio →.");
     assert_eq!(texto(&de("gran", "236H"), 6), "Direção errada: esperado •, veio →.");
+}
+
+#[test]
+fn xko_le_continuacoes_corrida_supers_e_agarrao() {
+    let s = xko("5L > 5M > 2S1~5M, 66M > 9jc > j.H > j.S1~S1 > Super1, OTG Ultimate");
+    assert_eq!(
+        labels(&s),
+        ["5L", "5M", "2S1", "5M", "66", "M", "9jc", "j.H", "j.S1", "S1", "Super1", "OTG", "Ultimate"]
+    );
+    assert_eq!(s[3].link, Link::Chain);
+    let unread: Vec<_> = s.iter().filter(|s| !s.verifiable).map(|s| s.label.as_str()).collect();
+    assert_eq!(unread, ["66", "9jc", "OTG"]);
+    assert_eq!(xko("4Throw")[0].buttons, "M+H");
+    assert_eq!(xko("M+H")[0].need.as_ref().unwrap().press, Press::Exactly(vec![MP, HP]));
+    assert_eq!(labels(&xko("2[S1]~M")), ["2[S1]", "M"]);
+}
+
+#[test]
+fn super_do_2xko_vale_com_qualquer_botao_de_ataque() {
+    let s = xko("Super1");
+    for b in [LP, MP, HP] {
+        ok(&s, &Play::new().press(&[LK, b]));
+    }
+    // sozinho é outro golpe, e com o outro especial é o Ultimate
+    for press in [&[LK][..], &[LK, MK], &[MK, LP]] {
+        assert!(!read(&s, &Play::new().press(press)).success, "{press:?}");
+    }
+    ok(&xko("Super2"), &Play::new().press(&[MK, HP]));
+    ok(&xko("Ultimate"), &Play::new().press(&[MK, LK]));
+    let why = fails(&xko("5M > Super1"), &Play::new().press(&[MP]).wait(12.0).press(&[LK]), Break::Button);
+    assert_eq!(why.to_string(), "Botão errado: esperado S1 com L, M ou H, veio S1.");
+}
+
+#[test]
+fn botao_segurado_recusa_o_toque_curto() {
+    let grava = |solta: Option<f64>| {
+        let mut r = Recorder::new(true);
+        r.set_layout(Layout::Xko);
+        r.feed(&InputEvent { t: 1000.0, control: Control::HP, down: true });
+        if let Some(t) = solta {
+            r.feed(&InputEvent { t, control: Control::HP, down: false });
+        }
+        r.entries().to_vec()
+    };
+    let s = xko("5[H]");
+    let v = judge(&s, &grava(Some(1060.0)), Some(1200.0));
+    assert_eq!(v.causes.last().cloned().flatten(), Some(Cause::Tapped));
+    assert!(judge(&s, &grava(Some(1400.0)), Some(1500.0)).success);
+    // ainda segurado: espera o tempo de um toque antes de dizer que valeu
+    assert!(!judge(&s, &grava(None), Some(1060.0)).done);
+    assert!(judge(&s, &grava(None), Some(1400.0)).success);
+    // soltar no meio é de propósito, e no golpe comum não importa
+    assert!(judge(&xko("5{H}"), &grava(Some(1060.0)), Some(1200.0)).success);
+    assert!(judge(&xko("5H"), &grava(Some(1060.0)), Some(1200.0)).success);
+}
+
+#[test]
+fn super_pulo_pede_baixo_e_cima() {
+    let s = xko("5H > sj > j.H");
+    let abre = || Play::new().press(&[HP]).wait(12.0);
+    ok(&s, &abre().dirs("29").wait(10.0).press(&[HP]));
+    // depois de um movimento que o app não vê, ele espera até o fim do tempo pelo golpe certo
+    let play = abre().dirs("9").wait(10.0).press(&[HP]);
+    let why = judge(&s, &play.entries, Some(play.t + 9000.0)).causes.last().cloned().flatten().unwrap();
+    assert!(why.to_string().contains("super pulo"), "{why}");
+    // o pulo comum não é conferido
+    ok(&xko("2H > 9jc > j.H"), &Play::new().dir(2).press(&[HP]).wait(12.0).press(&[HP]));
+}
+
+#[test]
+fn no_2xko_a_direcao_escolhe_o_golpe() {
+    ok(&xko("6S1"), &Play::new().dir(6).press(&[LK]));
+    assert_eq!(
+        fails(&xko("6S1"), &Play::new().press(&[LK]), Break::Motion),
+        Cause::Direction { expected: "6".into(), got: 5 }
+    );
+    assert_eq!(fails(&xko("5M"), &Play::new().dir(2).press(&[MP]), Break::Motion), Cause::Standing { held: '2' });
+    // no ar, a direção do pulo ainda está segurada
+    ok(&xko("j.6S2"), &Play::new().dir(9).press(&[MK]));
+    ok(&xko("j.H"), &Play::new().dir(9).press(&[HP]));
+    fails(&xko("j.2H"), &Play::new().dir(9).press(&[HP]), Break::Motion);
+}
+
+#[test]
+fn xko_sabe_quantas_barras_o_combo_gasta() {
+    use sf6_core::data::Resource;
+    use sf6_core::input::xko::resource;
+    for (input, gasta) in [
+        ("5M > 2H > 9jc > j.S1", Resource::Nenhum),
+        ("5M > Super1", Resource::Bar1),
+        ("5M > Super1 > dl.Super2", Resource::Bar2),
+        ("5M > Ultimate", Resource::Bar3),
+        ("5M > Super1, Ultimate", Resource::Bar3),
+    ] {
+        assert_eq!(resource(input), gasta, "{input}");
+    }
 }

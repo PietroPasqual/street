@@ -124,6 +124,26 @@ fn botoes_de_fabrica_do_granblue() {
 }
 
 #[test]
+fn botoes_de_fabrica_do_2xko() {
+    confere(
+        Layout::Xko,
+        false,
+        &[
+            ("L", "X", "□", "J"),
+            ("M", "Y", "△", "K"),
+            ("H", "B", "○", "L"),
+            ("S1", "LB", "L1", "M"),
+            ("S2", "RB", "R1", ","),
+            ("T", "A", "✕", "."),
+            ("dash", "RT", "R2", "Espaço"),
+            ("Super1", "LB+X", "L1+□", "M+J"),
+            ("Ultimate", "LB+RB", "L1+R1", "M+,"),
+            ("Throw", "Y+B", "△+○", "K+L"),
+        ],
+    );
+}
+
+#[test]
 fn botoes_de_fabrica_do_nexus() {
     // no teclado o jogo não publicou as teclas: ficam as letras
     confere(

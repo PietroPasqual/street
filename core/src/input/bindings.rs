@@ -173,6 +173,16 @@ pub fn default_bindings_for(layout: Layout) -> Bindings {
             (Control::Parry, vec![]),
             (Control::Impact, vec![]),
         ],
+        Layout::Xko => [
+            (Control::LP, vec![key("KeyJ"), btn(2)]),
+            (Control::MP, vec![key("KeyK"), btn(3)]),
+            (Control::HP, vec![key("KeyL"), btn(1)]),
+            (Control::LK, vec![key("KeyM"), btn(4)]),
+            (Control::MK, vec![key("Comma"), btn(5)]),
+            (Control::HK, vec![key("Period"), btn(0)]),
+            (Control::Parry, vec![key("KeyU"), btn(6)]),
+            (Control::Impact, vec![]),
+        ],
         _ => [
             (Control::LP, vec![key("KeyJ"), btn(2)]),
             (Control::LK, vec![key("KeyU"), btn(0)]),
@@ -393,6 +403,8 @@ fn key_name(code: &str) -> Option<&'static str> {
         "Tab" => "Tab",
         // no teclado brasileiro, o Ç
         "Semicolon" => "Ç / ;",
+        "Comma" => ",",
+        "Period" => ".",
         "Backspace" => "Backspace",
         "CapsLock" => "Caps Lock",
         "ArrowUp" => "Seta ↑",

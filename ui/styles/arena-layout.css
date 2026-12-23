@@ -630,7 +630,7 @@ button.game:hover .game__art { filter: brightness(1.14); }
 .filters:is(.training__pick, .sheet__form, .fight-review__form) > :is(label, .field) { flex: 1 1 11rem; max-width: 20rem; }
 /* o nome do combo é o mais comprido da linha */
 .filters.training__pick > .training__combo { flex: 2 1 18.5rem; max-width: 26rem; }
-.filters.training__pick > label:has(> .fighters) { flex-basis: 12.5rem; }
+.filters.training__pick > label:has(> .fighters) { flex-basis: 13.25rem; }
 .filters.training__pick > label:has(> .fighters) + label { flex-basis: 9.5rem; }
 /* o golpe vem com o número dele, que é o que decide */
 @media (min-width: 34rem) { .filters > .lab__chosen { grid-column: span 2; } }

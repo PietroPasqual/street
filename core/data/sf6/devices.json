@@ -444,7 +444,7 @@
   }
  ],
  "upcoming": {
-  "checked": "17 de dezembro de 2026",
+  "checked": "23 de dezembro de 2026",
   "items": [
    {
     "title": "Tifa (Final Fantasy VII)",
@@ -455,11 +455,6 @@
     "title": "Bosch",
     "when": "Primavera de 2027 (Hemisfério Norte)",
     "text": "O segundo protagonista do World Tour fecha o Ano 4. Ainda sem data exata."
-   },
-   {
-    "title": "Yasmine e Arjun",
-    "when": "Já lançados (agosto e outubro de 2026)",
-    "text": "Os dois primeiros lutadores do Ano 4 já estão no jogo, mas ainda não têm combos no Hit Confirm."
    }
   ],
   "note": "Lutador novo costuma vir junto com patch de balanceamento. Patches mudam dano, frames e rotas: depois de uma atualização, um combo deste guia pode deixar de sair ou dar menos dano. Os anúncios oficiais saem no site e nas redes da Capcom."

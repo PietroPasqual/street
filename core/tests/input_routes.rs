@@ -95,7 +95,7 @@ fn perform(step: &Step, play: Play) -> Play {
 
 #[test]
 fn todo_combo_do_tekken_e_do_strive_e_lido_e_da_para_acertar() {
-    for (game, layout, total) in [("tekken8", Layout::Tekken, 483), ("ggst", Layout::Strive, 367)] {
+    for (game, layout, total) in [("tekken8", Layout::Tekken, 483), ("ggst", Layout::Strive, 369)] {
         let mut seen = 0;
         for c in content_for(game).characters() {
             for combo in &c.combos {

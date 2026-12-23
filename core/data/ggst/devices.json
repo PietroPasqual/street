@@ -21,11 +21,11 @@
       "more": [
         { "title": "Ações de mais de uma tecla", "layout": [
           { "key": "J + U + I", "action": "Roman Cancel (três ataques, sem o D)" },
-          { "key": "L + J", "action": "Burst (D e outro ataque)" },
+          { "key": "L + I ou L + O", "action": "Burst (D + S ou D + H, com a barra de Burst cheia)" },
           { "key": "A + J + U", "action": "Faultless Defense (trás e dois ataques, sem o D)" },
           { "key": "D + L ou A + L", "action": "Agarrão (de perto)" },
-          { "key": "S, D + L", "action": "Wild Assault (236D)" },
-          { "key": "S, A + L", "action": "Deflect Shield (214D)" }
+          { "key": "A + L + J ou A + L + U", "action": "Deflect Shield (trás + D + P ou K; gasta 50% do Burst)" },
+          { "key": "D + L", "action": "Counter Blitz (6D na câmera lenta de um Counter Hit; gasta 50% do Burst)" }
         ] }
       ],
       "settings": [
@@ -58,11 +58,11 @@
       "more": [
         { "title": "Ações de mais de um botão", "layout": [
           { "key": "X + A + Y / □ + ✕ + △", "action": "Roman Cancel (três ataques, sem o D)" },
-          { "key": "RB + X / R1 + □", "action": "Burst (D e outro ataque)" },
+          { "key": "RB + Y ou RB + B / R1 + △ ou R1 + ○", "action": "Burst (D + S ou D + H, com a barra de Burst cheia)" },
           { "key": "← + X + A / ← + □ + ✕", "action": "Faultless Defense (trás e dois ataques, sem o D)" },
           { "key": "→ ou ← + RB / R1", "action": "Agarrão (de perto)" },
-          { "key": "↓↘→ + RB / R1", "action": "Wild Assault (236D)" },
-          { "key": "↓↙← + RB / R1", "action": "Deflect Shield (214D)" }
+          { "key": "← + RB + X ou A / ← + R1 + □ ou ✕", "action": "Deflect Shield (trás + D + P ou K; gasta 50% do Burst)" },
+          { "key": "→ + RB / R1", "action": "Counter Blitz (6D na câmera lenta de um Counter Hit; gasta 50% do Burst)" }
         ] },
         { "title": "No controle NEXUS", "layout": [
           { "key": "X / □", "action": "L (leve)" },
@@ -160,7 +160,9 @@
     { "term": "AA", "meaning": "Anti-aéreo: o combo começa acertando o rival que veio pulando." },
     { "term": "RC (YRC, PRC, RRC)", "meaning": "Roman Cancel: três botões de ataque juntos (no NEXUS: L+M ou atalho), gasta 50% da Tensão. Amarelo, roxo ou vermelho conforme o momento em que sai." },
     { "term": "FD", "meaning": "Faultless Defense: defender apertando dois botões; empurra mais o rival e gasta Tensão." },
-    { "term": "Burst", "meaning": "D + outro botão com a barra de Burst cheia: afasta o rival e quebra combos." },
+    { "term": "Burst", "meaning": "D + S ou D + H com a barra de Burst cheia: afasta o rival e quebra combos." },
+    { "term": "Deflect Shield", "meaning": "Trás + D + P ou trás + D + K: defesa que empurra o rival para longe. Desde a 2.04 dá para pôr num botão só, em Button Settings. Gasta 50% da barra de Burst." },
+    { "term": "Counter Blitz", "meaning": "6D durante a câmera lenta de um Counter Hit médio ou grande de golpe normal, para continuar o combo. Gasta 50% da barra de Burst." },
     { "term": "CH / CL", "meaning": "CH = Counter Hit (acertar o rival no meio de um golpe dele). CL = Clean Hit, versão mais forte de alguns golpes." },
     { "term": "Wall break", "meaning": "Levar o rival contra a parede até ela quebrar: troca de tela e dá vantagem (Positive Bonus) a quem quebrou." },
     { "term": "WS", "meaning": "Wall Stick: o golpe gruda o rival na parede. Marca o ponto da rota em que a parede começa a quebrar." }

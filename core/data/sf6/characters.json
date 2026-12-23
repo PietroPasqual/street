@@ -237,7 +237,7 @@
     "input": "PC 214PP, 4HP > 214KK, PC DR 2MP > DRC, 2HP > 236HK, 623HP > 236236K",
     "difficulty": 3,
     "resource": "super",
-    "damage": 6704,
+    "damage": 5567,
     "situation": "canto",
     "when": "Rival no canto, ao punir com Drive e Super cheios: a rota de mais dano.",
     "tip": "Rota longa: treine em partes antes de usar em partida.",
@@ -342,7 +342,7 @@
     "when": "De longe: se a rasteira acertar, o Hadoken sai junto e afasta o rival.",
     "tip": "Mesmo princípio do Ryu: cancele a rasteira no projétil.",
     "review": true,
-    "modern_input": "2M > SP"
+    "modern_input": "2M > 3SP"
    },
    {
     "id": "ken-juggle-com-2hp",
@@ -365,11 +365,10 @@
     "difficulty": 2,
     "resource": "nenhum",
     "damage": 1560,
-    "modern_damage": 1560,
     "situation": "confirmacao",
     "when": "De média distância: o 5MK alcança longe e dá tempo de ver se acertou.",
     "tip": "Só aperte MK e HK se o primeiro chute acertar.",
-    "modern_input": "5M ~ M ~ M"
+    "modern_missing": ["5MK"]
    },
    {
     "id": "ken-2hp-com-od-dragonlash",
@@ -409,7 +408,7 @@
     "situation": "punicao",
     "when": "Quando o seu Drive Impact pega o rival no meio de um golpe (Punish Counter).",
     "tip": "Pule reto, acerte o j.HK e atrase o 6HK do Jinrai em 3 frames.",
-    "modern_input": "PC DI, 8 j.H, Auto+2SP ~ dl.SP, M+H ~ 6SP"
+    "modern_input": "PC DI, 8 j.H, Auto+SP ~ dl.SP, M+H ~ 6SP"
    },
    {
     "id": "ken-leves-com-shoryuken",
@@ -435,7 +434,7 @@
     "situation": "confirmacao",
     "when": "Quando o 5MP acerta, de preferência perto do canto.",
     "tip": "Dá mais dano que a corrida com Shoryuken e não gasta Drive.",
-    "modern_input": "Auto+M > 214L, 6SP"
+    "modern_input": "5M > 214L, 6SP"
    },
    {
     "id": "ken-5mp-com-corrida-od",
@@ -448,7 +447,7 @@
     "situation": "confirmacao",
     "when": "Quando o 5MP acerta: corra com a corrida OD e termine no Shoryuken.",
     "tip": "Mais difícil de confirmar que o 5MP~HP, mas dá mais dano.",
-    "modern_input": "Auto+M > M+H~6SP"
+    "modern_input": "5M > M+H~6SP"
    },
    {
     "id": "ken-jinrai-medio-perto-do-canto",
@@ -461,7 +460,7 @@
     "situation": "canto",
     "when": "Perto do canto, quando o 5MP~HP acerta.",
     "tip": "Funciona mais longe do canto que a versão leve, com execução mais apertada.",
-    "modern_input": "Auto+M~M > 2SP~SP, 623H"
+    "modern_input": "5M~M > SP~SP, 623H"
    },
    {
     "id": "ken-jinrai-od-com-corrida",
@@ -474,7 +473,7 @@
     "situation": "confirmacao",
     "when": "Quando o 5MP~HP acerta e há Drive: muito dano no meio da tela.",
     "tip": "A janela do 6HK atrasado é de 3 frames; se errar, o Shoryuken final erra.",
-    "modern_input": "Auto+M~M > Auto+2SP~dl.SP, M+H~6SP"
+    "modern_input": "5M~M > Auto+SP~dl.SP, M+H~6SP"
    },
    {
     "id": "ken-drive-impact-no-canto-com-super",
@@ -487,7 +486,7 @@
     "situation": "canto",
     "when": "Rival grudado na parede depois do Drive Impact, com Drive e Super de nível 1.",
     "tip": "Os atrasos são tranquilos, mas são muitos: é fácil se perder.",
-    "modern_input": "DI, 2H > Auto+2SP~dl.SP, Auto+2SP~dl.SP, M+H~6SP > 2SP+H"
+    "modern_input": "DI, 2H > Auto+SP~dl.SP, Auto+SP~dl.SP, M+H~6SP > 2SP+H"
    }
   ],
   "patch": "Temporada 4 (17/12/2026)"
@@ -3646,7 +3645,7 @@
     "input": "2MP > 214PP > 236236K",
     "difficulty": 2,
     "resource": "super",
-    "damage": 4400,
+    "damage": 3600,
     "situation": "confirmacao",
     "when": "Quando o 2MP acerta de longe e o Super 2 está cheio.",
     "tip": "Ótimo retorno para um golpe de alcance.",
@@ -6356,6 +6355,494 @@
     "when": "Quando o 6HP acerta, com Drive e o Super 3 cheios: dano enorme.",
     "tip": "Atrase o segundo 2HP depois do Drive Rush.",
     "modern_input": "6H > Auto+j.SP, 6H > Auto+j.SP, DR 2H, DR dl.2H > 2SP > 2SP+H"
+   }
+  ],
+  "review": true,
+  "patch": "Temporada 4 (17/12/2026)"
+ },
+ {
+  "id": "yasmine",
+  "name": "Yasmine",
+  "archetype": "Pressão com karambit",
+  "difficulty": 2,
+  "color": "#e84393",
+  "release": "Ano 4",
+  "summary": "Luta com um karambit e fica mais forte no Bayani Mode, que ela ganha ao acertar os especiais.",
+  "strengths": [
+   "Dano alto com Bayani Mode",
+   "Pressão com Drive Rush e bumerangue",
+   "Troca de lado no ar com Mukha ng Langit"
+  ],
+  "weaknesses": [
+   "Precisa acertar para ganhar o Bayani Mode",
+   "Muito punível se o Alon ou o Lipad for defendido"
+  ],
+  "specials": [
+   {
+    "name": "Daloy ng Tubig",
+    "input": "236P",
+    "note": "Aperte 6P em seguida para o Alon."
+   },
+   {
+    "name": "Talim ng Hangin",
+    "input": "214P",
+    "note": "Liga o Bayani Mode quando acerta. O 214LP é só uma finta."
+   },
+   {
+    "name": "Mukha ng Langit",
+    "input": "236K",
+    "note": "No ar, K cai na frente e P cruza para trás do rival."
+   },
+   {
+    "name": "Lipad ng Agila",
+    "input": "623K",
+    "note": "Antiaéreo; o 623KK é invencível."
+   },
+   {
+    "name": "Pangil sa Likuran",
+    "input": "22P",
+    "note": "Bumerangue: acerta na ida e na volta."
+   }
+  ],
+  "supers": [
+   {
+    "name": "Hiwa ng Kalangitan (SA1)",
+    "input": "236236K"
+   },
+   {
+    "name": "Nakatagong Lakas (SA2)",
+    "input": "214214P"
+   },
+   {
+    "name": "Pamumukadkad ng Sampaguita (SA3)",
+    "input": "236236P"
+   }
+  ],
+  "keyMoves": [
+   {
+    "name": "Soco médio agachado",
+    "input": "2MP",
+    "note": "Começa quase todas as rotas."
+   },
+   {
+    "name": "Soco forte em pé",
+    "input": "5HP",
+    "note": "Três acertos; o especial sai no segundo."
+   },
+   {
+    "name": "Talim ng Hangin forte",
+    "input": "214HP",
+    "note": "Fica com 1 frame de vantagem se for defendido."
+   }
+  ],
+  "gamePlan": [
+   "Acerte Alon ou Talim para ligar o Bayani Mode.",
+   "Com o Bayani Mode ligado, procure um 2MP: o Alon forte levanta o rival.",
+   "No canto, termine com o bumerangue (22P) e ataque quem levanta."
+  ],
+  "combos": [
+   {
+    "id": "yasmine-leves-em-alon",
+    "name": "Leves em Alon",
+    "input": "2LP, 5LP~LP > 236MP~6P",
+    "difficulty": 1,
+    "resource": "nenhum",
+    "damage": 1360,
+    "modern_damage": 1312,
+    "situation": "confirmacao",
+    "when": "Quando um golpe leve acerta de perto.",
+    "tip": "Liga o Bayani Mode e dá tempo de um dash para continuar atacando.",
+    "modern_input": "2L~5L~5L > SP~6L"
+   },
+   {
+    "id": "yasmine-2mp-em-alon",
+    "name": "2MP em Alon",
+    "input": "2MP > 236HP~6P",
+    "difficulty": 1,
+    "resource": "nenhum",
+    "damage": 1480,
+    "modern_damage": 1480,
+    "situation": "confirmacao",
+    "when": "Quando o 2MP acerta e você quer guardar Drive.",
+    "tip": "Derruba, liga o Bayani Mode e dá tempo de dois dashes.",
+    "modern_input": "Auto+M > 236H~6L"
+   },
+   {
+    "id": "yasmine-pulo-em-alon",
+    "name": "Pulo em Alon",
+    "input": "j.HP, 2HP > 236HP~6P",
+    "difficulty": 1,
+    "resource": "nenhum",
+    "damage": 2340,
+    "modern_damage": 2340,
+    "situation": "pulo",
+    "when": "Quando o pulo com soco forte acerta o rival no chão.",
+    "tip": "Acerte o j.HP baixo para o 2HP ligar.",
+    "modern_input": "Auto+j.H, 2H > 236H~6L"
+   },
+   {
+    "id": "yasmine-drive-impact-no-meio-da-tela",
+    "name": "Drive Impact no meio da tela",
+    "input": "PC DI, 214HP, 5HP > 623HK",
+    "difficulty": 1,
+    "resource": "drive",
+    "damage": 3120,
+    "modern_damage": 3120,
+    "situation": "punicao",
+    "when": "Drive Impact em Punish Counter: o rival cai de joelhos.",
+    "tip": "Cancele o 5HP no segundo acerto.",
+    "modern_input": "PC DI, 214H, Auto+H > 623H"
+   },
+   {
+    "id": "yasmine-2mp-em-talim-od",
+    "name": "2MP em Talim OD",
+    "input": "2MP > 214PP, 5HP > 623HK",
+    "difficulty": 2,
+    "resource": "drive",
+    "damage": 2790,
+    "modern_damage": 2630,
+    "situation": "confirmacao",
+    "when": "Quando o 2MP acerta e você quer mais dano gastando duas barras de Drive.",
+    "tip": "Cancele o 5HP no segundo acerto.",
+    "modern_input": "Auto+M > Auto+4SP, Auto+H > 623H"
+   },
+   {
+    "id": "yasmine-punicao-forte",
+    "name": "Punição forte",
+    "input": "PC 5HP, 2MP > 214PP, 5HP > 623HK",
+    "difficulty": 2,
+    "resource": "drive",
+    "damage": 3520,
+    "modern_damage": 3392,
+    "situation": "punicao",
+    "when": "Rival errou um golpe invencível (DP) ou outro golpe bem punível.",
+    "tip": "Deixe o primeiro 5HP dar os três acertos; cancele só o segundo.",
+    "modern_input": "PC Auto+H, Auto+M > Auto+4SP, Auto+H > 623H"
+   },
+   {
+    "id": "yasmine-counter-hit-no-5lk",
+    "name": "Counter hit no 5LK",
+    "input": "CH 5LK > 214PP, 5HP > 623HK",
+    "difficulty": 2,
+    "resource": "drive",
+    "damage": 2200,
+    "modern_damage": 2072,
+    "situation": "counter",
+    "when": "Quando o 5LK, que tem bom alcance, pega o rival apertando botão.",
+    "tip": "Só liga em Counter Hit ou Punish Counter, desde a versão 2.0510.",
+    "modern_input": "CH 5L > Auto+4SP, Auto+H > 623H"
+   },
+   {
+    "id": "yasmine-2mk-com-drive-rush",
+    "name": "2MK com Drive Rush",
+    "input": "2MK > DRC, 2MP, 2HP > 236HP~6P",
+    "difficulty": 2,
+    "resource": "drive",
+    "damage": 1836,
+    "modern_damage": 1836,
+    "situation": "confirmacao",
+    "when": "Quando a rasteira média (2MK) acerta: o rival estava defendendo em pé.",
+    "tip": "Termina derrubando, com tempo de dois dashes.",
+    "modern_input": "2M > DRC, Auto+M, 2H > 236H~6L"
+   },
+   {
+    "id": "yasmine-soco-medio-no-canto",
+    "name": "Soco médio no canto",
+    "input": "5MP~MP > 214MP, 5HP > 623LK",
+    "difficulty": 2,
+    "resource": "nenhum",
+    "damage": 2630,
+    "modern_damage": 2376,
+    "position": "canto",
+    "situation": "canto",
+    "when": "Rival no canto e o 5MP acertou: não gasta nada.",
+    "tip": "O 214MP liga depois do 5MP~MP desde a versão 2.0510. Cancele o 5HP no segundo acerto.",
+    "modern_input": "5M~M > 4SP, Auto+H > 6SP"
+   },
+   {
+    "id": "yasmine-rota-do-bayani-mode",
+    "name": "Rota do Bayani Mode",
+    "input": "2MP > 236HP~6P, DR 2MP > 214HP, 5HP > 623HK",
+    "difficulty": 3,
+    "resource": "drive",
+    "damage": 3220,
+    "modern_damage": 3220,
+    "situation": "confirmacao",
+    "when": "Com o Bayani Mode já ligado: o Alon forte levanta o rival e o Drive Rush alcança.",
+    "tip": "Sem o Bayani Mode o Alon só derruba: pare nele. O 214HP liga o modo de novo.",
+    "modern_input": "Auto+M > 236H~6L, DR Auto+M > 214H, Auto+H > 623H"
+   },
+   {
+    "id": "yasmine-talim-depois-do-super-2",
+    "name": "Talim depois do Super 2",
+    "input": "2MP > 236PP~6P > SA2, 214HP, 5HP > 623HK",
+    "difficulty": 3,
+    "resource": "super",
+    "situation": "confirmacao",
+    "when": "Quando o 2MP acerta e há duas barras de Super.",
+    "tip": "O Super 2 deixa o Bayani Mode ligado por um tempo. Cancele o 5HP no segundo acerto.",
+    "modern_input": "Auto+M > Auto+SP~6L > 4SP+H, 214H, Auto+H > 623H"
+   },
+   {
+    "id": "yasmine-punicao-com-super-3",
+    "name": "Punição com Super 3",
+    "input": "PC 5HP, 2MP > 214PP, 5HP > 236PP~6P > SA3",
+    "difficulty": 3,
+    "resource": "super",
+    "damage": 5880,
+    "modern_damage": 5304,
+    "situation": "punicao",
+    "when": "Punição para fechar o round: gasta quatro barras de Drive e o Super 3.",
+    "tip": "O 214PP liga o Bayani Mode, e por isso o Alon sai na versão forte.",
+    "modern_input": "PC Auto+H, Auto+M > Auto+4SP, Auto+H > Auto+SP~6L > 2SP+H"
+   }
+  ],
+  "review": true,
+  "patch": "Temporada 4 (17/12/2026)"
+ },
+ {
+  "id": "arjun",
+  "name": "Arjun",
+  "archetype": "Peso pesado",
+  "difficulty": 2,
+  "color": "#c0622d",
+  "release": "Ano 4",
+  "summary": "Lento e forte: levanta pilares de pedra e tira vida recuperável até de quem defende.",
+  "strengths": [
+   "Dano alto por acerto",
+   "Golpes de longo alcance",
+   "Pilar de pedra que pressiona quem levanta"
+  ],
+  "weaknesses": [
+   "Anda devagar",
+   "Não tem especial invencível: só os Supers",
+   "Os golpes fortes demoram a sair"
+  ],
+  "specials": [
+   {
+    "name": "Arm of Justice",
+    "input": "236P",
+    "note": "Aperte 6P em seguida para o segundo soco."
+   },
+   {
+    "name": "Cruel Shoulder",
+    "input": "623P",
+    "note": "Se encostar no pilar, vira o Justice Beyond."
+   },
+   {
+    "name": "Breathing Ring",
+    "input": "236K",
+    "note": "Aperte 6P em seguida para a onda de choque."
+   },
+   {
+    "name": "Divine Pillar",
+    "input": "214K",
+    "note": "Segure o botão para o pilar subir mais tarde."
+   },
+   {
+    "name": "Ghastly Interrogation",
+    "input": "63214P",
+    "note": "Agarrão: tira mais de quem está com vida recuperável."
+   },
+   {
+    "name": "Indomitable Defense",
+    "input": "22HK",
+    "note": "Aguenta golpes; aperte P para o Moral Breakdown."
+   }
+  ],
+  "supers": [
+   {
+    "name": "Howling Destruction (SA1)",
+    "input": "236236K"
+   },
+   {
+    "name": "Instant Oblivion (SA2)",
+    "input": "214214P"
+   },
+   {
+    "name": "Yaksha's Order (SA3)",
+    "input": "236236P"
+   }
+  ],
+  "keyMoves": [
+   {
+    "name": "Soco leve em pé",
+    "input": "5LP",
+    "note": "Fica com 1 frame de vantagem se for defendido."
+   },
+   {
+    "name": "Soco médio em pé",
+    "input": "5MP",
+    "note": "Longo; cancele em Arm of Justice."
+   },
+   {
+    "name": "Chute forte em pé",
+    "input": "5HK",
+    "note": "Antiaéreo e começo das punições."
+   }
+  ],
+  "gamePlan": [
+   "Faça o rival defender o Arm of Justice para deixar vida recuperável.",
+   "Derrubou? Levante o pilar (214K) e ataque quem levanta.",
+   "Com vida recuperável no rival, procure o agarrão (63214P)."
+  ],
+  "combos": [
+   {
+    "id": "arjun-leves-em-arm-of-justice",
+    "name": "Leves em Arm of Justice",
+    "input": "5LP > 2LP > 236LP",
+    "difficulty": 1,
+    "resource": "nenhum",
+    "damage": 1100,
+    "modern_damage": 988,
+    "situation": "confirmacao",
+    "when": "Quando um golpe leve acerta de perto.",
+    "tip": "Pare no 236LP: o 6P em seguida nem sempre liga.",
+    "modern_input": "5L > 2L > SP"
+   },
+   {
+    "id": "arjun-pulo-em-cruel-shoulder",
+    "name": "Pulo em Cruel Shoulder",
+    "input": "j.HP, 2HP > 623MP",
+    "difficulty": 1,
+    "resource": "nenhum",
+    "damage": 2480,
+    "modern_damage": 2304,
+    "situation": "pulo",
+    "when": "Quando o pulo com soco forte acerta, até por trás do rival.",
+    "tip": "Derruba com tempo de levantar o pilar.",
+    "modern_input": "Auto+j.H, 2H > 6SP"
+   },
+   {
+    "id": "arjun-sequencia-de-soco-forte",
+    "name": "Sequência de soco forte",
+    "input": "5HP~HP~HK",
+    "difficulty": 1,
+    "resource": "nenhum",
+    "damage": 1600,
+    "modern_damage": 1600,
+    "situation": "confirmacao",
+    "when": "Quando o 5HP acerta de longe: não pede comando nenhum.",
+    "tip": "A corrida do fim deixa você perto e agindo primeiro.",
+    "modern_input": "Auto+H~H~6H"
+   },
+   {
+    "id": "arjun-drive-impact-no-meio-da-tela",
+    "name": "Drive Impact no meio da tela",
+    "input": "PC DI, 2HP > 236MP~6P",
+    "difficulty": 1,
+    "resource": "drive",
+    "damage": 2710,
+    "modern_damage": 2710,
+    "situation": "punicao",
+    "when": "Drive Impact em Punish Counter: o rival cai de joelhos.",
+    "tip": "Acerte o 2HP antes de o rival terminar de cair.",
+    "modern_input": "PC DI, 2H > 236M~6L"
+   },
+   {
+    "id": "arjun-drive-rush-com-2hp",
+    "name": "Drive Rush com 2HP",
+    "input": "5MK > DRC, 2HP > 236HP~6P",
+    "difficulty": 2,
+    "resource": "drive",
+    "damage": 2532,
+    "modern_damage": 2532,
+    "situation": "confirmacao",
+    "when": "Quando o 5MK acerta. Também sai do 5MP, que alcança mais longe.",
+    "tip": "É a rota principal: gasta três barras de Drive e derruba.",
+    "modern_input": "5M > DRC, 2H > 236H~6L"
+   },
+   {
+    "id": "arjun-punicao-sem-drive",
+    "name": "Punição sem Drive",
+    "input": "PC 5HK, 66 2HK > 236MP~6P",
+    "difficulty": 2,
+    "resource": "nenhum",
+    "damage": 2870,
+    "modern_damage": 2870,
+    "situation": "punicao",
+    "when": "Rival errou um golpe invencível (DP) e você quer guardar Drive.",
+    "tip": "Dê um dash para frente antes do 2HK.",
+    "modern_input": "PC 5H, 66 3H > 236M~6L"
+   },
+   {
+    "id": "arjun-counter-hit-no-2lp",
+    "name": "Counter hit no 2LP",
+    "input": "CH 2LP, 5MK > 623LP",
+    "difficulty": 2,
+    "resource": "nenhum",
+    "damage": 1620,
+    "modern_damage": 1620,
+    "situation": "counter",
+    "when": "Quando o 2LP pega o rival apertando botão.",
+    "tip": "Só liga em Counter Hit ou Punish Counter. Pune golpes de -5.",
+    "modern_input": "CH 2L, 5M > 623L"
+   },
+   {
+    "id": "arjun-5mp-com-super-2",
+    "name": "5MP com Super 2",
+    "input": "5MP > 236PP~6P > SA2",
+    "difficulty": 2,
+    "resource": "super",
+    "damage": 4290,
+    "modern_damage": 3700,
+    "situation": "confirmacao",
+    "when": "Para fechar o round com duas barras de Drive e o Super 2.",
+    "tip": "Aperte o 6P sempre: na versão OD ele liga.",
+    "modern_input": "Auto+M > Auto+SP~6L > 4SP+H"
+   },
+   {
+    "id": "arjun-punicao-com-divine-pillar",
+    "name": "Punição com Divine Pillar",
+    "input": "PC 5HK, DR 2HP > 214KK, 623HP, 22HK~P",
+    "difficulty": 3,
+    "resource": "drive",
+    "damage": 4174,
+    "modern_damage": 3956,
+    "situation": "punicao",
+    "when": "Rival errou um golpe invencível (DP) longe do canto: a punição de mais dano sem Super.",
+    "tip": "O pilar segura o rival no ar: não corra. O 623HP rápido troca de lado.",
+    "modern_input": "PC 5H, DR 2H > Auto+2SP, 623H, 22H~L"
+   },
+   {
+    "id": "arjun-punicao-com-pilar-no-canto",
+    "name": "Punição com pilar no canto",
+    "input": "PC 5HK~[HP] > 214KK, 623HP, 22HK~P",
+    "difficulty": 3,
+    "resource": "drive",
+    "damage": 4480,
+    "modern_damage": 4256,
+    "position": "canto",
+    "situation": "canto",
+    "when": "Punição perto do canto: o soco segurado joga o rival na parede.",
+    "tip": "Segure o HP até o fim. O Super entra depois do último golpe.",
+    "modern_input": "PC 5H~[H] > Auto+2SP, 623H, 22H~L"
+   },
+   {
+    "id": "arjun-drive-rush-com-super-3",
+    "name": "Drive Rush com Super 3",
+    "input": "5MK > DRC, 2HP > 236HP~6P > SA3",
+    "difficulty": 3,
+    "resource": "super",
+    "damage": 4532,
+    "modern_damage": 4132,
+    "situation": "confirmacao",
+    "when": "Para fechar o round com três barras de Drive e o Super 3.",
+    "tip": "Cancele o segundo soco do Arm of Justice direto no Super.",
+    "modern_input": "5M > DRC, 2H > 236H~6L > 2SP+H"
+   },
+   {
+    "id": "arjun-drive-impact-com-divine-pillar",
+    "name": "Drive Impact com Divine Pillar",
+    "input": "PC DI, 66 2HK > 214KK, 623HP, 22HK~P",
+    "difficulty": 3,
+    "resource": "drive",
+    "damage": 3650,
+    "modern_damage": 3458,
+    "situation": "punicao",
+    "when": "Drive Impact em Punish Counter com duas barras de Drive sobrando.",
+    "tip": "Ande ou dê um dash curto antes do 2HK, que precisa pegar o rival caindo.",
+    "modern_input": "PC DI, 66 3H > Auto+2SP, 623H, 22H~L"
    }
   ],
   "review": true,

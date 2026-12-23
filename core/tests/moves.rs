@@ -137,7 +137,9 @@ fn okizeme_acerta_exatamente_na_levantada() {
 fn mudancas_do_patch_dizem_como_era() {
     let m = mv("lily", "2MP");
     assert_eq!((m.get(Field::Startup), m.changed[&Field::Startup].as_str()), ("7", "8"));
-    assert_eq!(changed_moves("ryu").count(), 0);
+    // da nota oficial, antes da wiki
+    let ryu: Vec<_> = changed_moves("ryu").map(|m| m.input.as_str()).collect();
+    assert_eq!(ryu, ["5HP", "5HK", "5HP~HK"]);
     for c in characters() {
         for m in changed_moves(&c.id) {
             assert!(m.changed.iter().all(|(f, old)| m.get(*f) != old), "{} {}", c.id, m.input);
@@ -156,10 +158,27 @@ fn quiz_separa_plus_safe_e_punivel() {
     assert_eq!([5, 1, 0, -3, -4, -30].map(OnBlock::of), [Plus, Plus, Safe, Safe, Punishable, Punishable]);
     // o corte só vale enquanto o golpe mais rápido do jogo começar em 4 frames
     for c in characters() {
-        // a exceção: o Sun Veil OD da Ingrid já nasce ativo
-        let fast: &[&str] = if c.id == "ingrid" { &["22KK"] } else { &[] };
-        assert_eq!(inputs(&punishers(&c.id, 3)), fast, "{}", c.id);
+        assert!(punishers(&c.id, 3).is_empty(), "{}", c.id);
     }
+}
+
+/// Estas posturas só batem se o rival atacar: não punem um golpe que ele já terminou.
+#[test]
+fn postura_de_contra_ataque_nao_pune() {
+    for (id, posturas) in
+        [("arjun", &["22HK"][..]), ("ingrid", &["22K", "22KK"]), ("marisa", &["214K", "214KK"]), ("zangief", &["22HK"])]
+    {
+        let pune = inputs(&punishers(id, 20));
+        assert!(!pune.is_empty(), "{id}");
+        for p in posturas {
+            assert!(
+                sf6_core::moves::fighter(id).unwrap().moves.iter().any(|m| m.input == *p),
+                "{id} {p} sumiu da tabela"
+            );
+            assert!(!pune.iter().any(|m| m == p), "{id} {p}");
+        }
+    }
+    assert!(inputs(&punishers("chun-li", 20)).iter().any(|m| *m == "22HK"), "o 22HK da Chun-Li é um golpe comum");
 }
 
 #[test]

@@ -130,7 +130,7 @@ fn cada_jogo_tem_seu_conteudo() {
     assert!(ggst().get_character("sol").is_some());
     assert!(ggst().get_character("ryu").is_none());
     assert!(content_for("sf6").get_character("sol").is_none());
-    assert_eq!(content_for("sf6").characters().len(), 30);
+    assert_eq!(content_for("sf6").characters().len(), 32);
     assert_eq!(content_for("sf6").all_combos().len(), all_combos().len());
 }
 
@@ -333,7 +333,7 @@ fn assert_escada(ch: &Character) {
 #[test]
 fn escada_completa_do_sf6() {
     let content = content_for("sf6");
-    assert_eq!(content.characters().len(), 30);
+    assert_eq!(content.characters().len(), 32);
     for ch in content.characters() {
         assert_escada(ch);
     }
@@ -585,7 +585,7 @@ fn sem_versao_no_controle_o_combo_diz_por_que_e_fica_no_classico() {
     assert_eq!((com.input_for(Modern), com.is_modern_in(Modern), com.is_modern_in(Classic)), ("6H > SP", true, false));
     assert_eq!(com.modern_gap("Moderno"), None);
     let sem = characters().iter().flat_map(|c| &c.combos).filter(|c| !c.modern_missing.is_empty()).collect::<Vec<_>>();
-    assert_eq!(sem.len(), 53);
+    assert_eq!(sem.len(), 54);
     for c in &sem {
         assert_eq!(c.input_for(Modern), c.input);
         assert!(!c.is_modern_in(Modern));

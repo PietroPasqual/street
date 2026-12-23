@@ -221,6 +221,64 @@ for (const jogo of ['sf6', 'tekken8', 'ggst']) {
     }
   });
 
+  semJogo(`toda opção cabe no campo fechado, antes da seta (${jogo})`, async ({ page }) => {
+    await page.addInitScript((jogo) => localStorage.setItem('hitconfirm:jogo', jogo), jogo);
+    await page.goto('/');
+    const larguras = [720, 901, 1280, 1536, 1920];
+    const cabem = async (onde: string) => {
+      for (const width of larguras) {
+        await page.setViewportSize({ width, height: 800 });
+        const cortadas = await page.locator('main select:visible').evaluateAll((listas: HTMLSelectElement[]) =>
+          listas.flatMap((l) => {
+            const s = getComputedStyle(l);
+            if (s.whiteSpace !== 'nowrap') return [];
+            const letra = document.createElement('canvas').getContext('2d')!;
+            letra.font = `${s.fontWeight} ${s.fontSize} ${s.fontFamily}`;
+            const seta = 2.3 * parseFloat(getComputedStyle(document.documentElement).fontSize);
+            const lugar = l.clientWidth - parseFloat(s.paddingLeft) - seta;
+            return [...l.options].map((o) => o.textContent!.trim()).filter((nome) => letra.measureText(nome).width > lugar);
+          }),
+        );
+        expect(cortadas, `${onde} em ${width}px`).toEqual([]);
+      }
+    };
+    await tela(page, 'Combos').click();
+    await cabem('Combos');
+    await tela(page, 'Treino').click();
+    await cabem('Treino');
+    const lutador = page.getByRole('combobox', { name: 'Personagem', exact: true });
+    for (const id of await lutador.locator('option').evaluateAll((os: HTMLOptionElement[]) => os.map((o) => o.value))) {
+      await lutador.selectOption(id);
+      const maior = await page.locator('.training__combo select').evaluate((l: HTMLSelectElement) => {
+        const letra = document.createElement('canvas').getContext('2d')!;
+        letra.font = getComputedStyle(l).font;
+        return Math.max(...[...l.options].map((o) => letra.measureText(o.textContent!.trim()).width));
+      });
+      expect(maior, `nome de combo comprido demais em ${id}`).toBeLessThan(280);
+    }
+    const menor: number[] = [];
+    for (const width of larguras) {
+      await page.setViewportSize({ width, height: 800 });
+      menor.push(await page.locator('.training__combo select').evaluate((l) => l.clientWidth - 49));
+    }
+    expect(Math.min(...menor), 'lugar do nome no campo Combo').toBeGreaterThanOrEqual(jogo === 'tekken8' ? 235 : 280);
+    if (jogo === 'sf6') {
+      await tela(page, 'Frames').click();
+      for (const aba of ['O que pune', 'Okizeme']) {
+        await page.getByRole('main').getByText(aba, { exact: true }).first().click();
+        await cabem(aba);
+        // o golpe mais comprido quebra em duas linhas, sem sair do campo
+        const golpe = page.locator('.lab__chosen select');
+        const maior = await golpe.evaluate((l: HTMLSelectElement) => [...l.options].sort((a, b) => b.textContent!.length - a.textContent!.length)[0].value);
+        await golpe.selectOption(maior);
+        for (const width of larguras) {
+          await page.setViewportSize({ width, height: 800 });
+          expect(await golpe.evaluate((l) => [l.scrollWidth <= l.clientWidth, l.scrollHeight <= l.clientHeight]), `${aba} em ${width}px`).toEqual([true, true]);
+        }
+      }
+    }
+  });
+
   semJogo(`o texto fica dentro da placa inclinada de cada peça (${jogo})`, async ({ page }) => {
     await page.addInitScript((jogo) => localStorage.setItem('hitconfirm:jogo', jogo), jogo);
     for (const [width, height] of [[720, 560], [1280, 800]]) {

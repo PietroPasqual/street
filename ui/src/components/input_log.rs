@@ -23,11 +23,11 @@ impl Row {
     }
 }
 
-fn dir_cap(dir: u8) -> AnyView {
+fn dir_cap(layout: Layout, dir: u8) -> AnyView {
     if dir == 5 {
         view! { <span class="cap cap--dir cap--neutral" aria-label="neutro">"•"</span> }.into_any()
     } else {
-        view! { <InputString input=dir.to_string() /> }.into_any()
+        view! { <InputString input=layout.dir(dir) /> }.into_any()
     }
 }
 
@@ -40,11 +40,11 @@ pub fn press_view(layout: Layout, trail: &[u8], e: &Entry) -> impl IntoView + us
                     view! {
                         <span class="log__trail" data-testid="trail">
                             <span class="sr">"antes:"</span>
-                            {trail.iter().map(|&d| dir_cap(d)).collect_view()}
+                            {trail.iter().map(|&d| dir_cap(layout, d)).collect_view()}
                         </span>
                     }
                 })}
-            {dir_cap(e.dir)}
+            {dir_cap(layout, e.dir)}
             {e.press.iter().map(|b| view! { <InputString input=layout.button(*b) /> }).collect_view()}
         </span>
     }

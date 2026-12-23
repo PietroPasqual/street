@@ -79,6 +79,23 @@ for (const jogo of ['sf6', 'tekken8', 'ggst']) {
   });
 }
 
+for (const jogo of ['sf6', 'tekken8', 'ggst']) {
+  test(`o direcional e os inputs do Treino mostram setas (${jogo})`, async ({ page }) => {
+    await page.addInitScript((g) => {
+      localStorage.setItem('hitconfirm:jogo', g);
+      for (const k of ['sf6guia:progress', 'hitconfirm:progress:tekken8', 'hitconfirm:progress:ggst'])
+        localStorage.setItem(k, '{"learned":[],"notation":"arrows","level":"iniciante"}');
+    }, jogo);
+    await page.goto('/');
+    await nav(page, 'Treino');
+    await expect(page.locator('.panel__dir .arrow')).toHaveCount(8);
+    await page.keyboard.down('KeyS');
+    await page.keyboard.press('KeyU');
+    await page.keyboard.up('KeyS');
+    await expect(page.locator('.log__input .cap--dir .arrow').first()).toBeVisible();
+  });
+}
+
 for (const width of [901, 960, 1020, 1100]) {
   test(`sequência do início não invade o progresso em ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 800 });

@@ -232,7 +232,7 @@
   .word--drive, .word--super, .word--counter { border: 1px solid CanvasText; }
   .word--drive::before, .word--super::before, .word--counter::before { display: none; }
   .hero__monogram, .hero__portrait, .detail__portrait, .feature__portrait, .game__portrait, .tile__frame, .stage__plane, .stage__mark, .stage__glass { display: none; }
-  .hero::before, .hero::after, .feature__art::after, .game__art::after, .detail__banner::after, .board__status::before { display: none; }
+  .hero::before, .hero::after, .feature__art::before, .feature__art::after, .game__art::after, .detail__banner::after, .board__status::before { display: none; }
 
   /* barras: o trilho fica com borda e o que já encheu fica na cor de destaque do sistema */
   .meter, .tile__meter, .rung__meter, .streakbar__seg, .mastery__seg, .versus--won .versus__emblem, .board__side, .quiz__pip { border: 1px solid CanvasText; }

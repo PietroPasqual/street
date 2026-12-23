@@ -1122,7 +1122,7 @@ pub fn Training(initial_combo: Option<String>) -> impl IntoView {
                                     }}
                                 </select>
                             </label>
-                            <label>
+                            <label class="training__combo">
                                 <span>"Combo"</span>
                                 <select on:change=move |e| {
                                     combo_id.set(event_target_value(&e));

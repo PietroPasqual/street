@@ -264,6 +264,8 @@ nav { display: flex; flex-direction: column; gap: 3px; }
     linear-gradient(118deg, transparent 0 58%, rgb(0 0 0 / 0.2) 58% 64%, transparent 64% 67%, rgb(0 0 0 / 0.12) 67% 72%, transparent 72%),
     linear-gradient(150deg, color-mix(in srgb, var(--fighter) var(--art-hi), var(--bg-canvas)), color-mix(in srgb, var(--fighter) var(--art-lo), var(--bg-canvas)));
 }
+/* o nome fica por cima da arte: o pé da capa escurece atrás dele */
+.feature__art::before { content: ''; position: absolute; inset: 40% 0 0; z-index: 1; background: linear-gradient(to top, rgb(var(--canvas-rgb) / 0.72) 30%, transparent); }
 .feature__art::after { content: ''; position: absolute; inset: 0; z-index: -1; background: var(--texture); mask-image: linear-gradient(250deg, black, transparent 60%); }
 .feature__mark { position: relative; z-index: 1; font: 900 var(--f-8) / 0.9 var(--display); color: var(--white); text-shadow: 0 2px 10px rgb(0 0 0 / 0.6); }
 .feature__portrait {
@@ -626,6 +628,13 @@ button.game:hover .game__art { filter: brightness(1.14); }
 /* onde há botão na mesma linha, os campos dividem o que sobra */
 .filters:is(.training__pick, .sheet__form, .fight-review__form) { display: flex; flex-wrap: wrap; }
 .filters:is(.training__pick, .sheet__form, .fight-review__form) > :is(label, .field) { flex: 1 1 11rem; max-width: 20rem; }
+/* o nome do combo é o mais comprido da linha */
+.filters.training__pick > .training__combo { flex: 2 1 18.5rem; max-width: 26rem; }
+.filters.training__pick > label:has(> .fighters) { flex-basis: 12.5rem; }
+.filters.training__pick > label:has(> .fighters) + label { flex-basis: 9.5rem; }
+/* o golpe vem com o número dele, que é o que decide */
+@media (min-width: 34rem) { .filters > .lab__chosen { grid-column: span 2; } }
+.lab__chosen select { height: auto; min-height: 2.65rem; padding-block: 0.35rem; line-height: 1.35; white-space: normal; }
 .filters > :is(label, .field) { min-width: 0; }
 .filters :is(.btn, .segmented) { min-height: 2.65rem; }
 .filters > label { display: flex; flex-direction: column; gap: 0.35rem; }

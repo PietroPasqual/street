@@ -92,7 +92,7 @@ fn MoveOrNumber(
     now: Signal<u32>,
 ) -> impl IntoView {
     view! {
-        <label>
+        <label class="lab__chosen">
             <span>{labels.0}</span>
             <select on:change=move |e| {
                 typed.set(String::new());

@@ -23,6 +23,22 @@ pelas fontes, com diferença de até 1 ponto.
 - `yasmine-counter-hit-no-5lk` e `yasmine-soco-medio-no-canto` existem só desde a 2.0510: o dano é o da conta.
 - `yasmine-talim-depois-do-super-2` fica sem dano, porque a fonte não publica.
 
+## Tempos da simulação
+
+`core/data/sf6/frames.json` não tinha os dois, e o Treino não acusava "cedo demais" nem "tarde demais" com eles. As linhas saem
+da página "Data" da SuperCombo, no formato `[início, acaba, cancela, último cancelamento, solta, solta em PC, marcas]`:
+
+- acaba = total + pausa do impacto; cancela = início + pausa do primeiro acerto; último = início + maior confirmação;
+- solta = acaba + maior vantagem (0 quando a wiki não dá um número, como em Crumple e Wall Splat);
+- marcas: 1 derruba, 2 derruba em PC, 4 cancela em especial ou Super, 8 emenda em fracos, 16 tem Target Combo;
+- magia: acaba = total, cancela = início e não há vantagem fixa.
+
+A mesma conta refaz 78 das 82 linhas de Ryu, Guile, Mai, Ken e Juri que têm página equivalente.
+
+Ficaram sem tempo, para o Treino não reprovar um acerto: os `623` do Arjun (a duração muda com a altura), as posturas
+(`22HK`), o `5HK~[HP]` carregado, os golpes no ar, o fim do `5HP~HP~HK` e o `214PP` da Yasmine (a 2.0510 mudou o início, e a wiki ainda
+mostra o total de antes).
+
 ## Dificuldade
 
 Uma estrela para uma sequência com um especial; duas para Drive Rush, especial OD, Super ou ligação que pede tempo certo; três para rota

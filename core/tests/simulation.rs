@@ -189,3 +189,16 @@ fn recomecar_so_vale_quando_o_golpe_que_falhou_termina() {
     let v = again(35.0);
     assert_eq!((v.success, v.finished.len()), (true, 2));
 }
+
+#[test]
+fn yasmine_e_arjun_tambem_tem_os_tempos_do_jogo() {
+    // o soco forte abaixado do Arjun acaba 51 frames depois do aperto, já com a pausa do impacto
+    let arjun = combo("arjun", "2HP > 236MP");
+    assert_eq!(arjun[0].game.map(|g| (g.startup, g.over)), Some((10, 51)));
+    // de que golpes a wiki não dá um tempo certo: o Treino não reprova por eles
+    let loose = combo("arjun", "623HP, 22HK~P");
+    assert!(loose.iter().all(|s| s.game.is_none()));
+    let yasmine = combo("yasmine", "5MP~MP > 214PP");
+    assert_eq!(yasmine[1].game.map(|g| g.over), Some(53));
+    assert!(yasmine[2].game.is_none(), "o início do 214PP mudou no patch e a wiki não diz quando ele acaba");
+}

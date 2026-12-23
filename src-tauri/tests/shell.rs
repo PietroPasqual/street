@@ -398,9 +398,9 @@ fn seen(w: &FakeFrame) -> Option<(i32, i32, u32, u32)> {
 fn compacta_a_partir_de_maximizada_volta_maximizada_e_desmaximiza_no_tamanho_de_antes() {
     let w = FakeFrame::new(true);
     let st = std::sync::Mutex::new(CompactState::default());
-    toggle_compact(&st, &w, true, Mode::Train, None);
+    toggle_compact(&st, &w, true, Mode::Train, None, None);
     assert!(!w.maximized.get() && w.on_top.get());
-    toggle_compact(&st, &w, false, Mode::Train, None);
+    toggle_compact(&st, &w, false, Mode::Train, None, None);
     assert!(w.maximized.get(), "volta maximizada");
     assert!(!w.on_top.get());
     w.unmaximize();
@@ -408,16 +408,30 @@ fn compacta_a_partir_de_maximizada_volta_maximizada_e_desmaximiza_no_tamanho_de_
 }
 
 #[test]
+fn compacta_a_partir_de_maximizada_guarda_o_tamanho_solto_que_o_app_ja_conhecia() {
+    let known = Bounds { x: 50, y: 60, width: 900, height: 700, ..Bounds::default() };
+    for (maximized, back) in [(true, known), (false, NORMAL)] {
+        let w = FakeFrame::new(maximized);
+        let st = std::sync::Mutex::new(CompactState::default());
+        toggle_compact(&st, &w, true, Mode::Train, None, Some(known));
+        toggle_compact(&st, &w, false, Mode::Train, None, None);
+        assert_eq!(w.maximized.get(), maximized);
+        w.unmaximize();
+        assert_eq!(w.bounds(), Some(back));
+    }
+}
+
+#[test]
 fn compacta_abre_no_pe_da_tela_ou_onde_a_pessoa_deixou_e_volta_ao_mesmo_lugar() {
     let w = FakeFrame::new(false);
     let st = std::sync::Mutex::new(CompactState::default());
-    toggle_compact(&st, &w, true, Mode::Train, None);
+    toggle_compact(&st, &w, true, Mode::Train, None, None);
     assert_eq!(seen(&w), Some((680, 889, 560, 110)));
     assert!(w.see_through.get() && w.overlay.get(), "sem barra de título e com o fundo por conta da interface");
     // trocar de modo não perde o tamanho normal
-    toggle_compact(&st, &w, true, Mode::Fight, Some(Place { x: 30, y: 40 }));
+    toggle_compact(&st, &w, true, Mode::Fight, Some(Place { x: 30, y: 40 }), None);
     assert_eq!(seen(&w), Some((30, 40, 220, 36)));
-    toggle_compact(&st, &w, false, Mode::Fight, None);
+    toggle_compact(&st, &w, false, Mode::Fight, None, None);
     assert_eq!(w.bounds(), Some(NORMAL));
     assert!(!w.see_through.get() && !w.on_top.get() && !w.overlay.get() && !w.maximized.get());
 }
@@ -429,9 +443,9 @@ fn compacta_a_partir_da_tela_cheia_a_devolve_ao_sair() {
         w.show();
         act(&w, Action::Fullscreen);
         let st = std::sync::Mutex::new(CompactState::default());
-        toggle_compact(&st, &w, true, Mode::Train, None);
+        toggle_compact(&st, &w, true, Mode::Train, None, None);
         assert_eq!(seen(&w), Some((680, 889, 560, 110)), "a janela compacta não pode abrir do tamanho da tela");
-        toggle_compact(&st, &w, false, Mode::Train, None);
+        toggle_compact(&st, &w, false, Mode::Train, None, None);
         assert_eq!(w.shape(), Some(Shape { maximized, fullscreen: true }));
         act(&w, Action::Fullscreen);
         assert_eq!(w.bounds(), Some(if maximized { SCREEN } else { NORMAL }));
@@ -556,7 +570,7 @@ fn a_janela_nasce_escondida_e_sem_a_barra_do_sistema() {
 fn desligar_sem_estar_compacta_nao_mexe_na_janela() {
     // cada tela recarregada desliga a janela compacta por garantia
     let w = FakeFrame::new(true);
-    toggle_compact(&std::sync::Mutex::new(CompactState::default()), &w, false, Mode::Train, None);
+    toggle_compact(&std::sync::Mutex::new(CompactState::default()), &w, false, Mode::Train, None, None);
     assert!(w.maximized.get());
 }
 

@@ -198,6 +198,8 @@ impl<R: Runtime> Frame for Window<R> {
     }
     fn set_overlay(&self, on: bool) {
         let _ = self.set_shadow(!on);
+        // no Linux, uma janela que não estica também não aceita o tamanho pedido pelo app
+        #[cfg(not(target_os = "linux"))]
         let _ = self.set_resizable(!on);
         let _ = self.set_focusable(!on);
     }
@@ -248,11 +250,19 @@ pub fn loose(w: &impl Frame) -> Option<Bounds> {
 }
 
 /// Liga ou desliga a janela compacta. Ligar de novo com outro modo só troca o tamanho e o lugar
-/// (o tamanho normal guardado continua o de antes da primeira vez). `at` é onde a pessoa a deixou naquele modo.
-pub fn toggle_compact(state: &Mutex<CompactState>, w: &impl Frame, on: bool, mode: Mode, at: Option<Place>) {
+/// (o tamanho normal guardado continua o de antes da primeira vez). `at` é onde a pessoa a deixou naquele modo, e
+/// `loose` é o tamanho solto conhecido, para quando a janela enche a tela.
+pub fn toggle_compact(
+    state: &Mutex<CompactState>,
+    w: &impl Frame,
+    on: bool,
+    mode: Mode,
+    at: Option<Place>,
+    loose: Option<Bounds>,
+) {
     let mut st = state.lock().unwrap_or_else(|e| e.into_inner());
     if on {
-        // enchendo a tela, a janela informa o tamanho da tela: sai disso antes, para guardar o tamanho solto
+        // enchendo a tela, a janela informa o tamanho da tela, e no Linux continua informando logo depois de sair
         let Shape { maximized, fullscreen } = w.shape().unwrap_or_default();
         if fullscreen {
             w.set_fullscreen(false);
@@ -260,7 +270,7 @@ pub fn toggle_compact(state: &Mutex<CompactState>, w: &impl Frame, on: bool, mod
         if maximized {
             w.unmaximize();
         }
-        if let Some(b) = w.bounds() {
+        if let Some(b) = loose.filter(|_| maximized || fullscreen).or_else(|| w.bounds()) {
             st.enter(Bounds { maximized, fullscreen, ..b });
         }
         let (monitors, current) = w.monitors();

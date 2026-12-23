@@ -88,7 +88,8 @@ fn set_compact(window: tauri::Window, shell: State<'_, Shell>, on: bool, mode: O
     if !on {
         release_click_through(&window);
     }
-    window::toggle_compact(&shell.compact, &window, on, mode.unwrap_or_default(), at);
+    let loose = *lock(&shell.loose);
+    window::toggle_compact(&shell.compact, &window, on, mode.unwrap_or_default(), at, loose);
 }
 
 /// Arrasta a janela compacta, que não tem barra de título; `hud:moved` conta onde ela ficou.
@@ -256,7 +257,7 @@ pub fn run() {
                 let window = webview.window();
                 release_click_through(&window);
                 shell.dragging.store(false, Ordering::Relaxed);
-                window::toggle_compact(&shell.compact, &window, false, Mode::Train, None);
+                window::toggle_compact(&shell.compact, &window, false, Mode::Train, None, None);
             }
         })
         .on_window_event(|window, event| {

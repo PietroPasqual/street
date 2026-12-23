@@ -70,6 +70,15 @@ test('alto contraste mostra quanto as barras encheram', async ({ page }) => {
   expect(await bg('.streakbar__seg--on')).not.toBe(await page.locator('.streakbar__seg').nth(1).evaluate((el) => getComputedStyle(el).backgroundColor));
 });
 
+for (const jogo of ['sf6', 'tekken8', 'ggst']) {
+  test(`a sequência do início é de quatro teclas desenhadas (${jogo})`, async ({ page }) => {
+    await page.addInitScript((g) => localStorage.setItem('hitconfirm:jogo', g), jogo);
+    await page.goto('/');
+    await expect(page.locator('.hero__step .cap')).toHaveCount(4);
+    await expect(page.locator('.hero__step .cap--btn')).toHaveCount(1);
+  });
+}
+
 for (const width of [901, 960, 1020, 1100]) {
   test(`sequência do início não invade o progresso em ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 800 });

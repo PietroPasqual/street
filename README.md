@@ -186,7 +186,7 @@ cargo clippy -p sf6-ui --target wasm32-unknown-unknown -- -D warnings
 cargo test --workspace                          # núcleo, aparência dos temas e casca desktop
 npm ci && xvfb-run -a npx playwright test       # interface no navegador (Playwright)
 cargo build -p sf6-guia --release --features tauri/custom-protocol
-xvfb-run -a node tests/desktop/desktop.mjs      # app desktop real (requer tauri-driver)
+xvfb-run -a sh -c 'openbox & node tests/desktop/desktop.mjs'   # app desktop real (requer tauri-driver e openbox)
 ```
 
 ### Dados da wiki

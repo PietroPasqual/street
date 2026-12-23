@@ -1,6 +1,7 @@
 // Teste do app desktop de verdade (casca Tauri + interface), por WebDriver contra o tauri-driver.
 // Uso: cargo build -p sf6-guia --release --features tauri/custom-protocol
-//      xvfb-run -a node tests/desktop/desktop.mjs
+//      xvfb-run -a sh -c 'openbox & node tests/desktop/desktop.mjs'
+// (sem um gerenciador de janelas, como o openbox, maximizar e tela cheia não são testados)
 // (com o xdotool instalado, o teste também aperta o atalho global Ctrl+Shift+H)
 import { execFileSync, spawn } from 'node:child_process';
 import { cpSync, existsSync, mkdtempSync } from 'node:fs';
@@ -69,9 +70,24 @@ const press = (text) =>
   until(`botão ${text}`, () =>
     run('const b = [...document.querySelectorAll("button")].find((b) => b.textContent.trim() === arguments[0]); b?.click(); return !!b;', text),
   );
-const pressed = (text) =>
-  run('return [...document.querySelectorAll("button")].find((b) => b.textContent.trim() === arguments[0])?.getAttribute("aria-pressed")', text);
+// Botão só de desenho, pelo começo do nome acessível.
+const named = (name) =>
+  until(`botão ${name}`, () =>
+    run('const b = document.querySelector(`button[aria-label^="${arguments[0]}"]`); b?.click(); return !!b;', name),
+  );
 const rect = () => call('GET', s('/window/rect'));
+
+// Os tamanhos da janela compacta (core/src/hud.rs).
+const COMPACT = { train: [560, 110], fight: [220, 36] };
+// Maximizar e tela cheia são pedidos ao gerenciador de janelas; o Xvfb sozinho não tem um.
+const windowManager = (() => {
+  if (process.platform === 'win32') return true;
+  try {
+    return execFileSync('xprop', ['-root', '_NET_SUPPORTING_WM_CHECK']).includes('window id');
+  } catch {
+    return false;
+  }
+})();
 
 // Num perfil sem jogo escolhido o app abre no seletor de jogo (e depois pergunta o nível): escolhe SF6 e pula.
 async function enter() {
@@ -144,26 +160,46 @@ try {
     console.log(`     ${text.trim()}`);
   });
 
-  await test('janela compacta em faixa, e sair volta ao tamanho de antes', async () => {
+  await test('a janela não tem a barra do sistema, e a do app a maximiza, restaura e põe em tela cheia', async () => {
+    const janela = () => invoke('window_shape');
+    assert.equal(await run('return !!document.querySelector(".titlebar")'), true);
+    if ((await janela()).maximized) await named('Restaurar');
+    await until('janela solta', async () => !(await janela()).maximized);
     const before = await rect();
-    await press('Janela compacta');
-    await until('cartão 620×340', async () => (await rect()).width === 620);
-    await press('Faixa');
-    await until('faixa 720×140', async () => {
+    if (!windowManager) return console.log('     (sem gerenciador de janelas: maximizar e tela cheia não foram testados)');
+    await named('Maximizar');
+    await until('maximizada', async () => (await janela()).maximized && (await rect()).width > before.width);
+    await named('Restaurar');
+    await until('restaurada', async () => (await rect()).width === before.width);
+    await named('Tela cheia');
+    await until('tela cheia', async () => (await janela()).fullscreen);
+    assert.deepEqual(await run('return [window.innerWidth, window.innerHeight]'), await run('return [screen.width, screen.height]'));
+    await named('Sair da tela cheia');
+    await until('de volta', async () => !(await janela()).fullscreen && (await rect()).width === before.width);
+  });
+
+  await test('janela compacta no Treino e na Luta, e sair volta ao tamanho de antes', async () => {
+    const before = await rect();
+    const size = (w, h) => async () => {
       const r = await rect();
-      return r.width === 720 && r.height === 140;
-    });
-    await press('Sair');
-    await until('tamanho de antes', async () => (await rect()).width === before.width);
-    assert.equal((await rect()).height, before.height);
+      return r.width === w && r.height === h;
+    };
+    await press('Janela compacta');
+    await until('Treino', size(...COMPACT.train));
+    await run('window.dispatchEvent(new KeyboardEvent("keydown", { code: "F6", key: "F6", bubbles: true }))');
+    await until('Luta', size(...COMPACT.fight));
+    await named('Voltar ao tamanho normal');
+    await until('tamanho de antes', size(before.width, before.height));
   });
 
   await test('cliques passam, e Ctrl+Shift+H os devolve', async () => {
+    const through = 'Cliques passam para o jogo';
+    const on = () => run('return document.querySelector(`button[aria-label^="${arguments[0]}"]`)?.getAttribute("aria-pressed")', through);
     await press('Janela compacta');
-    await press('Cliques passam');
-    await until('ligado', async () => (await pressed('Cliques passam')) === 'true');
+    await named(through);
+    await until('ligado', async () => (await on()) === 'true');
     await sleep(300);
-    assert.equal(await run('return document.querySelector(".hud__error")?.textContent ?? null'), null);
+    assert.equal(await run('return document.querySelector(".hud__note--error")?.textContent ?? null'), null);
     let xdotool = true;
     try {
       execFileSync('xdotool', ['key', '--clearmodifiers', 'ctrl+shift+h']);
@@ -171,11 +207,11 @@ try {
       xdotool = false;
     }
     if (xdotool) {
-      await until('atalho devolveu', async () => (await pressed('Cliques passam')) === 'false');
+      await until('atalho devolveu', async () => (await on()) === 'false');
     } else {
       console.log('     (sem xdotool: o atalho não foi apertado)');
     }
-    await press('Sair');
+    await named('Voltar ao tamanho normal');
   });
 } finally {
   if (session) await call('DELETE', `/session/${session}`).catch(() => {});

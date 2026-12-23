@@ -8,8 +8,10 @@ use crate::components::input_string::InputString;
 use crate::components::upcoming::upcoming_title;
 use crate::state::{Overlay, PageId, today, use_app};
 
-/// Os quatro apertos do Hadoken, acesos um por um como no jogo.
-const SEQUENCE: [&str; 4] = ["2", "3", "6", "P"];
+/// Os quatro apertos do Hadoken, acesos um por um como no jogo. No Tekken, 2 e 3 são botões: as direções são letras.
+fn sequence(game: &str) -> [&'static str; 4] {
+    if game == "tekken8" { ["d", "df", "f", "2"] } else { ["2", "3", "6", "P"] }
+}
 
 /// Quantos lutadores aparecem na fileira de destaques.
 const FEATURED: usize = 4;
@@ -56,13 +58,13 @@ pub fn Home() -> impl IntoView {
     let done = move || content.all_combos().iter().filter(|c| s.is_learned(&c.combo.id)).count();
     let last =
         Memo::new(move |_| s.progress.with(|p| p.last_character.as_deref().and_then(|id| content.get_character(id))));
-    let steps = SEQUENCE
-        .iter()
+    let steps = sequence(s.current_game().id)
+        .into_iter()
         .enumerate()
         .map(|(i, step)| {
             view! {
                 <span class="hero__step" style=format!("--i: {i};")>
-                    <InputString input=*step large=true />
+                    <InputString input=step large=true />
                 </span>
             }
         })

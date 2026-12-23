@@ -41,7 +41,7 @@ test('comandos do Tekken mostram setas e os botões 1 a 4', async ({ page }) => 
   await expect(page.locator('.cap--btn', { hasText: /^4$/ }).first()).toBeVisible();
   await expect(page.locator('.cap--kick').first()).toBeVisible();
   await expect(page.locator('.cap--hold').first()).toBeVisible();
-  await expect(page.locator('.cap--hold').first()).toHaveAttribute('title', 'Segure');
+  await expect(page.locator('.cap--hold').first()).toHaveAttribute('data-tip', 'Segure');
 });
 
 test('a página do Jin sobe de Fácil a Difícil', async ({ page }) => {

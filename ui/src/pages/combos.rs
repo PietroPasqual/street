@@ -7,6 +7,7 @@ use sf6_core::data::{
 use sf6_core::filters::{ComboFilter, filter_combos};
 use sf6_core::mechanics::mechanics_for;
 
+use crate::components::character_options::CharacterOptions;
 use crate::components::combo_row::ComboRow;
 use crate::state::{CombosView, use_app};
 
@@ -113,14 +114,16 @@ pub fn Combos(initial_character: Option<String>) -> impl IntoView {
                         on:input=move |e| view.update(|v| v.query = event_target_value(&e))
                     />
                 </label>
-                {filter_list(
-                    view,
-                    "Personagem",
-                    "Todos",
-                    content.characters().iter().map(|c| (c.id.clone(), c.name.clone())).collect(),
-                    |v| &v.character,
-                    |v, x| v.character = x,
-                )}
+                <label>
+                    <span>"Personagem"</span>
+                    <select class="fighters" on:change=move |e| view.update(|v| v.character = event_target_value(&e))>
+                        <option value="" prop:selected=move || view.with(|v| v.character.is_empty())>"Todos"</option>
+                        <CharacterOptions
+                            characters=content.characters().iter().collect()
+                            selected=Signal::derive(move || view.with(|v| v.character.clone()))
+                        />
+                    </select>
+                </label>
                 {filter_list(
                     view,
                     "Dificuldade",
@@ -153,8 +156,10 @@ pub fn Combos(initial_character: Option<String>) -> impl IntoView {
                     |v| &v.situation,
                     |v, x| v.situation = x,
                 )}
-                {filter_check(view, "Só os que faltam", |v| v.only_pending, |v, on| v.only_pending = on)}
-                {filter_check(view, "Só meus mains", |v| v.only_mains, |v, on| v.only_mains = on)}
+                <div class="filters__checks">
+                    {filter_check(view, "Só os que faltam", |v| v.only_pending, |v, on| v.only_pending = on)}
+                    {filter_check(view, "Só meus mains", |v| v.only_mains, |v, on| v.only_mains = on)}
+                </div>
             </form>
 
             <div class="count">

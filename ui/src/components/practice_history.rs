@@ -41,7 +41,7 @@ fn columns(trained: &[Day]) -> impl IntoView + use<> {
             let rate = d.train.rate().unwrap_or(0);
             let words = format!("{}: {}, melhor série {}", day_name(d.day), in_words(d.train), d.best);
             view! {
-                <li class="days__item" title=words>
+                <li class="days__item" data-tip=words>
                     <span class="sr">{words.clone()}</span>
                     <span class="days__plot" aria-hidden="true" style=format!("--v: {rate};")>
                         <span class="days__value">{format!("{rate}%")}</span>

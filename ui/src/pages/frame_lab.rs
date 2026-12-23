@@ -14,6 +14,7 @@ use crate::components::art::Face;
 use crate::components::character_options::CharacterOptions;
 use crate::components::input_string::InputString;
 use crate::components::rolling_number::RollingNumber;
+use crate::components::stepper::Stepper;
 use crate::state::{PageId, use_app};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -71,7 +72,7 @@ fn Pick(label: &'static str, value: RwSignal<String>) -> impl IntoView {
     view! {
         <label>
             <span>{label}</span>
-            <select on:change=move |e| value.set(event_target_value(&e))>
+            <select class="fighters" on:change=move |e| value.set(event_target_value(&e))>
                 <CharacterOptions characters=characters().iter().collect() selected=value />
             </select>
         </label>
@@ -86,9 +87,12 @@ fn MoveOrNumber(
     #[prop(into)] options: Signal<Vec<(String, String)>>,
     picked: RwSignal<String>,
     typed: RwSignal<String>,
+    /// O número que está valendo, do golpe ou digitado.
+    #[prop(into)]
+    now: Signal<u32>,
 ) -> impl IntoView {
     view! {
-        <label>
+        <label class="lab__chosen">
             <span>{labels.0}</span>
             <select on:change=move |e| {
                 typed.set(String::new());
@@ -106,24 +110,16 @@ fn MoveOrNumber(
                 }}
             </select>
         </label>
-        <label>
-            <span>{labels.1}</span>
-            <input
-                type="number"
-                class="lab__number"
-                min="0"
-                max="150"
-                inputmode="numeric"
-                prop:value=move || typed.get()
-                on:input=move |e| typed.set(event_target_value(&e))
-            />
-        </label>
+        <Stepper id="frames-numero" label=labels.1 typed=typed now=now max=MAX_NUMBER />
     }
 }
 
+/// Nenhuma vantagem do jogo passa disto.
+const MAX_NUMBER: u32 = 150;
+
 /// O número digitado, quando há um que faça sentido.
 fn number(typed: &str) -> Option<u32> {
-    typed.trim().parse::<u32>().ok().filter(|&n| n <= 150)
+    typed.trim().parse::<u32>().ok().filter(|&n| n <= MAX_NUMBER)
 }
 
 /// Acha o golpe pelo lugar dele na lista: a wiki repete o mesmo comando em versões diferentes.
@@ -200,7 +196,7 @@ pub fn FrameLab(tab: Option<String>) -> impl IntoView {
                 <h1>"Frames"</h1>
                 <p class="page__lede">{move || tab.get().lede()}</p>
             </header>
-            <div role="tablist" aria-label="Ferramentas de frames" class="tabs">{tabs}</div>
+            <div role="tablist" aria-label="Ferramentas de frames" class="segmented tabs">{tabs}</div>
             <section id="frames-painel" role="tabpanel" aria-labelledby=move || format!("aba-{}", tab.get().id())>
                 {move || match tab.get() {
                     Tab::Table => view! { <Table me=me /> }.into_any(),
@@ -361,6 +357,7 @@ fn Punish(me: RwSignal<String>, rival: RwSignal<String>) -> impl IntoView {
                 options=Signal::derive(move || list.with(|l| options(l, Field::Block)))
                 picked=picked
                 typed=typed
+                now=Signal::derive(move || u32::try_from(-on_block()).unwrap_or(0))
             />
             <Pick label="Você joga de" value=me />
         </form>
@@ -373,7 +370,7 @@ fn Punish(me: RwSignal<String>, rival: RwSignal<String>) -> impl IntoView {
             let groups = punish_groups(&who.id, minus, modern);
             let combos: Vec<_> = punish_combos(who, minus, s.control_mode()).into_iter().take(6).collect();
             view! {
-                <p class=format!("lab__verdict lab__verdict--{}", tone(verdict)) role="status">
+                <p class=format!("aside aside--{} lab__verdict", tone(verdict)) role="status">
                     <strong>{format!("{on_block:+}").replace("+0", "0")}" · "{verdict.label()}</strong>
                     {if groups.is_empty() {
                         format!(" {} não tem golpe que chegue a tempo.", who.name)
@@ -472,6 +469,7 @@ fn Okizeme(me: RwSignal<String>) -> impl IntoView {
                 options=Signal::derive(move || list.with(|l| options(l, Field::Hit)))
                 picked=picked
                 typed=typed
+                now=Signal::derive(advantage)
             />
         </form>
         {move || {
@@ -482,7 +480,7 @@ fn Okizeme(me: RwSignal<String>) -> impl IntoView {
             let total = found.len();
             let shown = if all.get() { total } else { OKI_SHOWN.min(total) };
             view! {
-                <p class="lab__verdict" role="status">
+                <p class="aside lab__verdict" role="status">
                     <strong>{format!("KD +{kd}")}</strong>
                     {match total {
                         0 => " Nenhuma sequência simples encaixa certinho nesse tempo.".to_owned(),
@@ -538,11 +536,12 @@ fn Okizeme(me: RwSignal<String>) -> impl IntoView {
     }
 }
 
+/// O que o golpe dele é para quem defendeu: ruim, neutro ou a sua vez.
 fn tone(a: OnBlock) -> &'static str {
     match a {
-        OnBlock::Plus => "plus",
-        OnBlock::Safe => "safe",
-        OnBlock::Punishable => "punish",
+        OnBlock::Plus => "bad",
+        OnBlock::Safe => "warn",
+        OnBlock::Punishable => "good",
     }
 }
 
@@ -624,7 +623,7 @@ fn FrameQuiz(me: RwSignal<String>) -> impl IntoView {
         <form class="filters" on:submit=|e| e.prevent_default()>
             <label>
                 <span>"Golpes de quem"</span>
-                <select on:change=move |e| {
+                <select class="fighters" on:change=move |e| {
                     rival.set(event_target_value(&e));
                     question.set(draw(None));
                     answer.set(None);

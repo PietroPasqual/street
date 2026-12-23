@@ -93,7 +93,7 @@ fn Panel() -> impl IntoView {
             </header>
             {move || {
                 shown.get().unread.map(|(step, why)| view! {
-                    <section class="drawer__why">
+                    <section class="aside aside--warn drawer__why">
                         <h3 tabindex="-1" node_ref=reason>
                             <Icon name=IconName::Warning />
                             "Por que este passo é tracejado"

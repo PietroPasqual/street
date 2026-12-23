@@ -25,7 +25,7 @@ pub fn NotationSwitch(#[prop(optional)] metal: bool) -> impl IntoView {
         }
     };
     view! {
-        <div class=format!("{} segmented--three", plate(metal))>
+        <div class=plate(metal)>
             {option(NotationMode::Arrows, "Setas")} {option(NotationMode::Numpad, "Números")}
             {option(NotationMode::Buttons, "Botões")}
         </div>
@@ -43,7 +43,7 @@ fn DeviceSwitch(metal: bool) -> impl IntoView {
             <button
                 type="button"
                 aria-label=d.label()
-                title=d.label()
+                data-tip=d.label()
                 aria-pressed=move || (device() == d).to_string()
                 on:click=move |_| s.set_device(d)
             >
@@ -58,7 +58,7 @@ fn DeviceSwitch(metal: bool) -> impl IntoView {
             && s.control_mode() == ControlMode::Modern
     };
     view! {
-        <div class=format!("{} segmented--three", plate(metal)) role="group" aria-label="Aparelho">
+        <div class=plate(metal) role="group" aria-label="Aparelho">
             {Device::ALL.map(option)}
         </div>
         {move || letters().then(|| view! {

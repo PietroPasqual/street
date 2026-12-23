@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { folga } from './placa';
 
 const CHAVES = { sf6: 'sf6guia:progress', tekken8: 'hitconfirm:progress:tekken8', ggst: 'hitconfirm:progress:ggst' } as const;
 type Jogo = keyof typeof CHAVES;
@@ -19,7 +20,7 @@ async function combos(page: Page, jogo: Jogo, progresso: object = {}) {
 const menu = (page: Page) => page.getByRole('complementary');
 const botao = (page: Page, nome: string) => menu(page).getByRole('button', { name: nome, exact: true });
 /// O que se lê nos botões com esta sigla.
-const aperta = (page: Page, sigla: string) => page.locator(`.combo .chord[title="${sigla}"] .cap`).first();
+const aperta = (page: Page, sigla: string) => page.locator(`.combo .chord[data-tip="${sigla}"] .cap`).first();
 
 test('Botões troca as siglas pelos botões do Xbox, do PlayStation e do teclado', async ({ page }) => {
   await combos(page, 'sf6');
@@ -56,11 +57,11 @@ test('no Moderno valem os botões do Moderno', async ({ page }) => {
 
 test('Drive Rush, Drive Impact e os Supers também viram botões', async ({ page }) => {
   await combos(page, 'sf6', { notation: 'buttons', level: 'todos' });
-  const drive = page.locator('.combo .chord[title^="DR:"]').first();
+  const drive = page.locator('.combo .chord[data-tip^="DR:"]').first();
   await expect(drive.locator('.cap').first()).toHaveText('LT');
   await expect(drive.locator('.arrow')).toHaveCount(2);
   await expect(aperta(page, 'DI: Drive Impact')).toHaveText('LB');
-  await expect(page.locator('.combo .chord[title^="SA3: "] .chord').first()).toBeVisible();
+  await expect(page.locator('.combo .chord[data-tip^="SA3: "] .chord').first()).toBeVisible();
   // nenhuma ação de botão fica só na palavra
   const palavras = await page.locator('.combo .input .word').allTextContents();
   expect(palavras.filter((p) => /^(DR|DRC|DI|DP|SA\d|CA|dash)$/.test(p.trim()))).toEqual([]);
@@ -72,7 +73,7 @@ test('Drive Rush, Drive Impact e os Supers também viram botões', async ({ page
 
 test('no Strive o Roman Cancel e o Dash viram botões', async ({ page }) => {
   await combos(page, 'ggst', { notation: 'buttons', device: 'keyboard' });
-  await expect(page.locator('.combo .chord[title="RRC: Roman Cancel"]').first().locator('.cap')).toHaveText(['J', 'U', 'I']);
+  await expect(page.locator('.combo .chord[data-tip="RRC: Roman Cancel"]').first().locator('.cap')).toHaveText(['J', 'U', 'I']);
   await expect(aperta(page, 'dc: cancele o golpe com o Dash')).toHaveText('Q');
 });
 
@@ -99,8 +100,7 @@ for (const [w, h] of [[360, 740], [1280, 800]]) {
     const abas = page.getByRole('tab');
     for (let i = 0; i < (await abas.count()); i++) {
       await abas.nth(i).click();
-      const fora = await page.locator('.keymap kbd').evaluateAll((ks) => ks.filter((k) => k.scrollWidth > k.clientWidth + 1).map((k) => k.textContent));
-      expect(fora).toEqual([]);
+      expect((await folga(page.locator('.keymap kbd'))).filter((k) => k.sobra < 2)).toEqual([]);
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     }
   });
@@ -125,7 +125,7 @@ test('no Tekken os quatro membros viram botões e o 1+2 são dois juntos', async
   await combos(page, 'tekken8', { notation: 'buttons' });
   await expect(aperta(page, '1')).toHaveText('X');
   await expect(aperta(page, '4')).toHaveText('B');
-  const dois = page.locator('.combo .chord[title="1+2"]').first();
+  const dois = page.locator('.combo .chord[data-tip="1+2"]').first();
   await expect(dois.locator('.cap')).toHaveText(['X', 'Y']);
 });
 
@@ -156,7 +156,7 @@ test('quem calibrou o Treino vê a própria tecla', async ({ page }) => {
 test('copiar no modo Botões leva as siglas', async ({ page, context }) => {
   await context.grantPermissions(['clipboard-read', 'clipboard-write']);
   await combos(page, 'sf6', { notation: 'buttons' });
-  const combo = page.locator('.combo', { has: page.locator('.chord[title="HP"]') }).first();
+  const combo = page.locator('.combo', { has: page.locator('.chord[data-tip="HP"]') }).first();
   await combo.getByRole('button', { name: /Copiar/ }).click();
   await expect(page.locator('.toast')).toContainText('Combo copiado');
   expect(await page.evaluate(() => navigator.clipboard.readText())).toContain('HP');
@@ -183,11 +183,12 @@ for (const [w, h] of [[360, 740], [720, 560], [1280, 800]]) {
         .filter((b) => {
           const caixa = b.parentElement!.getBoundingClientRect();
           const r = b.getBoundingClientRect();
-          return b.scrollWidth > b.clientWidth + 1 || r.right > caixa.right + 1 || caixa.right > innerWidth + 1;
+          return r.right > caixa.right + 1 || caixa.right > innerWidth + 1;
         })
         .map((b) => b.textContent),
     );
     expect(fora).toEqual([]);
+    expect((await folga(page.locator('.segmented button'))).filter((b) => b.sobra < 3)).toEqual([]);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   });
 }

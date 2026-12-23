@@ -6,6 +6,7 @@ pub mod hid;
 pub mod keyboard;
 pub mod legacy;
 pub mod pads;
+pub mod placement;
 pub mod releases;
 pub mod window;
 
@@ -25,6 +26,40 @@ struct Shell {
     /// A pessoa está arrastando a janela compacta: só esses movimentos viram o lugar salvo. É atômico porque o
     /// aviso de movimento chega no meio de `toggle_compact`, com o `compact` trancado.
     dragging: AtomicBool,
+    /// O último tamanho solto da janela, e como ela está: o que se guarda para a próxima abertura.
+    loose: Mutex<Option<window::Bounds>>,
+    shape: Mutex<window::Shape>,
+    kept: Mutex<Option<window::Bounds>>,
+}
+
+impl Shell {
+    /// A janela mudou de lugar ou de tamanho: anota o tamanho solto e conta à barra se ela encheu a tela.
+    fn follow<R: Runtime>(&self, window: &tauri::Window<R>) {
+        if !self.compact.try_lock().is_ok_and(|c| !c.on()) {
+            return;
+        }
+        if let Some(b) = window::loose(window) {
+            *lock(&self.loose) = Some(b);
+        }
+        let Some(now) = window::Frame::shape(window) else { return };
+        if std::mem::replace(&mut *lock(&self.shape), now) != now {
+            let _ = window.emit("window:shape", now);
+        }
+    }
+
+    /// Grava como a janela está, para ela abrir igual da próxima vez.
+    fn keep<R: Runtime>(&self, window: &tauri::Window<R>) {
+        let Ok(compact) = self.compact.try_lock() else { return };
+        let window::Shape { maximized, fullscreen } = *lock(&self.shape);
+        let now = compact.before().or_else(|| lock(&self.loose).map(|b| window::Bounds { maximized, fullscreen, ..b }));
+        let mut kept = lock(&self.kept);
+        if let Some(b) = now.filter(|b| *kept != Some(*b))
+            && let Ok(dir) = window.path().app_config_dir()
+        {
+            placement::save(&dir, &b);
+            *kept = Some(b);
+        }
+    }
 }
 
 fn lock<T>(m: &Mutex<T>) -> std::sync::MutexGuard<'_, T> {
@@ -53,7 +88,8 @@ fn set_compact(window: tauri::Window, shell: State<'_, Shell>, on: bool, mode: O
     if !on {
         release_click_through(&window);
     }
-    window::toggle_compact(&shell.compact, &window, on, mode.unwrap_or_default(), at);
+    let loose = *lock(&shell.loose);
+    window::toggle_compact(&shell.compact, &window, on, mode.unwrap_or_default(), at, loose);
 }
 
 /// Arrasta a janela compacta, que não tem barra de título; `hud:moved` conta onde ela ficou.
@@ -61,6 +97,21 @@ fn set_compact(window: tauri::Window, shell: State<'_, Shell>, on: bool, mode: O
 fn drag_compact(window: tauri::Window, shell: State<'_, Shell>) {
     shell.dragging.store(true, Ordering::Relaxed);
     let _ = window.start_dragging();
+}
+
+/// Se a janela enche a tela, para a barra dela abrir com os botões certos.
+#[tauri::command]
+fn window_shape(window: tauri::Window) -> window::Shape {
+    window::Frame::shape(&window).unwrap_or_default()
+}
+
+/// Um botão da barra da janela, ou o arrastar nela. A janela compacta não tem barra.
+#[tauri::command]
+fn window_action(window: tauri::Window, shell: State<'_, Shell>, action: window::Action) {
+    if !lock(&shell.compact).on() {
+        window::act(&window, action);
+        shell.follow(&window);
+    }
 }
 
 /// Deixa os cliques passarem para o jogo atrás da janela compacta. Só liga depois de registrar o
@@ -189,6 +240,12 @@ pub fn run() {
         .manage(Shell::default())
         .setup(|app| {
             add_shortcut_plugin(app.handle());
+            if let Some(main) = app.get_webview_window("main").map(|w| w.as_ref().window()) {
+                let saved = app.path().app_config_dir().ok().and_then(|dir| placement::load(&dir));
+                let shell = app.state::<Shell>();
+                *lock(&shell.loose) = window::open(&main, saved);
+                shell.follow(&main);
+            }
             Ok(())
         })
         // Recarregar (F5) não roda as limpezas da interface: desliga tudo aqui.
@@ -200,14 +257,18 @@ pub fn run() {
                 let window = webview.window();
                 release_click_through(&window);
                 shell.dragging.store(false, Ordering::Relaxed);
-                window::toggle_compact(&shell.compact, &window, false, Mode::Train, None);
+                window::toggle_compact(&shell.compact, &window, false, Mode::Train, None, None);
             }
         })
         .on_window_event(|window, event| {
-            if let WindowEvent::Moved(p) = event
-                && window.state::<Shell>().dragging.load(Ordering::Relaxed)
-            {
-                let _ = window.emit("hud:moved", Place { x: p.x, y: p.y });
+            let shell = window.state::<Shell>();
+            match event {
+                WindowEvent::Moved(p) if shell.dragging.load(Ordering::Relaxed) => {
+                    let _ = window.emit("hud:moved", Place { x: p.x, y: p.y });
+                }
+                WindowEvent::Moved(_) | WindowEvent::Resized(_) => shell.follow(window),
+                WindowEvent::Focused(false) | WindowEvent::CloseRequested { .. } => shell.keep(window),
+                _ => {}
             }
         })
         .invoke_handler(tauri::generate_handler![
@@ -219,6 +280,8 @@ pub fn run() {
             keyboard_stop,
             set_compact,
             drag_compact,
+            window_shape,
+            window_action,
             set_click_through,
             pads_start,
             pads_stop,

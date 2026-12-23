@@ -84,7 +84,7 @@ pub fn RhythmStrip(
                                         class:rhythm__mark--rough=rough
                                         class:rhythm__mark--lit=move || lit.get() == Some(i)
                                         style=move || left(at)
-                                        title=label
+                                        data-tip=label
                                     >
                                         <span aria-hidden="true">{i + 1 + offset.get()}</span>
                                         <span class="sr">{spoken}</span>
@@ -120,7 +120,7 @@ pub fn RhythmStrip(
                     type="button"
                     class="btn btn--secondary btn--small"
                     aria-pressed=move || slow.get().to_string()
-                    title="Toca na metade da velocidade"
+                    data-tip="Toca na metade da velocidade"
                     on:click=move |_| slow.update(|s| *s = !*s)
                 >
                     "Mais devagar"

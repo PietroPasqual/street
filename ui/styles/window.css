@@ -1,0 +1,98 @@
+/* ---------- barra da janela: o placar da luta ---------- */
+
+/* P1 à esquerda, P2 à direita e, onde o jogo põe o relógio, o nome da tela. Só existe no app desktop: some na
+   janela compacta e, na tela cheia, desce quando o ponteiro ou o foco chega ao topo */
+.titlebar {
+  --life: min(26rem, (100vw - 11rem) / 2 - 21.5rem);
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 40;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  height: var(--titlebar);
+  border-bottom: 1px solid var(--line);
+  background: var(--bg-surface);
+  user-select: none;
+}
+.titlebar__side { display: flex; align-items: center; min-width: 0; }
+.titlebar__brand { display: flex; align-items: center; gap: 0.6rem; flex-shrink: 0; padding: 0 1rem 0 1.1rem; font: 900 var(--f-5) / 1 var(--display); letter-spacing: 0.01em; white-space: nowrap; }
+.titlebar__brand .brand__mark { width: 1.5rem; height: 1.5rem; }
+.titlebar__game { flex-shrink: 0; padding: 0 1rem; color: var(--soft); font: 700 var(--f-4) / 1 var(--display); letter-spacing: 0.02em; white-space: nowrap; }
+
+/* as duas barras de vida têm o mesmo comprimento e encostam no relógio; a do P2 perde vida a cada combo aprendido */
+.life { flex: 0 1 var(--life); display: grid; align-content: center; height: 100%; padding: 0 0.3rem; }
+.titlebar__side:first-child .life { margin-left: auto; }
+.life::before {
+  content: '';
+  height: 0.6rem;
+  transform: skewX(var(--skew));
+  background: linear-gradient(rgb(255 255 255 / 0.3), transparent 45%, rgb(0 0 0 / 0.25)), linear-gradient(90deg, rgb(var(--side-1-rgb) / 0.35), var(--side-1));
+}
+.life--p2::before {
+  transform: skewX(calc(var(--skew) * -1));
+  background:
+    linear-gradient(rgb(255 255 255 / 0.3), transparent 45%, rgb(0 0 0 / 0.25)) no-repeat 0 0 / calc(var(--v) * 100%) 100%,
+    linear-gradient(90deg, var(--side-2), rgb(var(--side-2-rgb) / 0.55)) no-repeat 0 0 / calc(var(--v) * 100%) 100%,
+    var(--bg-control);
+}
+
+.titlebar__round {
+  position: relative;
+  isolation: isolate;
+  align-self: center;
+  display: grid;
+  place-items: center;
+  min-width: 9rem;
+  height: 1.85rem;
+  margin: 0 0.4rem;
+  padding: 0 1.7rem;
+  font: 900 var(--f-4) / 1 var(--display);
+  letter-spacing: 0.03em;
+  white-space: nowrap;
+}
+.titlebar__round::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  clip-path: polygon(0 0, 100% 0, calc(100% - 0.7rem) 100%, 0.7rem 100%);
+  background: var(--versus) bottom / 100% 2px no-repeat, var(--bg-control);
+}
+
+/* tela cheia, minimizar, maximizar e fechar: as mesmas placas dos botões */
+.winbtns { display: flex; align-items: stretch; align-self: stretch; flex-shrink: 0; margin-left: auto; padding-right: 0.25rem; }
+.winbtn { --plate: transparent; position: relative; isolation: isolate; display: grid; place-items: center; width: 2.75rem; padding: 0; border: 0; background: none; color: var(--soft); }
+.winbtn::before { content: ''; position: absolute; inset: 5px 3px; z-index: -1; transform: skewX(var(--skew)); border-radius: var(--r-plate); background: var(--plate); }
+.winbtn .icon { width: 1.1rem; height: 1.1rem; }
+.winbtn:hover { --plate: var(--control-hover); color: var(--text); }
+.winbtn:active { --plate: var(--control-press); }
+.winbtn:focus-visible { outline: none; }
+.winbtn:focus-visible::before { box-shadow: 0 0 0 2px var(--text); }
+.winbtn--close:hover { --plate: var(--bad); color: var(--key-ink); }
+.winbtn--close:active { --plate: var(--bad-press); color: var(--key-ink); }
+
+/* outra janela na frente: o placar se apaga */
+.titlebar--away :is(.life, .titlebar__brand, .titlebar__game, .titlebar__round) { opacity: 0.55; }
+.titlebar--away .life { filter: grayscale(1); }
+
+/* tela cheia: a barra espera acima da tela, e uma faixa fina no topo a chama de volta */
+.titlebar--over { transform: translateY(-100%); box-shadow: var(--shade); }
+.titlebar--over::after { content: ''; position: absolute; inset: 100% 0 auto; height: 4px; }
+.titlebar--over:is(:hover, :has(:focus-visible)) { transform: none; }
+.titlebar--over:not(:hover, :has(:focus-visible)) { box-shadow: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .titlebar--over { transition: transform var(--t-move) var(--ease-out); }
+  .life--p2::before { transition: background-size var(--t-roll) var(--ease-out); }
+}
+
+/* a barra já traz a marca e o jogo: o menu não repete */
+html.framed .brand { display: none; }
+html.compact .titlebar { display: none; }
+
+@media (max-width: 1000px) {
+  .titlebar { --life: calc((100vw - 11rem) / 2 - 11.5rem); }
+  .titlebar__game { display: none; }
+}
+@media (max-width: 42rem) {
+  .life { display: none; }
+}

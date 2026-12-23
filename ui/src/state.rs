@@ -158,12 +158,27 @@ pub struct Drawer {
     pub unread: Option<(String, &'static str)>,
 }
 
+/// A janela de diálogo aberta por cima da tela.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Overlay {
+    /// A busca do Ctrl+K.
+    Palette,
+    Backup,
+    /// O que o jogo já anunciou.
+    Upcoming,
+}
+
 /// Uma luta gravada: durante a luta ela só cresce; depois, é o que a revisão mostra.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Recording {
     pub combo_id: String,
     pub log: FightLog,
     pub session: Session,
+}
+
+/// Na janela compacta só cabe o Treino.
+pub fn compact() -> bool {
+    document().document_element().is_some_and(|root| root.class_list().contains("compact"))
 }
 
 /// O dia de hoje no fuso do computador, contado desde 01/01/1970.
@@ -190,7 +205,9 @@ pub struct AppState {
     pub views: StoredValue<ViewMemory>,
     pub combos: RwSignal<CombosView>,
     pub in_view: RwSignal<Option<InView>>,
-    pub palette: RwSignal<bool>,
+    pub overlay: RwSignal<Option<Overlay>>,
+    /// Quem abriu a janela de diálogo, para o foco voltar para lá.
+    pub opener: StoredValue<Option<HtmlElement>, LocalStorage>,
     pub drawer: RwSignal<Option<Drawer>>,
     pub toasts: Toasts,
     /// Janela compacta e "Desempenho máximo", que vale no app todo.
@@ -243,6 +260,23 @@ impl AppState {
             if let Some(spot) = back_to {
                 settle(main, spot);
             }
+        }
+    }
+
+    pub fn open_overlay(&self, overlay: Overlay) {
+        self.opener.set_value(document().active_element().and_then(|el| el.dyn_into().ok()));
+        self.overlay.set(Some(overlay));
+    }
+
+    /// Fecha a janela de diálogo e devolve o foco a quem a abriu.
+    pub fn close_overlay(&self) {
+        // o foco não entra numa parte inerte, e o desenho só a libera depois
+        if let Some(shell) = document().query_selector(".shell").ok().flatten() {
+            let _ = shell.remove_attribute("inert");
+        }
+        self.overlay.set(None);
+        if let Some(el) = self.opener.get_value().filter(|el| el.is_connected()) {
+            let _ = el.focus();
         }
     }
 

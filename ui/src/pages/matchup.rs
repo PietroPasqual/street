@@ -16,6 +16,7 @@ use crate::components::art::Face;
 use crate::components::character_options::CharacterOptions;
 use crate::components::combo_row::copy;
 use crate::components::input_string::InputString;
+use crate::components::suggest::Suggest;
 use crate::state::{AppState, PageId, use_app};
 
 /// A ficha aberta e o jeito de mudá-la.
@@ -53,7 +54,6 @@ fn Field(
     value: RwSignal<String>,
     max: usize,
     #[prop(optional)] placeholder: &'static str,
-    #[prop(optional)] list: &'static str,
     #[prop(optional)] node_ref: NodeRef<Input>,
     #[prop(optional)] wide: bool,
 ) -> impl IntoView {
@@ -65,7 +65,6 @@ fn Field(
                 type="text"
                 maxlength=max.to_string()
                 placeholder=placeholder
-                list=(!list.is_empty()).then_some(list)
                 autocomplete="off"
                 spellcheck="false"
                 prop:value=move || value.get()
@@ -110,13 +109,13 @@ pub fn Matchup(pair: Option<String>) -> impl IntoView {
             <form class="filters" on:submit=|e| e.prevent_default()>
                 <label>
                     <span>"Você joga de"</span>
-                    <select on:change=move |e| me.set(event_target_value(&e))>
+                    <select class="fighters" on:change=move |e| me.set(event_target_value(&e))>
                         <CharacterOptions characters=content.characters().iter().collect() selected=me />
                     </select>
                 </label>
                 <label>
                     <span>"Contra"</span>
-                    <select on:change=move |e| rival.set(event_target_value(&e))>
+                    <select class="fighters" on:change=move |e| rival.set(event_target_value(&e))>
                         <option value="" prop:selected=move || rival.with(String::is_empty)>"Qualquer um"</option>
                         <CharacterOptions characters=content.characters().iter().collect() selected=rival />
                     </select>
@@ -131,9 +130,11 @@ pub fn Matchup(pair: Option<String>) -> impl IntoView {
             {move || {
                 pair.track();
                 view! {
-                    <Reminders open=open />
-                    <Answers open=open me=mine() rival=theirs() />
-                    <Replays open=open />
+                    <div class="sheet__cols">
+                        <Reminders open=open />
+                        <Answers open=open me=mine() rival=theirs() />
+                        <Replays open=open />
+                    </div>
                 }
             }}
             {move || theirs().map(|c| view! {
@@ -207,15 +208,14 @@ fn Reminders(open: Open) -> impl IntoView {
 }
 
 /// Os golpes do lutador, para completar enquanto se digita.
-fn suggestions(id: &'static str, fighter: Option<&'static Character>) -> impl IntoView {
+fn moves_of(fighter: &'static Character) -> Vec<&'static Move> {
     let mut own: Vec<&'static Move> = Vec::new();
-    for mv in fighter.into_iter().flat_map(|c| c.key_moves.iter().chain(&c.specials).chain(&c.supers)) {
+    for mv in fighter.key_moves.iter().chain(&fighter.specials).chain(&fighter.supers) {
         if mv.input.chars().count() <= MAX_COMMAND && !own.iter().any(|x| x.input == mv.input) {
             own.push(mv);
         }
     }
-    let options = own.into_iter().map(|m| view! { <option value=m.input.clone()>{m.name.clone()}</option> });
-    view! { <datalist id=id>{options.collect_view()}</datalist> }
+    own
 }
 
 #[component]
@@ -226,6 +226,9 @@ fn Answers(open: Open, me: Option<&'static Character>, rival: Option<&'static Ch
     let error = RwSignal::new(None::<String>);
     let first = NodeRef::<Input>::new();
     let modern = move || s.control_mode() == ControlMode::Modern;
+    let their_moves = Signal::stored(rival.map(moves_of).unwrap_or_default());
+    // as sugestões estão escritas no Clássico
+    let my_moves = Memo::new(move |_| me.filter(|_| !modern()).map(moves_of).unwrap_or_default());
     let add = move |e: SubmitEvent| {
         e.prevent_default();
         let modern = untrack(modern);
@@ -277,14 +280,15 @@ fn Answers(open: Open, me: Option<&'static Character>, rival: Option<&'static Ch
                 fallback=|| view! { <p class="sheet__hint">"A ficha está cheia de respostas. Apague uma para guardar outra."</p> }
             >
                 <form class="filters sheet__form" on:submit=add>
-                    <Field
+                    <Suggest
+                        id="golpes-rival"
                         label="Golpe do rival"
                         value=theirs
                         max=MAX_COMMAND
-                        list="golpes-rival"
+                        moves=their_moves
                         node_ref=first
                     />
-                    <Field label="Sua resposta" value=mine max=MAX_COMMAND list="golpes-meus" />
+                    <Suggest id="golpes-meus" label="Sua resposta" value=mine max=MAX_COMMAND moves=my_moves />
                     <Field
                         label="Quando (se quiser)"
                         value=note
@@ -300,9 +304,6 @@ fn Answers(open: Open, me: Option<&'static Character>, rival: Option<&'static Ch
                         {format!("O golpe do rival vai no Clássico; a sua resposta, nos botões do {}.", game.modern_label)}
                     </p>
                 })}
-                {suggestions("golpes-rival", rival)}
-                // as sugestões estão escritas no Clássico
-                {move || suggestions("golpes-meus", me.filter(|_| !modern()))}
             </Show>
         </section>
     }

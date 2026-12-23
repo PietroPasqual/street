@@ -40,8 +40,9 @@ test('o resumo separa os lados e aponta o passo que mais quebra', async ({ page 
   await expect(colunas(page).nth(1)).toContainText('Gargalo');
   await expect(colunas(page).nth(1).locator('.gauge--worst')).toContainText('P2');
 
-  // o comprimento da barra é o número escrito
-  const parte = await resumo(page).locator('.mirror__half--p2 .bar').first().evaluate((el) => {
+  // o comprimento da barra é o número escrito, depois de ela parar de crescer
+  const parte = await resumo(page).locator('.mirror__half--p2 .bar').first().evaluate(async (el) => {
+    await Promise.allSettled(el.getAnimations({ subtree: true }).map((a) => a.finished));
     const f = el.querySelector('.bar__fill')!.getBoundingClientRect();
     const t = el.getBoundingClientRect();
     return Math.round((100 * (f.right - t.left)) / t.width);

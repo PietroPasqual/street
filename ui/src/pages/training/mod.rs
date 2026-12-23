@@ -978,7 +978,7 @@ pub fn Training(initial_combo: Option<String>) -> impl IntoView {
                             <button
                                 type="button"
                                 aria-pressed=move || (mode.get() == m).to_string()
-                                title=move || with_key("Treino / Luta", key_of(Control::Mode))
+                                data-tip=move || with_key("Treino / Luta", key_of(Control::Mode))
                                 on:click=move |_| switch_mode(m)
                             >
                                 {m.label()}
@@ -1028,7 +1028,7 @@ pub fn Training(initial_combo: Option<String>) -> impl IntoView {
                 inert=move || { fighting.get() && recorded.get() > 0 }
                 on:submit=|e| e.prevent_default()
             >
-                <div class="segmented" class:segmented--three=layout != Layout::Tekken role="group" aria-label="Modo de treino">
+                <div class="segmented" role="group" aria-label="Modo de treino">
                     <button
                         type="button"
                         aria-pressed=move || (kind.get() == Kind::Combos).to_string()
@@ -1050,7 +1050,7 @@ pub fn Training(initial_combo: Option<String>) -> impl IntoView {
                                 <button
                                     type="button"
                                     aria-pressed=move || (kind.get() == Kind::Confirm).to_string()
-                                    title="Terminar o combo no acerto e segurar na defesa"
+                                    data-tip="Terminar o combo no acerto e segurar na defesa"
                                     on:click=move |_| pick_kind(Kind::Confirm)
                                 >
                                     "Confirmação"
@@ -1088,7 +1088,7 @@ pub fn Training(initial_combo: Option<String>) -> impl IntoView {
                         view! {
                             <label>
                                 <span>"Personagem"</span>
-                                <select on:change=move |e| {
+                                <select class="fighters" on:change=move |e| {
                                     let next = character(&event_target_value(&e));
                                     character_id.set(next.id.clone());
                                     combo_id.set(by_difficulty(&next.combos)[0].id.clone());
@@ -1122,7 +1122,7 @@ pub fn Training(initial_combo: Option<String>) -> impl IntoView {
                                     }}
                                 </select>
                             </label>
-                            <label>
+                            <label class="training__combo">
                                 <span>"Combo"</span>
                                 <select on:change=move |e| {
                                     combo_id.set(event_target_value(&e));
@@ -1178,7 +1178,7 @@ pub fn Training(initial_combo: Option<String>) -> impl IntoView {
                                     type="button"
                                     class="btn btn--secondary"
                                     aria-pressed=move || mixing.get().to_string()
-                                    title="Sorteia entre os combos que você já sabe e troca a cada acerto ou a cada dois erros seguidos"
+                                    data-tip="Sorteia entre os combos que você já sabe e troca a cada acerto ou a cada dois erros seguidos"
                                     on:click=move |_| toggle_mix()
                                 >
                                     <Icon name=IconName::Swap />
@@ -1191,6 +1191,8 @@ pub fn Training(initial_combo: Option<String>) -> impl IntoView {
                 }}
             </form>
 
+            <div class="training__stage">
+            <div class="training__combo">
             <section class=move || format!("board board--{}", tone()) aria-label="Combo em treino" node_ref=board>
                 <div class="board__top">
                     <div class="board__now">
@@ -1198,7 +1200,7 @@ pub fn Training(initial_combo: Option<String>) -> impl IntoView {
                         <p
                             class="board__side"
                             class:board__side--p2=move || !facing_right.get()
-                            title=move || if facing_right.get() { "Você está do lado esquerdo da tela" } else { "Você está do lado direito da tela" }
+                            data-tip=move || if facing_right.get() { "Você está do lado esquerdo da tela" } else { "Você está do lado direito da tela" }
                         >
                             <span class="sr">"Lado "</span>
                             {move || if facing_right.get() { "P1" } else { "P2" }}
@@ -1233,7 +1235,7 @@ pub fn Training(initial_combo: Option<String>) -> impl IntoView {
                             <p
                                 class="board__time"
                                 class:board__time--idle=move || attempt_ms.get() == 0
-                                title="Do primeiro ao último golpe da tentativa"
+                                data-tip="Do primeiro ao último golpe da tentativa"
                             >
                                 <RollingNumber value=attempt_ms />
                                 " ms"
@@ -1330,7 +1332,7 @@ pub fn Training(initial_combo: Option<String>) -> impl IntoView {
                                                     type="button"
                                                     class="step__unread"
                                                     aria-label=format!("Não conferido: por que {label} é tracejado")
-                                                    title=why
+                                                    data-tip=why
                                                     on:click=move |_| {
                                                         s.drawer.set(Some(Drawer { write: false, unread: Some((label.clone(), why)) }));
                                                     }
@@ -1353,7 +1355,7 @@ pub fn Training(initial_combo: Option<String>) -> impl IntoView {
                                                     let beat = wait().filter(|_| st() == StepStatus::Pending)?;
                                                     let about = if beat.source == Source::Rough { "~" } else { "" };
                                                     return Some(view! {
-                                                        <span class="step__time step__time--wait" title="Frames para esperar depois do golpe anterior">
+                                                        <span class="step__time step__time--wait" data-tip="Frames para esperar depois do golpe anterior">
                                                             {format!("ritmo {about}{}f", beat.frames)}
                                                         </span>
                                                     }
@@ -1367,7 +1369,7 @@ pub fn Training(initial_combo: Option<String>) -> impl IntoView {
                                                         Some(format!(" · no acerto {}f", frames(last)))
                                                     });
                                                 Some(view! {
-                                                    <span class="step__time" title="Frames desde o golpe anterior">
+                                                    <span class="step__time" data-tip="Frames desde o golpe anterior">
                                                         {format!("{}f", frames(gap))}
                                                         {before.map(|b| view! { <span class="step__ref">{b}</span> })}
                                                     </span>
@@ -1532,7 +1534,7 @@ pub fn Training(initial_combo: Option<String>) -> impl IntoView {
                         <button
                             type="button"
                             class="btn btn--secondary"
-                            title="O combo pegou no jogo: o tempo da última tentativa passa a valer, mesmo que o app tenha reprovado"
+                            data-tip="O combo pegou no jogo: o tempo da última tentativa passa a valer, mesmo que o app tenha reprovado"
                             on:click=move |_| confirm_hit()
                         >
                             {move || key_of(Control::Confirm).map(|k| view! { <kbd class="btn__key">{k}</kbd> })}
@@ -1560,13 +1562,15 @@ pub fn Training(initial_combo: Option<String>) -> impl IntoView {
             <Show when=move || layout == Layout::Sf6 && kind.get() == Kind::Combos && !fighting.get()>
                 <SetupGuide combo=Signal::derive(current) steps=full_steps />
             </Show>
-
+            </div>
 
             <div class="reading">
                 <LiveInput held=held socd=socd layout=layout />
                 <InputLog entries=entries layout=layout />
             </div>
+            </div>
 
+            <div class="training__more">
             <SessionPanel
                 session=session
                 steps=steps
@@ -1582,6 +1586,7 @@ pub fn Training(initial_combo: Option<String>) -> impl IntoView {
             <Show when=move || !fighting.get()>
                 <FightDiary />
             </Show>
+            </div>
             <Sources inputs=inputs />
 
             <CalibrationPanel

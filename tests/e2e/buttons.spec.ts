@@ -1,4 +1,5 @@
 import { expect, test, type Locator, type Page } from './fixtures';
+import { folga } from './placa';
 
 const nav = (page: Page, name: string) => page.getByRole('navigation').getByRole('button', { name, exact: true }).click();
 const css = (l: Locator, prop: string) => l.evaluate((el, p) => getComputedStyle(el).getPropertyValue(p), prop);
@@ -251,24 +252,24 @@ test('foco pelo teclado aparece em volta da placa', async ({ page }) => {
 });
 
 for (const [w, h] of [[720, 560], [1280, 800]]) {
-  test(`o filete do botão Setas/Números não encosta no texto (${w}x${h})`, async ({ page }) => {
+  test(`a placa acesa de Setas/Números cobre o texto com folga e desliza até a opção escolhida (${w}x${h})`, async ({ page }) => {
     await page.setViewportSize({ width: w, height: h });
     await page.goto('/');
-    for (const nome of ['Setas', 'Números', 'Botões']) {
-      const botao = page.locator('.segmented').getByRole('button', { name: nome, exact: true });
+    const chave = page.getByRole('complementary').getByRole('group', { name: 'Mostrar comandos em' });
+    const acesa = () =>
+      chave.locator('.segmented').first().evaluate((c) => {
+        const placa = getComputedStyle(c, '::after');
+        return new DOMMatrix(placa.transform).e / parseFloat(placa.width);
+      });
+    for (const [i, nome] of ['Setas', 'Números', 'Botões'].entries()) {
+      const botao = chave.getByRole('button', { name: nome, exact: true });
       await botao.click();
       await expect(botao).toHaveAttribute('aria-pressed', 'true');
-      const m = await botao.evaluate((b) => {
-        const r = b.getBoundingClientRect();
-        const range = document.createRange();
-        range.selectNodeContents(b);
-        const t = range.getBoundingClientRect();
-        // filete: termina 6px depois do início da placa (inset 4px), e a inclinação de 14° o empurra metade da altura
-        const filete = r.left + 4 + 6 + Math.tan((14 * Math.PI) / 180) * (r.height / 2);
-        return { folga: t.left - filete, sobra: r.right - t.right };
-      });
-      expect(m.folga, `${nome}: texto encosta no filete`).toBeGreaterThanOrEqual(2);
-      expect(m.sobra, `${nome}: texto passa da placa`).toBeGreaterThanOrEqual(0);
+      await expect.poll(acesa).toBeCloseTo(i, 1);
+      expect((await folga(botao))[0].sobra, nome).toBeGreaterThanOrEqual(3);
     }
+    // as opções têm a mesma largura: a placa preenche o lugar de qualquer uma
+    const larguras = await chave.locator('.segmented').first().getByRole('button').evaluateAll((bs) => bs.map((b) => Math.round(b.getBoundingClientRect().width)));
+    expect(new Set(larguras).size).toBe(1);
   });
 }

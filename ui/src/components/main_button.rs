@@ -29,7 +29,7 @@ pub fn MainButton(character: &'static Character, #[prop(optional)] compact: bool
             aria-label=compact.then(|| format!("Main: {}", character.name))
             aria-pressed=move || on.get().to_string()
             aria-disabled=move || blocked().then_some("true")
-            title=title
+            data-tip=title
             on:click=move |_| {
                 if !blocked() {
                     s.toggle_main(&character.id);

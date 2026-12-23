@@ -27,7 +27,7 @@ pub fn LiveInput(held: RwSignal<BTreeSet<Control>>, socd: RwSignal<SocdMode>, la
                     .map(|&d| {
                         view! {
                             <span class="panel__dir" class:panel__dir--on=move || dir.get() == d>
-                                {(d != 5).then(|| view! { <InputString input=d.to_string() /> })}
+                                {(d != 5).then(|| view! { <InputString input=layout.dir(d) /> })}
                             </span>
                         }
                     })

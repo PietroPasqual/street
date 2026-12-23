@@ -42,11 +42,14 @@ Os números vêm da wiki [SuperCombo](https://wiki.supercombo.gg) e vão dentro 
 - **Fichas de matchup:** lembretes para reler antes da luta, a sua resposta a cada golpe do rival e replays (código do CFN ou link do YouTube com o momento). Abrem com `Ctrl+K` (*"contra ken"*) ou pela página do lutador. É você quem escolhe o rival: o app não olha o jogo.
 - **Meus combos:** na página do lutador, escreva as suas rotas, treine e troque com outras pessoas num arquivo JSON. O app confere cada combo do arquivo antes de aceitar.
 
-### Busca rápida, notas e visual Arena 2.0
+### Janela, busca rápida, notas e visual Arena 2.0
 
+- **Janela própria e tela cheia:** no app desktop, a barra da janela é o placar de uma luta. O nome da tela fica onde o jogo põe o relógio, e a vida do P2 cai a cada combo que você aprende. Arraste para mover, dê dois cliques para maximizar e use **`F11`** (ou o botão) para a tela cheia, onde a barra volta quando o mouse encosta no topo. Na primeira vez o app abre maximizado; depois, como você o deixou.
+- **Telas que preenchem a janela:** em janela larga, Combos, Treino, a página do lutador, Controles e Fichas se dividem em colunas; em 1440p e 4K, tudo cresce junto.
+- **Peças próprias:** botões, listas, caixas de marcar, controles deslizantes, dicas, barras de rolagem e diálogos são desenhados pelo app (`ui/styles/controls.css` e `ui/styles/window.css`), por cima do elemento de verdade, então o teclado e o leitor de tela continuam funcionando. O que está escolhido acende na cor do jogo.
 - **Paleta de comandos (`Ctrl+K`):** busca instantânea por lutadores, golpes, mecânicas (*Drive Rush*, *Punish Counter*, *Tornado*, *Roman Cancel*), telas, ajustes e troca de jogo sem tirar a mão do teclado. No Treino, se o `Ctrl` estiver calibrado como botão de jogo, ele continua funcionando como golpe.
 - **Gaveta de notas e legenda:** guarda notas pessoais por lutador e explica as siglas do combo aberto sem interromper a leitura do Treino (`Esc` fecha).
-- **Identidade Arena 2.0:** temas dedicados por jogo (ciano/âmbar no SF6, violeta/ouro no Tekken 8, carmesim/laranja no Strive) em `ui/styles/tokens.css`, com contraste verificado automaticamente por `core/tests/theme.rs` e suporte a alto contraste do Windows (`forced-colors`).
+- **Identidade Arena 2.0:** temas dedicados por jogo (ciano/âmbar no SF6, violeta/ouro no Tekken 8, carmesim/laranja no Strive) em `ui/styles/tokens.css`, com contraste, tamanhos de letra e cantos verificados automaticamente por `core/tests/theme.rs` e suporte a alto contraste do Windows (`forced-colors`).
 - **Disciplina de GPU:** animações contínuas pausam após 3 segundos sem comando (`idle`) e podem ser desativadas completamente via **Desempenho máximo** ou pela preferência de movimento reduzido do sistema.
 
 ## Treino com leitura de inputs
@@ -69,11 +72,12 @@ A janela compacta fica sempre por cima do jogo sem roubar foco, revela os botõe
 | `F8` | Próximo combo (ou sorteia outro no modo Misturar); parado enquanto há momentos gravados na Luta |
 | `F9` | Zera a conta da sessão atual ou, na Luta, descarta a gravação (não apaga o histórico diário) |
 | `F10` | **Pegou no jogo:** aceita e salva o tempo da última tentativa |
+| `F11` | Entra e sai da tela cheia, em qualquer tela (não vale na janela compacta) |
 | `Ctrl+Shift+H` | Devolve os cliques à janela compacta quando *Cliques passam* está ligado (atalho global fixo) |
 | `H`, `Y` | No SF6: Drive Parry (`MP+MK`) e Drive Impact (`HP+HK`) |
 | `P`, `Ç` | No Tekken 8: Heat (`2+3`) e Rage Art |
 
-Com exceção de `Ctrl+Shift+H`, todos os atalhos podem ser recalibrados para teclado ou controle. Como o jogo também recebe o aperto, prefira teclas ou botões sem função durante a partida.
+Com exceção de `F11` e `Ctrl+Shift+H`, todos os atalhos podem ser recalibrados para teclado ou controle. Como o jogo também recebe o aperto, prefira teclas ou botões sem função durante a partida.
 
 ### Revisão da luta e diário
 
@@ -143,7 +147,7 @@ Todo o projeto é escrito em Rust:
 
 - `core/` (`sf6-core`) — dados dos jogos (`core/data/`), notação, filtros, progresso, backup, simulação (`sim.rs`), juiz do SF6 (`judge.rs`), do Tekken e do Strive (`route.rs`, com os parsers em `tekken.rs` e `strive.rs` e os botões em `layout.rs`), modo Luta (`fight.rs`), revisão (`review.rs`), diário (`diary.rs`), frame data (`moves.rs`, `quiz.rs`), fichas (`sheets.rs`) e combos próprios (`own_combos.rs`), sem dependência de interface.
 - `ui/` (`sf6-ui`) — frontend em [Leptos](https://leptos.dev) compilado para WebAssembly via [Trunk](https://trunkrs.dev).
-- `src-tauri/` (`sf6-guia`) — casca desktop em [Tauri 2](https://tauri.app) (WebView2 no Windows / WebKitGTK no Linux), captura global de teclado (`WH_KEYBOARD_LL` no Windows, `rdev` no Linux/macOS), leitura de controles (`XInput` e HID no Windows, `gilrs` no resto) e janela compacta.
+- `src-tauri/` (`sf6-guia`) — casca desktop em [Tauri 2](https://tauri.app) (WebView2 no Windows / WebKitGTK no Linux), captura global de teclado (`WH_KEYBOARD_LL` no Windows, `rdev` no Linux/macOS), leitura de controles (`XInput` e HID no Windows, `gilrs` no resto), a janela sem a barra do sistema (`window.rs`, com a posição guardada em `placement.rs`) e janela compacta.
 
 > **Nota sobre nomes internos:** os pacotes `sf6-core`, `sf6-ui`, `sf6-guia` e o identificador `br.sf6guia.app` em `src-tauri/tauri.conf.json` mantêm o prefixo original de propósito para preservar o diretório de dados e a migração automática de quem instalou o antigo *SF6 Guia*.
 
@@ -179,10 +183,10 @@ trunk build --release --config ui/Trunk.sem-arte.toml   # só a interface
 cargo fmt --all --check
 cargo clippy --workspace --all-targets -- -D warnings
 cargo clippy -p sf6-ui --target wasm32-unknown-unknown -- -D warnings
-cargo test --workspace                          # núcleo, contraste dos temas e casca desktop
+cargo test --workspace                          # núcleo, aparência dos temas e casca desktop
 npm ci && xvfb-run -a npx playwright test       # interface no navegador (Playwright)
 cargo build -p sf6-guia --release --features tauri/custom-protocol
-xvfb-run -a node tests/desktop/desktop.mjs      # app desktop real (requer tauri-driver)
+xvfb-run -a sh -c 'openbox & node tests/desktop/desktop.mjs'   # app desktop real (requer tauri-driver e openbox)
 ```
 
 ### Dados da wiki

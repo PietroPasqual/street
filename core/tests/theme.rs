@@ -1,9 +1,11 @@
-// Contraste dos três temas, lido do próprio CSS da interface.
+// Contraste, cores, tamanhos e raios dos três temas, lidos do próprio CSS da interface.
 use sf6_core::data::content_for;
 
 const TOKENS: &str = include_str!("../../ui/styles/tokens.css");
-const SHEETS: [(&str, &str); 5] = [
+const SHEETS: [(&str, &str); 7] = [
     ("base.css", include_str!("../../ui/styles/base.css")),
+    ("controls.css", include_str!("../../ui/styles/controls.css")),
+    ("window.css", include_str!("../../ui/styles/window.css")),
     ("arena-layout.css", include_str!("../../ui/styles/arena-layout.css")),
     ("combo-hud.css", include_str!("../../ui/styles/combo-hud.css")),
     ("panels.css", include_str!("../../ui/styles/panels.css")),
@@ -120,6 +122,33 @@ fn texto_dos_botoes_tem_aa() {
             assert_aa(game, "on-light", plate, 4.5);
         }
         assert_aa(game, "text", "bg-control", 4.5);
+    }
+}
+
+#[test]
+fn o_brilho_de_metal_nao_apaga_a_letra_da_placa_acesa() {
+    for game in GAMES {
+        let sheen: Vec<f64> = value(game, "sheen-rgb").split(' ').map(|c| c.parse().unwrap()).collect();
+        let shine = value(game, "sheen-a").parse::<f64>().unwrap();
+        let fill = rgb(&hex(game, "accent-fill"));
+        let lit: String =
+            (0..3).map(|i| format!("{:02x}", (sheen[i] * shine + fill[i] * (1.0 - shine)).round() as u8)).collect();
+        let v = contrast(&hex(game, "on-accent"), &format!("#{lit}"));
+        assert!(v >= 4.5, "letra sobre o brilho da placa em {game}: {v:.2}");
+    }
+}
+
+#[test]
+fn o_item_escolhido_do_menu_e_a_barra_da_janela_tem_texto_aa() {
+    for game in GAMES {
+        let lit = mix(&hex(game, "accent"), &hex(game, "bg-control"), pct("nav-lit"));
+        let v = contrast(&hex(game, "text"), &lit);
+        assert!(v >= 4.5, "nome da tela atual no menu em {game}: {v:.2}");
+        let bad = hex(game, "bad");
+        for plate in [mix(&bad, "#000000", share("bad-press")), bad, hex(game, "good")] {
+            let v = contrast(&hex(game, "key-ink"), &plate);
+            assert!(v >= 4.5, "--key-ink sobre {plate} em {game}: {v:.2}");
+        }
     }
 }
 
@@ -317,6 +346,90 @@ fn nenhuma_cor_hex_fora_de_tokens() {
             assert!(!found, "{file}:{}: {line}", i + 1);
         }
     }
+}
+
+/// As declarações de uma folha, sem os comentários: a linha, o nome e o valor.
+fn declarations(css: &str) -> Vec<(usize, String, String)> {
+    let mut clean = String::with_capacity(css.len());
+    let mut rest = css;
+    while let Some(open) = rest.find("/*") {
+        let close = rest[open..].find("*/").map_or(rest.len(), |c| open + c + 2);
+        clean.push_str(&rest[..open]);
+        clean.extend(rest[open..close].chars().filter(|c| *c == '\n'));
+        rest = &rest[close..];
+    }
+    clean.push_str(rest);
+    let (mut line, mut out) = (1, Vec::new());
+    for piece in clean.split_inclusive(['{', '}', ';']) {
+        let start = line + piece.chars().take_while(|c| c.is_whitespace()).filter(|c| *c == '\n').count();
+        line += piece.matches('\n').count();
+        if let Some((name, value)) =
+            piece.trim_end_matches(['}', ';']).split_once(':').filter(|_| !piece.ends_with('{'))
+        {
+            out.push((start, name.trim().to_owned(), value.trim().to_owned()));
+        }
+    }
+    out
+}
+
+/// Tamanho de letra que não veio da escala: só passa o que cresce com a própria letra ou com o lugar onde ela está.
+fn loose_size(value: &str) -> bool {
+    let size = value.split(" / ").next().unwrap();
+    let scaled = ["clamp(", "min(", "max(", "calc("].iter().any(|f| size.contains(f))
+        && ["cq", "vh", "vw", "var(--"].iter().any(|u| size.contains(u));
+    let relative = size.split(' ').any(|w| w.strip_suffix("em").is_some_and(|n| n.parse::<f64>().is_ok()));
+    !(size.contains("var(--f-")
+        || size.contains("var(--mark)")
+        || scaled
+        || relative
+        || value == "inherit"
+        || value == "0")
+}
+
+fn loose_radius(value: &str) -> bool {
+    let tokens = value.replace("calc(", " ").replace(['(', ')', '/', '*', '+'], " ");
+    let known = |w: &str| {
+        w == "var" || w.starts_with("--") || ["0", "50%", "inherit", "-"].contains(&w) || w.parse::<f64>().is_ok()
+    };
+    let own = value.contains("var(--") || ["0", "50%", "inherit"].contains(&value);
+    !own || (!value.contains("calc(") && !tokens.split_whitespace().all(known))
+}
+
+#[test]
+fn nenhum_tamanho_de_letra_nem_raio_solto() {
+    for (file, css) in SHEETS {
+        for (line, name, value) in declarations(css) {
+            // o tamanho de que todos os outros dependem
+            if file == "base.css" && value.starts_with("400 1rem / 1.5") {
+                continue;
+            }
+            let loose = match name.as_str() {
+                "font-size" | "font" => loose_size(&value),
+                n if n.ends_with("radius") => loose_radius(&value),
+                _ => false,
+            };
+            assert!(!loose, "{file}:{line}: {name}: {value}");
+        }
+    }
+}
+
+#[test]
+fn a_regra_de_tamanho_e_raio_reconhece_o_que_e_solto() {
+    for solta in ["1.1rem", "13px", "700 0.95rem / 1 var(--display)", "clamp(1rem, 2rem, 3rem)"] {
+        assert!(loose_size(solta), "{solta}");
+    }
+    for certa in ["var(--f-3)", "0.8em", "900 clamp(3.4rem, 10cqi, 7rem) / 0.9 var(--display)", "inherit"] {
+        assert!(!loose_size(certa), "{certa}");
+    }
+    for solto in ["4px", "0.5rem", "var(--r-control) 6px"] {
+        assert!(loose_radius(solto), "{solto}");
+    }
+    for certo in ["var(--r-plate)", "0 0 var(--r-card) var(--r-card)", "calc(var(--r-control) + 3px)", "50%", "inherit"]
+    {
+        assert!(!loose_radius(certo), "{certo}");
+    }
+    let achadas = declarations("a { /* font-size: 9px;\n */ color: red;\n  border-radius: 4px }");
+    assert_eq!(achadas.last().unwrap(), &(3, "border-radius".into(), "4px".into()));
 }
 
 #[test]

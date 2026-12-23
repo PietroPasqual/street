@@ -1,9 +1,8 @@
 use leptos::prelude::*;
 
-use crate::components::backup::BackupDialog;
 use crate::components::icon::{BrandMark, Icon, IconName};
 use crate::components::switches::{ControlSwitch, NotationSwitch};
-use crate::state::{PageId, use_app};
+use crate::state::{Overlay, PageId, use_app};
 use crate::update;
 
 pub fn icon_for(page: PageId) -> IconName {
@@ -39,7 +38,7 @@ pub fn Sidebar() -> impl IntoView {
                         class="nav__item"
                         aria-current=move || (active() == id).then_some("page")
                         aria-keyshortcuts=n.to_string()
-                        title=format!("Atalho: {n}")
+                        data-tip=format!("Atalho: {n}")
                         on:click=move |_| s.go(id, None)
                     >
                         <Icon name=icon_for(id) />
@@ -66,7 +65,7 @@ pub fn Sidebar() -> impl IntoView {
                 class="find"
                 aria-keyshortcuts="Control+K"
                 aria-haspopup="dialog"
-                on:click=move |_| s.palette.set(true)
+                on:click=move |_| s.open_overlay(Overlay::Palette)
             >
                 <Icon name=IconName::Search />
                 <span class="find__label">"Buscar em tudo"</span>
@@ -98,18 +97,25 @@ pub fn Sidebar() -> impl IntoView {
                     <button type="button" class="link" on:click=move |_| s.go(PageId::Jogos, None)>
                         "Trocar jogo"
                     </button>
-                    <BackupDialog />
+                    <button
+                        type="button"
+                        class="link"
+                        aria-haspopup="dialog"
+                        on:click=move |_| s.open_overlay(Overlay::Backup)
+                    >
+                        "Backup"
+                    </button>
                 </div>
             </div>
             {move || {
                 let version = s.updates.with(|u| u.newer(update::CURRENT).map(str::to_owned))?;
                 Some(view! {
-                    <p class="update">
+                    <p class="aside update">
                         {format!("Saiu a versão {version}.")}
                         <button
                             type="button"
                             class="link"
-                            title="Abre a página de downloads no navegador"
+                            data-tip="Abre a página de downloads no navegador"
                             on:click=move |_| update::open_page()
                         >
                             "Ver e baixar"

@@ -74,7 +74,7 @@ test('o aviso do passo tracejado abre a explicação daquele passo', async ({ pa
     if ((await page.locator('.step--unread').count()) > 0) break;
   }
   const aviso = page.locator('.step__unread').first();
-  const porque = await aviso.getAttribute('title');
+  const porque = await aviso.getAttribute('data-tip');
   const alvo = await aviso.boundingBox();
   expect(Math.min(alvo!.width, alvo!.height)).toBeGreaterThanOrEqual(24);
   await aviso.click();

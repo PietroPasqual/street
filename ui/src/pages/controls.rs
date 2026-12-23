@@ -5,12 +5,16 @@ use sf6_core::data::LayoutKey;
 use crate::components::glossary::Glossary;
 use crate::state::use_app;
 
+/// Acima disto a tecla é uma sequência, e pede a linha larga.
+const ONE_KEY: usize = 14;
+
 fn keymap(keys: &[LayoutKey]) -> impl IntoView + use<> {
+    let long = keys.iter().any(|k| k.key.chars().count() > ONE_KEY);
     let rows = keys
         .iter()
         .map(|k| view! { <li><kbd>{k.key.clone()}</kbd><span>{k.action.clone()}</span></li> })
         .collect_view();
-    view! { <ul class="keymap">{rows}</ul> }
+    view! { <ul class="keymap" class:keymap--long=long>{rows}</ul> }
 }
 
 #[component]
@@ -70,37 +74,41 @@ pub fn Controls() -> impl IntoView {
             >
                 <p class="device__intro">{device.intro.clone()}</p>
 
-                <h2>{device.layout_title.clone().unwrap_or_else(|| "Layout recomendado".into())}</h2>
-                {keymap(&device.layout)}
-                {device
-                    .more
-                    .iter()
-                    .map(|group| view! { <h2>{group.title.clone()}</h2> {keymap(&group.layout)} })
-                    .collect_view()}
+                <div class="device__side">
+                    <h2>{device.layout_title.clone().unwrap_or_else(|| "Layout recomendado".into())}</h2>
+                    {keymap(&device.layout)}
+                    {device
+                        .more
+                        .iter()
+                        .map(|group| view! { <h2>{group.title.clone()}</h2> {keymap(&group.layout)} })
+                        .collect_view()}
+                </div>
 
-                <h2>"Ajustes"</h2>
-                <table class="settings">
-                    <tbody>
-                        {device
-                            .settings
-                            .iter()
-                            .map(|s| {
-                                view! {
-                                    <tr>
-                                        <th scope="row">{s.label.clone()}</th>
-                                        <td>
-                                            <strong>{s.value.clone()}</strong>
-                                            <span>{s.why.clone()}</span>
-                                        </td>
-                                    </tr>
-                                }
-                            })
-                            .collect_view()}
-                    </tbody>
-                </table>
+                <div class="device__side">
+                    <h2>"Ajustes"</h2>
+                    <table class="settings">
+                        <tbody>
+                            {device
+                                .settings
+                                .iter()
+                                .map(|s| {
+                                    view! {
+                                        <tr>
+                                            <th scope="row">{s.label.clone()}</th>
+                                            <td>
+                                                <strong>{s.value.clone()}</strong>
+                                                <span>{s.why.clone()}</span>
+                                            </td>
+                                        </tr>
+                                    }
+                                })
+                                .collect_view()}
+                        </tbody>
+                    </table>
 
-                <h2>"Dicas de execução"</h2>
-                <ul class="tips">{device.tips.iter().map(|t| view! { <li>{t.clone()}</li> }).collect_view()}</ul>
+                    <h2>"Dicas de execução"</h2>
+                    <ul class="tips">{device.tips.iter().map(|t| view! { <li>{t.clone()}</li> }).collect_view()}</ul>
+                </div>
             </section>
         }
     };
@@ -114,7 +122,7 @@ pub fn Controls() -> impl IntoView {
                 </p>
             </header>
 
-            <div role="tablist" aria-label="Tipo de controle" class="tabs">{tabs}</div>
+            <div role="tablist" aria-label="Tipo de controle" class="segmented tabs">{tabs}</div>
 
             {panel}
 

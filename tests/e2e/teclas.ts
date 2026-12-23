@@ -14,7 +14,7 @@ export const tocar = (page: Page, toques: Toque[]) =>
       if (falta > 0 && quando - antes > 5) await new Promise((ok) => setTimeout(ok, falta));
       antes = quando;
       const tipo = desce ? 'keydown' : 'keyup';
-      const code = `Key${tecla.toUpperCase()}`;
+      const code = tecla === ',' ? 'Comma' : `Key${tecla.toUpperCase()}`;
       document.body.dispatchEvent(new KeyboardEvent(tipo, { code, key: tecla, bubbles: true, cancelable: true }));
     }
   }, toques);

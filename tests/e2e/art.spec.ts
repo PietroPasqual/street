@@ -87,6 +87,6 @@ test('as iniciais tomam o lugar dos retratos em todo o app, e a escolha fica', a
   await nav(page, 'Combos');
   await expect(page.locator('.combo__face').first()).toHaveText('RY');
   await page.getByRole('button', { name: 'Trocar jogo' }).click();
-  await expect(page.locator('.game__portrait')).toHaveText(['SF6', 'T8', 'GGST', 'GBVSR']);
+  await expect(page.locator('.game__portrait')).toHaveText(['SF6', 'T8', 'GGST', 'GBVSR', '2XKO']);
   expect(pedidas).toEqual([]);
 });

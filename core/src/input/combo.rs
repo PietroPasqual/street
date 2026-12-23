@@ -33,12 +33,16 @@ pub enum Loosely {
     DriveImpact,
 }
 
+pub(crate) fn missing_super(label: &str) -> String {
+    let named = label.starts_with("SA") || label == "CA";
+    format!("Faltou o {}", if named { label } else { "Super" })
+}
+
 impl Loosely {
     /// "Faltou ...", para quando o comando não veio.
     pub fn missing(&self, label: &str) -> String {
         match self {
-            Loosely::Super(_) if label.starts_with("SA") || label == "CA" => format!("Faltou o {label}"),
-            Loosely::Super(_) => "Faltou o Super".to_owned(),
+            Loosely::Super(_) => missing_super(label),
             Loosely::Air { .. } => "Faltou o golpe no ar".to_owned(),
             Loosely::DriveRush => "Faltou o Drive Rush".to_owned(),
             Loosely::DriveImpact => "Faltou o Drive Impact".to_owned(),
@@ -69,6 +73,8 @@ pub struct Step {
     pub proven: Option<u32>,
     /// Num golpe de carga: (versão comum, versão OD).
     pub charge: Option<(Charge, Charge)>,
+    /// Num Super de carga: quantos frames segurar.
+    pub super_charge: Option<u32>,
     /// O que o aperto precisa ter no Tekken e no Strive; `None` nos passos do Street Fighter 6.
     pub need: Option<Need>,
 }
@@ -221,6 +227,10 @@ fn time_steps(steps: &mut [Step], fighter: Option<&str>) {
     for i in 0..steps.len() {
         let hold = steps[i].motion.strip_prefix('[').and_then(|m| m.chars().next());
         steps[i].charge = hold.map(|dir| (charge_of(fighter, dir, false), charge_of(fighter, dir, true)));
+        if let Some(Loosely::Super(commands)) = &steps[i].loosely {
+            let hold = commands.iter().find_map(|(motion, _)| motion.strip_prefix('[')?.chars().next());
+            steps[i].super_charge = hold.map(|dir| charge_of(fighter, dir, false).hold);
+        }
         let Some((before, [step, ..])) = steps.split_at_mut_checked(i) else { continue };
         let Some(previous) = before.last() else { continue };
         if let Some(Loosely::Air { airborne }) = &mut step.loosely {

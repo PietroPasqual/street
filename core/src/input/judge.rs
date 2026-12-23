@@ -1,6 +1,6 @@
 use std::fmt;
 
-use super::combo::{Link, Loosely, Step};
+use super::combo::{Link, Loosely, Step, is_super_motion, missing_super};
 use super::log::{FRAME_MS, frames};
 use super::recorder::SIMULTANEOUS_MS;
 use super::sim::{Fate, Sim};
@@ -98,6 +98,8 @@ pub enum Cause {
     NeverCame,
     /// O próximo golpe veio muito depois.
     TooSlow { ms: i64 },
+    /// O botão do Super com só uma parte do movimento: no jogo sai um especial.
+    HalfSuper { label: String, motion: String },
     /// Faltou o Super, o golpe no ar, o Drive Rush ou o Drive Impact.
     Missing(String),
 }
@@ -136,6 +138,14 @@ impl fmt::Display for Cause {
             Cause::RushBack => f.write_str("Trás segurado: o Drive Rush não sai."),
             Cause::NeverCame => f.write_str("Demorou demais: o próximo golpe não veio."),
             Cause::TooSlow { ms } => write!(f, "Demorou demais entre os golpes ({ms} ms)."),
+            Cause::HalfSuper { label, motion } => {
+                let missing = missing_super(label);
+                if motion == "720" {
+                    write!(f, "{missing}: faça dois giros inteiros")
+                } else {
+                    write!(f, "{missing}: faça {} inteiro", arrows(motion))
+                }
+            }
             Cause::Missing(what) => f.write_str(what),
         }
     }
@@ -225,6 +235,8 @@ const MOTION_MIN_MS: f64 = 250.0;
 /// Quanto antes do botão o movimento de um Super pode começar.
 const SUPER_MS: f64 = 900.0;
 const SPIN_MS: f64 = 600.0;
+/// Do ↓ solto ao ↘ de um Super. O jogo dá 9 frames, segundo a nota oficial de 27/09/2023; os outros são folga.
+const SUPER_DOWN_MS: f64 = 12.0 * FRAME_MS;
 
 pub(crate) fn arrow(digit: char) -> char {
     match digit {
@@ -548,20 +560,155 @@ fn closeness(step: &Step, line: &[Point], t: f64, since: Option<(f64, &str)>) ->
     best[motion.len()]
 }
 
-/// Ao menos uma meia-lua (ou meio giro) do Super.
-fn super_motion(motion: &str, dirs: &[u8]) -> bool {
-    if motion == "360" || motion == "720" {
+/// Ao menos uma meia-lua (ou meio giro) do Super: já dá para ver que era ele.
+fn half_super(motion: &str, dirs: &[u8]) -> bool {
+    if motion == "720" {
         return [2, 4, 6, 8].iter().filter(|&d| dirs.contains(d)).count() >= 3;
     }
     let part = if motion.starts_with('[') { &motion[motion.len() - 2..] } else { &motion[..motion.len().min(3)] };
     contains_in_order(dirs, part) == part.len()
 }
 
+/// Do início do movimento de um Super até o botão. Pode começar antes do golpe anterior (236 2MK 36K) e aproveitar o
+/// movimento do especial que ele cancela (236P 236K), mas não o de outro Super.
+fn super_from(t: f64, since: Option<(f64, &str)>) -> f64 {
+    // o Super escrito pelo nome não traz movimento
+    let spent = since.filter(|(_, motion)| motion.is_empty() || is_super_motion(motion));
+    spent.map_or(f64::NEG_INFINITY, |(at, _)| at).max(t - SUPER_MS)
+}
+
+/// Dois quartos de círculo para `side` (6 ou 4), com os atalhos do jogo: qualquer das duas meias-luas pode perder uma
+/// direção (23626, 26236, 23236).
+fn double_quarter(line: &[Point], from: f64, t: f64, side: u8) -> bool {
+    let (diagonal, behind) = if side == 6 { (3, 1) } else { (1, 3) };
+    let start = line.partition_point(|p| p.t <= from).saturating_sub(1);
+    let seen = &line[start..line.partition_point(|p| p.t <= t).max(start)];
+    let next = |after: usize, ok: &dyn Fn(u8) -> bool| (after + 1..seen.len()).find(|&i| ok(seen[i].dir));
+    // quanto tempo depois de soltar o ↓ a direção seguinte veio
+    let in_time = |down: usize, side: usize| seen[side].t - seen[down + 1].t <= SUPER_DOWN_MS;
+    let to_side = |d: u8| d == diagonal || d == side;
+    (0..seen.len()).filter(|&i| seen[i].dir == 2 || seen[i].dir == behind).any(|first| {
+        let Some(turn) = next(first, &to_side).filter(|&n| in_time(first, n)) else { return false };
+        (turn + 1..seen.len()).filter(|&i| seen[i].dir == 2 || seen[i].dir == diagonal).any(|second| {
+            next(second, &to_side).is_some_and(|n| in_time(second, n))
+                && next(second, &|d| d == side).is_some_and(|end| seen[first..=end].iter().any(|p| p.dir == diagonal))
+        })
+    })
+}
+
+/// Super de carga, como `[4]646`: por que não saiu. A carga pode ter começado muito antes (o jogo a guarda por mais
+/// tempo que a do especial, e a do especial cancelado também vale).
+fn check_kept_charge(hold: char, rest: &str, need: u32, line: &[Point], from: f64, t: f64) -> Option<Cause> {
+    let set = hold_dirs(hold);
+    let rest: Vec<u8> = rest.chars().map(digit_value).collect();
+    let matches = |d: u8, digit: u8| match digit {
+        4 => [1, 4, 7].contains(&d),
+        6 => [3, 6, 9].contains(&d),
+        _ => d == digit,
+    };
+    let end = line.partition_point(|p| p.t <= t);
+    let mut held = None;
+    let mut i = 0;
+    while i < end {
+        if !set.contains(&line[i].dir) {
+            i += 1;
+            continue;
+        }
+        let start = line[i].t;
+        while i < end && set.contains(&line[i].dir) {
+            i += 1;
+        }
+        let released = line.get(i).map_or(t, |p| p.t.min(t));
+        if released < from {
+            continue;
+        }
+        let mut left = rest.iter();
+        let mut wanted = left.next();
+        for p in &line[i.min(end)..end] {
+            if wanted.is_some_and(|&digit| matches(p.dir, digit)) {
+                wanted = left.next();
+            }
+        }
+        if wanted.is_none() {
+            held = Some(held.map_or(released - start, |longest: f64| longest.max(released - start)));
+        }
+    }
+    let Some(held) = held else {
+        return Some(Cause::AfterCharge { missing: rest.iter().map(u8::to_string).collect() });
+    };
+    (held < (f64::from(need) - FRAME_SLACK) * FRAME_MS).then(|| Cause::ShortCharge { hold, held: frames(held), need })
+}
+
+/// Dois giros: o jogo aceita menos que os oito pontos, então seis bastam, desde que passe pelos quatro lados.
+fn double_spin(dirs: &[u8]) -> bool {
+    let cardinals = dirs.iter().filter(|d| [2, 4, 6, 8].contains(*d)).count();
+    cardinals >= 6 && [2, 4, 6, 8].iter().all(|d| dirs.contains(d))
+}
+
+/// Por que o movimento do Super não valeu; `None` quando valeu.
+fn check_super(step: &Step, motion: &str, line: &[Point], t: f64, since: Option<(f64, &str)>) -> Option<Cause> {
+    let from = super_from(t, since);
+    let whole = |ok: bool| (!ok).then(|| Cause::HalfSuper { label: step.label.clone(), motion: motion.to_owned() });
+    if let Some((hold, rest)) = charge_parts(motion) {
+        let need = step.super_charge.unwrap_or_default();
+        return match check_kept_charge(hold, rest, need, line, from, t) {
+            Some(Cause::AfterCharge { .. }) => whole(false),
+            other => other,
+        };
+    }
+    match motion {
+        "236236" => whole(double_quarter(line, from, t, 6)),
+        "214214" => whole(double_quarter(line, from, t, 4)),
+        "720" => whole(double_spin(&dirs_between(line, from.max(t - SPIN_MS * 2.0), t))),
+        _ => check_motion(motion, line, t, since),
+    }
+}
+
 /// O aperto veio com o movimento do Super, mas no botão errado: foi uma tentativa dele, não um combo novo.
 fn tried_super(kind: &Loosely, press: &Entry, line: &[Point], from: f64) -> bool {
     let Loosely::Super(commands) = kind else { return false };
     let dirs = dirs_between(line, from.max(press.t - SUPER_MS), press.t);
-    commands.iter().any(|(motion, _)| super_motion(motion, &dirs))
+    commands.iter().any(|(motion, _)| half_super(motion, &dirs))
+}
+
+/// O botão certo com o movimento incompleto: o jogador precisa saber o que faltou, e não só que o golpe não veio.
+fn almost(kind: &Loosely, step: &Step, press: &Entry, line: &[Point], since: Option<(f64, &str)>) -> Option<Cause> {
+    match kind {
+        Loosely::Super(commands) => {
+            let dirs = dirs_between(line, super_from(press.t, since), press.t);
+            let (motion, _) = commands
+                .iter()
+                .find(|(motion, buttons)| buttons_match(buttons, &press.press) && half_super(motion, &dirs))?;
+            check_super(step, motion, line, press.t, since)
+        }
+        Loosely::Air { airborne }
+            if buttons_match(&step.buttons, &press.press) && in_the_air(*airborne, press, line) =>
+        {
+            check_air_motion(step, press, line, since)
+        }
+        _ => None,
+    }
+}
+
+fn in_the_air(airborne: bool, press: &Entry, line: &[Point]) -> bool {
+    airborne || dirs_between(line, press.t - JUMP_MS, press.t).iter().any(|d| (7..=9).contains(d))
+}
+
+/// O movimento de um golpe no ar. Uma direção só aceita as diagonais dela: no pulo, ↖ e ↙ ainda são para trás.
+fn check_air_motion(step: &Step, press: &Entry, line: &[Point], since: Option<(f64, &str)>) -> Option<Cause> {
+    // com o SA2 do Blanka, o golpe de carga no ar sai sem carga: só as direções contam
+    if let Some((hold, rest)) = charge_parts(&step.motion) {
+        return check_kept_charge(hold, rest, 0, line, press.t - SUPER_MS, press.t);
+    }
+    let now = dir_at(line, press.t);
+    let diagonal = match step.motion.as_str() {
+        "4" => [1, 4, 7].contains(&now),
+        "6" => [3, 6, 9].contains(&now),
+        // soltar o direcional no pulo ou não: é o mesmo golpe
+        "5" => true,
+        _ => false,
+    };
+    if diagonal { None } else { check_motion(&step.motion, line, press.t, since) }
 }
 
 /// Quando a corrida para a frente (6, solta, 6) terminou, depois de `from`.
@@ -600,7 +747,13 @@ pub(crate) const ON_THE_EDGE: &str = "No limite: no jogo pode não sair";
 pub(crate) const RUSH_DOWN: &str = "Baixo segurado: no jogo pode não sair";
 
 /// O passo procurado com folga sai neste aperto? Devolve quantos apertos ele usou.
-fn loosely_met(kind: &Loosely, step: &Step, presses: &[&Entry], line: &[Point], from: f64) -> Option<usize> {
+fn loosely_met(
+    kind: &Loosely,
+    step: &Step,
+    presses: &[&Entry],
+    line: &[Point],
+    since: Option<(f64, &str)>,
+) -> Option<usize> {
     let press = presses.first()?;
     match kind {
         Loosely::DriveRush => {
@@ -608,12 +761,15 @@ fn loosely_met(kind: &Loosely, step: &Step, presses: &[&Entry], line: &[Point], 
         }
         Loosely::DriveImpact => pressed_pair(presses, [Button::HP, Button::HK]),
         Loosely::Air { airborne } => {
-            let jumped = || dirs_between(line, press.t - JUMP_MS, press.t).iter().any(|d| (7..=9).contains(d));
-            (buttons_match(&step.buttons, &press.press) && (*airborne || jumped())).then_some(1)
+            let met = buttons_match(&step.buttons, &press.press)
+                && in_the_air(*airborne, press, line)
+                && check_air_motion(step, press, line, since).is_none();
+            met.then_some(1)
         }
         Loosely::Super(commands) => {
-            let dirs = dirs_between(line, from.max(press.t - SUPER_MS), press.t);
-            let met = commands.iter().any(|(m, b)| buttons_match(b, &press.press) && super_motion(m, &dirs));
+            let met = commands.iter().any(|(motion, buttons)| {
+                buttons_match(buttons, &press.press) && check_super(step, motion, line, press.t, since).is_none()
+            });
             met.then_some(1)
         }
     }
@@ -645,8 +801,7 @@ fn evaluate(step: &Step, press: &Entry, line: &[Point], since: Option<(f64, &str
 fn opens(step: &Step, presses: &[&Entry], line: &[Point], since: Option<(f64, &str)>) -> Result<usize, Cause> {
     match &step.loosely {
         Some(kind) => {
-            let from = since.map_or(f64::NEG_INFINITY, |(at, _)| at);
-            loosely_met(kind, step, presses, line, from).ok_or_else(|| Cause::Missing(kind.missing(&step.label)))
+            loosely_met(kind, step, presses, line, since).ok_or_else(|| Cause::Missing(kind.missing(&step.label)))
         }
         None => evaluate(step, presses[0], line, since).map_or(Ok(1), Err),
     }
@@ -782,7 +937,7 @@ pub fn judge(steps: &[Step], entries: &[Entry], now: Option<f64>) -> Verdict {
                 // procura o comando certo dentro do tempo; o que não serve é ignorado, nunca reprovado
                 let near = presses[k..].iter().take_while(|p| p.t - last_t <= limit).count();
                 let mut found = (k..k + near).find_map(|n| {
-                    let used = loosely_met(kind, step, &presses[n..], &line, last_t)?;
+                    let used = loosely_met(kind, step, &presses[n..], &line, since)?;
                     let at = presses[n].t;
                     let early = mistimed(sim.fate(steps, i, at)).filter(|(_, broke)| *broke == Break::Early);
                     if let Some((why, broke)) = early {
@@ -813,6 +968,8 @@ pub fn judge(steps: &[Step], entries: &[Entry], now: Option<f64>) -> Verdict {
                         Failure::new(Cause::RushBack, Break::Motion, deadline)
                     } else if let Some(early) = swallowed.take() {
                         early.failure(deadline)
+                    } else if let Some(why) = (k..k + near).find_map(|n| almost(kind, step, presses[n], &line, since)) {
+                        Failure::new(why, Break::Motion, deadline)
                     } else {
                         Failure::new(Cause::Missing(kind.missing(&step.label)), Break::Missing, deadline)
                     };

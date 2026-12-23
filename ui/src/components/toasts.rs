@@ -52,7 +52,12 @@ impl Toasts {
             let extra = l.len().saturating_sub(MAX);
             l.drain(..extra);
         });
-        set_timeout(move || list.update(|l| l.retain(|t| t.id != id)), STAY);
+        set_timeout(
+            move || {
+                let _ = list.try_update(|l| l.retain(|t| t.id != id));
+            },
+            STAY,
+        );
     }
 }
 

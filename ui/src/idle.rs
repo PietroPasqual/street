@@ -52,7 +52,8 @@ impl Idle {
         let idle = *self;
         let timer = set_timeout_with_handle(
             move || {
-                let quiet = now() - idle.last.get_value();
+                let Some(last) = idle.last.try_get_value() else { return };
+                let quiet = now() - last;
                 if quiet >= REST_AFTER_MS {
                     idle.resting.set_value(true);
                     mark(true);

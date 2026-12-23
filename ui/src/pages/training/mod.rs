@@ -571,10 +571,8 @@ pub fn Training(initial_combo: Option<String>) -> impl IntoView {
     let face = move |right: bool| {
         facing_right.set(right);
         recorder.update_value(|r| r.set_facing(right, now()));
-        if !paused.get_untracked() {
-            recorder.update_value(Recorder::sync);
-            entries.set(recorder.with_value(|r| r.entries().to_vec()));
-        }
+        // o que foi feito olhando para o outro lado não faz parte da tentativa seguinte
+        clear_reading();
     };
     let flip_side = move || {
         if !fighting.get_untracked() {
@@ -1091,7 +1089,9 @@ pub fn Training(initial_combo: Option<String>) -> impl IntoView {
                                 <select class="fighters" on:change=move |e| {
                                     let next = character(&event_target_value(&e));
                                     character_id.set(next.id.clone());
-                                    combo_id.set(by_difficulty(&next.combos)[0].id.clone());
+                                    if let Some(easiest) = by_difficulty(&next.combos).first() {
+                                        combo_id.set(easiest.id.clone());
+                                    }
                                     restart();
                                     // nem todo lutador tem combo de toda situação
                                     let none = untrack(rungs).is_empty();

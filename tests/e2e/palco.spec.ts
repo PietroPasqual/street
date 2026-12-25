@@ -6,6 +6,7 @@ const JOGOS = {
   ggst: { chave: 'hitconfirm:progress:ggst', id: 'ramlethal', nome: 'Ramlethal Valentine', pilula: /^GGSTClássico\d+ combos$/ },
   gbvsr: { chave: 'hitconfirm:progress:gbvsr', id: 'avatar-belial', nome: 'Avatar Belial', pilula: /^GBVSR\d+ combos$/ },
   '2xko': { chave: 'hitconfirm:progress:2xko', id: 'blitzcrank', nome: 'Blitzcrank', pilula: /^2XKO\d+ combos$/ },
+  bbcf: { chave: 'hitconfirm:progress:bbcf', id: 'valkenhayn', nome: 'Valkenhayn', pilula: /^BBCF\d+ combos$/ },
 } as const;
 type Jogo = keyof typeof JOGOS;
 

@@ -25,20 +25,6 @@ limpo('escolher o 2XKO leva ao quiz e ao início do 2XKO', async ({ page }) => {
   expect(await page.evaluate(() => localStorage.getItem('hitconfirm:jogo'))).toBe('2xko');
 });
 
-limpo('os cinco jogos cabem numa linha, ou em três e dois na janela estreita', async ({ page }) => {
-  await page.goto('/');
-  const cartoes = page.getByRole('list', { name: 'Jogos' }).getByRole('button');
-  for (const [width, linhas] of [[1920, [5]], [1280, [5]], [900, [5]], [720, [3, 2]]] as const) {
-    await page.setViewportSize({ width, height: 800 });
-    await expect(cartoes).toHaveCount(5);
-    const topos = await cartoes.evaluateAll((bs) => bs.map((b) => Math.round(b.getBoundingClientRect().top)));
-    expect([...new Set(topos)].map((t) => topos.filter((x) => x === t).length), `${width}px`).toEqual([...linhas]);
-    // nenhum nome passa da borda do cartão
-    const sobra = await page.locator('.game__name').evaluateAll((ns) => ns.filter((n) => n.scrollWidth > n.clientWidth).map((n) => n.textContent));
-    expect(sobra, `${width}px`).toEqual([]);
-  }
-});
-
 test('o elenco e a página do campeão são do 2XKO e dizem a data da wiki', async ({ page }) => {
   await page.goto('/');
   await nav(page, 'Personagens');

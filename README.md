@@ -1,6 +1,6 @@
 # Hit Confirm
 
-Aplicativo desktop gratuito e offline de apoio para **Street Fighter 6**, **Tekken 8**, **Guilty Gear -Strive-**, **Granblue Fantasy Versus: Rising** e **2XKO**: guias de personagens, escada de combos com marcação de progresso, referências de controle e uma tela de **Treino** com leitura em tempo real de teclado, controle ou hitbox enquanto você joga.
+Aplicativo desktop gratuito e offline de apoio para **Street Fighter 6**, **Tekken 8**, **Guilty Gear -Strive-**, **Granblue Fantasy Versus: Rising**, **2XKO** e **BlazBlue: Central Fiction**: guias de personagens, escada de combos com marcação de progresso, referências de controle e uma tela de **Treino** com leitura em tempo real de teclado, controle ou hitbox enquanto você joga.
 
 > **Aviso de projeto independente de fã:** o Hit Confirm é um projeto gratuito, sem fins comerciais e sem vínculo, patrocínio ou endosso da Capcom, da Bandai Namco Entertainment, da Arc System Works, da Cygames ou da Riot Games. Todas as marcas e personagens pertencem aos seus respectivos titulares. Os retratos e ícones em `ui/art/` são imagens oficiais obtidas nas wikis da comunidade (SuperCombo, Dustloop e 2XKO Wiki) e no site oficial do Tekken 8 apenas para fins informativos e sem fins lucrativos; caso qualquer detentor de direitos solicite, os arquivos serão removidos imediatamente (o app já tem uma [forma sem arte oficial](#forma-sem-arte-oficial)). Todo o código, a identidade visual e a interface são próprios. O nome vem do termo dos jogos de luta para *confirmar que o golpe acertou antes de completar o combo*.
 
@@ -13,10 +13,11 @@ Aplicativo desktop gratuito e offline de apoio para **Street Fighter 6**, **Tekk
 | **Guilty Gear -Strive-** | 35 lutadores · 369 combos | Clássico e NEXUS | Sim (gatlings, especiais e Roman Cancel; sem simulação de frames) | Ver. 2.04 / Battle 5.04 (Dustloop; NEXUS pela lista oficial de comandos) |
 | **Granblue Fantasy Versus: Rising** | 43 lutadores · 463 combos | Só um controle: o Treino aceita o comando técnico e o simples (Skill + direção) | Sim (Triple Attack, especiais e Raging Strike; sem simulação de frames) | Dustloop (versão por lutador) |
 | **2XKO** | 18 campeões · 197 combos, só do próprio campeão (sem parceiro) | Só um controle: o jogo já não tem meia-lua | Sim (especiais com direção, Supers, golpe segurado e super pulo; sem simulação de frames) | 2XKO Wiki (data da página de cada campeão) |
+| **BlazBlue: Central Fiction** | 36 lutadores · 325 combos | Só o controle técnico (o Stylish Mode fica de fora) | Sim (especiais, Rapid Cancel, Crush Trigger e Overdrive; sem simulação de frames) | Dustloop (data da página de cada lutador) |
 
 ## Começo rápido
 
-1. **Escolha o jogo e o seu nível:** na primeira abertura, selecione Street Fighter 6, Tekken 8, Guilty Gear -Strive-, Granblue Fantasy Versus: Rising ou 2XKO e responda (ou pule) as 3 perguntas rápidas de nível (*Iniciante*, *Intermediário* ou *Avançado*). O nível apenas ajusta a fileira *"Para o seu nível"* no Início, sem esconder conteúdo.
+1. **Escolha o jogo e o seu nível:** na primeira abertura, selecione Street Fighter 6, Tekken 8, Guilty Gear -Strive-, Granblue Fantasy Versus: Rising, 2XKO ou BlazBlue: Central Fiction e responda (ou pule) as 3 perguntas rápidas de nível (*Iniciante*, *Intermediário* ou *Avançado*). O nível apenas ajusta a fileira *"Para o seu nível"* no Início, sem esconder conteúdo.
 2. **Configure o jogo em janela sem bordas** (no SF6: *Opções → Gráficos → Modo de exibição*) para permitir que a janela compacta fique por cima do jogo.
 3. **Abra o Treino:** escolha um lutador e um combo, clique em **Calibrar teclas e botões** para espelhar exatamente o que você usa no jogo e ative a **Janela compacta**.
 4. **Pratique em tempo real:** cada passo acende em verde ou vermelho com o motivo exato da falha (direção faltando, botão errado, carga curta, cedo ou tarde demais). Ao fechar 10 acertos seguidos, o app oferece marcar o combo como aprendido.
@@ -25,7 +26,7 @@ Aplicativo desktop gratuito e offline de apoio para **Street Fighter 6**, **Tekk
 
 ### Escada de combos e situações
 
-- **Progressão estruturada:** cada lutador nos cinco jogos possui de 6 a 12 combos organizados de **Fácil** a **Difícil** (meta de 4 por degrau quando a wiki possui rotas completas). No Tekken 8, o Panda compartilha as rotas do Kuma por dividirem o moveset. No Granblue, dez lutadores têm zero ou um combo **Difícil**, porque a wiki não traz mais do que isso; nos combos em que ela não diz a dificuldade (ou só descreve a ligação no texto do golpe), o nível é uma estimativa nossa. No 2XKO, nove campeões têm zero ou um combo **Difícil** pelo mesmo motivo, e a Senna tem só um **Médio**; algumas rotas não têm dano na wiki, e o app deixa o número de fora.
+- **Progressão estruturada:** cada lutador nos seis jogos possui de 6 a 12 combos organizados de **Fácil** a **Difícil** (meta de 4 por degrau quando a wiki possui rotas completas). No Tekken 8, o Panda compartilha as rotas do Kuma por dividirem o moveset. No Granblue, dez lutadores têm zero ou um combo **Difícil**, porque a wiki não traz mais do que isso; nos combos em que ela não diz a dificuldade (ou só descreve a ligação no texto do golpe), o nível é uma estimativa nossa. No 2XKO, nove campeões têm zero ou um combo **Difícil** pelo mesmo motivo, e a Senna tem só um **Médio**; algumas rotas não têm dano na wiki, e o app deixa o número de fora. No BlazBlue, a Taokaka e a Izanami têm um só combo **Fácil**, a Litchi tem um **Difícil** e o Terumi não tem nenhum; onde a wiki não marca a dificuldade, ela é uma estimativa nossa, e 116 rotas estão sem dano porque a wiki não o informa.
 - **Filtro por situação:** todo combo indica quando usar (*Confirmação*, *Punição*, *Anti-aéreo*, *Counter Hit*, *Canto*, *Pulando* ou *Parede* no Tekken) com uma frase curta de contexto e dica separada de execução.
 - **Notação flexível:** o menu alterna entre **Setas**, **Números** e **Botões** (os botões do Xbox, do PlayStation ou do teclado no lugar das siglas, seguindo a calibração do Treino). No modo Setas, movimentos completos viram um símbolo único — meia-lua (`236`, `214`), meia-volta (`41236`, `63214`), Shoryuken (`623`, `421`), giro (`360`, `720`) e comandos `qcf`/`hcb` do Tekken — com o nome do movimento ao passar o mouse.
 - **Botões padrão e próximas atualizações:** a tela **Controles** traz os padrões de fábrica para teclado, controle (Xbox / PlayStation, ex.: `RB / R1`) e hitbox, com as listas do Moderno (SF6) e do NEXUS (Strive) e as ações de mais de um botão (Drive Rush, Drive Reversal, Roman Cancel, Burst, agarrões). O quadro **Próximas atualizações** no Início resume anúncios oficiais de temporadas e patches (em `upcoming`, no `devices.json` de cada jogo).
@@ -51,7 +52,7 @@ Os números vêm da wiki [SuperCombo](https://wiki.supercombo.gg) e vão dentro 
 - **Peças próprias:** botões, listas, caixas de marcar, controles deslizantes, dicas, barras de rolagem e diálogos são desenhados pelo app (`ui/styles/controls.css` e `ui/styles/window.css`), por cima do elemento de verdade, então o teclado e o leitor de tela continuam funcionando. O que está escolhido acende na cor do jogo.
 - **Paleta de comandos (`Ctrl+K`):** busca instantânea por lutadores, golpes, mecânicas (*Drive Rush*, *Punish Counter*, *Tornado*, *Roman Cancel*), telas, ajustes e troca de jogo sem tirar a mão do teclado. No Treino, se o `Ctrl` estiver calibrado como botão de jogo, ele continua funcionando como golpe.
 - **Gaveta de notas e legenda:** guarda notas pessoais por lutador e explica as siglas do combo aberto sem interromper a leitura do Treino (`Esc` fecha).
-- **Identidade Arena 2.0:** temas dedicados por jogo (ciano/âmbar no SF6, violeta/ouro no Tekken 8, carmesim/laranja no Strive, ouro claro/azul no Granblue, limão/roxo no 2XKO) em `ui/styles/tokens.css`, com contraste, tamanhos de letra e cantos verificados automaticamente por `core/tests/theme.rs` e suporte a alto contraste do Windows (`forced-colors`).
+- **Identidade Arena 2.0:** temas dedicados por jogo (ciano/âmbar no SF6, violeta/ouro no Tekken 8, carmesim/laranja no Strive, ouro claro/azul no Granblue, limão/roxo no 2XKO, azul/carmim no BlazBlue) em `ui/styles/tokens.css`, com contraste, tamanhos de letra e cantos verificados automaticamente por `core/tests/theme.rs` e suporte a alto contraste do Windows (`forced-colors`).
 - **Disciplina de GPU:** animações contínuas pausam após 3 segundos sem comando (`idle`) e podem ser desativadas completamente via **Desempenho máximo** ou pela preferência de movimento reduzido do sistema.
 
 ## Treino com leitura de inputs
@@ -108,7 +109,8 @@ A gravação é de um combo por vez: para trocar, encerre ou descarte (`F9`). A 
 - **Guilty Gear -Strive-:** confere gatlings, especiais, Overdrives (com os atalhos `6246` e `426`), sequências (`5HH`), a ordem dos golpes de carga e o Roman Cancel (três botões de ataque, sem o `D`). Cima + baixo = cima, como no jogo.
 - **Granblue Fantasy Versus: Rising:** confere o Triple Attack (no segundo e no terceiro golpe `L`, `M` e `H` valem igual), especiais, Skybound Arts, sequências (`214M~M`) e o Raging Strike (`M+H`). Cada especial vale pelo movimento ou pelo comando simples do lutador, e a corrida pode sair no botão de Dash.
 - **2XKO:** confere a direção de cada especial, os Supers (`S1` ou `S2` com `L`, `M` ou `H`), o Ultimate (`S1+S2`), o agarrão (`M+H`), as continuações (`5S1~S1`), o super pulo (baixo e cima) e se o golpe segurado (`2[S1]`) não foi só um toque.
-- **Cedo ou tarde no Tekken, no Strive, no Granblue e no 2XKO:** o app não tem os frames destes jogos; fora dos just frames, o tempo é comparado só com o seu próprio ritmo, depois de 5 acertos ou do `F10`.
+- **BlazBlue: Central Fiction:** confere especiais, Distortion Drives, sequências (`214A~214D`), o Rapid Cancel (`A+B+C`), o Crush Trigger (`A+B`, e se o carregado `[CT]` não foi só um toque), o Overdrive e o Exceed Accel (`A+B+C+D`), o agarrão (`B+C`) e o pulo alto. No teclado, `J`, `K`, `L` e `U` são sugestão do app: a tabela de fábrica do PC não foi encontrada, então calibre com as teclas que você usa no jogo.
+- **Cedo ou tarde no Tekken, no Strive, no Granblue, no 2XKO e no BlazBlue:** o app não tem os frames destes jogos; fora dos just frames, o tempo é comparado só com o seu próprio ritmo, depois de 5 acertos ou do `F10`.
 - **Painel ao vivo e áudio opcional:** exibe a alavanca e os botões pressionados em tempo real com os frames desde o golpe anterior; o botão **Som** ativa três timbres curtos via Web Audio API (passo certo, combo fechado e erro). No modo Luta nada toca.
 
 ## Fair play, privacidade e limites técnicos
@@ -117,7 +119,7 @@ A gravação é de um combo por vez: para trocar, encerre ou descarte (`F9`). A 
 - **Leitura global restrita:** no desktop, o hook de teclado só fica ativo enquanto você está na tela de **Treino** e filtra exclusivamente as teclas calibradas. Ao sair da tela (ou recarregar com `F5`), o leitor desliga. (Antivírus podem gerar falso positivo em executáveis não assinados com captura global de teclado.)
 - **Offline por padrão:** nenhuma telemetria é enviada. A única conexão opcional é uma consulta diária à API pública do GitHub Releases para avisar sobre novas versões — sem download automático e desativável via `Ctrl+K` (*"aviso de versão nova"*).
 - **Limitações conhecidas:**
-  - **Tekken 8, Guilty Gear -Strive-, Granblue Fantasy Versus: Rising e 2XKO:** corridas, pulos, posturas soltas, quanto tempo um golpe é segurado e o tempo de carga do Strive e do Granblue não são conferidos. As recargas do Granblue também não: o app não sabe se um especial já voltou. No 2XKO, o app vê se o botão foi segurado, mas não se foi pelo tempo certo, nem se o Limit Strike, a barra ou a lanterna estavam prontos; e os combos com o parceiro ficam de fora. **Confirmação** não existe no Tekken, porque a notação não diz o que cancela.
+  - **Tekken 8, Guilty Gear -Strive-, Granblue Fantasy Versus: Rising, 2XKO e BlazBlue: Central Fiction:** corridas, pulos, posturas soltas, quanto tempo um golpe é segurado e o tempo de carga do Strive e do Granblue não são conferidos. As recargas do Granblue também não: o app não sabe se um especial já voltou. No 2XKO, o app vê se o botão foi segurado, mas não se foi pelo tempo certo, nem se o Limit Strike, a barra ou a lanterna estavam prontos; e os combos com o parceiro ficam de fora. No BlazBlue, o app não sabe se há Heat, Overdrive ou recurso do lutador guardado (como a Magatama do Hakumen). **Confirmação** não existe no Tekken, porque a notação não diz o que cancela.
   - **DualSense, DualShock 4 e DirectInput no Windows:** lidos em segundo plano pelos relatórios HID do próprio controle, só leitura, sem driver. Num controle genérico, os botões seguem a ordem do aparelho: calibre antes de usar. Se um programa como o HidHide esconde o controle, o app também não o vê.
   - **Condições de partida:** estados internos do jogo (Counter Hit, Punish Counter, distância) aparecem tracejados como *"não verificado"*, pois o app não lê a memória do jogo.
 
@@ -133,12 +135,13 @@ Quem usava a versão anterior (**SF6 Guia**, em Electron ou Rust) mantém automa
 | `hitconfirm:progress:ggst` | Progresso, nível e notas do Guilty Gear -Strive- | Sim |
 | `hitconfirm:progress:gbvsr` | Progresso, nível e notas do Granblue Fantasy Versus: Rising | Sim |
 | `hitconfirm:progress:2xko` | Progresso, nível e notas do 2XKO | Sim |
+| `hitconfirm:progress:bbcf` | Progresso, nível e notas do BlazBlue: Central Fiction | Sim |
 | `hitconfirm:historico` | Histórico diário de Treino e Luta + tempos confirmados (`F10`) | Sim |
 | `hitconfirm:diario` | Diário das lutas (as 100 mais novas) | Sim |
 | `sf6guia:bindings` | Calibração de teclas, botões e atalhos do SF6 | Sim |
-| `hitconfirm:bindings:tekken8`, `hitconfirm:bindings:ggst`, `hitconfirm:bindings:gbvsr`, `hitconfirm:bindings:2xko` | A calibração dos outros jogos | Sim |
+| `hitconfirm:bindings:tekken8`, `hitconfirm:bindings:ggst`, `hitconfirm:bindings:gbvsr`, `hitconfirm:bindings:2xko`, `hitconfirm:bindings:bbcf` | A calibração dos outros jogos | Sim |
 | `hitconfirm:hud` | Modo, opacidade, desempenho máximo, iniciais no lugar dos retratos e posição da janela compacta | Sim |
-| `hitconfirm:socd`, `hitconfirm:socd:tekken8`, `hitconfirm:socd:ggst`, `hitconfirm:socd:gbvsr`, `hitconfirm:socd:2xko` | Regra SOCD escolhida em cada jogo (`neutral` ou `up`) | Sim |
+| `hitconfirm:socd`, `hitconfirm:socd:tekken8`, `hitconfirm:socd:ggst`, `hitconfirm:socd:gbvsr`, `hitconfirm:socd:2xko`, `hitconfirm:socd:bbcf` | Regra SOCD escolhida em cada jogo (`neutral` ou `up`) | Sim |
 | `hitconfirm:fichas` | Fichas de matchup: lembretes, respostas e replays | Sim |
 | `hitconfirm:combos` | Os combos que você escreveu ou importou | Sim |
 | `hitconfirm:zona-morta` | Zona morta da alavanca | Sim |
@@ -151,7 +154,7 @@ Quem usava a versão anterior (**SF6 Guia**, em Electron ou Rust) mantém automa
 
 Todo o projeto é escrito em Rust:
 
-- `core/` (`sf6-core`) — dados dos jogos (`core/data/`), notação, filtros, progresso, backup, simulação (`sim.rs`), juiz do SF6 (`judge.rs`), dos outros jogos (`route.rs`, com os parsers em `tekken.rs`, `strive.rs`, `granblue.rs` e `xko.rs` e os botões em `layout.rs`), modo Luta (`fight.rs`), revisão (`review.rs`), diário (`diary.rs`), frame data (`moves.rs`, `quiz.rs`), fichas (`sheets.rs`) e combos próprios (`own_combos.rs`), sem dependência de interface.
+- `core/` (`sf6-core`) — dados dos jogos (`core/data/`), notação, filtros, progresso, backup, simulação (`sim.rs`), juiz do SF6 (`judge.rs`), dos outros jogos (`route.rs`, com os parsers em `tekken.rs`, `strive.rs`, `granblue.rs`, `xko.rs` e `blazblue.rs` e os botões em `layout.rs`), modo Luta (`fight.rs`), revisão (`review.rs`), diário (`diary.rs`), frame data (`moves.rs`, `quiz.rs`), fichas (`sheets.rs`) e combos próprios (`own_combos.rs`), sem dependência de interface.
 - `ui/` (`sf6-ui`) — frontend em [Leptos](https://leptos.dev) compilado para WebAssembly via [Trunk](https://trunkrs.dev).
 - `src-tauri/` (`sf6-guia`) — casca desktop em [Tauri 2](https://tauri.app) (WebView2 no Windows / WebKitGTK no Linux), captura global de teclado (`WH_KEYBOARD_LL` no Windows, `rdev` no Linux/macOS), leitura de controles (`XInput` e HID no Windows, `gilrs` no resto), a janela sem a barra do sistema (`window.rs`, com a posição guardada em `placement.rs`) e janela compacta.
 

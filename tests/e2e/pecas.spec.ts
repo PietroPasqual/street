@@ -6,7 +6,7 @@ import { folga } from './placa';
 const tela = (page: Page, nome: string) => page.getByRole('navigation').getByRole('button', { name: nome, exact: true });
 const dica = (page: Page) => page.getByRole('tooltip');
 
-for (const jogo of ['sf6', 'tekken8', 'ggst', 'gbvsr', '2xko']) {
+for (const jogo of ['sf6', 'tekken8', 'ggst', 'gbvsr', '2xko', 'bbcf']) {
   semJogo(`nenhuma tela mostra controle nem dica do sistema (${jogo})`, async ({ page }) => {
     await page.addInitScript((jogo) => localStorage.setItem('hitconfirm:jogo', jogo), jogo);
     await page.goto('/');
@@ -189,7 +189,7 @@ test('a janela de diálogo prende o app atrás dela e devolve o foco a quem a ab
   await expect(janela).toHaveCount(0);
 });
 
-for (const jogo of ['sf6', 'tekken8', 'ggst', 'gbvsr', '2xko']) {
+for (const jogo of ['sf6', 'tekken8', 'ggst', 'gbvsr', '2xko', 'bbcf']) {
   semJogo(`nenhum nome é cortado na lista de lutadores nem no exemplo de um campo (${jogo})`, async ({ page }) => {
     await page.addInitScript((jogo) => localStorage.setItem('hitconfirm:jogo', jogo), jogo);
     for (const [width, height] of [[720, 560], [1280, 800], [1920, 1040]]) {

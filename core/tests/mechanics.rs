@@ -73,3 +73,13 @@ fn no_2xko_cada_super_e_o_golpe_segurado_tem_filtro() {
     assert!(held.iter().all(|i| i.contains('[')));
     assert!(inputs("2xko", "super-pulo").iter().all(|i| i.contains("sj")));
 }
+
+#[test]
+fn no_blazblue_cada_cancelamento_tem_filtro() {
+    assert!(inputs("bbcf", "rapid-cancel").iter().all(|i| i.contains("RC")));
+    let crush = inputs("bbcf", "crush-trigger");
+    assert!(crush.iter().all(|i| i.contains("CT")) && crush.iter().any(|i| i.contains("[CT]")));
+    assert!(inputs("bbcf", "overdrive").iter().all(|i| i.contains("OD") || i.contains("EA")));
+    assert!(inputs("bbcf", "pulo-alto").iter().all(|i| i.contains("hjc")));
+    assert!(inputs("bbcf", "agarrao").iter().all(|i| i.contains("Throw")));
+}

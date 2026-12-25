@@ -1,0 +1,138 @@
+{
+  "devices": [
+    {
+      "id": "teclado",
+      "name": "Teclado",
+      "intro": "No teclado cada direção é uma tecla, como num hitbox. O jogo não publica as teclas de ataque de fábrica: as daqui são sugestão do app e valem no Treino. Copie para o jogo, ou troque as do app em Configurar botões.",
+      "layoutTitle": "Teclas sugeridas pelo app",
+      "layout": [
+        { "key": "W", "action": "Cima / pulo (↑)" },
+        { "key": "A", "action": "Trás (←)" },
+        { "key": "S", "action": "Baixo (↓)" },
+        { "key": "D", "action": "Frente (→)" },
+        { "key": "J", "action": "A (fraco)" },
+        { "key": "K", "action": "B (médio)" },
+        { "key": "L", "action": "C (forte)" },
+        { "key": "U", "action": "D (Drive, o golpe próprio do lutador)" }
+      ],
+      "more": [
+        { "title": "Ações de mais de uma tecla", "layout": [
+          { "key": "K + L", "action": "Agarrão (B + C)" },
+          { "key": "J + K", "action": "Crush Trigger (A + B, gasta 25 de Heat)" },
+          { "key": "J + K + L", "action": "Rapid Cancel (A + B + C, gasta 50 de Heat)" },
+          { "key": "J + K + L + U", "action": "Overdrive (os quatro botões, com a barra de Burst cheia)" }
+        ] }
+      ],
+      "settings": [
+        { "label": "Rollover (NKRO)", "value": "N-key rollover ou anti-ghosting", "why": "O Overdrive pede quatro teclas de uma vez, e muito teclado comum perde a quarta." },
+        { "label": "Barra de espaço", "value": "Pulo", "why": "No PC ela já vem como cima e não dá para trocar. Usar o polegar para pular deixa a mão esquerda livre." },
+        { "label": "Atalho de Rapid Cancel", "value": "Numa tecla livre", "why": "A, B e C precisam cair quase no mesmo instante; uma tecla só garante." }
+      ],
+      "tips": [
+        "Faça a meia-lua sem soltar tudo: segure baixo, junte frente, solte baixo e aperte o ataque.",
+        "623 no teclado: frente, baixo, e baixo+frente juntos antes do botão.",
+        "Para o Overdrive, os botões podem entrar um por um, desde que os quatro fiquem apertados.",
+        "Configure as teclas dentro do jogo, não em programas externos, para evitar atraso."
+      ]
+    },
+    {
+      "id": "controle",
+      "name": "Controle e Arcade Stick",
+      "intro": "Estes são os botões de fábrica do manual oficial do Switch, na mesma posição dos outros controles. Em cada linha vem primeiro o botão do Xbox e, depois da barra, o do PlayStation.",
+      "layoutTitle": "Botões padrão do jogo",
+      "layout": [
+        { "key": "Direcional ou analógico", "action": "Movimento (o direcional costuma ser mais preciso para meias-luas)" },
+        { "key": "X / □", "action": "A (fraco)" },
+        { "key": "Y / △", "action": "B (médio)" },
+        { "key": "B / ○", "action": "C (forte)" },
+        { "key": "A / ✕", "action": "D (Drive, o golpe próprio do lutador)" },
+        { "key": "RB / R1", "action": "Provocação" },
+        { "key": "RT / R2", "action": "SP (especial fácil, só no Stylish Mode)" }
+      ],
+      "more": [
+        { "title": "Ações de mais de um botão", "layout": [
+          { "key": "Y + B / △ + ○", "action": "Agarrão (B + C)" },
+          { "key": "X + Y / □ + △", "action": "Crush Trigger (A + B, gasta 25 de Heat)" },
+          { "key": "X + Y + B / □ + △ + ○", "action": "Rapid Cancel (A + B + C, gasta 50 de Heat)" },
+          { "key": "X + Y + B + A / □ + △ + ○ + ✕", "action": "Overdrive (os quatro botões, com a barra de Burst cheia)" }
+        ] }
+      ],
+      "settings": [
+        { "label": "Rapid Cancel no ombro", "value": "Num botão livre", "why": "Três botões com o polegar no meio de um combo falham fácil; um botão só garante." },
+        { "label": "Overdrive no ombro", "value": "Num botão livre", "why": "Os quatro botões da frente juntos são difíceis de apertar sem perder a direção." },
+        { "label": "Vibração", "value": "Desligada", "why": "Não ajuda a jogar e pode atrapalhar a precisão em combos longos." }
+      ],
+      "tips": [
+        "Descubra primeiro o que o D do seu lutador faz: ele muda o jogo inteiro.",
+        "Aperte A, B e C com o polegar deitado: os três precisam cair juntos para o Rapid Cancel.",
+        "632146 pede a volta quase inteira: comece pela frente e não pule o baixo.",
+        "Treine os especiais dos dois lados da tela: a meia-lua para a esquerda costuma ser a mais difícil."
+      ]
+    },
+    {
+      "id": "hitbox",
+      "name": "Hitbox (leverless)",
+      "intro": "No hitbox cada direção é um botão. Os comandos de especial ficam precisos, e sobram botões para os atalhos.",
+      "layout": [
+        { "key": "Esquerda · Baixo · Direita", "action": "Três botões na mão esquerda" },
+        { "key": "Cima", "action": "Botão do polegar" },
+        { "key": "Linha de cima (mão direita)", "action": "A · B · C · Rapid Cancel" },
+        { "key": "Linha de baixo (mão direita)", "action": "D · Overdrive · livres" }
+      ],
+      "settings": [
+        { "label": "SOCD", "value": "Esquerda + Direita = neutro", "why": "É o que a maioria dos torneios pede. Confira a regra do seu torneio antes de jogar." },
+        { "label": "Atalhos", "value": "Rapid Cancel e Overdrive em botões próprios", "why": "Os dois juntam três ou quatro botões; com atalho a mão não sai do lugar." },
+        { "label": "Modo do hitbox", "value": "Hitbox / teclado (não analógico)", "why": "O modo digital dá a leitura mais rápida e sem zona morta." }
+      ],
+      "tips": [
+        "623 no hitbox: frente, depois baixo+frente juntos, e o botão.",
+        "Para [4]6 e [2]8, segure trás ou baixo ainda durante o golpe anterior.",
+        "Para soltar um D segurado no meio do combo, deixe um dedo só para ele.",
+        "Para pular para trás enquanto defende, segure esquerda e aperte o polegar."
+      ]
+    }
+  ],
+  "controlTypes": [],
+  "glossary": [
+    { "term": "1–9 (numpad)", "meaning": "Direções como no teclado numérico, com o personagem virado para a direita: 6 = frente, 4 = trás, 2 = baixo, 8 = cima, 5 = neutro." },
+    { "term": "A B C D", "meaning": "Os botões do BlazBlue: fraco, médio, forte e Drive, o golpe próprio de cada lutador." },
+    { "term": "j.", "meaning": "Golpe no ar." },
+    { "term": "tk.", "meaning": "Tiger knee: faça o comando e termine com o pulo, para o especial de ar sair quase no chão." },
+    { "term": "236 / 214", "meaning": "Meia-lua para frente (↓↘→) e para trás (↓↙←)." },
+    { "term": "623", "meaning": "Frente, baixo, baixo+frente (→↓↘). Quase sempre é o anti-aéreo." },
+    { "term": "22", "meaning": "Baixo duas vezes e o botão." },
+    { "term": "41236 / 63214", "meaning": "Meia-volta de trás para a frente e de frente para trás. O jogo pede todas as direções." },
+    { "term": "632146 / 236236 / 360 / 720", "meaning": "Os movimentos de Distortion Drive. 360 é uma volta completa e 720 são duas; costumam ser agarrões." },
+    { "term": "[C] / ]C[", "meaning": "Colchetes = segurar o botão; ]C[ = soltar o que estava preso. [4]6 é carga: segure trás e depois aperte frente." },
+    { "term": "5CC", "meaning": "Letra repetida: aperte o mesmo botão de novo para a sequência continuar." },
+    { "term": "Throw (agarrão)", "meaning": "B e C juntos. 4Throw é o agarrão para trás e j.Throw é o agarrão no ar." },
+    { "term": "Heat", "meaning": "A barra de baixo. Sobe batendo e apanhando, e paga Distortion Drive (50), Rapid Cancel (50) e Crush Trigger (25)." },
+    { "term": "RC (Rapid Cancel)", "meaning": "A, B e C juntos: para o golpe no meio e deixa você livre para continuar. Gasta 50 de Heat." },
+    { "term": "CT (Crush Trigger)", "meaning": "A e B juntos: quebra a guarda de quem defende sem a barreira. [CT] é a versão carregada. Gasta 25 de Heat." },
+    { "term": "OD (Overdrive)", "meaning": "Os quatro botões juntos, com a barra de Burst cheia: o Drive fica mais forte por um tempo." },
+    { "term": "EA (Exceed Accel)", "meaning": "Os quatro botões de novo durante o Overdrive: um golpe forte que encerra o Overdrive." },
+    { "term": "Distortion Drive", "meaning": "O golpe de barra do lutador. Gasta 50 de Heat, com poucas exceções." },
+    { "term": "Astral Heat", "meaning": "O golpe que termina a luta. Pede 100 de Heat, o último round e o rival com pouca vida." },
+    { "term": "Magatama", "meaning": "A barra de Hakumen, no lugar do Heat: cada especial gasta de uma a três." },
+    { "term": "Burst", "meaning": "A barra que paga o Overdrive. Ela também serve para escapar de um combo do rival." },
+    { "term": "66 / 44", "meaning": "Correr para a frente ou para trás. 665C = corra e aperte 5C." },
+    { "term": "IAD", "meaning": "Corrida no ar logo depois de sair do chão: pulo para a frente e frente de novo." },
+    { "term": "jc / hjc", "meaning": "jc = cancele o golpe em pulo. hjc = cancele em pulo alto: toque baixo antes de pular." },
+    { "term": "whiff", "meaning": "O golpe passa reto de propósito, só para ajustar o tempo." },
+    { "term": "OTG", "meaning": "Golpe que acerta o rival já caído." },
+    { "term": "dl.", "meaning": "Atrasar um pouco o próximo golpe." },
+    { "term": ">  ,", "meaning": "> = cancele um golpe no outro; , = espere o primeiro terminar e emende o próximo." },
+    { "term": "~", "meaning": "Continuação do mesmo golpe: aperte o próximo botão logo depois. Ex.: 236B~214A." },
+    { "term": "CH / FC", "meaning": "Counter Hit: acertar o rival no meio de um golpe dele. Fatal Counter: a versão mais forte, que abre combos maiores." },
+    { "term": "AA", "meaning": "Anti-aéreo: o combo começa acertando o rival que veio pulando." }
+  ],
+  "upcoming": {
+    "checked": "25 de dezembro de 2026",
+    "items": [
+      { "title": "Trinity Glassfille", "when": "Prevista para maio de 2027", "text": "Nova lutadora, anunciada em junho de 2026. Luta com um golem. Entra no app quando a wiki tiver combos testados." },
+      { "title": "Botão de corrida e treino", "when": "Junto com a atualização de Trinity", "text": "A Arc System Works anunciou um botão de dash e melhorias no modo de treino." },
+      { "title": "Versão de PlayStation 5", "when": "Depois da atualização de Trinity", "text": "Anunciada em outubro de 2026." }
+    ],
+    "note": "A atualização pode mudar dano e rotas. Cada página diz a data em que a wiki foi editada: depois da atualização, confira os combos antes de decorar."
+  }
+}

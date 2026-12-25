@@ -38,7 +38,7 @@ pub struct Game {
     pub modern_notation: &'static Notation,
 }
 
-/// Situações dos jogos 2D (SF6, Strive e Granblue).
+/// Situações dos jogos 2D (SF6, Strive, Granblue, 2XKO e BlazBlue).
 const CLASSIC_SITUATIONS: &[Situation] = &[
     Situation::Confirmacao,
     Situation::Punicao,
@@ -48,7 +48,7 @@ const CLASSIC_SITUATIONS: &[Situation] = &[
     Situation::Pulo,
 ];
 
-pub const GAMES: [Game; 5] = [
+pub const GAMES: [Game; 6] = [
     Game {
         id: "sf6",
         name: "Street Fighter 6",
@@ -143,6 +143,25 @@ pub const GAMES: [Game; 5] = [
         has_modern: false,
         modern_label: "",
         modern_notation: &notation::XKO,
+    },
+    Game {
+        id: "bbcf",
+        name: "BlazBlue: Central Fiction",
+        short: "BBCF",
+        available: true,
+        cover: "ragna",
+        progress_key: "hitconfirm:progress:bbcf",
+        reference: "BlazBlue: Central Fiction, combos da wiki Dustloop (data de cada página na página do lutador)",
+        supers_title: "Distortion Drives",
+        specials_title: "Golpes especiais",
+        specials_suffix: " com A, B, C e D",
+        supers_note: "Gastam Heat; o último é o Astral Heat, que termina a luta",
+        resources: &[Resource::Nenhum, Resource::Heat, Resource::Overdrive],
+        situations: CLASSIC_SITUATIONS,
+        notation: &notation::BBCF,
+        has_modern: false,
+        modern_label: "",
+        modern_notation: &notation::BBCF,
     },
 ];
 

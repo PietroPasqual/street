@@ -14,7 +14,7 @@ pub enum Resource {
     Super,
     /// Barra de Tensão do Strive (Roman Cancel, Overdrive).
     Tension,
-    /// Heat do Tekken 8 (Heat Burst, Heat Smash, Heat Dash), uma vez por round.
+    /// Heat: no Tekken 8, uma vez por round (Heat Burst, Heat Smash, Heat Dash); no BlazBlue, a barra que se enche batendo.
     Heat,
     /// Barra Skybound do Granblue (Ultimate Skill, Skybound Art).
     Skybound,
@@ -24,10 +24,12 @@ pub enum Resource {
     Bar1,
     Bar2,
     Bar3,
+    /// Overdrive do BlazBlue: a barra de Burst inteira.
+    Overdrive,
 }
 
 impl Resource {
-    pub const ALL: [Resource; 10] = [
+    pub const ALL: [Resource; 11] = [
         Resource::Nenhum,
         Resource::Drive,
         Resource::Super,
@@ -38,6 +40,7 @@ impl Resource {
         Resource::Bar1,
         Resource::Bar2,
         Resource::Bar3,
+        Resource::Overdrive,
     ];
 
     pub fn id(self) -> &'static str {
@@ -52,6 +55,7 @@ impl Resource {
             Resource::Bar1 => "bar1",
             Resource::Bar2 => "bar2",
             Resource::Bar3 => "bar3",
+            Resource::Overdrive => "overdrive",
         }
     }
 
@@ -381,13 +385,14 @@ fn explained_words(glossary: &[GlossaryItem]) -> HashMap<String, usize> {
     words
 }
 
-/// Conteúdo do jogo pelo id (`"ggst"` é o Strive, `"tekken8"` o Tekken 8, `"gbvsr"` o Granblue, `"2xko"` o 2XKO; qualquer outro é o Street Fighter 6).
+/// Conteúdo do jogo pelo id (`"ggst"` é o Strive, `"tekken8"` o Tekken 8, `"gbvsr"` o Granblue, `"2xko"` o 2XKO, `"bbcf"` o BlazBlue; qualquer outro é o Street Fighter 6).
 pub fn content_for(game_id: &str) -> &'static Content {
     static SF6: OnceLock<Content> = OnceLock::new();
     static GGST: OnceLock<Content> = OnceLock::new();
     static TEKKEN8: OnceLock<Content> = OnceLock::new();
     static GBVSR: OnceLock<Content> = OnceLock::new();
     static XKO: OnceLock<Content> = OnceLock::new();
+    static BBCF: OnceLock<Content> = OnceLock::new();
     match game_id {
         "tekken8" => TEKKEN8.get_or_init(|| {
             Content::parse(
@@ -403,6 +408,9 @@ pub fn content_for(game_id: &str) -> &'static Content {
         }),
         "2xko" => XKO.get_or_init(|| {
             Content::parse(include_str!("../data/2xko/characters.json"), include_str!("../data/2xko/devices.json"))
+        }),
+        "bbcf" => BBCF.get_or_init(|| {
+            Content::parse(include_str!("../data/bbcf/characters.json"), include_str!("../data/bbcf/devices.json"))
         }),
         _ => SF6.get_or_init(|| {
             Content::parse(include_str!("../data/sf6/characters.json"), include_str!("../data/sf6/devices.json"))
@@ -476,6 +484,7 @@ pub fn resource_label(r: Resource) -> &'static str {
         Resource::Bar1 => "1 barra",
         Resource::Bar2 => "2 barras",
         Resource::Bar3 => "3 barras",
+        Resource::Overdrive => "Overdrive",
     }
 }
 

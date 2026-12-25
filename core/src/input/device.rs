@@ -105,7 +105,7 @@ pub fn presses(
         let own: &[_] = match layout {
             Layout::Sf6 => &MODERN,
             Layout::Strive => &NEXUS,
-            Layout::Tekken | Layout::Granblue | Layout::Xko => &[],
+            Layout::Tekken | Layout::Granblue | Layout::Xko | Layout::Blazblue => &[],
         };
         // no NEXUS o Roman Cancel são dois botões
         let parts: &[&str] = if layout == Layout::Strive && action == "RC" { &["L", "M"] } else { &[action] };
@@ -127,6 +127,8 @@ pub fn presses(
         (Layout::Sf6, "DI") => Some(Control::Impact),
         (Layout::Sf6, "DP" | "DR" | "DRC") | (Layout::Strive, "RC") => Some(Control::Parry),
         (Layout::Tekken, "HB!") | (Layout::Granblue, "RS" | "RC") => Some(Control::Parry),
+        (Layout::Blazblue, "RC") => Some(Control::Parry),
+        (Layout::Blazblue, "OD" | "EA") => Some(Control::Impact),
         (Layout::Tekken, "1+2") => Some(Control::HP),
         (Layout::Tekken, "3+4") => Some(Control::HK),
         _ => None,
@@ -150,6 +152,10 @@ pub fn presses(
         (Layout::Xko, "Super1") => vec![Button::LK, Button::LP],
         (Layout::Xko, "Super2") => vec![Button::MK, Button::LP],
         (Layout::Xko, "Ultimate") => vec![Button::LK, Button::MK],
+        (Layout::Blazblue, "CT") => vec![Button::LP, Button::MP],
+        (Layout::Blazblue, "Throw") => vec![Button::MP, Button::HP],
+        (Layout::Blazblue, "RC") => vec![Button::LP, Button::MP, Button::HP],
+        (Layout::Blazblue, "OD" | "EA") => vec![Button::LP, Button::MP, Button::HP, Button::LK],
         _ => action
             .split('+')
             .map(|name| layout.buttons().iter().copied().find(|b| layout.button(*b) == name))
@@ -192,6 +198,11 @@ pub fn any_of(layout: Layout, token: &str) -> Option<&'static str> {
         (Layout::Xko, "Super2") => "Super 2: S2 com L, M ou H",
         (Layout::Xko, "Ultimate") => "Ultimate: S1 e S2 juntos",
         (Layout::Xko, "Throw") => "Agarrão: M e H juntos",
+        (Layout::Blazblue, "RC") => "Rapid Cancel: A, B e C juntos",
+        (Layout::Blazblue, "CT") => "Crush Trigger: A e B juntos",
+        (Layout::Blazblue, "OD") => "Overdrive: os quatro botões",
+        (Layout::Blazblue, "EA") => "Exceed Accel: os quatro botões, durante o Overdrive",
+        (Layout::Blazblue, "Throw") => "Agarrão: B e C juntos",
         (Layout::Strive | Layout::Granblue | Layout::Xko, "dash") => "botão de Dash",
         (Layout::Strive | Layout::Granblue, "microdash") => "um toque curto no Dash",
         (Layout::Strive, "dc") => "cancele o golpe com o Dash",

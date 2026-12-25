@@ -310,8 +310,10 @@ nav { display: flex; flex-direction: column; gap: 3px; }
 .gamepick { display: flex; flex-direction: column; justify-content: center; max-width: 100rem; min-height: 100%; }
 .gamepick__brand { font: 900 var(--f-4) / 1.5 var(--display); color: color-mix(in srgb, var(--accent) 55%, var(--white)); margin-bottom: 0.5rem; }
 /* os cinco numa linha; na janela estreita, três e dois */
-.games { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr)); gap: 1.25rem; }
-@media (max-width: 56rem) { .games { grid-template-columns: repeat(auto-fit, minmax(min(100%, 12.5rem), 1fr)); } }
+.games { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 1.25rem; }
+/* seis numa linha não cabem: duas linhas de três, e de dois na janela mais estreita */
+@media (max-width: 68rem) { .games { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 40rem) { .games { grid-template-columns: repeat(auto-fit, minmax(min(100%, 12.5rem), 1fr)); } }
 .game { container-type: inline-size; width: 100%; display: flex; flex-direction: column; gap: 0.35rem; text-align: left; padding: 0; border: 0; background: none; color: inherit; }
 .game__art {
   position: relative;
@@ -337,7 +339,10 @@ nav { display: flex; flex-direction: column; gap: 3px; }
   mask-image: linear-gradient(to bottom, black 45%, transparent 92%);
   pointer-events: none;
 }
-.game__name { position: relative; font: 900 min(var(--f-8), 19cqi) / 0.9 var(--display); color: var(--white); text-shadow: 0 2px 12px rgb(0 0 0 / 0.7); }
+.game__name { position: relative; font: 900 min(var(--f-8), 19cqi) / 0.9 var(--display); color: var(--white); text-wrap: balance; text-shadow: 0 2px 12px rgb(0 0 0 / 0.7); }
+.game__word { white-space: nowrap; }
+/* em duas fileiras, as duas cabem na tela */
+@media (min-width: 40.01rem) and (max-width: 68rem) { .game__art { height: clamp(13rem, 31vh, 30rem); } }
 .game__text { font-size: var(--f-2); color: var(--muted); }
 button.game .game__text { color: var(--text); font-weight: 700; }
 button.game:hover .game__art { filter: brightness(1.14); }

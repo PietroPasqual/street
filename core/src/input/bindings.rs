@@ -183,6 +183,17 @@ pub fn default_bindings_for(layout: Layout) -> Bindings {
             (Control::Parry, vec![key("KeyU"), btn(6)]),
             (Control::Impact, vec![]),
         ],
+        Layout::Blazblue => [
+            (Control::LP, vec![key("KeyJ"), btn(2)]),
+            (Control::MP, vec![key("KeyK"), btn(3)]),
+            (Control::HP, vec![key("KeyL"), btn(1)]),
+            (Control::LK, vec![key("KeyU"), btn(0)]),
+            // o jogo só dá um botão de Rapid Cancel ou de Overdrive a quem configura
+            (Control::Parry, vec![]),
+            (Control::Impact, vec![]),
+            (Control::MK, vec![]),
+            (Control::HK, vec![]),
+        ],
         _ => [
             (Control::LP, vec![key("KeyJ"), btn(2)]),
             (Control::LK, vec![key("KeyU"), btn(0)]),

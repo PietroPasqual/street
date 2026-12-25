@@ -1,5 +1,5 @@
-//! O juiz do Tekken 8, do Guilty Gear -Strive-, do Granblue e do 2XKO: ordem, botões, direções, just frames, Roman Cancel e
-//! comandos simples.
+//! O juiz do Tekken 8, do Guilty Gear -Strive-, do Granblue, do 2XKO e do BlazBlue: ordem, botões, direções, just frames,
+//! Roman Cancel, botões juntos e comandos simples.
 //!
 //! O app não tem a tabela de frames destes jogos. Por isso ele não diz "cedo" nem "tarde" num golpe comum: só mede o
 //! que os próprios comandos mostram, e o tempo entre os golpes só reprova quando o próximo claramente não veio.
@@ -25,6 +25,9 @@ pub enum Press {
     AnyOf(Vec<Button>),
     /// Este botão com um ou mais destes: os Supers do 2XKO.
     With { main: Button, any: Vec<Button> },
+    /// Todos estes, quase no mesmo instante: o Rapid Cancel do BlazBlue. Com `held`, vale ir segurando um de cada vez, e
+    /// conta o que sobrou segurado do golpe anterior: é como o Overdrive sai.
+    Together { buttons: Vec<Button>, held: bool },
 }
 
 /// O comando simples do Granblue: Skill e uma direção no lugar do movimento.
@@ -113,6 +116,10 @@ const MOVEMENT_MS: f64 = 1200.0;
 const DELAY_MS: f64 = 400.0;
 /// Os três botões do Roman Cancel, com uma folga entre eles.
 const TOGETHER_MS: f64 = 100.0;
+/// O BlazBlue junta os botões apertados em até 3 frames (Dustloop, FAQ), com um de folga.
+const CHORD_MS: f64 = 4.0 * FRAME_MS;
+/// Quanto esperar pelo resto dos botões que vão sendo segurados.
+const HELD_CHORD_MS: f64 = 600.0;
 const DOUBLE_TAP_MS: f64 = 120.0;
 const MOTION_MS_PER_DIGIT: f64 = 150.0;
 const MOTION_MIN_MS: f64 = 250.0;
@@ -127,6 +134,8 @@ const SLACK: i64 = 1;
 fn alternatives(layout: Layout, motion: &str) -> &'static [&'static str] {
     match (layout, motion) {
         (Layout::Tekken, "6523") => &["653"],
+        // a meia-volta que volta ao começo pode perder uma direção do meio; a meia-lua, nenhuma
+        (Layout::Blazblue, "632146") => &["62146", "63146", "63246", "63216"],
         (Layout::Strive, "41236") => &["426"],
         (Layout::Strive, "63214") => &["624"],
         (Layout::Strive, "632146") => &["6246"],
@@ -226,6 +235,7 @@ fn buttons_match(need: &Need, press: &[Button]) -> bool {
             press.len() >= 2 && press.contains(main) && press.iter().all(|b| b == main || any.contains(b))
         }
         Press::RomanCancel => press.len() >= 3 && press.iter().all(is_attack),
+        Press::Together { buttons, .. } => same_buttons(buttons, press),
     }
 }
 
@@ -242,6 +252,27 @@ fn roman_cancel(presses: &[&Entry], now: Option<f64>) -> Result<usize, bool> {
         }
     }
     Err(now.is_some_and(|now| now - presses[0].t <= TOGETHER_MS + SIMULTANEOUS_MS))
+}
+
+/// Quantos apertos a partir do `k` juntam os botões. `Err(true)`: ainda pode completar.
+fn together(want: &[Button], held: bool, all: &[&Entry], k: usize, now: Option<f64>) -> Result<usize, bool> {
+    let start = all[k].t;
+    let window = if held { HELD_CHORD_MS } else { CHORD_MS };
+    let down_at = |p: &Entry, b: &Button, t: f64| !p.up.iter().any(|(own, up)| own == b && *up < t);
+    // quais entradas ainda seguram algum dos botões
+    let first = if held { 0 } else { k };
+    for (n, p) in all.iter().enumerate().skip(k) {
+        if p.t - start > window || !p.press.iter().all(|b| want.contains(b)) {
+            return Err(false);
+        }
+        let down = |b: &Button| all[first..=n].iter().any(|own| own.press.contains(b) && down_at(own, b, p.t));
+        if want.iter().all(down) {
+            // mais um botão colado neste é outra ação: A+B+C e o D vira Overdrive
+            let more = all.get(n + 1).is_some_and(|next| next.t - start <= CHORD_MS);
+            return if more && !held { Err(false) } else { Ok(n + 1 - k) };
+        }
+    }
+    Err(now.is_some_and(|now| now - start <= window + SIMULTANEOUS_MS))
 }
 
 fn standing(need: &Need, line: &[Point], t: f64) -> Option<Cause> {
@@ -366,7 +397,17 @@ fn exact_met(exact: Exact, t: f64, arrivals: &[f64], before: Before) -> Result<O
     }
 }
 
-fn meets(step: &Step, need: &Need, presses: &[&Entry], line: &[Point], before: Before, now: Option<f64>) -> Outcome {
+/// O passo saiu no aperto `k`?
+fn meets(
+    step: &Step,
+    need: &Need,
+    all: &[&Entry],
+    k: usize,
+    line: &[Point],
+    before: Before,
+    now: Option<f64>,
+) -> Outcome {
+    let presses = &all[k..];
     let press = presses[0];
     let no = |why, broke| Outcome::No { why, broke, closeness: 0 };
     let wrong = |expected: &str| {
@@ -377,6 +418,13 @@ fn meets(step: &Step, need: &Need, presses: &[&Entry], line: &[Point], before: B
             Ok(used) => Outcome::Met(Met { used, hint: None }),
             Err(true) => Outcome::Wait,
             Err(false) => wrong("três botões juntos, sem o D"),
+        };
+    }
+    if let Press::Together { buttons, held } = &need.press {
+        return match together(buttons, *held, all, k, now) {
+            Ok(used) => Outcome::Met(Met { used, hint: None }),
+            Err(true) => Outcome::Wait,
+            Err(false) => wrong(&step.buttons),
         };
     }
     if !buttons_match(need, &press.press) {
@@ -440,7 +488,7 @@ fn time_limit(steps: &[Step], i: usize) -> f64 {
 }
 
 fn is_hit(need: &Need) -> usize {
-    usize::from(need.press != Press::RomanCancel)
+    usize::from(!matches!(need.press, Press::RomanCancel | Press::Together { .. }))
 }
 
 struct Failure {
@@ -478,7 +526,7 @@ pub fn judge(steps: &[Step], entries: &[Entry], now: Option<f64>) -> Verdict {
             .collect();
         let start = |k: usize, spent: f64| {
             let before = Before { last: None, spent, fresh: false };
-            meets(&steps[first], opening, &presses[k..], &line, before, now)
+            meets(&steps[first], opening, &presses, k, &line, before, now)
         };
         let opened = match start(k, spent) {
             Outcome::Met(met) => met,
@@ -546,7 +594,7 @@ pub fn judge(steps: &[Step], entries: &[Entry], now: Option<f64>) -> Verdict {
                 break;
             }
             let before = Before { last: Some(last), spent, fresh: previous == first };
-            let (why, broke, closeness) = match meets(step, need, &presses[k..], &line, before, now) {
+            let (why, broke, closeness) = match meets(step, need, &presses, k, &line, before, now) {
                 Outcome::Wait => {
                     k = presses.len();
                     break;

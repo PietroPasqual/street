@@ -87,6 +87,16 @@ const XKO: &[Mechanic] = &[
     CORNER,
 ];
 
+const BBCF: &[Mechanic] = &[
+    written("rapid-cancel", "Rapid Cancel", "RC A+B+C heat", &["RC"]),
+    written("crush-trigger", "Crush Trigger", "CT A+B quebra de guarda guard crush", &["CT"]),
+    written("overdrive", "Overdrive", "OD EA A+B+C+D burst exceed accel", &["OD", "EA"]),
+    written("pulo-alto", "Pulo alto", "hjc high jump super", &["hjc"]),
+    written("agarrao", "Agarrão", "throw B+C", &["Throw", "4Throw"]),
+    Mechanic { words: &["CH", "FC"], aliases: "CH FC contragolpe fatal counter", ..COUNTER_HIT },
+    CORNER,
+];
+
 /// As mecânicas de um jogo, na ordem do filtro.
 pub fn mechanics_for(game_id: &str) -> &'static [Mechanic] {
     match game_id {
@@ -94,6 +104,7 @@ pub fn mechanics_for(game_id: &str) -> &'static [Mechanic] {
         "ggst" => GGST,
         "gbvsr" => GBVSR,
         "2xko" => XKO,
+        "bbcf" => BBCF,
         _ => SF6,
     }
 }

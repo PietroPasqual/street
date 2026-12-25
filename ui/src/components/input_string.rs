@@ -36,6 +36,10 @@ fn button_class(value: &str) -> String {
         // 2XKO: os dois especiais e o parceiro
         "S1" => Some("kick cap--any"),
         "S2" => Some("kick cap--h"),
+        // BlazBlue: A, B e C são as três forças; o D é o Drive
+        "A" => Some("punch cap--l"),
+        "B" => Some("punch cap--m"),
+        "C" => Some("punch cap--h"),
         _ => None,
     };
     if let Some(kind) = own {

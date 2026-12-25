@@ -1,5 +1,6 @@
 //! Leitura de inputs do jogador: direções, histórico, combos e o juiz que aponta onde o combo quebrou.
 pub mod bindings;
+pub mod blazblue;
 pub mod combo;
 pub mod deadzone;
 pub mod device;

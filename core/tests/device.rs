@@ -144,6 +144,24 @@ fn botoes_de_fabrica_do_2xko() {
 }
 
 #[test]
+fn botoes_de_fabrica_do_bbcf() {
+    confere(
+        Layout::Blazblue,
+        false,
+        &[
+            ("A", "X", "□", "J"),
+            ("B", "Y", "△", "K"),
+            ("C", "B", "○", "L"),
+            ("D", "A", "✕", "U"),
+            ("CT", "X+Y", "□+△", "J+K"),
+            ("RC", "X+Y+B", "□+△+○", "J+K+L"),
+            ("OD", "X+Y+B+A", "□+△+○+✕", "J+K+L+U"),
+            ("Throw", "Y+B", "△+○", "K+L"),
+        ],
+    );
+}
+
+#[test]
 fn botoes_de_fabrica_do_nexus() {
     // no teclado o jogo não publicou as teclas: ficam as letras
     confere(

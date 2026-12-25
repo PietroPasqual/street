@@ -150,6 +150,7 @@ fn o_teto_de_golpes_vale_em_todo_jogo() {
         ("tekken8", "asuka", "df+2"),
         ("gbvsr", "gran", "2M"),
         ("2xko", "ahri", "2M"),
+        ("bbcf", "ragna", "2B"),
     ] {
         let long = OwnCombo { game: game.into(), fighter: fighter.into(), ..combo("Longo", &[one; 31].join(" ")) };
         let e = OwnCombos::default().put(long).unwrap_err();

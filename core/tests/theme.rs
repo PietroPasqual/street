@@ -11,7 +11,7 @@ const SHEETS: [(&str, &str); 7] = [
     ("panels.css", include_str!("../../ui/styles/panels.css")),
     ("signature.css", include_str!("../../ui/styles/signature.css")),
 ];
-const GAMES: [&str; 5] = ["sf6", "tekken8", "ggst", "gbvsr", "2xko"];
+const GAMES: [&str; 6] = ["sf6", "tekken8", "ggst", "gbvsr", "2xko", "bbcf"];
 const SURFACES: [&str; 3] = ["bg-canvas", "bg-surface", "bg-elevated"];
 const KEYS: [&str; 14] =
     ["lp", "mp", "hp", "lk", "mk", "hk", "p", "k", "drive", "steel", "sp", "slash", "heavy", "dust"];
@@ -198,6 +198,7 @@ fn cada_forca_e_cada_botao_tem_a_propria_cor() {
     distinct("ggst", &["p", "k", "slash", "heavy", "dust"]);
     distinct("gbvsr", &["lk", "mp", "heavy", "dust", "slash", "drive"]);
     distinct("2xko", &["lk", "mp", "heavy", "k", "hk", "p"]);
+    distinct("bbcf", &["lp", "mp", "hp", "dust"]);
 }
 
 #[test]

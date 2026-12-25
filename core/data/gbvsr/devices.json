@@ -1,0 +1,146 @@
+{
+  "devices": [
+    {
+      "id": "teclado",
+      "name": "Teclado",
+      "intro": "No teclado cada direção é uma tecla, como num hitbox. Estas são as teclas que o jogo traz de fábrica; dá para trocar em Button Settings.",
+      "layoutTitle": "Teclas padrão do jogo",
+      "layout": [
+        { "key": "W", "action": "Cima / pulo (↑)" },
+        { "key": "A", "action": "Trás (←)" },
+        { "key": "S", "action": "Baixo (↓)" },
+        { "key": "D", "action": "Frente (→)" },
+        { "key": "U", "action": "L (fraco)" },
+        { "key": "I", "action": "M (médio)" },
+        { "key": "K", "action": "H (forte)" },
+        { "key": "J", "action": "U (golpe único do lutador)" },
+        { "key": "P", "action": "Skill (especial com um botão)" },
+        { "key": ";", "action": "Defesa" },
+        { "key": "O", "action": "Agarrão" },
+        { "key": "L", "action": "Dash" }
+      ],
+      "more": [
+        { "title": "Ações de mais de uma tecla", "layout": [
+          { "key": "I + K", "action": "Raging Strike (M + H, gasta 1 ponto de Bravura)" },
+          { "key": "I + K de novo", "action": "Raging Chain (logo depois do Raging Strike, gasta 25% da barra)" },
+          { "key": "U + J", "action": "Agarrão (L + U, igual à tecla O)" },
+          { "key": "P + O", "action": "Skybound Art simples (Skill + agarrão, com a barra cheia)" },
+          { "key": "P + J + O", "action": "Super Skybound Art simples (Skill + U + agarrão, com até 30% de vida)" }
+        ] },
+        { "title": "No Treino", "layout": [
+          { "key": "1", "action": "Voltar às posições" },
+          { "key": "N", "action": "Gravar o boneco" },
+          { "key": "M", "action": "Repetir a gravação" }
+        ] }
+      ],
+      "settings": [
+        { "label": "Rollover (NKRO)", "value": "N-key rollover ou anti-ghosting", "why": "O Raging Strike e as Skybound Arts simples apertam duas ou três teclas de uma vez." },
+        { "label": "Dash no L", "value": "Ligado (já vem assim)", "why": "Apertar frente duas vezes (66) é lento no teclado; a tecla de dash corre na hora." },
+        { "label": "Atalho de Raging Strike", "value": "Numa tecla livre", "why": "Apertar M e H juntos no meio de um combo falha fácil; uma tecla só garante." }
+      ],
+      "tips": [
+        "Para 66L, 66M e 66H, segure a tecla de dash e aperte o ataque.",
+        "623 no teclado: frente, baixo, e baixo+frente juntos antes do botão.",
+        "O comando com movimento dá 10% a mais de dano que o simples quando o especial sai sozinho, sem cancelar um golpe.",
+        "Configure as teclas dentro do jogo, não em programas externos, para evitar atraso."
+      ]
+    },
+    {
+      "id": "controle",
+      "name": "Controle e Arcade Stick",
+      "intro": "Estes são os botões de fábrica do controle. Em cada linha vem primeiro o botão do Xbox e, depois da barra, o do PlayStation.",
+      "layoutTitle": "Botões padrão do jogo",
+      "layout": [
+        { "key": "Direcional ou analógico", "action": "Movimento (o direcional costuma ser mais preciso para meias-luas)" },
+        { "key": "X / □", "action": "L (fraco)" },
+        { "key": "Y / △", "action": "M (médio)" },
+        { "key": "B / ○", "action": "H (forte)" },
+        { "key": "A / ✕", "action": "U (golpe único do lutador)" },
+        { "key": "RB / R1", "action": "Skill (especial com um botão)" },
+        { "key": "RT / R2", "action": "Defesa" },
+        { "key": "LB / L1", "action": "Agarrão" },
+        { "key": "LT / L2", "action": "Dash" }
+      ],
+      "more": [
+        { "title": "Ações de mais de um botão", "layout": [
+          { "key": "Y + B / △ + ○", "action": "Raging Strike (M + H, gasta 1 ponto de Bravura)" },
+          { "key": "Y + B de novo / △ + ○ de novo", "action": "Raging Chain (logo depois do Raging Strike, gasta 25% da barra)" },
+          { "key": "X + A / □ + ✕", "action": "Agarrão (L + U, igual ao botão de ombro)" },
+          { "key": "RB + LB / R1 + L1", "action": "Skybound Art simples (Skill + agarrão, com a barra cheia)" },
+          { "key": "RB + A + LB / R1 + ✕ + L1", "action": "Super Skybound Art simples (Skill + U + agarrão, com até 30% de vida)" }
+        ] }
+      ],
+      "settings": [
+        { "label": "Defesa no gatilho", "value": "Opcional", "why": "Segurar para trás também defende. Quem usa o botão pode andar para a frente e defender na hora." },
+        { "label": "Zona morta do analógico", "value": "Baixa", "why": "Diagonais erradas atrapalham 236 e 214; com zona morta baixa o jogo lê o movimento mais cedo." },
+        { "label": "Vibração", "value": "Desligada", "why": "Não ajuda a jogar e pode atrapalhar a precisão em combos longos." }
+      ],
+      "tips": [
+        "Comece pelo Skill + direção: o combo sai igual, e o movimento pode vir depois.",
+        "Depois do primeiro golpe de perto, L, M e H fazem o mesmo Triple Attack: aperte o que for mais fácil.",
+        "Segure o dash e aperte o ataque para o 66L sair sem tocar frente duas vezes.",
+        "Treine os especiais dos dois lados da tela: a meia-lua para a esquerda costuma ser a mais difícil."
+      ]
+    },
+    {
+      "id": "hitbox",
+      "name": "Hitbox (leverless)",
+      "intro": "No hitbox cada direção é um botão. Os comandos de especial ficam precisos, e os oito botões da direita cobrem todas as ações do Granblue.",
+      "layout": [
+        { "key": "Esquerda · Baixo · Direita", "action": "Três botões na mão esquerda" },
+        { "key": "Cima", "action": "Botão do polegar" },
+        { "key": "Linha de cima (mão direita)", "action": "L · M · Skill · Agarrão" },
+        { "key": "Linha de baixo (mão direita)", "action": "U · H · Defesa · Dash" }
+      ],
+      "settings": [
+        { "label": "SOCD", "value": "Esquerda + Direita = neutro", "why": "É o que a maioria dos torneios pede. Confira a regra do seu torneio antes de jogar." },
+        { "label": "Botão de Dash", "value": "Ligado (já vem num botão)", "why": "Libera a mão esquerda: o dash sai sem tocar frente duas vezes." },
+        { "label": "Modo do hitbox", "value": "Hitbox / teclado (não analógico)", "why": "O modo digital dá a leitura mais rápida e sem zona morta." }
+      ],
+      "tips": [
+        "623 no hitbox: frente, depois baixo+frente juntos, e o botão.",
+        "Para [4]6 e [2]8, segure trás ou baixo ainda durante o golpe anterior.",
+        "Raging Strike é M+H: dois dedos na mesma coluna.",
+        "Para pular para trás enquanto defende, segure esquerda e aperte o polegar."
+      ]
+    }
+  ],
+  "controlTypes": [],
+  "glossary": [
+    { "term": "1–9 (numpad)", "meaning": "Direções como no teclado numérico, com o personagem virado para a direita: 6 = frente, 4 = trás, 2 = baixo, 8 = cima, 5 = neutro." },
+    { "term": "L M H U", "meaning": "Os botões do Granblue: fraco (Light), médio (Medium), forte (Heavy) e único (Unique), o golpe próprio de cada lutador." },
+    { "term": "S (Skill)", "meaning": "O botão de especial simples: Skill e uma direção no lugar do movimento. O Treino aceita os dois jeitos." },
+    { "term": "T (agarrão)", "meaning": "O botão de agarrão, igual a apertar L e U juntos." },
+    { "term": "c. / f.", "meaning": "O mesmo botão perto (close) ou longe (far) do rival: o jogo escolhe pelo espaço entre vocês." },
+    { "term": "c.HHH (Triple Attack)", "meaning": "Três golpes seguidos a partir de um golpe de perto. No segundo e no terceiro, L, M e H fazem o mesmo." },
+    { "term": "~H e ~6H no Triple Attack", "meaning": "Fins diferentes do Triple Attack: 6H precisa ser defendido em pé e 6M precisa ser defendido agachado." },
+    { "term": "j.", "meaning": "Golpe no ar." },
+    { "term": "236 / 214", "meaning": "Meia-lua para frente (↓↘→) e para trás (↓↙←). Ex.: 236L = Reginleiv de Gran." },
+    { "term": "623", "meaning": "Frente, baixo, baixo+frente (→↓↘). Quase sempre é o anti-aéreo." },
+    { "term": "22", "meaning": "Baixo duas vezes e o botão." },
+    { "term": "632146 / 360 / 720", "meaning": "632146 é a meia-volta de frente para trás; 360 é uma volta completa e 720 são duas. Costumam ser agarrões." },
+    { "term": "[4]6 / [2]8 / [H]", "meaning": "Colchetes = segurar. [4]6 é carga: segure trás e depois aperte frente. [H] é segurar o botão para a versão carregada." },
+    { "term": "236U e outros com U", "meaning": "Ultimate Skill: a versão mais forte do especial. Gasta 50% da barra Skybound. Sai mesmo com o especial em recarga, mas aí dá metade do dano." },
+    { "term": "236236H / 236236U", "meaning": "Skybound Art (barra cheia) e Super Skybound Art (barra cheia e até 30% de vida)." },
+    { "term": "Recarga", "meaning": "Depois de usar um especial ele leva um tempo para voltar. As versões H demoram mais, por isso cada combo costuma usar cada uma só uma vez." },
+    { "term": "RS (Raging Strike)", "meaning": "M e H juntos: um golpe que avança e estica combos. Gasta 1 ponto de Bravura." },
+    { "term": "RC (Raging Chain)", "meaning": "M e H de novo logo depois do Raging Strike. Quem está no chão fica aberto para mais golpes; quem está no ar quica. Gasta 25% da barra Skybound." },
+    { "term": "Bravura (BP)", "meaning": "Você começa com três pontos. Com um só, leva 20% a mais de dano; sem nenhum, 50% a mais." },
+    { "term": "66 / microdash", "meaning": "66 = correr para frente (frente, frente, ou o botão de dash). microdash = uma corrida bem curta, só um passo. 66L, 66M e 66H são golpes que saem da corrida." },
+    { "term": "ab. (Another Blade)", "meaning": "Djeeta (EX) com uma esfera guardada: o especial sai na versão mais forte." },
+    { "term": "dl.", "meaning": "Atrasar um pouco o próximo golpe." },
+    { "term": ">  ,", "meaning": "> = cancele um golpe no outro; , = espere o primeiro terminar e emende o próximo." },
+    { "term": "~", "meaning": "Continuação do mesmo golpe: aperte o próximo botão logo depois. Ex.: 214M~M." },
+    { "term": "CH", "meaning": "Counter Hit: acertar o rival no meio de um golpe dele." },
+    { "term": "AA", "meaning": "Anti-aéreo: o combo começa acertando o rival que veio pulando." }
+  ],
+  "upcoming": {
+    "checked": "23 de dezembro de 2026",
+    "items": [
+      { "title": "Versão 2.61", "when": "Desde 16 de setembro de 2026", "text": "Foi o último ajuste de balanceamento. Trouxe Id para o elenco e o Chain Attack." },
+      { "title": "Versão 2.63", "when": "Desde 30 de novembro de 2026", "text": "Correções pequenas; é a versão atual." },
+      { "title": "Próximos lutadores", "when": "Ainda sem anúncio", "text": "Não achamos anúncio de quem vem depois de Id. As novidades saem no site oficial e no X do jogo." }
+    ],
+    "note": "Patches mudam dano, recarga e rotas. Cada página diz em que versão a wiki conferiu os combos: os mais antigos podem dar outro dano ou deixar de sair."
+  }
+}

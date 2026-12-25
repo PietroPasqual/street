@@ -66,12 +66,18 @@ const NEXUS: [(&str, u32, Option<&str>); 6] =
     [("L", 2, None), ("M", 3, None), ("H", 1, None), ("SP", 5, None), ("D", 0, None), ("dash", 4, None)];
 /// O Dash do CLASSIC, que a calibração não tem: clique do analógico esquerdo, pela mesma nota oficial, e Q.
 const CLASSIC_DASH: (&str, u32, Option<&str>) = ("dash", 10, Some("KeyQ"));
+/// O Dash do Granblue, que a calibração também não tem.
+const GRANBLUE_DASH: (&str, u32, Option<&str>) = ("dash", 6, Some("KeyL"));
 
-/// As várias escritas da mesma ação no Strive: os Roman Cancels saem todos igual, e os dashes também.
+/// E o do 2XKO.
+const XKO_DASH: (&str, u32, Option<&str>) = ("dash", 7, Some("Space"));
+
+/// As várias escritas da mesma ação: os Roman Cancels do Strive saem todos igual, e os dashes também.
 fn same_action(layout: Layout, token: &str) -> &str {
     match token {
         "RRC" | "YRC" | "PRC" | "BRC" if layout == Layout::Strive => "RC",
         "microdash" | "dc" | "adc" if layout == Layout::Strive => "dash",
+        "microdash" if layout == Layout::Granblue => "dash",
         _ => token,
     }
 }
@@ -99,21 +105,28 @@ pub fn presses(
         let own: &[_] = match layout {
             Layout::Sf6 => &MODERN,
             Layout::Strive => &NEXUS,
-            Layout::Tekken => &[],
+            Layout::Tekken | Layout::Granblue | Layout::Xko => &[],
         };
         // no NEXUS o Roman Cancel são dois botões
         let parts: &[&str] = if layout == Layout::Strive && action == "RC" { &["L", "M"] } else { &[action] };
         return parts.iter().map(|part| factory(own.iter().find(|m| m.0 == *part)?, part)).collect();
     }
-    if layout == Layout::Strive && action == "dash" {
-        return factory(&CLASSIC_DASH, action).map(|press| vec![press]);
+    if action == "dash"
+        && let Some(own) = match layout {
+            Layout::Strive => Some(&CLASSIC_DASH),
+            Layout::Granblue => Some(&GRANBLUE_DASH),
+            Layout::Xko => Some(&XKO_DASH),
+            _ => None,
+        }
+    {
+        return factory(own, action).map(|press| vec![press]);
     }
     let on = |control: Control| bindings.get(control).iter().find_map(|b| device.name(b));
-    // o atalho de vários botões, quando ele existe: no Tekken e no Strive só depois de calibrado
+    // o atalho de vários botões, quando ele existe: fora do SF6, só depois de calibrado
     let shortcut = match (layout, action) {
         (Layout::Sf6, "DI") => Some(Control::Impact),
         (Layout::Sf6, "DP" | "DR" | "DRC") | (Layout::Strive, "RC") => Some(Control::Parry),
-        (Layout::Tekken, "HB!") => Some(Control::Parry),
+        (Layout::Tekken, "HB!") | (Layout::Granblue, "RS" | "RC") => Some(Control::Parry),
         (Layout::Tekken, "1+2") => Some(Control::HP),
         (Layout::Tekken, "3+4") => Some(Control::HK),
         _ => None,
@@ -132,6 +145,11 @@ pub fn presses(
         (Layout::Sf6, "DP" | "DR" | "DRC") => vec![Button::MP, Button::MK],
         (Layout::Tekken, "HB!") => vec![Button::MP, Button::LK],
         (Layout::Strive, "RC") => vec![Button::LP, Button::LK, Button::MP],
+        (Layout::Granblue, "RS" | "RC") | (Layout::Xko, "Throw") => vec![Button::MP, Button::HP],
+        // qualquer botão de ataque serve junto do S1 ou do S2: o app mostra o mais fraco
+        (Layout::Xko, "Super1") => vec![Button::LK, Button::LP],
+        (Layout::Xko, "Super2") => vec![Button::MK, Button::LP],
+        (Layout::Xko, "Ultimate") => vec![Button::LK, Button::MK],
         _ => action
             .split('+')
             .map(|name| layout.buttons().iter().copied().find(|b| layout.button(*b) == name))
@@ -168,8 +186,14 @@ pub fn any_of(layout: Layout, token: &str) -> Option<&'static str> {
         (Layout::Sf6, "dash") => "duas vezes para frente",
         (Layout::Strive, "RC" | "RRC" | "YRC" | "PRC" | "BRC") => "Roman Cancel",
         (Layout::Tekken, "HB!") => "Heat Burst",
-        (Layout::Strive, "dash") => "botão de Dash",
-        (Layout::Strive, "microdash") => "um toque curto no Dash",
+        (Layout::Granblue, "RS") => "Raging Strike",
+        (Layout::Granblue, "RC") => "Raging Chain, logo depois do Raging Strike",
+        (Layout::Xko, "Super1") => "Super 1: S1 com L, M ou H",
+        (Layout::Xko, "Super2") => "Super 2: S2 com L, M ou H",
+        (Layout::Xko, "Ultimate") => "Ultimate: S1 e S2 juntos",
+        (Layout::Xko, "Throw") => "Agarrão: M e H juntos",
+        (Layout::Strive | Layout::Granblue | Layout::Xko, "dash") => "botão de Dash",
+        (Layout::Strive | Layout::Granblue, "microdash") => "um toque curto no Dash",
         (Layout::Strive, "dc") => "cancele o golpe com o Dash",
         (Layout::Strive, "adc") => "Dash no ar",
         _ => return None,

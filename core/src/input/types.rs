@@ -125,9 +125,11 @@ pub struct InputEvent {
 }
 
 /// Um momento do histórico: direção numpad naquele instante e botões apertados juntos.
-#[derive(Clone, Debug, PartialEq)]
+#[derive(Clone, Debug, Default, PartialEq)]
 pub struct Entry {
     pub t: f64,
     pub dir: u8,
     pub press: Vec<Button>,
+    /// Quando cada botão deste aperto foi solto; o que ainda está segurado não aparece.
+    pub up: Vec<(Button, f64)>,
 }

@@ -36,7 +36,7 @@
     "active": true,
     "targets": ["nsis"],
     "category": "Game",
-    "shortDescription": "Hit Confirm: guia e treino de combos para Street Fighter 6, Tekken 8 e Guilty Gear -Strive-",
+    "shortDescription": "Hit Confirm: guia e treino de combos para Street Fighter 6, Tekken 8, Guilty Gear -Strive-, Granblue e 2XKO",
     "copyright": "Hit Confirm, projeto de fã",
     "icon": ["icons/32x32.png", "icons/128x128.png", "icons/128x128@2x.png", "icons/icon.png", "icons/icon.ico"],
     "windows": {

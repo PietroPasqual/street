@@ -2,10 +2,10 @@ use sf6_core::input::log::{TRAIL_MAX, direction_trail, frames};
 use sf6_core::input::types::{Button, Entry};
 
 fn d(t: f64, dir: u8) -> Entry {
-    Entry { t, dir, press: vec![] }
+    Entry { t, dir, press: vec![], ..Entry::default() }
 }
 fn p(t: f64, dir: u8) -> Entry {
-    Entry { t, dir, press: vec![Button::HP] }
+    Entry { t, dir, press: vec![Button::HP], ..Entry::default() }
 }
 
 #[test]

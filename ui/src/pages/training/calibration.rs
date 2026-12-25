@@ -232,7 +232,7 @@ pub fn CalibrationPanel(
     let neutral = match layout {
         Layout::Sf6 => "Neutro (como no SF6)",
         Layout::Tekken => "Neutro (como no Tekken 8)",
-        Layout::Strive => "Neutro",
+        Layout::Strive | Layout::Granblue | Layout::Xko => "Neutro",
     };
     let up = if layout == Layout::Strive { "Cima vence (como no Strive)" } else { "Cima vence" };
     view! {

@@ -327,8 +327,13 @@ fn Editor(
             </label>
         }
     };
-    let example = if game.id == "tekken8" { "df+2, 1 > dash" } else { "2MK > 236HP" };
-    let example = if game.id == "ggst" { "c.S > 5H > 236K" } else { example };
+    let example = match game.id {
+        "tekken8" => "df+2, 1 > dash",
+        "ggst" => "c.S > 5H > 236K",
+        "gbvsr" => "c.HHH > 236H",
+        "2xko" => "5M > 2H > 9jc > j.H > j.S1",
+        _ => "2MK > 236HP",
+    };
     let commands = if game.has_modern { "Golpes no Clássico" } else { "Golpes" };
     view! {
         <form class="own__form" aria-label=title on:submit=save>

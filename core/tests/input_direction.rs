@@ -34,7 +34,7 @@ fn ev(t: f64, control: Control, down: bool) -> InputEvent {
     InputEvent { t, control, down }
 }
 fn e(t: f64, dir: u8, press: &[Button]) -> Entry {
-    Entry { t, dir, press: press.to_vec() }
+    Entry { t, dir, press: press.to_vec(), ..Entry::default() }
 }
 
 #[test]

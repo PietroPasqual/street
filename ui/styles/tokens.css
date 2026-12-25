@@ -1,6 +1,8 @@
 /* Hit Confirm — identidade "Arena 2.0".
    Cada jogo tem a própria atmosfera: Street Fighter 6 é transmissão de torneio à noite (ciano e âmbar),
-   Tekken 8 é a eletricidade dos Mishima (violeta e ouro), Guilty Gear -Strive- é aço e brasa (carmesim e laranja).
+   Tekken 8 é a eletricidade dos Mishima (violeta e ouro), Guilty Gear -Strive- é aço e brasa (carmesim e laranja),
+   Granblue Fantasy Versus: Rising é o céu alto dos navios (ouro claro e azul),
+   2XKO é quadrinho e grafite de rua (limão e roxo).
    O jogo entra como data-game no <html> (theme.js, antes do primeiro desenho), e um pedaço da tela pode levar o
    data-game de outro jogo, como os cartões da escolha de jogo. Toda cor em hex do app mora neste arquivo. */
 :root {
@@ -255,6 +257,114 @@
   --r-control: 1px;
   --r-surface: 2px;
   --texture: repeating-linear-gradient(0deg, rgb(0 0 0 / 0.4) 0 1px, transparent 1px 4px);
+}
+
+[data-game='gbvsr'] {
+  --bg-canvas: #060e1a;
+  --canvas-rgb: 6 14 26;
+  --bg-surface: #0d1a2c;
+  --bg-elevated: #14263e;
+  --bg-control: #1d3553;
+  --line: #23395a;
+  --line-strong: #37547d;
+  --line-field: #5f7ea9;
+  --text: #f6f5ee;
+  --soft: #d3dbe6;
+  --muted: #a9b8cc;
+
+  --accent: #f2cf7c;
+  --accent-rgb: 242 207 124;
+  --accent-2: #5cb6ff;
+  --accent-2-rgb: 92 182 255;
+  --accent-3: #ff8f7a;
+  --accent-3-rgb: 255 143 122;
+  --accent-fill: #f2cf7c;
+  --accent-fill-hover: #ffe19c;
+  --accent-fill-press: #d8b35c;
+  --on-accent: #1a1303;
+  --link: #8accff;
+  --sheen-rgb: 255 255 255;
+  --sheen-a: 0.5;
+
+  --side-1: #5cb6ff;
+  --side-1-rgb: 92 182 255;
+  --side-2: #f2cf7c;
+  --side-2-rgb: 242 207 124;
+  --chart-1: #3d93db;
+  --chart-2: #c4973a;
+
+  --key-lp: #38bdf8;
+  --key-mp: #fbbf24;
+  --key-hp: #f87171;
+  --key-lk: #38bdf8;
+  --key-mk: #fbbf24;
+  --key-hk: #f87171;
+  --key-p: #cbd5e1;
+  --key-k: #cbd5e1;
+  --key-drive: #c4a1ff;
+  --key-heavy: #f87171;
+
+  --skew: -7deg;
+  --r-plate: 6px;
+  --r-control: 8px;
+  --r-surface: 14px;
+  /* o filigrana dos navios: arcos finos, como escamas */
+  --texture: radial-gradient(circle at 50% 100%, transparent 0 7px, rgb(0 0 0 / 0.3) 7px 8px, transparent 8px) 0 0 / 16px 9px;
+}
+
+[data-game='2xko'] {
+  --bg-canvas: #0a0c08;
+  --canvas-rgb: 10 12 8;
+  --bg-surface: #14170f;
+  --bg-elevated: #1f2418;
+  --bg-control: #2f3625;
+  --line: #333b28;
+  --line-strong: #505c3d;
+  --line-field: #7c8b63;
+  --text: #f6f8ef;
+  --soft: #d7dccb;
+  --muted: #b2baa1;
+
+  --accent: #c6f135;
+  --accent-rgb: 198 241 53;
+  --accent-2: #b794ff;
+  --accent-2-rgb: 183 148 255;
+  --accent-3: #ff86c0;
+  --accent-3-rgb: 255 134 192;
+  --accent-fill: #c6f135;
+  --accent-fill-hover: #d9ff57;
+  --accent-fill-press: #a6cf1f;
+  --on-accent: #12170a;
+  --link: #cbb2ff;
+  --sheen-rgb: 255 255 255;
+  --sheen-a: 0.5;
+
+  --side-1: #c6f135;
+  --side-1-rgb: 198 241 53;
+  --side-2: #b794ff;
+  --side-2-rgb: 183 148 255;
+  --chart-1: #8fb31c;
+  --chart-2: #9a70ee;
+
+  --key-lp: #e6d3ff;
+  --key-mp: #c48dff;
+  --key-hp: #a95cf5;
+  --key-lk: #e6d3ff;
+  --key-mk: #c48dff;
+  --key-hk: #fb6a6a;
+  --key-p: #c6f135;
+  --key-k: #7dd3fc;
+  --key-drive: #c6f135;
+  --key-heavy: #a95cf5;
+
+  --skew: -11deg;
+  --r-plate: 3px;
+  --r-control: 4px;
+  --r-surface: 9px;
+  /* retícula de quadrinho: pontos em xadrez */
+  --texture:
+    radial-gradient(circle, rgb(0 0 0 / 0.36) 0 1.5px, transparent 1.6px) 0 0 / 8px 8px,
+    radial-gradient(circle, rgb(0 0 0 / 0.36) 0 1.5px, transparent 1.6px) 4px 4px / 8px 8px;
 }
 
 :root,

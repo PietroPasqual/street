@@ -8,10 +8,10 @@ use Button::*;
 use StepStatus::*;
 
 fn d(t: f64, dir: u8) -> Entry {
-    Entry { t, dir, press: vec![] }
+    Entry { t, dir, press: vec![], ..Entry::default() }
 }
 fn p(t: f64, dir: u8, press: &[Button]) -> Entry {
-    Entry { t, dir, press: press.to_vec() }
+    Entry { t, dir, press: press.to_vec(), ..Entry::default() }
 }
 fn statuses(v: &sf6_core::input::judge::Verdict) -> Vec<StepStatus> {
     v.steps.iter().map(|s| s.status).collect()

@@ -11,10 +11,10 @@ use Button::*;
 
 /// Tempos em frames, como o jogo conta.
 fn d(f: f64, dir: u8) -> Entry {
-    Entry { t: f * FRAME_MS, dir, press: vec![] }
+    Entry { t: f * FRAME_MS, dir, press: vec![], ..Entry::default() }
 }
 fn p(f: f64, dir: u8, press: &[Button]) -> Entry {
-    Entry { t: f * FRAME_MS, dir, press: press.to_vec() }
+    Entry { t: f * FRAME_MS, dir, press: press.to_vec(), ..Entry::default() }
 }
 fn at(f: f64) -> Option<f64> {
     Some(f * FRAME_MS)

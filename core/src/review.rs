@@ -305,6 +305,10 @@ fn motion(
         Some(Cause::Missing(what)) => {
             (format!("O {button} saiu, mas sem a preparação do {label}{on}."), format!("{what}."))
         }
+        Some(Cause::Tapped) => (
+            format!("Você soltou {button} cedo demais{on}: o {label} é a versão segurada."),
+            format!("Aperte {button} e continue segurando até o golpe carregado sair."),
+        ),
         Some(Cause::Spin) => (
             format!("O giro do {label} não passou por todas as direções."),
             format!("Comece o giro durante a animação de {previous} e só aperte {button} no fim dele."),

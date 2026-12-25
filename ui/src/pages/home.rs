@@ -10,7 +10,13 @@ use crate::state::{Overlay, PageId, today, use_app};
 
 /// Os quatro apertos do Hadoken, acesos um por um como no jogo. No Tekken, 2 e 3 são botões: as direções são letras.
 fn sequence(game: &str) -> [&'static str; 4] {
-    if game == "tekken8" { ["d", "df", "f", "2"] } else { ["2", "3", "6", "P"] }
+    match game {
+        "tekken8" => ["d", "df", "f", "2"],
+        "gbvsr" => ["2", "3", "6", "H"],
+        // sem meia-lua no 2XKO: correr e um especial com direção
+        "2xko" => ["6", "6", "2", "S1"],
+        _ => ["2", "3", "6", "P"],
+    }
 }
 
 /// Quantos lutadores aparecem na fileira de destaques.
@@ -71,7 +77,7 @@ pub fn Home() -> impl IntoView {
         .collect_view();
 
     // o destaque ganha a cor do último lutador aberto; sem histórico, a do jogo
-    let fighter = move || last.get().map_or_else(|| "var(--accent)".to_owned(), |c| c.color.clone());
+    let fighter = move || last.get().map_or_else(|| "var(--hero-ink, var(--accent))".to_owned(), |c| c.color.clone());
     let art = move || match last.get() {
         // nome gigante atrás e o lutador na frente, como na tela de seleção
         Some(c) => view! {

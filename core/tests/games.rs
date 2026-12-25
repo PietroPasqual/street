@@ -7,12 +7,14 @@ fn chave_do_jogo() {
 }
 
 #[test]
-fn os_tres_jogos_disponiveis() {
-    assert_eq!(GAMES.iter().map(|g| g.id).collect::<Vec<_>>(), ["sf6", "tekken8", "ggst"]);
+fn os_cinco_jogos_disponiveis() {
+    assert_eq!(GAMES.iter().map(|g| g.id).collect::<Vec<_>>(), ["sf6", "tekken8", "ggst", "gbvsr", "2xko"]);
     assert!(GAMES.iter().all(|g| g.available));
     assert_eq!(GAMES[0].name, "Street Fighter 6");
     assert_eq!(GAMES[1].name, "Tekken 8");
     assert_eq!(GAMES[2].name, "Guilty Gear -Strive-");
+    assert_eq!(GAMES[3].name, "Granblue Fantasy Versus: Rising");
+    assert_eq!(GAMES[4].name, "2XKO");
 }
 
 #[test]
@@ -56,4 +58,27 @@ fn tekken_tem_heat_parede_e_notacao_propria() {
     // SF6 e Strive continuam com as seis situações de antes
     assert_eq!(GAMES[0].situations.len(), 6);
     assert_eq!(GAMES[2].situations, GAMES[0].situations);
+}
+
+#[test]
+fn granblue_tem_as_duas_barras_e_so_um_controle() {
+    let g = &GAMES[3];
+    assert_eq!((g.id, g.short, g.cover), ("gbvsr", "GBVSR", "gran"));
+    assert_eq!(g.progress_key, "hitconfirm:progress:gbvsr");
+    assert_eq!(g.resources, [Resource::Nenhum, Resource::Skybound, Resource::Bravery]);
+    assert_eq!(g.situations, GAMES[2].situations);
+    assert_eq!(g.supers_title, "Skybound Arts");
+    assert!(!g.has_modern);
+    assert!(g.reference.contains("Dustloop"));
+}
+
+#[test]
+fn o_2xko_conta_as_barras_gastas() {
+    let g = &GAMES[4];
+    assert_eq!((g.id, g.short, g.cover), ("2xko", "2XKO", "ekko"));
+    assert_eq!(g.progress_key, "hitconfirm:progress:2xko");
+    assert_eq!(g.resources, [Resource::Nenhum, Resource::Bar1, Resource::Bar2, Resource::Bar3]);
+    assert_eq!(g.situations, GAMES[2].situations);
+    assert!(!g.has_modern);
+    assert!(g.reference.contains("2XKO Wiki"));
 }

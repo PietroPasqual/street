@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { folga } from './placa';
 
-const CHAVES = { sf6: 'sf6guia:progress', tekken8: 'hitconfirm:progress:tekken8', ggst: 'hitconfirm:progress:ggst' } as const;
+const CHAVES = { sf6: 'sf6guia:progress', tekken8: 'hitconfirm:progress:tekken8', ggst: 'hitconfirm:progress:ggst', gbvsr: 'hitconfirm:progress:gbvsr', '2xko': 'hitconfirm:progress:2xko' } as const;
 type Jogo = keyof typeof CHAVES;
 
 /// Abre a lista de Combos do jogo com o progresso dado (sem repor o que o teste mudar depois).

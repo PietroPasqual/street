@@ -47,11 +47,11 @@ fn combo(id: &str, input: &str) -> Vec<Step> {
     parse_combo_for(fighter, input)
 }
 fn p(f: f64, dir: u8, button: Button) -> Entry {
-    Entry { t: f * FRAME_MS, dir, press: vec![button] }
+    Entry { t: f * FRAME_MS, dir, press: vec![button], ..Entry::default() }
 }
 /// Um 236 que termina no botão, em `f`.
 fn hadoken(f: f64, button: Button) -> Vec<Entry> {
-    let d = |f: f64, dir| Entry { t: f * FRAME_MS, dir, press: vec![] };
+    let d = |f: f64, dir| Entry { t: f * FRAME_MS, dir, press: vec![], ..Entry::default() };
     vec![d(f - 6.0, 2), d(f - 4.0, 3), d(f - 2.0, 6), p(f, 6, button)]
 }
 fn read(steps: &[Step], e: &[Entry], now: f64) -> Verdict {
@@ -130,7 +130,7 @@ fn counter_e_drive_rush_prendem_o_rival_por_mais_tempo() {
     assert!(!late("5MP, 2MP"));
     assert!(late("PC 5MP, 2MP"));
     let rush = combo("ryu", "DR 5MP, 2MP");
-    let parry = Entry { t: 0.0, dir: 5, press: vec![MP, MK] };
+    let parry = Entry { t: 0.0, dir: 5, press: vec![MP, MK], ..Entry::default() };
     assert!(read(&rush, &[parry, p(30.0, 5, MP), p(66.0, 2, MP)], 200.0).success);
 }
 
@@ -208,7 +208,7 @@ fn yasmine_e_arjun_tambem_tem_os_tempos_do_jogo() {
 fn motion(at: f64, dirs: &[u8], button: Button) -> Vec<Entry> {
     let n = dirs.len();
     let mut e: Vec<Entry> = (dirs.iter().enumerate())
-        .map(|(i, &dir)| Entry { t: (at - 2.0 * (n - i) as f64) * FRAME_MS, dir, press: vec![] })
+        .map(|(i, &dir)| Entry { t: (at - 2.0 * (n - i) as f64) * FRAME_MS, dir, press: vec![], ..Entry::default() })
         .collect();
     e.push(p(at, dirs[n - 1], button));
     e

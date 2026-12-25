@@ -7,7 +7,17 @@ use sf6_core::input::bindings::{BINDINGS_KEY, default_bindings, save_bindings};
 #[test]
 fn chaves_cobrem_jogo_progresso_de_cada_jogo_calibracao_e_janela() {
     let keys = backup_keys();
-    for k in [GAME_KEY, "sf6guia:progress", "hitconfirm:progress:ggst", BINDINGS_KEY, HUD_KEY, HISTORY_KEY, DIARY_KEY] {
+    for k in [
+        GAME_KEY,
+        "sf6guia:progress",
+        "hitconfirm:progress:ggst",
+        "hitconfirm:progress:gbvsr",
+        "hitconfirm:progress:2xko",
+        BINDINGS_KEY,
+        HUD_KEY,
+        HISTORY_KEY,
+        DIARY_KEY,
+    ] {
         assert!(keys.contains(&k), "{k}");
     }
     assert!(!keys.contains(&""));

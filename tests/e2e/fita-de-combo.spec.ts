@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 
-const CHAVES = { sf6: 'sf6guia:progress', tekken8: 'hitconfirm:progress:tekken8', ggst: 'hitconfirm:progress:ggst' } as const;
+const CHAVES = { sf6: 'sf6guia:progress', tekken8: 'hitconfirm:progress:tekken8', ggst: 'hitconfirm:progress:ggst', gbvsr: 'hitconfirm:progress:gbvsr', '2xko': 'hitconfirm:progress:2xko' } as const;
 type Jogo = keyof typeof CHAVES;
 
 async function combos(page: Page, jogo: Jogo) {
@@ -27,6 +27,8 @@ const LONGOS: [Jogo, string][] = [
   ['sf6', 'elena-punicao-do-mallet-smash-no-canto'],
   ['tekken8', 'armor-king-counter-no-uf-3-com-heat-burst'],
   ['ggst', 'aba-de-canto-a-canto'],
+  ['gbvsr', 'metera-borboleta-e-barra-cheia-no-canto'],
+  ['2xko', 'samira-estilo-no-maximo'],
 ];
 
 for (const [jogo, id] of LONGOS) {

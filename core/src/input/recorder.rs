@@ -60,12 +60,12 @@ impl Recorder {
         if e.control.dir().is_some() {
             if self.track(e) {
                 self.unrecorded = None;
-                self.push(Entry { t: e.t, dir: self.last_dir, press: vec![] });
+                self.push(Entry { t: e.t, dir: self.last_dir, press: vec![], ..Entry::default() });
             }
             return;
         }
-        if e.down {
-            self.layout.presses(e.control).iter().for_each(|&button| self.press(button, e.t));
+        for &button in self.layout.presses(e.control) {
+            if e.down { self.press(button, e.t) } else { self.release(button, e.t) }
         }
     }
 
@@ -95,10 +95,10 @@ impl Recorder {
             && !self.list.is_empty()
             && t < self.dir_since
         {
-            self.push(Entry { t, dir: 5, press: vec![] });
+            self.push(Entry { t, dir: 5, press: vec![], ..Entry::default() });
         }
         if self.list.last().map_or(5, |e| e.dir) != self.last_dir {
-            self.push(Entry { t: self.dir_since, dir: self.last_dir, press: vec![] });
+            self.push(Entry { t: self.dir_since, dir: self.last_dir, press: vec![], ..Entry::default() });
         }
     }
 
@@ -120,7 +120,16 @@ impl Recorder {
             return;
         }
         let dir = self.last_dir;
-        self.push(Entry { t, dir, press: vec![button] });
+        self.push(Entry { t, dir, press: vec![button], ..Entry::default() });
+    }
+
+    /// Guarda no próprio aperto quando o botão subiu.
+    fn release(&mut self, button: Button, t: f64) {
+        if let Some(own) = self.list.iter_mut().rev().find(|x| x.press.contains(&button))
+            && own.up.iter().all(|(b, _)| *b != button)
+        {
+            own.up.push((button, t));
+        }
     }
 
     /// Os eventos vêm de fontes diferentes (casca, navegador), e o juiz conta com a ordem: o tempo nunca volta.

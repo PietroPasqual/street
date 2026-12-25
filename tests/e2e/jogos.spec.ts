@@ -9,10 +9,12 @@ test('primeira abertura mostra a escolha de jogo sem menu', async ({ page }) => 
   await expect(escolha(page)).toBeVisible();
   await expect(page.getByRole('navigation')).toHaveCount(0);
   const botoes = jogos(page).getByRole('button');
-  await expect(botoes).toHaveCount(3);
+  await expect(botoes).toHaveCount(5);
   await expect(botoes.first()).toHaveAccessibleName(/Street Fighter 6/);
   await expect(botoes.nth(1)).toHaveAccessibleName(/Tekken 8/);
   await expect(botoes.nth(2)).toHaveAccessibleName(/Guilty Gear -Strive-/);
+  await expect(botoes.nth(3)).toHaveAccessibleName(/Granblue Fantasy Versus: Rising/);
+  await expect(botoes.nth(4)).toHaveAccessibleName(/2XKO/);
   await expect(jogos(page).getByText('Em breve')).toHaveCount(0);
 });
 

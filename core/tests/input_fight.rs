@@ -9,10 +9,10 @@ use sf6_core::session::Side;
 use Button::*;
 
 fn d(f: f64, dir: u8) -> Entry {
-    Entry { t: f * FRAME_MS, dir, press: vec![] }
+    Entry { t: f * FRAME_MS, dir, press: vec![], ..Entry::default() }
 }
 fn p(f: f64, dir: u8, press: &[Button]) -> Entry {
-    Entry { t: f * FRAME_MS, dir, press: press.to_vec() }
+    Entry { t: f * FRAME_MS, dir, press: press.to_vec(), ..Entry::default() }
 }
 fn fight(input: &str, entries: &[Entry], now: f64) -> Fight {
     judge_fight(&parse_combo(input), entries, Some(now * FRAME_MS))

@@ -77,7 +77,7 @@ pub struct Step {
     pub charge: Option<(Charge, Charge)>,
     /// Num Super de carga: quantos frames segurar.
     pub super_charge: Option<u32>,
-    /// O que o aperto precisa ter no Tekken e no Strive; `None` nos passos do Street Fighter 6.
+    /// O que o aperto precisa ter no Tekken, no Strive, no Granblue e no 2XKO; `None` nos passos do Street Fighter 6.
     pub need: Option<Need>,
 }
 

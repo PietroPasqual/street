@@ -150,8 +150,8 @@ pub fn default_bindings_for(layout: Layout) -> Bindings {
         return b;
     }
     b.set(Control::Up, vec![key("KeyW"), btn(12), axis(1, -1)]);
-    let own: [(Control, Vec<Binding>); 8] = if layout == Layout::Tekken {
-        [
+    let own: [(Control, Vec<Binding>); 8] = match layout {
+        Layout::Tekken => [
             (Control::LP, vec![key("KeyU"), btn(2)]),
             (Control::MP, vec![key("KeyI"), btn(3)]),
             (Control::LK, vec![key("KeyJ"), btn(0)]),
@@ -161,9 +161,29 @@ pub fn default_bindings_for(layout: Layout) -> Bindings {
             (Control::Parry, vec![key("KeyP"), btn(5)]),
             // o Ç do teclado brasileiro
             (Control::Impact, vec![key("Semicolon"), btn(7)]),
-        ]
-    } else {
-        [
+        ],
+        Layout::Granblue => [
+            (Control::LP, vec![key("KeyU"), btn(2)]),
+            (Control::MP, vec![key("KeyI"), btn(3)]),
+            (Control::HP, vec![key("KeyK"), btn(1)]),
+            (Control::LK, vec![key("KeyJ"), btn(0)]),
+            (Control::MK, vec![key("KeyP"), btn(5)]),
+            (Control::HK, vec![key("KeyO"), btn(4)]),
+            // o Raging Strike é M+H: o jogo não traz um botão só dele
+            (Control::Parry, vec![]),
+            (Control::Impact, vec![]),
+        ],
+        Layout::Xko => [
+            (Control::LP, vec![key("KeyJ"), btn(2)]),
+            (Control::MP, vec![key("KeyK"), btn(3)]),
+            (Control::HP, vec![key("KeyL"), btn(1)]),
+            (Control::LK, vec![key("KeyM"), btn(4)]),
+            (Control::MK, vec![key("Comma"), btn(5)]),
+            (Control::HK, vec![key("Period"), btn(0)]),
+            (Control::Parry, vec![key("KeyU"), btn(6)]),
+            (Control::Impact, vec![]),
+        ],
+        _ => [
             (Control::LP, vec![key("KeyJ"), btn(2)]),
             (Control::LK, vec![key("KeyU"), btn(0)]),
             (Control::MP, vec![key("KeyI"), btn(3)]),
@@ -173,7 +193,7 @@ pub fn default_bindings_for(layout: Layout) -> Bindings {
             (Control::Parry, vec![]),
             (Control::MK, vec![]),
             (Control::Impact, vec![]),
-        ]
+        ],
     };
     for (control, list) in own {
         b.set(control, list);
@@ -383,6 +403,8 @@ fn key_name(code: &str) -> Option<&'static str> {
         "Tab" => "Tab",
         // no teclado brasileiro, o Ç
         "Semicolon" => "Ç / ;",
+        "Comma" => ",",
+        "Period" => ".",
         "Backspace" => "Backspace",
         "CapsLock" => "Caps Lock",
         "ArrowUp" => "Seta ↑",

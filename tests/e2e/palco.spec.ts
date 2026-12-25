@@ -4,6 +4,8 @@ const JOGOS = {
   sf6: { chave: 'sf6guia:progress', id: 'chun-li', nome: 'Chun-Li', pilula: /^SF6Clássico\d+ combos$/ },
   tekken8: { chave: 'hitconfirm:progress:tekken8', id: 'armor-king', nome: 'Armor King', pilula: /^Tekken 8\d+ combos$/ },
   ggst: { chave: 'hitconfirm:progress:ggst', id: 'ramlethal', nome: 'Ramlethal Valentine', pilula: /^GGSTClássico\d+ combos$/ },
+  gbvsr: { chave: 'hitconfirm:progress:gbvsr', id: 'avatar-belial', nome: 'Avatar Belial', pilula: /^GBVSR\d+ combos$/ },
+  '2xko': { chave: 'hitconfirm:progress:2xko', id: 'blitzcrank', nome: 'Blitzcrank', pilula: /^2XKO\d+ combos$/ },
 } as const;
 type Jogo = keyof typeof JOGOS;
 

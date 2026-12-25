@@ -43,11 +43,35 @@ const STRIVE_DRILLS: [Move; 8] = [
     ("rc", "Roman Cancel (5H > RC)", "5H > RC"),
 ];
 
+const GRANBLUE_DRILLS: [Move; 8] = [
+    ("qcf", "Meia-lua para frente (236H)", "236H"),
+    ("qcb", "Meia-lua para trás (214M)", "214M"),
+    ("dp", "Shoryuken / DP (623H)", "623H"),
+    ("dd", "Baixo, baixo (22L)", "22L"),
+    ("super", "Skybound Art (236236H)", "236236H"),
+    ("charge-bf", "Carga trás → frente ([4]6H)", "[4]6H"),
+    ("triple", "Triple Attack (c.HHH)", "c.HHH"),
+    ("rs", "Raging Strike e Raging Chain (RS~RC)", "RS~RC"),
+];
+
+const XKO_DRILLS: [Move; 8] = [
+    ("special", "Especial com direção (6S1)", "6S1"),
+    ("down", "Especial para baixo (2S2)", "2S2"),
+    ("super", "Super 1 (S1 + golpe)", "Super1"),
+    ("ultimate", "Ultimate (S1 + S2)", "Ultimate"),
+    ("hold", "Golpe segurado (5[H])", "5[H]"),
+    ("throw", "Agarrão (M + H)", "Throw"),
+    ("launch", "Lançar e pular (2H > 9jc > j.H)", "2H > 9jc > j.H"),
+    ("sj", "Super pulo (2H > 9sj > j.H)", "2H > 9sj > j.H"),
+];
+
 pub fn drills(layout: Layout) -> &'static [Move] {
     match layout {
         Layout::Sf6 => &SF6_DRILLS,
         Layout::Tekken => &TEKKEN_DRILLS,
         Layout::Strive => &STRIVE_DRILLS,
+        Layout::Granblue => &GRANBLUE_DRILLS,
+        Layout::Xko => &XKO_DRILLS,
     }
 }
 

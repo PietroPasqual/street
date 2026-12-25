@@ -25,14 +25,17 @@ fn button_class(value: &str) -> String {
         };
         return format!("cap cap--btn cap--{kind} cap--{strength}");
     }
-    // botões do Strive que não são soco nem chute (e dos modos Moderno/NEXUS)
+    // botões do Strive e do Granblue que não são soco nem chute (e dos modos Moderno/NEXUS)
     let own = match value {
         "S" => Some("slash"),
         "H" => Some("heavy"),
-        "D" => Some("dust"),
+        "D" | "U" => Some("dust"),
         "SP" => Some("special"),
         "L" => Some("kick cap--l"),
         "M" => Some("punch cap--m"),
+        // 2XKO: os dois especiais e o parceiro
+        "S1" => Some("kick cap--any"),
+        "S2" => Some("kick cap--h"),
         _ => None,
     };
     if let Some(kind) = own {
@@ -266,7 +269,7 @@ fn device_buttons(value: &str, pad: Pad, held: bool) -> Option<AnyView> {
         .enumerate()
         .map(|(i, press)| {
             let color = match value {
-                "DI" | "DP" | "DR" | "DRC" | "RC" | "RRC" | "YRC" | "PRC" | "BRC" | "HB!" => "cap cap--btn cap--drive".to_owned(),
+                "DI" | "DP" | "DR" | "DRC" | "RC" | "RRC" | "YRC" | "PRC" | "BRC" | "RS" | "HB!" => "cap cap--btn cap--drive".to_owned(),
                 "Auto" | "dash" | "microdash" | "dc" | "adc" => "cap cap--btn".to_owned(),
                 // um soco qualquer não tem a cor de uma força
                 _ if any.is_some() => button_class(value),

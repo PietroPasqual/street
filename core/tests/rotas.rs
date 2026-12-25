@@ -88,7 +88,7 @@ fn combo_de_counter_hit_do_strive_diz_ch() {
 
 #[test]
 fn nenhum_lutador_repete_a_mesma_rota() {
-    for jogo in ["sf6", "ggst", "gbvsr", "2xko"] {
+    for jogo in ["sf6", "ggst", "gbvsr", "2xko", "bbcf"] {
         for c in content_for(jogo).characters() {
             let mut vistas = HashSet::new();
             for combo in &c.combos {

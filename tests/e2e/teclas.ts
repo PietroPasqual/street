@@ -17,7 +17,8 @@ export const tocar = (page: Page, toques: Toque[]) =>
       const code = tecla === ',' ? 'Comma' : `Key${tecla.toUpperCase()}`;
       document.body.dispatchEvent(new KeyboardEvent(tipo, { code, key: tecla, bubbles: true, cancelable: true }));
     }
-  }, toques);
+    // em ordem de tempo: botões juntos descem todos antes de o primeiro subir
+  }, [...toques].sort((a, b) => a[0] - b[0]));
 
 /** Aperta e solta. */
 export const toque = (quando: number, tecla: string): Toque[] => [

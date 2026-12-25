@@ -1,5 +1,5 @@
 (() => {
-  const games = ['sf6', 'tekken8', 'ggst', 'gbvsr', '2xko'];
+  const games = ['sf6', 'tekken8', 'ggst', 'gbvsr', '2xko', 'bbcf'];
   let saved = '';
   try {
     saved = (localStorage.getItem('hitconfirm:jogo') || '').trim();

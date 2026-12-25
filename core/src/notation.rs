@@ -97,6 +97,14 @@ pub const XKO: Notation = Notation {
     mechanics: &["Super1", "Super2", "Ultimate", "Throw", "OTG", "CH", "jc", "sj", "j.", "dl."],
 };
 
+/// BlazBlue: Central Fiction: A, B e C são os golpes e D o Drive. Rapid Cancel, Crush Trigger, Overdrive, Exceed Accel e o
+/// agarrão são botões juntos, e o app escreve o nome deles. `tk.` é o golpe feito rente ao chão.
+pub const BBCF: Notation = Notation {
+    style: Style::Numpad,
+    buttons: &["A", "B", "C", "D"],
+    mechanics: &["Throw", "whiff", "RC", "CT", "OD", "EA", "CH", "FC", "OTG", "IAD", "hjc", "jc", "tk.", "j.", "dl."],
+};
+
 /// Tekken 8: 1 e 2 são os socos (esquerdo e direito), 3 e 4 os chutes; `+` junta botões apertados juntos.
 /// Mecânicas: levantando (ws), correndo (wr), passo lateral (ss, SSL, SSR), agachado (FC), Counter Hit (CH)
 /// e os marcadores de combo (T! Tornado, W! parede, H! Heat, FB! chão quebrado, B! Balcony).
@@ -201,10 +209,13 @@ impl Notation {
         let tekken = self.style == Style::Tekken;
         match word {
             "dl." => WordTone::Delay,
-            "CH" | "PC" | "CL" => WordTone::Counter,
+            "CH" | "PC" | "CL" | "FC" if !(tekken && word == "FC") => WordTone::Counter,
             "SA1" | "SA2" | "SA3" | "CA" | "Super1" | "Super2" | "Ultimate" => WordTone::Super,
             "H." | "H!" | "HB!" | "R." if tekken => WordTone::Super,
-            "DR" | "DRC" | "DI" | "DP" | "YRC" | "PRC" | "RRC" | "BRC" | "RC" | "RS" if !tekken => WordTone::Drive,
+            "EA" => WordTone::Super,
+            "DR" | "DRC" | "DI" | "DP" | "YRC" | "PRC" | "RRC" | "BRC" | "RC" | "RS" | "CT" | "OD" if !tekken => {
+                WordTone::Drive
+            }
             _ if tekken && word.ends_with('!') => WordTone::Drive,
             _ => WordTone::Plain,
         }

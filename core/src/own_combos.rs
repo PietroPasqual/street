@@ -9,7 +9,7 @@ use crate::backup::BACKUP_APP;
 use crate::data::{Combo, Resource, content_for, slug};
 use crate::games::{GAMES, Game};
 use crate::input::layout::Layout;
-use crate::input::{granblue, xko};
+use crate::input::{blazblue, granblue, xko};
 use crate::notation::{Notation, TokenKind, tokenize_with};
 use crate::text::clean_line;
 
@@ -171,6 +171,7 @@ impl OwnCombo {
             "ggst" if has(&["RC", "RRC", "PRC", "BRC", "YRC", "632146", "236236", "214214"]) => Resource::Tension,
             "gbvsr" => granblue::resource(&self.input),
             "2xko" => xko::resource(&self.input),
+            "bbcf" => blazblue::resource(content_for(game.id).get_character(&self.fighter), &self.input),
             "tekken8" if has(&["H!", "HB!", "H."]) => Resource::Heat,
             _ => Resource::Nenhum,
         }

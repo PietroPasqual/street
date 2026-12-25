@@ -2,7 +2,8 @@
    Cada jogo tem a própria atmosfera: Street Fighter 6 é transmissão de torneio à noite (ciano e âmbar),
    Tekken 8 é a eletricidade dos Mishima (violeta e ouro), Guilty Gear -Strive- é aço e brasa (carmesim e laranja),
    Granblue Fantasy Versus: Rising é o céu alto dos navios (ouro claro e azul),
-   2XKO é quadrinho e grafite de rua (limão e roxo).
+   2XKO é quadrinho e grafite de rua (limão e roxo),
+   BlazBlue: Central Fiction é o duelo do gelo contra o grimório (azul e carmim).
    O jogo entra como data-game no <html> (theme.js, antes do primeiro desenho), e um pedaço da tela pode levar o
    data-game de outro jogo, como os cartões da escolha de jogo. Toda cor em hex do app mora neste arquivo. */
 :root {
@@ -365,6 +366,61 @@
   --texture:
     radial-gradient(circle, rgb(0 0 0 / 0.36) 0 1.5px, transparent 1.6px) 0 0 / 8px 8px,
     radial-gradient(circle, rgb(0 0 0 / 0.36) 0 1.5px, transparent 1.6px) 4px 4px / 8px 8px;
+}
+
+[data-game='bbcf'] {
+  --bg-canvas: #070915;
+  --canvas-rgb: 7 9 21;
+  --bg-surface: #10142a;
+  --bg-elevated: #191f3d;
+  --bg-control: #252d54;
+  --line: #2b3460;
+  --line-strong: #434f88;
+  --line-field: #6c7bbd;
+  --text: #f3f5ff;
+  --soft: #d2d8f0;
+  --muted: #a9b2d8;
+
+  --accent: #6b9dff;
+  --accent-rgb: 107 157 255;
+  --accent-2: #ff6b81;
+  --accent-2-rgb: 255 107 129;
+  --accent-3: #e6c787;
+  --accent-3-rgb: 230 199 135;
+  --accent-fill: #6b9dff;
+  --accent-fill-hover: #8db4ff;
+  --accent-fill-press: #5688ee;
+  --on-accent: #050a1c;
+  --link: #a5c3ff;
+  --sheen-rgb: 255 255 255;
+  --sheen-a: 0.42;
+
+  --side-1: #6b9dff;
+  --side-1-rgb: 107 157 255;
+  --side-2: #ff6b81;
+  --side-2-rgb: 255 107 129;
+  --chart-1: #4f7fe0;
+  --chart-2: #d9556b;
+
+  --key-lp: #8ee0c0;
+  --key-mp: #f6cf6b;
+  --key-hp: #ff7d7d;
+  --key-lk: #8ee0c0;
+  --key-mk: #f6cf6b;
+  --key-hk: #ff7d7d;
+  --key-p: #cbd5e1;
+  --key-k: #cbd5e1;
+  --key-drive: #9db8ff;
+  --key-heavy: #ff7d7d;
+
+  --skew: -13deg;
+  --r-plate: 2px;
+  --r-control: 5px;
+  --r-surface: 8px;
+  /* página de grimório: linhas finas cruzadas em losango */
+  --texture:
+    repeating-linear-gradient(60deg, rgb(0 0 0 / 0.28) 0 1px, transparent 1px 9px),
+    repeating-linear-gradient(-60deg, rgb(0 0 0 / 0.28) 0 1px, transparent 1px 9px);
 }
 
 :root,

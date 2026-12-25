@@ -65,6 +65,18 @@ const XKO_DRILLS: [Move; 8] = [
     ("sj", "Super pulo (2H > 9sj > j.H)", "2H > 9sj > j.H"),
 ];
 
+const BLAZBLUE_DRILLS: [Move; 9] = [
+    ("qcf", "Meia-lua para frente (236C)", "236C"),
+    ("qcb", "Meia-lua para trás (214B)", "214B"),
+    ("dp", "Shoryuken / DP (623C)", "623C"),
+    ("super", "Distortion Drive (632146D)", "632146D"),
+    ("charge-bf", "Carga trás → frente ([4]6A)", "[4]6A"),
+    ("rc", "Rapid Cancel (5C > RC)", "5C > RC"),
+    ("ct", "Crush Trigger (CT)", "CT"),
+    ("od", "Overdrive (OD)", "OD"),
+    ("hjc", "Pulo alto (2C > hjc > j.C)", "2C > hjc > j.C"),
+];
+
 pub fn drills(layout: Layout) -> &'static [Move] {
     match layout {
         Layout::Sf6 => &SF6_DRILLS,
@@ -72,6 +84,7 @@ pub fn drills(layout: Layout) -> &'static [Move] {
         Layout::Strive => &STRIVE_DRILLS,
         Layout::Granblue => &GRANBLUE_DRILLS,
         Layout::Xko => &XKO_DRILLS,
+        Layout::Blazblue => &BLAZBLUE_DRILLS,
     }
 }
 

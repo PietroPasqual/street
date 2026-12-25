@@ -1,4 +1,4 @@
-//! Os parsers e o juiz do Tekken 8, do Strive, do Granblue e do 2XKO.
+//! Os parsers e o juiz do Tekken 8, do Strive, do Granblue, do 2XKO e do BlazBlue.
 use sf6_core::data::content_for;
 use sf6_core::input::bindings::{default_bindings_for, load_bindings_for, save_bindings};
 use sf6_core::input::combo::{Link, Step};
@@ -55,6 +55,9 @@ fn granblue(input: &str) -> Vec<Step> {
 fn xko(input: &str) -> Vec<Step> {
     Layout::Xko.parse_plain(input)
 }
+fn bbcf(input: &str) -> Vec<Step> {
+    Layout::Blazblue.parse_plain(input)
+}
 fn labels(steps: &[Step]) -> Vec<&str> {
     steps.iter().map(|s| s.label.as_str()).collect()
 }
@@ -82,6 +85,7 @@ fn perform(step: &Step, play: Play) -> Play {
         Press::AnyOf(b) => b[..1].to_vec(),
         Press::With { main, any } => vec![*main, any[0]],
         Press::RomanCancel => vec![LP, LK, MP],
+        Press::Together { buttons, .. } => buttons.clone(),
     };
     let mut play = play.wait(6.0);
     play = match need.stance {
@@ -120,6 +124,7 @@ fn todo_combo_dos_outros_jogos_e_lido_e_da_para_acertar() {
         ("ggst", Layout::Strive, 369),
         ("gbvsr", Layout::Granblue, 463),
         ("2xko", Layout::Xko, 197),
+        ("bbcf", Layout::Blazblue, 325),
     ] {
         let mut seen = 0;
         for c in content_for(game).characters() {
@@ -344,9 +349,10 @@ fn cada_jogo_tem_os_proprios_nomes_e_teclas() {
     assert_eq!(Layout::Strive.names(&[MP, LP, LK]), "P+K+S");
     assert_eq!(Layout::Tekken.dir(3), "df");
     assert_eq!(Layout::Granblue.names(&[HP, MP]), "M+H");
-    let keys = [Layout::Sf6, Layout::Tekken, Layout::Strive, Layout::Granblue, Layout::Xko].map(Layout::bindings_key);
+    let keys = [Layout::Sf6, Layout::Tekken, Layout::Strive, Layout::Granblue, Layout::Xko, Layout::Blazblue]
+        .map(Layout::bindings_key);
     assert!(keys.iter().enumerate().all(|(i, k)| !keys[..i].contains(k)));
-    for layout in [Layout::Tekken, Layout::Strive, Layout::Granblue, Layout::Xko] {
+    for layout in [Layout::Tekken, Layout::Strive, Layout::Granblue, Layout::Xko, Layout::Blazblue] {
         let b = default_bindings_for(layout);
         assert_eq!(load_bindings_for(layout, None), b);
         assert_eq!(load_bindings_for(layout, Some(&save_bindings(&b))), b);
@@ -567,4 +573,137 @@ fn xko_sabe_quantas_barras_o_combo_gasta() {
     ] {
         assert_eq!(resource(input), gasta, "{input}");
     }
+}
+
+#[test]
+fn bbcf_le_sequencias_cancelamentos_e_botoes_juntos() {
+    let s =
+        bbcf("CH 5B > 5C > 214A~214D, 665C > hjc > j.C > jc > j.D > tk.236B > RC > CT, OD > j.Throw, 236[A]~]A[ > 5CC");
+    assert_eq!(
+        labels(&s),
+        [
+            "CH", "5B", "5C", "214A", "214D", "66", "5C", "hjc", "j.C", "jc", "j.D", "tk.236B", "RC", "CT", "OD",
+            "j.Throw", "236[A]", "]A[", "5C", "C"
+        ]
+    );
+    assert_eq!((s[4].link, s[19].link), (Link::Chain, Link::Chain));
+    let unread: Vec<_> = s.iter().filter(|s| !s.verifiable).map(|s| s.label.as_str()).collect();
+    assert_eq!(unread, ["CH", "66", "hjc", "jc", "]A["]);
+    assert_eq!((s[13].buttons.as_str(), s[15].buttons.as_str()), ("A+B", "B+C"));
+    // o par escrito por extenso é o mesmo aperto
+    assert_eq!(bbcf("B+C")[0].need.as_ref().unwrap().press, Press::Exactly(vec![MP, HP]));
+}
+
+#[test]
+fn rapid_cancel_pede_os_tres_botoes_quase_juntos() {
+    let s = bbcf("5B > RC");
+    let abre = || Play::new().press(&[MP]).wait(12.0);
+    ok(&s, &abre().press(&[LP, MP, HP]));
+    ok(&s, &abre().press(&[LP]).wait(2.0).press(&[MP, HP]));
+    // com mais de 3 frames entre eles, o jogo não junta
+    fails(&s, &abre().press(&[LP]).wait(8.0).press(&[MP, HP]).wait(20.0), Break::Button);
+    // os quatro são o Overdrive, mesmo com o D um pouco depois
+    let why = fails(&s, &abre().press(&[LP, MP, HP, LK]), Break::Button);
+    assert_eq!(why.to_string(), "Botão errado: esperado A+B+C, veio A+B+C+D.");
+    assert!(!read(&s, &abre().press(&[LP, MP, HP]).wait(2.0).press(&[LK])).success);
+}
+
+#[test]
+fn overdrive_aceita_os_botoes_segurados_um_a_um() {
+    let abre = || Play::new().press(&[MP]).wait(12.0);
+    let s = bbcf("5B > OD");
+    ok(&s, &abre().press(&[LP, MP, HP, LK]));
+    ok(&s, &abre().press(&[LP]).wait(6.0).press(&[MP]).wait(6.0).press(&[HP]).wait(6.0).press(&[LK]));
+    // o Exceed Accel não tem esse atalho
+    assert!(!read(&bbcf("5B > EA"), &abre().press(&[LP]).wait(12.0).press(&[MP, HP, LK])).success);
+
+    // o C do golpe anterior ainda segurado conta; já solto, não
+    let grava = |solta: bool| {
+        let mut r = Recorder::new(true);
+        r.set_layout(Layout::Blazblue);
+        let mut tecla = |t: f64, control: Control, down: bool| r.feed(&InputEvent { t, control, down });
+        tecla(1000.0, Control::HP, true);
+        if solta {
+            tecla(1100.0, Control::HP, false);
+        }
+        for c in [Control::LP, Control::MP, Control::LK] {
+            tecla(1300.0, c, true);
+        }
+        r.entries().to_vec()
+    };
+    let s = bbcf("5C > OD");
+    assert!(judge(&s, &grava(false), Some(1400.0)).success);
+    assert!(!judge(&s, &grava(true), Some(3000.0)).success);
+}
+
+#[test]
+fn no_bbcf_a_direcao_escolhe_o_golpe() {
+    let ragna = |input| Layout::Blazblue.parse(content_for("bbcf").get_character("ragna").unwrap(), input);
+    let tager = |input| Layout::Blazblue.parse(content_for("bbcf").get_character("tager").unwrap(), input);
+    ok(&bbcf("6B"), &Play::new().dir(6).press(&[MP]));
+    assert_eq!(fails(&bbcf("5B"), &Play::new().dir(6).press(&[MP]), Break::Motion), Cause::Standing { held: '6' });
+    assert_eq!(
+        fails(&bbcf("2C"), &Play::new().dir(3).press(&[HP]), Break::Motion),
+        Cause::Direction { expected: "2".into(), got: 3 }
+    );
+    // com o D depende do lutador: o Ragna tem 6D, o Tager não
+    fails(&ragna("5D"), &Play::new().dir(6).press(&[LK]), Break::Motion);
+    ok(&tager("5D"), &Play::new().dir(6).press(&[LK]));
+    // no ar, a direção do pulo ainda está segurada
+    ok(&bbcf("j.C"), &Play::new().dir(9).press(&[HP]));
+    fails(&bbcf("j.2C"), &Play::new().dir(9).press(&[HP]), Break::Motion);
+}
+
+#[test]
+fn movimentos_do_bbcf_seguem_a_folga_do_jogo() {
+    let faz = |dirs: &str, b: Button| Play::new().dirs(dirs).press(&[b]);
+    // a meia-lua não perdoa direção perdida; a que volta ao começo perdoa uma do meio
+    ok(&bbcf("63214C"), &faz("63214", HP));
+    fails(&bbcf("63214C"), &faz("6324", HP), Break::Motion);
+    fails(&bbcf("63214C"), &faz("6214", HP), Break::Motion);
+    ok(&bbcf("632146D"), &faz("63246", LK));
+    // logo depois do chão: o movimento e depois ↗
+    ok(&bbcf("tk.236B"), &faz("2369", MP));
+    let s = bbcf("2C > hjc > j.C");
+    let abre = || Play::new().dir(2).press(&[HP]).wait(12.0);
+    ok(&s, &abre().dirs("29").wait(10.0).press(&[HP]));
+}
+
+#[test]
+fn bbcf_tem_o_crush_trigger_carregado() {
+    let s = bbcf("22C > [CT] > 6D");
+    assert_eq!(labels(&s), ["22C", "[CT]", "6D"]);
+    let need = |i: usize| s[i].need.as_ref().unwrap();
+    assert!(need(1).hold && !need(2).hold);
+    assert_eq!(need(1).press, Press::Exactly(vec![Button::LP, Button::MP]));
+}
+
+#[test]
+fn bbcf_sabe_o_que_o_combo_gasta() {
+    use sf6_core::data::Resource;
+    use sf6_core::input::blazblue::resource;
+    let quem = |id: &str| content_for("bbcf").get_character(id);
+    for (id, input, gasta) in [
+        ("ragna", "5B > 5C > 214A~214D", Resource::Nenhum),
+        ("ragna", "5B > RC > 5C", Resource::Heat),
+        ("ragna", "5B > CT", Resource::Heat),
+        ("ragna", "5B > 5C > 632146D", Resource::Heat),
+        ("ragna", "5B > OD > 632146D", Resource::Overdrive),
+        // o 236D da Mai é um Distortion Drive, o do Ragna não
+        ("mai", "5B > 236D", Resource::Heat),
+        ("ragna", "5B > 236D", Resource::Nenhum),
+        ("jin", "5B > 623C", Resource::Nenhum),
+        ("jin", "5B > 623D", Resource::Heat),
+        ("jin", "22C~D", Resource::Heat),
+        ("hakumen", "2B > 214A", Resource::Heat),
+        ("hakumen", "66 > 2B > 5C", Resource::Nenhum),
+    ] {
+        assert_eq!(resource(quem(id), input), gasta, "{id}: {input}");
+    }
+    // sem lutador, vale o tamanho do comando
+    assert_eq!(resource(None, "5B > 632146D"), Resource::Heat);
+    // o Crush Trigger carregado também gasta, e o super que sai de um especial não vira o próprio especial
+    assert_eq!(resource(quem("ragna"), "5B > [CT] > 6D"), Resource::Heat);
+    assert_eq!(resource(quem("hazama"), "Throw > 214D~C"), Resource::Nenhum);
+    assert_eq!(resource(quem("hazama"), "5B > 214D~632146D"), Resource::Heat);
 }

@@ -6,7 +6,7 @@ use sf6_core::data::{
 };
 use sf6_core::games::GAMES;
 use sf6_core::input::combo::parse_combo;
-use sf6_core::notation::{GBVSR, GGST, SF6, TEKKEN, TokenKind, XKO, tokenize, tokenize_with};
+use sf6_core::notation::{BBCF, GBVSR, GGST, SF6, TEKKEN, TokenKind, XKO, tokenize, tokenize_with};
 
 const LAUNCH: [&str; 18] = [
     "ryu", "ken", "chun-li", "guile", "luke", "jamie", "kimberly", "juri", "manon", "marisa", "jp", "zangief",
@@ -331,9 +331,15 @@ const POUCOS_DIFICEIS: &[(&str, usize)] = &[
     ("jinx", 1),
     ("samira", 1),
     ("teemo", 1),
+    // BlazBlue: a página do Terumi não marca nada como Hard; a da Litchi, um combo só.
+    ("terumi", 0),
+    ("litchi", 1),
     // A página do Kunimitsu na Wavu tem um único combo de lançamento.
     ("kunimitsu", 1),
 ];
+
+/// Lutadores do BlazBlue com um só combo que a wiki marca como fácil.
+const POUCOS_FACEIS: &[&str] = &["taokaka", "izanami"];
 
 /// Escada: ao menos 2 combos de cada dificuldade, no máximo 12, todos com situação e "quando usar".
 fn assert_escada(ch: &Character) {
@@ -341,7 +347,8 @@ fn assert_escada(ch: &Character) {
     for d in 1..=3u8 {
         let n = ch.combos.iter().filter(|c| c.difficulty == d).count();
         // a página da Senna quase só tem rotas fáceis e difíceis
-        let min = if d == 3 { hard_min } else { 2 - usize::from(d == 2 && ch.id == "senna") };
+        let poucos = d == 2 && ch.id == "senna" || d == 1 && POUCOS_FACEIS.contains(&ch.id.as_str());
+        let min = if d == 3 { hard_min } else { 2 - usize::from(poucos) };
         assert!(n >= min, "{}: só {n} combo(s) de dificuldade {d}", ch.id);
     }
     assert!(ch.combos.len() >= 6, "{}: só {} combos", ch.id, ch.combos.len());
@@ -684,6 +691,92 @@ fn glossario_do_2xko_explica_a_notacao_usada() {
     assert_glossario(4);
 }
 
+fn blazblue() -> &'static sf6_core::data::Content {
+    content_for("bbcf")
+}
+
+#[test]
+fn elenco_completo_do_blazblue() {
+    let mut ids: Vec<&str> = blazblue().characters().iter().map(|c| c.id.as_str()).collect();
+    ids.sort_unstable();
+    let expected: Vec<&str> =
+        "amane arakune azrael bang bullet carl celica es hakumen hazama hibiki izanami izayoi jin jubei kagura \
+         kokonoe lambda litchi mai makoto mu naoto nine noel nu platinum rachel ragna relius susanoo tager taokaka \
+         terumi tsubaki valkenhayn"
+            .split_whitespace()
+            .collect();
+    assert_eq!(ids, expected);
+    assert!(blazblue().all_combos().len() >= 320);
+}
+
+#[test]
+fn escada_completa_do_blazblue() {
+    for ch in blazblue().characters() {
+        assert_escada(ch);
+        assert!(!ch.specials.is_empty() && !ch.supers.is_empty() && !ch.key_moves.is_empty(), "{}: sem golpes", ch.id);
+        assert_eq!(ch.game_plan.len(), 4, "{}", ch.id);
+        assert!(ch.patch.starts_with("Dustloop, página de "), "{}: {}", ch.id, ch.patch);
+    }
+}
+
+#[test]
+fn combos_do_blazblue_usam_recursos_e_situacoes_do_blazblue() {
+    let g = &GAMES[5];
+    for c in blazblue().all_combos() {
+        // o recurso escrito é o que o comando gasta: cada lutador tem os seus Distortion Drives
+        let fighter = blazblue().get_character(&c.character_id);
+        let spent = sf6_core::input::blazblue::resource(fighter, &c.combo.input);
+        assert_eq!(c.combo.resource, spent, "{}", c.combo.id);
+        assert!(g.resources.contains(&c.combo.resource), "{}", c.combo.id);
+        let canto = c.combo.position.as_deref() == Some("canto");
+        assert_eq!(canto, c.combo.situation == Some(Situation::Canto), "{}: canto", c.combo.id);
+    }
+}
+
+#[test]
+fn comandos_do_blazblue_sao_legiveis() {
+    let n = GAMES[5].notation;
+    for ch in blazblue().characters() {
+        let inputs = ch.combos.iter().map(|c| (c.id.as_str(), c.input.as_str())).chain(
+            ch.specials.iter().chain(&ch.supers).chain(&ch.key_moves).map(|m| (m.name.as_str(), m.input.as_str())),
+        );
+        for (what, input) in inputs {
+            let tokens = tokenize_with(input, n);
+            assert!(!tokens.is_empty(), "{}: {what}", ch.id);
+            for t in tokens {
+                let loose =
+                    t.kind == TokenKind::Text && t.value.len() == 1 && t.value.chars().all(|c| c.is_ascii_uppercase());
+                assert!(!loose, "{}: {what}: letra solta {:?} em {input:?}", ch.id, t.value);
+            }
+        }
+    }
+}
+
+#[test]
+fn ids_de_combo_do_blazblue_sao_unicos_e_vem_do_lutador() {
+    let ids: HashSet<&str> = blazblue().all_combos().iter().map(|c| c.combo.id.as_str()).collect();
+    assert_eq!(ids.len(), blazblue().all_combos().len());
+    for ch in blazblue().characters() {
+        for c in &ch.combos {
+            assert_eq!(c.id, format!("{}-{}", ch.id, slug(&c.name)));
+        }
+    }
+}
+
+#[test]
+fn guia_do_blazblue() {
+    assert_eq!(blazblue().devices().len(), 3);
+    assert!(blazblue().control_types().is_empty());
+    for d in blazblue().devices() {
+        assert!(!d.layout.is_empty() && !d.settings.is_empty() && !d.tips.is_empty(), "{}", d.id);
+    }
+}
+
+#[test]
+fn glossario_do_blazblue_explica_a_notacao_usada() {
+    assert_glossario(5);
+}
+
 #[test]
 fn cada_jogo_fala_das_proximas_atualizacoes() {
     for g in &GAMES {
@@ -741,7 +834,9 @@ fn a_legenda_de_um_combo_traz_so_as_siglas_dele_na_ordem() {
 
 #[test]
 fn cada_jogo_explica_os_sinais_de_ligacao_no_glossario() {
-    for (game, notation) in [("sf6", &SF6), ("tekken8", &TEKKEN), ("ggst", &GGST), ("gbvsr", &GBVSR), ("2xko", &XKO)] {
+    for (game, notation) in
+        [("sf6", &SF6), ("tekken8", &TEKKEN), ("ggst", &GGST), ("gbvsr", &GBVSR), ("2xko", &XKO), ("bbcf", &BBCF)]
+    {
         let links = content_for(game).glossary().iter().filter(|g| g.is_link()).map(|g| g.term.as_str());
         let text = links.collect::<Vec<_>>().join(" ");
         for sign in notation.link_signs() {
